@@ -71,3 +71,7 @@ git ls-remote origin refs/heads/main refs/tags/ctf-phase3-baseline 'refs/tags/ct
 ```
 
 發布前核對來源 237 個追蹤檔及 1,797 個忽略檔的 SHA-256、refs、工作目錄狀態與 remote 均與盤點一致。另從 Git 暫存物件讀回 254 個檔案，含解壓後檢查的 37 個 gzip，沒有暱稱回放、依賴目錄、私鑰或掃描規則命中的憑證。獨立執行 Phase 1 的 A/dev 批次得到 64 組對局設定，Phase 3 案例工具成功生成 11 場原回放及 3 個替代局面。
+
+初始化程式與資料提交為 [0909b92adfc2a765277363b82128294ddf5de8ad](https://github.com/RavenCH-oc/game-design-lab/commit/0909b92adfc2a765277363b82128294ddf5de8ad)。已推送並由 GitHub 讀回相同 SHA。[初始化 CI](https://github.com/RavenCH-oc/game-design-lab/actions/runs/47333832915) 在 Ubuntu 的 Node 22.18.0、24.x 均通過安裝、測試、型別檢查及建置。GitHub 對既有 checkout/setup-node v4 的執行環境提出棄用提示，工作皆成功。
+
+封版提交僅補上發布紀錄。[遠端 main](https://github.com/RavenCH-oc/game-design-lab/commits/main) 與[基準標記](https://github.com/RavenCH-oc/game-design-lab/releases/tag/ctf-phase3-baseline) 同批發布，標記指向封版提交。Git 封存版完整提交為 `$Format:%H$`（工作樹請執行上方 rev-parse）。本機的 `.local-archive/publication.json` 另存發布後從 GitHub 讀回的 main、tag 物件與 peeled commit 完整 SHA。
