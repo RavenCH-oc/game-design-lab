@@ -1,0 +1,3614 @@
+[
+  {
+    "file": ".gitattributes",
+    "bytes": 505,
+    "sha256": "443e1610cbdbecf03caf1ca9f4266f928ddbe4943ca79ccc948fc12c74abe11b",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": ".github/workflows/ci.yml",
+    "bytes": 661,
+    "sha256": "61b47371b1c9191fbbbc36089effa4851a3370a1b8def8cc173b0f86607c3bfe",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": ".gitignore",
+    "bytes": 279,
+    "sha256": "3309a92b0f811a110631a0993e9881047a1f63fd688ed2ff8616b460e426490f",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "AGENTS.md",
+    "bytes": 271,
+    "sha256": "0e553bbc14acc0c7698b15491b560dfb4d3a9aa6a03d7af0380af0818babadd0",
+    "handling": "由研發庫指引取代或排除平台文件"
+  },
+  {
+    "file": "CLAUDE.md",
+    "bytes": 4848,
+    "sha256": "72df7b891ea8a8c1e4caa7a42b757358781e0ee1cfacd917ed31b40ef74eae0f",
+    "handling": "由研發庫指引取代或排除平台文件"
+  },
+  {
+    "file": "README.md",
+    "bytes": 359,
+    "sha256": "10b76aaa23cda1cdf1c7772dfc68e9db75e2bd4a15f4b4fdb9415cd80cdd0d26",
+    "handling": "由研發庫指引取代或排除平台文件"
+  },
+  {
+    "file": "docs/ctf-bots.md",
+    "bytes": 5655,
+    "sha256": "5bb5261cb6fe4dad92d198328886e02ae67e9edce20874630f3bb0a99930f9b9",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/ctf-human-playtest-phase3.md",
+    "bytes": 5037,
+    "sha256": "ea725a08a321541ac8914ebd2115f44eab6caf6d54ec5b9a3b268a3282f2b1d0",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/ctf-human-playtest.md",
+    "bytes": 2627,
+    "sha256": "eba97316db37f35b5f48306e0c131d22ac01c26aab8a283bb692e2b12464ae94",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/ctf-rules.md",
+    "bytes": 50521,
+    "sha256": "6d2a70b974d59e3dc09b1aefa4a1412e45f692291bba311cedc3abcf2beb5225",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/reports/ctf-codex-report.md",
+    "bytes": 17895,
+    "sha256": "ece62878c726fa68b053e14b9c899ed5eda7f11a5a5bc415f1953ec8b3c73e8c",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/reports/ctf-codex/balance-default.json",
+    "bytes": 24812,
+    "sha256": "8b6faaa56dd38b242b4b8a70d07faf6213ab583bcdf28746a892845799acd4b8",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/reports/ctf-codex/balance-nodrop.json",
+    "bytes": 17225,
+    "sha256": "254c2b23a3ecb1d0ffc4ad10d1c1fed49b22037f732aa3ae651b81025704f6b7",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/reports/ctf-codex/balance-reset.json",
+    "bytes": 22314,
+    "sha256": "1ac5cde38fd3c4e7c52d8d12cc17ef59bc7913922182804cab68acedbf78543a",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/reports/ctf-codex/balance-stall-98.jsonl",
+    "bytes": 167701,
+    "sha256": "2c0d2fcf0ccedee9440e8fde3b1ba770bd8ce5554cad7ed6b30000f7227617cb",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/reports/ctf-codex/environment.json",
+    "bytes": 130,
+    "sha256": "43d035b7b5cf1a1fa2f6866c5f193d03fa4dc195b6f52136eb1fc9accbc8b373",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/reports/ctf-codex/final-attacker.txt",
+    "bytes": 1675,
+    "sha256": "5cbaeebeead128cfb0ed496c70a765250c01690b96c291eaa2708bf8309153d8",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/reports/ctf-codex/final-baseline.txt",
+    "bytes": 1652,
+    "sha256": "e64cbcf7d5165d46e2f5418cd746ee80800b9d7a5c8b87d776c2afc7c5532db7",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/reports/ctf-codex/final-defender.txt",
+    "bytes": 1000,
+    "sha256": "3d8f3ee881acc4461dec4f6cd773872866346492f3e0ec105780e6e11c93595e",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/reports/ctf-codex/final-depth2.txt",
+    "bytes": 1631,
+    "sha256": "9a1b6bb034ea49b640f1e38231c6560414914214dfe28ac88ef016a983ff4056",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/reports/ctf-codex/final-evasive.txt",
+    "bytes": 1639,
+    "sha256": "e58709e4c01e38f77d33026f9bf3b225f1dc069058e6b6415550bdc753ec71a9",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/reports/ctf-codex/final-interceptor.txt",
+    "bytes": 1689,
+    "sha256": "327f444fd898980777ac89d1ef4a4be6ef9eff829c7ec3550cf842561ad3d692",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/reports/ctf-codex/final-runner.txt",
+    "bytes": 830,
+    "sha256": "97db96333830d955458886eb5494836c0d37f1d19339d33e2ae5eee41486c7cc",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/reports/ctf-codex/final-self.txt",
+    "bytes": 1619,
+    "sha256": "da1ad918aa4a1d20eb9bf0e11e5dd3d47102d503c140fb4670578e7021ecdbf8",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/reports/ctf-codex/final-tests.txt",
+    "bytes": 211,
+    "sha256": "d4cd1a13cab9aeab11dc424b87cf55cd054288e6ef52449ea5e3c8b560b2add4",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/reports/ctf-codex/final-typecheck.txt",
+    "bytes": 45,
+    "sha256": "4ea3a610982b2fb0dde3726464d3e1748cbfb0ae8724bccbea87c9037534e436",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/reports/ctf-codex/progress.md",
+    "bytes": 6861,
+    "sha256": "dd7f54b5dbe96c1350631f956a49b1b289df2ed114d7f4e38cfccd121be82234",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "docs/web-v1.md",
+    "bytes": 12194,
+    "sha256": "9980d863e6bea17f36eb0fc499638b670a232381c6bc7154e863053c6f72214a",
+    "handling": "由研發庫指引取代或排除平台文件"
+  },
+  {
+    "file": "games/ctf/bots/attacker.ts",
+    "bytes": 4791,
+    "sha256": "4e9994f8a8eefacec6a40f81c8b65156819e5c9c9534c71a90e57b7990d5c60d",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/bots/botRandom.ts",
+    "bytes": 1825,
+    "sha256": "daeca1f95e24d5f54b2f0cc442237fdc54a0c239eac75637a6b3410dfde98400",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/bots/codex/geometry.ts",
+    "bytes": 2606,
+    "sha256": "fc9db81c345cdd93d7491e2b509ce7228a43fd34ae68e76c7b9a07060d625ecf",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/bots/codex/index.ts",
+    "bytes": 16404,
+    "sha256": "e0213a08bac2cb8f48ab0d4f0e573f4b563125b062a42e590047208fbaaf0590",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/bots/flagRunner.ts",
+    "bytes": 2114,
+    "sha256": "6a61ef369d620fec63ec682868a80134a091b962450f8d4ebcacde9a809fa818",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/bots/index.ts",
+    "bytes": 4000,
+    "sha256": "477b748b1cf074a3d0c5dfdf126e9c08674a232a3bbac86ea55f9fe688c89359",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/bots/pathfinding.ts",
+    "bytes": 7708,
+    "sha256": "bab77993380ee97e299aa2a19234c2fd470a1e1970bb956ffea1c91032abae15",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/bots/randomWalker.ts",
+    "bytes": 763,
+    "sha256": "0ece71b5100095250b17edea0ca09f0c3c0dcdf796121b399dc70bf5abc6e3d5",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/core/board.ts",
+    "bytes": 1910,
+    "sha256": "0ee706bf193b58a2ac348a6c356681b7fa3060735c7751cac1ed68a1ee3268dd",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/core/config.ts",
+    "bytes": 4334,
+    "sha256": "5e2d03692224ba8d3c7d410ea0fd4664b5b48e18d4879118a7887db50b62b2f8",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/core/flag.ts",
+    "bytes": 3693,
+    "sha256": "223588427cbc1d2ee5d4f79075b764ef09a014ffe56d73732b9e59a6f0d98c46",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/core/index.ts",
+    "bytes": 862,
+    "sha256": "a26a2a7746e993e2e000c5c6aa849f862a515c97916cc1868f2deb0d8a8b00ec",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/core/map.ts",
+    "bytes": 7346,
+    "sha256": "e53a9b3b2d38c88c056c050d19fdd0f7dd753292ebf32985dceb71a61d4e5ff7",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/core/random.ts",
+    "bytes": 1898,
+    "sha256": "6eb8536217f5fc2f44946a7da39483b520d9d2d26ecae623b65b1faad898474d",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/core/resolve.ts",
+    "bytes": 22954,
+    "sha256": "03077f39f3773ceea753892689639d378750dd1fe9d6fadcc57fb01e8518ac11",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/core/scoreRow.ts",
+    "bytes": 1378,
+    "sha256": "0300988d41b805df95301c88bd104b5bf59d6c163186428cf2eedf86e0e44d82",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/core/shootRange.ts",
+    "bytes": 787,
+    "sha256": "84c4504617c545597b11d883bfa262db592d1884702098d8744bf6652344674d",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/core/state.ts",
+    "bytes": 3272,
+    "sha256": "f0febdf02a13d74dda7b3eb897c3fb9d87007000a3bc7db2db48886cee4a2de6",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/core/types.ts",
+    "bytes": 7350,
+    "sha256": "312db7f2d69c2020cbe11884414de0c5b649c6a731d4b2bbe52bc1f3535b8e50",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/playtest/engine.ts",
+    "bytes": 2183,
+    "sha256": "b8604de89b254f8e0fd6512ec645d152a9d879eaea068725c72876480fdd2f85",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/playtest/prepare.mjs",
+    "bytes": 2595,
+    "sha256": "c2d574566114f769975f05999046c263385a2f031629245a54001d387679e9a7",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/playtest/rules.ts",
+    "bytes": 2474,
+    "sha256": "e7c05a5331704a7f841a0e8537fe91224eb930f5d8544e02ef07eea87a551f92",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/playtest/scenarioList.ts",
+    "bytes": 836,
+    "sha256": "cda5ab56df72a961510961903bd2a1033503875d011faaebcb0ab74e57272d77",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/scripts/commandArgs.ts",
+    "bytes": 3301,
+    "sha256": "32e442497fde0f113a901fc7cb42474f2b9fc8dd7f2eee2a7a06bd28f2a22462",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/scripts/map.ts",
+    "bytes": 677,
+    "sha256": "a10db3406517b4d403cde3c93f2c3802e3e790febb3bb450deeed511d061b176",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/scripts/mapReport.ts",
+    "bytes": 729,
+    "sha256": "a4b189819ef700f2cd0ad62d43a4ecd2e0191fc8cb6cac2944d91be4ec94ef5f",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/scripts/match.ts",
+    "bytes": 998,
+    "sha256": "e0520134b37e38c198f5ac176320f1bd0da8d6b21582f27e56b38020d3cc2e5a",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/scripts/matchRunner.ts",
+    "bytes": 8516,
+    "sha256": "4bfdd6117705bbe78eb54cb0dc567d640d3b45eb39f509a51ad9d35567ce84d7",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/scripts/renderBoard.ts",
+    "bytes": 2554,
+    "sha256": "abcc70026f6ac598b906c4f3821bdf113a8f1bb200faa9523f21a35a08ec28fa",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/scripts/tournament.ts",
+    "bytes": 786,
+    "sha256": "2df70facc56d062ef7a51f8743ac1c2833b50522ca68411d711c0a9b50bdf1dc",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/scripts/tournamentRunner.ts",
+    "bytes": 6657,
+    "sha256": "3f142a2d89b8c83a42e4eecfa5a93b8895cd24cabe9b2081a11ce2d66f3a0281",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/antiStall.test.ts",
+    "bytes": 26008,
+    "sha256": "ff214c14cc8732164fb6b64959a28af6493af5424eef16de5755ef2f97163906",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/bots.test.ts",
+    "bytes": 24161,
+    "sha256": "a32d05aa6b033193e5e1b8b6225d9402a80b1533d68384c6246d3baeb44e0837",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/codex-research/README.md",
+    "bytes": 1877,
+    "sha256": "dc2003ca0919c79a81fb3168e09261e7964a7edc51e0d9acf624252c1f8510f5",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/codex-research/balance.ts",
+    "bytes": 3762,
+    "sha256": "9f2a853d0fe396ab8c900b80a63e13c46fe7eb36b78224e1cf00559d6f048402",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/codex-research/experiment.ts",
+    "bytes": 2307,
+    "sha256": "b8baa1ef7797b9f0a5093ef68e073fef31aa04173619754a8577c40419aef646",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/codex-research/sparring.ts",
+    "bytes": 3908,
+    "sha256": "94b3881bf21692edffe30fd30a09253d37fda2e89d6ee3098404b4393269ca60",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/codex-research/trace.ts",
+    "bytes": 1454,
+    "sha256": "ae4ec12e141a7b4f14d8ceddb49fc321cd7589dc310e4d59da838ddaa050097c",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/codex.test.ts",
+    "bytes": 7330,
+    "sha256": "ccd09ba674bde4b2d267a96b565911e19502fce64e53b1298b092dff6be35f37",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/core.test.ts",
+    "bytes": 4919,
+    "sha256": "3fe70fea3295c41173352f4a7cf873873c13c911c23d8b092282ef23e76b05ee",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/flag.test.ts",
+    "bytes": 3347,
+    "sha256": "2b48da06f642ae19bd1e31fb3bcc39ed3b2cd5b04c841c35049262467f139b6a",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/flagStages.test.ts",
+    "bytes": 20390,
+    "sha256": "a84356c1113cef1d0c1167c5dccf5dbadc126d85261f40591d7a9874e7dc3454",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/helpers.ts",
+    "bytes": 3609,
+    "sha256": "4981a8774b7699a2952272e8395b738d4e3142bf5c754784f0adb61716ae0e4b",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/map.test.ts",
+    "bytes": 13813,
+    "sha256": "7d21f9dd292490814010f486c5a3ba36f896ca5295057ac3f822f966552e814f",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/movement.test.ts",
+    "bytes": 5030,
+    "sha256": "cd0190f96ebd41db99f478057560cdd0ab96ff976f09e4ce22aec9afb5182e00",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/playtest.test.ts",
+    "bytes": 2890,
+    "sha256": "19c5f4b3833dd17b143e90e02193e75622eb1f2ab05af372a54cebcde2a7e8a2",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/registry.test.ts",
+    "bytes": 11420,
+    "sha256": "65c4eaa5e882b81b7bb785f35bf2eb887e5803ca7a9ede8f18ec4c8ab2bb5b35",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/respawn.test.ts",
+    "bytes": 4634,
+    "sha256": "3e942d906838492659cf61257289d97a72c8a982e3750d72ebf31415ed4979a3",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/scoreRow.test.ts",
+    "bytes": 12411,
+    "sha256": "8ef05cf6d0cedc198f738dc1b39a523c5f8029772262171a476cdf314caf2329",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/shooting.test.ts",
+    "bytes": 17392,
+    "sha256": "ec4b76a98b20a6b324352b99f7cc30e0ef557854d4a8ee0e76322a7daf781e19",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/tests/victory.test.ts",
+    "bytes": 8306,
+    "sha256": "f857357098318eba71c02b71ad797dbf2048ab83a41f26710e54cb77322bb2cc",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "package-lock.json",
+    "bytes": 59033,
+    "sha256": "4d19a3a177ef8deea8c4dad7277868d7e1abd053bf2a98a32e88b299ddceb18d",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "package.json",
+    "bytes": 1177,
+    "sha256": "3598de5064ed8b6df6a6dddea4b6bb4739d17b917d8929abb8a45ec4975d2131",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/B.patch",
+    "bytes": 8676,
+    "sha256": "e444f45e1174dad484f0e4ed3f835e58ecbd7c094798f9925d7ac50e0290253a",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/D.patch",
+    "bytes": 11725,
+    "sha256": "afa6bae8b93c30203721fb4ef6537045ab5887a626225e6c8ce9233ef3ff5100",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/batch.mjs",
+    "bytes": 1808,
+    "sha256": "02b6856ecbd7d664ffe60bb841ee8069046325751f726422623c31fe6b6a447e",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/ctf-v08-directions.md",
+    "bytes": 17205,
+    "sha256": "441e2b21808b31ad3940b8cf468dd736343f461b2a5372cecc9e7f4989e9be8e",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/match.mjs",
+    "bytes": 5543,
+    "sha256": "1801f5b3f766fff2ed5e510dcd4ee1cd55af6cfbeb9b6d1575d6bbcac77428fa",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/audit.mjs",
+    "bytes": 5304,
+    "sha256": "73468ce8b11699260171ba02475403ae5d9b84d5fb29e8a1f3bf822e1b38a2db",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/batch.mjs",
+    "bytes": 3017,
+    "sha256": "6fb86dedc228d88a0c39f940fea7aa3e60761d8f41ed50e3eb0f0966ba81094c",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/check.mjs",
+    "bytes": 6214,
+    "sha256": "3e4e2cad31fde7c78e1f53861472c65f576cc0e538b001203b2287a377cb51ce",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/ctf-phase2-report.md",
+    "bytes": 18757,
+    "sha256": "a1daeb813bae2754717bff4059ec36531dd244334de8572cc7a40989afa9b083",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/design.json",
+    "bytes": 556,
+    "sha256": "ee112be165528b328491c41a6e0cd3af0c268c81d5235e461734238735b4ea15",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/game.mjs",
+    "bytes": 7000,
+    "sha256": "233e271f2a9d69df47a04c9ddc67786be22db20cd961b53804315a56446bd6c6",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/metrics.mjs",
+    "bytes": 4350,
+    "sha256": "7f1034a7a51f084320dc4e99d951ca044431c07b9b8525bbbf1483bed68a8120",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/patches/straightFix.patch",
+    "bytes": 974,
+    "sha256": "c497ee5995cc8acc531fc65e80ba1731b677f6e23b5b429bab0602edb8fdd76d",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/patches/straightP.patch",
+    "bytes": 3187,
+    "sha256": "04299def2cc01ae4858b4322d70737fb413a9d1f8f8c17d2dacb749d2e287267",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/prepare.mjs",
+    "bytes": 3217,
+    "sha256": "8a3fd354e4dbffc3e1b223da9a13107139455751f4b7332f7ce65234d27e2c7b",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/archived-traces.jsonl.gz",
+    "bytes": 3182,
+    "sha256": "07233ebc540d769db9b6ded5abef3507487e466ad3bc487556f3f25c82143d08",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/audit.json",
+    "bytes": 201,
+    "sha256": "e78d093be84d18f2f652351fad8b119209ab3f74d79edc83bd45cd43944e0b38",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/confirm-CP-fixed.jsonl.gz",
+    "bytes": 91612,
+    "sha256": "ab37d92d3f772fcdf6d91369766ec08e7f609d2303922129b421f8604e751c4d",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/confirm-CP-original.jsonl.gz",
+    "bytes": 91429,
+    "sha256": "5b791328769a501ad7c85c750b0ec2af18119d3199b8735d7cce070f06103f97",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/confirm-EP-fixed.jsonl.gz",
+    "bytes": 92648,
+    "sha256": "eba151f8a0fdebd639f0fe96dd99ff8033c1aa03f448ed7bbc3e802c5c525ad4",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/confirm-EP-original.jsonl.gz",
+    "bytes": 92672,
+    "sha256": "6f46a3dbf47cb2623e3fe2e80bcd11618f83b4ab214888cac1d058f427068b3b",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/confirm-maps.jsonl.gz",
+    "bytes": 12069,
+    "sha256": "e74de6cb145c623f4d8f71518d2302c2ed58d75863fc30a8067e991892300a6f",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/control-A-fixed.jsonl.gz",
+    "bytes": 20072,
+    "sha256": "ed1b55ae0190c515c644a05729acddd76d3f5b355ad211652da6c0c8100682eb",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/control-A-original.jsonl.gz",
+    "bytes": 19954,
+    "sha256": "0b2fc9c91bd4f9d320e78aa2cf9f3d74c55a82c026f427d0e30d0083393ff8e8",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/control-C-fixed.jsonl.gz",
+    "bytes": 18665,
+    "sha256": "a253f162bec1e72a787913aa2b78082614666c2c1f93052587f8abc2f3f33025",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/control-C-original.jsonl.gz",
+    "bytes": 18698,
+    "sha256": "de0f3fbf2a63820484a75aa9d6ce3daf42e25379964850ddd31b5b93b8eb14e7",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/control-E-fixed.jsonl.gz",
+    "bytes": 19432,
+    "sha256": "f0401aefdfa82c187180dbead7036040129b185cf2465cea499fa31d39fcb560",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/control-E-original.jsonl.gz",
+    "bytes": 19524,
+    "sha256": "cbcae290350fde1b1e34a7d4017e9383c081ac8404dfebff98290e43053f8833",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/control-maps.jsonl.gz",
+    "bytes": 3792,
+    "sha256": "e7f5c7add57976ff1fbc58563de063e5a43f05c3a6f51eb41b1d44bdb01a8d82",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/explore-A-original.jsonl.gz",
+    "bytes": 19407,
+    "sha256": "09bac6df6ae2c4ca8396ff08591d7906609e2dd315b5df7515400dcf6a79a962",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/explore-AP-original.jsonl.gz",
+    "bytes": 19430,
+    "sha256": "6a187e27635151a0ce3017281e0da9cafc9662e52082d1e38f9550e27eecc41e",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/explore-B-original.jsonl.gz",
+    "bytes": 20426,
+    "sha256": "8b42b55a92720ce9927d6f110c652e0d1acc0128618b954340633843c551d7fc",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/explore-C-original.jsonl.gz",
+    "bytes": 18892,
+    "sha256": "8f5ead169f2eef0a858c6f33c27b6f8757f2f2d288c5e7e483da526c3ae9270b",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/explore-CP-original.jsonl.gz",
+    "bytes": 19030,
+    "sha256": "b16247b04dd4e0f31fe35fb361ce6e0457e643bd36125b21a8e91d619b759c67",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/explore-E-original.jsonl.gz",
+    "bytes": 19285,
+    "sha256": "25a69b4ced76bd688aef20b581e75db69958d03e22550c28a63700ac589a0e94",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/explore-EP-original.jsonl.gz",
+    "bytes": 19282,
+    "sha256": "79e12293ac59d8d713d28165b5e6a8c5ae539a570fe747121c3d789d01029b8f",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/explore-maps.jsonl.gz",
+    "bytes": 2192,
+    "sha256": "10403fb98667ed79bb114d749b2625219bffa7b8c7dfbbafe8431e76f92e91f9",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/formal-A-original.jsonl.gz",
+    "bytes": 94477,
+    "sha256": "36b39b5a3e748385000afc283e161cf961bd640e2f97bca74b6a785ab36964aa",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/formal-AP-original.jsonl.gz",
+    "bytes": 94504,
+    "sha256": "4447c979e5b723bbe7940a9acfe4bd4d30ededa7709dc989b8e155cbe4684e87",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/formal-B-original.jsonl.gz",
+    "bytes": 97211,
+    "sha256": "86016b20b2aec69268007b060a16232777c6b869f01d045f68b6bc606b8881e0",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/formal-C-original.jsonl.gz",
+    "bytes": 91480,
+    "sha256": "67180bc54b86e71f4e317e39bc7209b0f0666cfd749938e79cf1307a48f54847",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/formal-CP-original.jsonl.gz",
+    "bytes": 90969,
+    "sha256": "bfa5ea4af973cb1130a2a7f9bf4d6104290ccb946c318d8a3f491a56ebdf4f2d",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/formal-E-original.jsonl.gz",
+    "bytes": 93397,
+    "sha256": "c0b35fd5fca77278c4ab037ca901b158cff4975eafa2db17ccc36d676220a7c9",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/formal-EP-original.jsonl.gz",
+    "bytes": 93236,
+    "sha256": "cf51ad6e7f920005e80634c111659f014c3ab0907d8d17152a84ad50a78e932f",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/formal-maps.jsonl.gz",
+    "bytes": 11903,
+    "sha256": "62eefaa9c493818d75f96d674eb845277686ef685b03e4bbaf5109fde09f592c",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/raw/tactics.json",
+    "bytes": 77352,
+    "sha256": "a646b716ef6671f8a5dbf0fd688d27af3e32681a68e4f44939bcc1aa5ce42747",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/recommendation.md",
+    "bytes": 1675,
+    "sha256": "9f2eb06da5c18637063e64c99d74973e08b0a37ea98f6b18e1f7163a889a82ba",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/replays/A-original-271040-codex-codex.jsonl",
+    "bytes": 67899,
+    "sha256": "df64ab5be87049a3686925a310e43d5a5e9b32b0a8c833a7145df914838e3c42",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/replays/AP-original-271040-codex-codex.jsonl",
+    "bytes": 181946,
+    "sha256": "1f9bfb6f8d4cb0fe3cb9ebb6973010f139255e8f55e0b3725a29926b7fa7ca77",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/replays/AP-original-91023-codex-codex.jsonl",
+    "bytes": 145874,
+    "sha256": "d1d6c58cf567d63d2090f0da4a7c85d64f2110fb76af8e0de1a3ecd96981bd0b",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/replays/B-original-271008-codex-codex.jsonl",
+    "bytes": 182419,
+    "sha256": "c0595197d2d61f41dc78b62e1682aa74433f9e4951d922169f85ba63f06a53b8",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/replays/C-original-271002-codex-codex.jsonl",
+    "bytes": 139733,
+    "sha256": "bacc1b2c8025414f81d4db15227bfb07258fef1661c77ba78452ff0df0de823b",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/replays/CP-original-271002-codex-codex.jsonl",
+    "bytes": 52349,
+    "sha256": "ffbcc6901e90a97e1757671e39b2035058c25fbe8e669b266d112f7e9d6066b8",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/replays/CP-original-271084-codex-codex.jsonl",
+    "bytes": 185814,
+    "sha256": "bb57f579bbd3a0480ef0f7ab8e2637d998d80c5202e064a4b26716e4fd09e3fc",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/replays/E-original-271075-codex-codex.jsonl",
+    "bytes": 142705,
+    "sha256": "9934d308dde3fe02a44d4857105cc05529e034dcd27e8049799ddde4b6be427f",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/replays/EP-original-271072-codex-codex.jsonl",
+    "bytes": 180876,
+    "sha256": "9764b67b3110416eca7a1706ebcd979cebe1f1058b07fdaac404e1b0fdff962b",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/replays/EP-original-271075-codex-codex.jsonl",
+    "bytes": 142879,
+    "sha256": "17177fbc57581278ee8a68a3ae9034433f0e1f37289ca2134ef2da18927f2de2",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/reproduce.md",
+    "bytes": 6337,
+    "sha256": "e4692a54ac2ecc81d9b31f0d47f7b8bbc26b402c91004fcf15f357c46167e560",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/routes.ts",
+    "bytes": 3257,
+    "sha256": "a206517b1593dc24add82610bf0c861052fc2ff67e28b0282791fa3696e7d0a3",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/tables.md",
+    "bytes": 52202,
+    "sha256": "b2d4c5b1496efc843f8a8df57587bc7f58ae84b44f89e1c7640fb6cf7b368c6c",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/tables.mjs",
+    "bytes": 16663,
+    "sha256": "632b79e48cf63ea210d75cf489ec9f800ce8b805ed73fab213a351d4dc891540",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/tactics.mjs",
+    "bytes": 1709,
+    "sha256": "f5e648854b76d4ac0027005a0f400608069b91c750a9e747f24a7b0f6b24551e",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase2/tsconfig.json",
+    "bytes": 121,
+    "sha256": "6f656f0683df49578a003465f933b49c7e543b11627bfcc6b64051f5fdfcfc55",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/ai.patch",
+    "bytes": 5519,
+    "sha256": "f963567eb83a43c1bdd68fe3abcca24f31eeb79525d24221754423c2c056bfed",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/ai.ts",
+    "bytes": 5452,
+    "sha256": "a256a2827ff0711b6a110825c224ae2a0010fda86c59394114ad202d8643dc44",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/batch.mjs",
+    "bytes": 2351,
+    "sha256": "2130c09366ba1d8ed886c8fab072bc09a30cce58d7ffa5662114cb0f20e15c10",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/case-index.md",
+    "bytes": 2466,
+    "sha256": "9e97738a03fa513f80f4a73496968a5b49f1940903c4faa7e0a0b4f1cb543d67",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/cases.mjs",
+    "bytes": 5076,
+    "sha256": "ca7f37a94981ac04c8a5e79abf4fa013e4f8b77f6b57ea9b9b9678e07c2979d9",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/ctf-phase3-report.md",
+    "bytes": 12990,
+    "sha256": "dd037398c2fac4eb0f28b9d632ab7d7c848fed63bbb03aa3c573eab6f25f1878",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/diffs.mjs",
+    "bytes": 599,
+    "sha256": "3104a3cf0148b93480186a888dc53464836d0a5dce82736677ffe15d4665a4f9",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/exploration-notes.md",
+    "bytes": 712,
+    "sha256": "11f906b0dfbd83b150df9e1d31adaec0d4d6a806902010b42ea1c44f2339b33e",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/game.mjs",
+    "bytes": 11506,
+    "sha256": "855e5e73ef05e2943b7f91b7d433c96d7dee0fbf841d8ca7b8cb3def4dbca803",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/mechanics.ts",
+    "bytes": 1873,
+    "sha256": "865410b25359e682601057021010e62b7a001463efeaaaa57a264b7fe0c4c07c",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/prepare-ai.mjs",
+    "bytes": 3785,
+    "sha256": "cea032588c8e79327872a2681f43b0eaae56b174d35c60ffc0a27c3fcb492286",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/prepare.mjs",
+    "bytes": 4506,
+    "sha256": "1b4fbb6e6c4504dc018ba00bfedd45a39ae25e2d220b9f4994f87ff35e0b2a7b",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/prototype.patch",
+    "bytes": 4342,
+    "sha256": "4e6e024a49490d09900faaa3e7a7bb1ccb02d9a53c6853d5348ad9c51a1e206e",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/raw/case-details.json",
+    "bytes": 14342,
+    "sha256": "b3a56bfd2a8c22b85f7f2fe5422ba895d3ed37af1d03724b5b98673731b4a14a",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/raw/explore-EP.jsonl.gz",
+    "bytes": 36825,
+    "sha256": "be82cec9e9375e93bc7d6a721632661b167c9e399f0c1528e2988fcb6b4d0104",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/raw/explore-T.jsonl.gz",
+    "bytes": 41580,
+    "sha256": "24f6afb1088e1dd19c2bbddd091381dc8ddb19374dea4b2dc3ce01633b49ebf1",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/raw/explore-TW.jsonl.gz",
+    "bytes": 42463,
+    "sha256": "a019cac7e516f86cbed6af9826363bf44464465cda14470a104d03d1a45703a2",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/raw/explore-W.jsonl.gz",
+    "bytes": 38877,
+    "sha256": "e126741820665581b7eee0ade31e80a6c2065d6f49f990c56dc886123c03ae0f",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/raw/explore-seeds.json",
+    "bytes": 296,
+    "sha256": "8447e02686df696cd3c7a708a658b6e0d4fb09b4be555d8a4912416d5ba76e2e",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/raw/formal-EP.jsonl.gz",
+    "bytes": 125286,
+    "sha256": "00836d179e74106b5f69f8d66c3f862e6761ec053abe3e6bc52effb35ec80bed",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/raw/formal-T.jsonl.gz",
+    "bytes": 146057,
+    "sha256": "e0b9719f955670b549f88f6fe5bc6f82bc09b0696319dbf34fd5c44b48451ba5",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/raw/formal-TW.jsonl.gz",
+    "bytes": 146898,
+    "sha256": "044f812d83473ed65db452eb14b7fd4b85a920f98688eac25e74aade69d6c120",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/raw/formal-W.jsonl.gz",
+    "bytes": 131890,
+    "sha256": "8bc877d0054ca7acf58cf238e01abde05b80b85a685ba36889cb6d16deebafbb",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/raw/formal-seeds.json",
+    "bytes": 1574,
+    "sha256": "b9a7111dee1af47b810feb409dcbb20f0d58ecddaa9bf479dfae3c05d46601e0",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/raw/tactics.json",
+    "bytes": 162679,
+    "sha256": "9faaf96a7a18907b94b2932a8b9f3dc3bbefbc000918c485f210d0bb55299de6",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/recommendation.md",
+    "bytes": 1267,
+    "sha256": "dbb2456fa6db4c98069d10e6669b8c13ace388543b114bb3a16516d30f0539f8",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/replay.mjs",
+    "bytes": 1136,
+    "sha256": "69c003817e8959e42e409f5e17fa8a632976c0e45950f7356fd4942cea774584",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/replays/EP-571001-attacker-attacker.jsonl",
+    "bytes": 77471,
+    "sha256": "2cf5d8a7997aacb59f1ae5dda9093a611cc83959874d2146175821ca38d3c67d",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/replays/T-571002-attacker-codex-alternative-39.jsonl",
+    "bytes": 87107,
+    "sha256": "8e20a49bd0b7958a5571ac3790cace4d09941919bde44cd4fcd51292f5836734",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/replays/T-571002-attacker-codex.jsonl",
+    "bytes": 106109,
+    "sha256": "74b404934d0ff015b73c339b2b43dc848ead5f7f73d7725dda03fee2e17eeecf",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/replays/T-571002-codex-codex-alternative-110.jsonl",
+    "bytes": 273755,
+    "sha256": "8f0ab5337edf105593aee02389ff3eb0fb8e55a270337ffcf7534592f7bc22fb",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/replays/T-571002-codex-codex.jsonl",
+    "bytes": 272164,
+    "sha256": "ae3a0fc811cfe34c916f55b0cde0df7a4a591bc5152bd9594016654124d07a22",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/replays/T-571114-codex-codex-alternative-122.jsonl",
+    "bytes": 261753,
+    "sha256": "e32e55f596f88641652d175eeeaa2af334c168e772d7dfc9a5b42ab4ce1dec7d",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/replays/T-571114-codex-codex.jsonl",
+    "bytes": 263483,
+    "sha256": "63075562e8cd255611e40de58bf70e9452b30ee90d3d1fd6857843551c861916",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/replays/TW-571012-attacker-codex.jsonl",
+    "bytes": 102798,
+    "sha256": "29a0ac4a984c8ff326ae61b52da05ec30cbf9a109bc98c72689ca3633e181e5b",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/replays/TW-571030-attacker-codex.jsonl",
+    "bytes": 100442,
+    "sha256": "4ef7079931fc36b4724585124d11411830626b27b28152a79e089eafcfd10471",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/replays/TW-571097-codex-codex.jsonl",
+    "bytes": 275953,
+    "sha256": "6716eabe2f06a281f86f8afd6483edb4b264100326409e90de6e3a285f8b23a7",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/replays/W-571002-codex-codex.jsonl",
+    "bytes": 208400,
+    "sha256": "d2d93f9a5a6de491feb434743d471318b05715f845c40f6438aaa9e26b9dbbd9",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/replays/W-571009-attacker-codex.jsonl",
+    "bytes": 104682,
+    "sha256": "efd5b2b75e6618099ba79ccf1d07e17b80a6b1287409e68519f6128735e7ca82",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/replays/W-571017-attacker-codex.jsonl",
+    "bytes": 104044,
+    "sha256": "f58dfb0fe212b2b2af6a95e5655f17738662ded23b550d4411bbd28c3eee9cb1",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/replays/W-571031-codex-codex.jsonl",
+    "bytes": 253482,
+    "sha256": "995d5380fc2c65bc0080ffc11bf2fcd1745e113dbde8b3d7a69c8fb5aa185e73",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/reproduce.md",
+    "bytes": 3817,
+    "sha256": "a4e0cf7ea68c2c4ecfb6e04494620c211554a23f0729e00c66b8dd9ab856b3aa",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/stats.mjs",
+    "bytes": 10373,
+    "sha256": "3d1b121598e9aa3118001eb3368a5b6514b05935433e33a1338987ad06bd80f6",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/tables.md",
+    "bytes": 19793,
+    "sha256": "2ce90af322b2722cbfd414f4e75e691f37bdaefc3048eecbb38b2653b462b560",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/tests.mjs",
+    "bytes": 9430,
+    "sha256": "ea19ba3e785227d53fee58fbaca9839f1dd812ed1e631e2c15813235ef65bc8b",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/phase3/tsconfig.json",
+    "bytes": 132,
+    "sha256": "5223a10ab5cf9467a5a77feb3753568f235e91f58845feb31a000c042eefc292",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/prepare.mjs",
+    "bytes": 1041,
+    "sha256": "38746b65bde90300853c49515e88a88eb00eb7ebf202b57212e7511c16fec2bb",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/A-dev.jsonl",
+    "bytes": 42819,
+    "sha256": "69167f55ff5262c45f62f254fa140ad0b1694c0af9da8a0ee63e759dcd00450f",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/A-validation.jsonl",
+    "bytes": 342707,
+    "sha256": "72b026ae9eb0961bafa88f92810e0f473a2f5c1e6dbbec951e698faae1ddff8e",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/B-dev.jsonl",
+    "bytes": 42885,
+    "sha256": "b43b4f22c6ad3c7a9a04f05fdd24b8262ca98c837817d1fc4d8bba6f2c30e32a",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/B-validation.jsonl",
+    "bytes": 343095,
+    "sha256": "a10d25d69ae8c31beaf62843c33114e99dc9c034b7877b7cb85a36cf1949db0f",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/C-dev.jsonl",
+    "bytes": 42819,
+    "sha256": "02e131ddc195d3b48fe38a808fc13178d816230252911e12b4e16315b4fc6f2f",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/C-validation.jsonl",
+    "bytes": 342621,
+    "sha256": "106b77152ace102d1b6d242aa808c6b04d25d01a0de2499245254ff45203a568",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/D-dev.jsonl",
+    "bytes": 42826,
+    "sha256": "67c083347dac4e647a4654463057e86882d73290bd15d9b7a1fb416bc31be98e",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/D-validation.jsonl",
+    "bytes": 342930,
+    "sha256": "17311b4b6d42a7540501dd1c18842dcb291b455ff872ae28d7583fac871dbb26",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/tables.md",
+    "bytes": 10354,
+    "sha256": "046bc841c831077e357990d623b0ac68c8356926f604162be6d6c176b88fad5c",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/trace-A-71001-codex-codex.jsonl",
+    "bytes": 184697,
+    "sha256": "16478be904090a9adc3bfbbe2b00283459339e72456e90a8b0ec5b636d1a96ad",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/trace-A-71006-codex-codex.jsonl",
+    "bytes": 148357,
+    "sha256": "d99a34472cd30642fb951f29dbafe166eef2267660057c050950149d2e72e92b",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/trace-A-71010-codex-codex.jsonl",
+    "bytes": 184891,
+    "sha256": "e08195721621d82c11fa6c08713f26da4e665a3605fa44be790dded34c80aae3",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/trace-A-71012-codex-codex.jsonl",
+    "bytes": 146394,
+    "sha256": "9b5f090147e86eb6929e91da13f3feb7ef710d5fcd474cb42258f425b3a15666",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/trace-A-71013-codex-codex.jsonl",
+    "bytes": 187689,
+    "sha256": "cd9b8b1204e8104fea1e843cbfb5bd92dd8a45f1cdf04da7baafbbf6626bc2c7",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/trace-A-71015-codex-codex.jsonl",
+    "bytes": 148707,
+    "sha256": "260678cfbdd09325f3d7e289b7919a46972477545982c1d41b97b9cf1135ae80",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/trace-A-91023-codex-codex.jsonl",
+    "bytes": 87490,
+    "sha256": "15a28c52d2cd8a41f6724dc57c1835b81d621902c80229a2ac6533d6f5a5cb70",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/trace-A-91081-codex-codex.jsonl",
+    "bytes": 184238,
+    "sha256": "3cb9801e405bb66591362e1e9b888057730568b4486df80945cd6f9030c0d3a4",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/trace-B-71001-codex-codex.jsonl",
+    "bytes": 184180,
+    "sha256": "ed6837fd8d293f7079c16ab513d39c76f1887098edb8fb9f36e0413021832337",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/trace-C-91025-codex-codex.jsonl",
+    "bytes": 187695,
+    "sha256": "fa770bb459711f416c315793a6f1ddd6169ec24e95d8c5c68f0184051755364f",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/results/trace-D-91079-attacker-codex.jsonl",
+    "bytes": 195135,
+    "sha256": "b0a1e70cefb16bab0a432823d5eed7c3a23e54d6d43e71bc8ec2d0e709040236",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/tables.mjs",
+    "bytes": 5823,
+    "sha256": "d45c819a36af50da61ac489a1f444f8ece8618e4b9ca09e0f6b6c274fd0680cd",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/tsconfig.json",
+    "bytes": 133,
+    "sha256": "9ac17fd245b36f380814454e26704e1a4a81e09b6b6091683e3f14acd370b85b",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "research/verify.mjs",
+    "bytes": 6444,
+    "sha256": "94ae957a3a4fb08209c71c6854279cb333d9ae8d3b6c8b0729a0203d2d850212",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "server/config.ts",
+    "bytes": 1325,
+    "sha256": "3bb8d5ab9e67ffec62e41891272b16d9a1fc20771aa7c8f665632d094cec2ebd",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "server/main.ts",
+    "bytes": 4047,
+    "sha256": "021b1d1ee460513fc8b4f366607695fd99f73ee6eee639866663fafda82b56ab",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "server/protocol.ts",
+    "bytes": 4571,
+    "sha256": "0fbaae3997213c7c12b4cfa2dd5c67b3a259ba20c0b5430daa344a21aef40f1b",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "server/replay.ts",
+    "bytes": 2410,
+    "sha256": "88278928c4dea99d4a66bb650fd374d5e215488b54f097538311805c9d969851",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "server/replayCli.ts",
+    "bytes": 3283,
+    "sha256": "d3f5b611347d293d12c6f04c34d592f4f8d86e3a66c31d46d49337e331b8d8d8",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "server/roomManager.ts",
+    "bytes": 34135,
+    "sha256": "73cf5ac35aba95359f7891502f680b163369a4cbdd44d48105bd39fc48d85aa4",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "server/scenarios.ts",
+    "bytes": 1568,
+    "sha256": "e494053ece5b7a08ae26e408e9e1d11e360bdb2df8d51d141d3c15cc6e4e9dde",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "server/staticFiles.ts",
+    "bytes": 1506,
+    "sha256": "4c57ff15f301d4ca42b17db22e7ebf33b2d8d7fbc034e2e10b3866b5a6ef7765",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "server/tests/playtest-smoke.mjs",
+    "bytes": 4654,
+    "sha256": "da72570f3dfb199093c4808ca016d3e3a0848e2887bf1bc5ee51020800d782f9",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "server/tests/roomManager.test.ts",
+    "bytes": 45729,
+    "sha256": "4d444da75f915a60487b4a33d6bd94e8b58137c21375c4572d82f7cd5ee72e82",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "tsconfig.json",
+    "bytes": 502,
+    "sha256": "298003275026637d1877cb5f405082cb09030173984a2968767086c2c2da003e",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "vite.config.ts",
+    "bytes": 239,
+    "sha256": "1e3b1d0a0bfa109c278219579d117377b76d835bb3f9d035549566a8aa69cd36",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "vitest.config.ts",
+    "bytes": 307,
+    "sha256": "97cc72c8f9226e6285291afc1a5ba750ae455b8d150ea6d73a046c2549f2723d",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "web/index.html",
+    "bytes": 5400,
+    "sha256": "46634d8b767d6972ccb694b140ff48b0f245454fcde6029e2d10fd1f60cafbda",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "web/src/aim.ts",
+    "bytes": 1669,
+    "sha256": "31c71ef9ff2e391e0b081a326c5967b9696515e00212fcfe1d39648f77840c04",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "web/src/board.ts",
+    "bytes": 12657,
+    "sha256": "1600b788118ca0a4bacac090fd3b750771b5f9d11e35c9cff646f0298add0423",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "web/src/connection.ts",
+    "bytes": 1111,
+    "sha256": "6152730b898789d46670a6fe55032c5493071177c11d205b09498cc830a8057c",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "web/src/describe.ts",
+    "bytes": 4909,
+    "sha256": "48fb3eaed686cd5e2d0df695a399faa5f0de041476b005d26a4e289b76cb1537",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "web/src/flagReroll.ts",
+    "bytes": 967,
+    "sha256": "befb09b8c1a0010ae1b6e1950f47b9a23f604dae7d11eacb4b7555780c8f0e06",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "web/src/main.ts",
+    "bytes": 22663,
+    "sha256": "3f20d0545dce6d22f11e3aa88db9313522e8a46d7573538b55ea9def15d60553",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "web/src/storage.ts",
+    "bytes": 1737,
+    "sha256": "842f27325dd276e7c3a03185dbdc35f684886dbd7f2077843e2fb38f4364f9d1",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "web/src/style.css",
+    "bytes": 9657,
+    "sha256": "2f9972ef99f05f4cd3af37614e8c1626de423edc919d850c7ad29c9dbcae01f6",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "web/tests/aim.test.ts",
+    "bytes": 2766,
+    "sha256": "c066f5008816d2048bc45c498ae86dca8f1dea727438a7bba18be68575b0b36d",
+    "handling": "同路徑遷入"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/bots/attacker.ts",
+    "bytes": 4791,
+    "sha256": "4e9994f8a8eefacec6a40f81c8b65156819e5c9c9534c71a90e57b7990d5c60d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/bots/botRandom.ts",
+    "bytes": 1825,
+    "sha256": "daeca1f95e24d5f54b2f0cc442237fdc54a0c239eac75637a6b3410dfde98400",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/bots/codex/geometry.ts",
+    "bytes": 2815,
+    "sha256": "26f037e5abd9b8939a066ca720ec7ef1b107b116378c563e01acdeef05eb1ca6",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/bots/codex/index.ts",
+    "bytes": 16533,
+    "sha256": "42cf13493cbc543dc47bc449ca60dd9563f846a60306ca8c4ede5d0cf0b13005",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/bots/flagRunner.ts",
+    "bytes": 2114,
+    "sha256": "6a61ef369d620fec63ec682868a80134a091b962450f8d4ebcacde9a809fa818",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/bots/index.ts",
+    "bytes": 4000,
+    "sha256": "477b748b1cf074a3d0c5dfdf126e9c08674a232a3bbac86ea55f9fe688c89359",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/bots/pathfinding.ts",
+    "bytes": 7777,
+    "sha256": "625bb5e533113287759c1754215ff31fd0737f0ac2d4500dc2321da70c699c9c",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/bots/randomWalker.ts",
+    "bytes": 763,
+    "sha256": "0ece71b5100095250b17edea0ca09f0c3c0dcdf796121b399dc70bf5abc6e3d5",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/core/board.ts",
+    "bytes": 2324,
+    "sha256": "474eaec038a685726949d2d274bbb7d04914f932be0cbd7098949ae93cb8e329",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/core/config.ts",
+    "bytes": 4334,
+    "sha256": "5e2d03692224ba8d3c7d410ea0fd4664b5b48e18d4879118a7887db50b62b2f8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/core/flag.ts",
+    "bytes": 3604,
+    "sha256": "a59fab3c7f13bddfc1106f036c8db6464e23eb93aa75903ca7d56cc1a38555d4",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/core/index.ts",
+    "bytes": 897,
+    "sha256": "72337c23dbe47a54d753bfca04bf8f2f9498dfa2d8d8e73d4a62ee5a83368db1",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/core/map.ts",
+    "bytes": 7346,
+    "sha256": "e53a9b3b2d38c88c056c050d19fdd0f7dd753292ebf32985dceb71a61d4e5ff7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/core/random.ts",
+    "bytes": 1898,
+    "sha256": "6eb8536217f5fc2f44946a7da39483b520d9d2d26ecae623b65b1faad898474d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/core/resolve.ts",
+    "bytes": 23064,
+    "sha256": "8d5491e12f7e13c0894495c062fa6f21ca7917ad6ef3e9e40fbeb82caca932e8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/core/scoreRow.ts",
+    "bytes": 1378,
+    "sha256": "0300988d41b805df95301c88bd104b5bf59d6c163186428cf2eedf86e0e44d82",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/core/shootRange.ts",
+    "bytes": 787,
+    "sha256": "84c4504617c545597b11d883bfa262db592d1884702098d8744bf6652344674d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/core/state.ts",
+    "bytes": 3497,
+    "sha256": "e69f0486497dfc6d3463ecb98f4801104e55693298b2d0b8d7244c9c164acaf4",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/eight/core/types.ts",
+    "bytes": 7430,
+    "sha256": "fa31ddbff68bb12179faed029ea02d6a2714f5b4f060f7cef34ccfeed1802feb",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/bots/attacker.ts",
+    "bytes": 4791,
+    "sha256": "4e9994f8a8eefacec6a40f81c8b65156819e5c9c9534c71a90e57b7990d5c60d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/bots/botRandom.ts",
+    "bytes": 1825,
+    "sha256": "daeca1f95e24d5f54b2f0cc442237fdc54a0c239eac75637a6b3410dfde98400",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/bots/codex/geometry.ts",
+    "bytes": 2606,
+    "sha256": "fc9db81c345cdd93d7491e2b509ce7228a43fd34ae68e76c7b9a07060d625ecf",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/bots/codex/index.ts",
+    "bytes": 16366,
+    "sha256": "ccebcbcf16b3adc5ff274aeff9fc08c1da4c46b9f2f3a8ded7335c23cab875bd",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/bots/flagRunner.ts",
+    "bytes": 2114,
+    "sha256": "6a61ef369d620fec63ec682868a80134a091b962450f8d4ebcacde9a809fa818",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/bots/index.ts",
+    "bytes": 4000,
+    "sha256": "477b748b1cf074a3d0c5dfdf126e9c08674a232a3bbac86ea55f9fe688c89359",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/bots/pathfinding.ts",
+    "bytes": 7708,
+    "sha256": "bab77993380ee97e299aa2a19234c2fd470a1e1970bb956ffea1c91032abae15",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/bots/randomWalker.ts",
+    "bytes": 763,
+    "sha256": "0ece71b5100095250b17edea0ca09f0c3c0dcdf796121b399dc70bf5abc6e3d5",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/core/board.ts",
+    "bytes": 1910,
+    "sha256": "0ee706bf193b58a2ac348a6c356681b7fa3060735c7751cac1ed68a1ee3268dd",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/core/config.ts",
+    "bytes": 4334,
+    "sha256": "5e2d03692224ba8d3c7d410ea0fd4664b5b48e18d4879118a7887db50b62b2f8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/core/flag.ts",
+    "bytes": 3604,
+    "sha256": "a59fab3c7f13bddfc1106f036c8db6464e23eb93aa75903ca7d56cc1a38555d4",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/core/index.ts",
+    "bytes": 862,
+    "sha256": "a26a2a7746e993e2e000c5c6aa849f862a515c97916cc1868f2deb0d8a8b00ec",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/core/map.ts",
+    "bytes": 7346,
+    "sha256": "e53a9b3b2d38c88c056c050d19fdd0f7dd753292ebf32985dceb71a61d4e5ff7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/core/random.ts",
+    "bytes": 1898,
+    "sha256": "6eb8536217f5fc2f44946a7da39483b520d9d2d26ecae623b65b1faad898474d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/core/resolve.ts",
+    "bytes": 22954,
+    "sha256": "03077f39f3773ceea753892689639d378750dd1fe9d6fadcc57fb01e8518ac11",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/core/scoreRow.ts",
+    "bytes": 1378,
+    "sha256": "0300988d41b805df95301c88bd104b5bf59d6c163186428cf2eedf86e0e44d82",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/core/shootRange.ts",
+    "bytes": 787,
+    "sha256": "84c4504617c545597b11d883bfa262db592d1884702098d8744bf6652344674d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/core/state.ts",
+    "bytes": 3497,
+    "sha256": "e69f0486497dfc6d3463ecb98f4801104e55693298b2d0b8d7244c9c164acaf4",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "games/ctf/playtest/dist/straight/core/types.ts",
+    "bytes": 7380,
+    "sha256": "e0ecc1a2ef23464144d296ce12697740cf070937030d10d480f509f1db035f79",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 148054,
+    "sha256": "6a78083ba6f033b5c393702a9d9bed709cb0ec36da44e0f5c1d0ea4d3d63727d",
+    "handling": ".local-archive/playtest-replays/6a78083ba6f033b5c393702a9d9bed709cb0ec36da44e0f5c1d0ea4d3d63727d.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 111930,
+    "sha256": "0787d0d5eda6c89ad8b01ff2cdb597cee5a3934f28c9caab7487af1c1cfa84ec",
+    "handling": ".local-archive/playtest-replays/0787d0d5eda6c89ad8b01ff2cdb597cee5a3934f28c9caab7487af1c1cfa84ec.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 294895,
+    "sha256": "2f8ab3991ea5b499c48995442249fab12404275865d7322ba5ebd3108305d7c0",
+    "handling": ".local-archive/playtest-replays/2f8ab3991ea5b499c48995442249fab12404275865d7322ba5ebd3108305d7c0.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 23358,
+    "sha256": "72c5a44a02a91948044dcad2684559a0b3d5f09cd14a1261cfa805b578017fdd",
+    "handling": ".local-archive/playtest-replays/72c5a44a02a91948044dcad2684559a0b3d5f09cd14a1261cfa805b578017fdd.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 24603,
+    "sha256": "5263e9ba04117f53da3db7fb21c2932513c5044f46294e89bf425ffbc7f1bec3",
+    "handling": ".local-archive/playtest-replays/5263e9ba04117f53da3db7fb21c2932513c5044f46294e89bf425ffbc7f1bec3.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 23366,
+    "sha256": "b0b9e59aa3e3b7c70dae4a203cc01f4f94045f9e560fe6563a4dfc4106189b76",
+    "handling": ".local-archive/playtest-replays/b0b9e59aa3e3b7c70dae4a203cc01f4f94045f9e560fe6563a4dfc4106189b76.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 23740,
+    "sha256": "d9b370afe46488763faf5d757fad2ccaf1a48699313a9c9d3a27a791aaec9f23",
+    "handling": ".local-archive/playtest-replays/d9b370afe46488763faf5d757fad2ccaf1a48699313a9c9d3a27a791aaec9f23.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 5896,
+    "sha256": "56d60dd67b5e2171dc9cfd506ee1ce6aa4ef168d644fe0f555453c7ab10240e6",
+    "handling": ".local-archive/playtest-replays/56d60dd67b5e2171dc9cfd506ee1ce6aa4ef168d644fe0f555453c7ab10240e6.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 23358,
+    "sha256": "0c0bc2b6e91861d7599d2bacab50a59e60e9287ae9ed895694162b6d4af2d071",
+    "handling": ".local-archive/playtest-replays/0c0bc2b6e91861d7599d2bacab50a59e60e9287ae9ed895694162b6d4af2d071.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 79473,
+    "sha256": "6993227db3d96f91e806bc3a61b0986d8289f95d4af449d662a721dc782f9b81",
+    "handling": ".local-archive/playtest-replays/6993227db3d96f91e806bc3a61b0986d8289f95d4af449d662a721dc782f9b81.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 23198,
+    "sha256": "36cc964f096e6bed23cfac7ca212b2afa4fd8e6dc78e16af7fc11afec26f2613",
+    "handling": ".local-archive/playtest-replays/36cc964f096e6bed23cfac7ca212b2afa4fd8e6dc78e16af7fc11afec26f2613.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 277256,
+    "sha256": "a4953da7002b6c0a23e118ff2908cfe40697565e2ae229b3caff97b43a5c71a8",
+    "handling": ".local-archive/playtest-replays/a4953da7002b6c0a23e118ff2908cfe40697565e2ae229b3caff97b43a5c71a8.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 25633,
+    "sha256": "01337ecd0b9935085779f4298eda0aa4dba38a85ee336da2e54916d1608ab978",
+    "handling": ".local-archive/playtest-replays/01337ecd0b9935085779f4298eda0aa4dba38a85ee336da2e54916d1608ab978.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 23198,
+    "sha256": "600974a388170cdb2d69b14e3c7bf85a852951f068c794e2f4272974f71a6607",
+    "handling": ".local-archive/playtest-replays/600974a388170cdb2d69b14e3c7bf85a852951f068c794e2f4272974f71a6607.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 277272,
+    "sha256": "dbc71cf3d9da49a9c8e7105128c496ea6c6789c0e224a8c43468bf4f3e369781",
+    "handling": ".local-archive/playtest-replays/dbc71cf3d9da49a9c8e7105128c496ea6c6789c0e224a8c43468bf4f3e369781.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 30135,
+    "sha256": "e251039b7bb6676eb7936783ea4962f93c47125afbfcf8643ecb08e824e5d1d5",
+    "handling": ".local-archive/playtest-replays/e251039b7bb6676eb7936783ea4962f93c47125afbfcf8643ecb08e824e5d1d5.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 26027,
+    "sha256": "42d7d30a23f03c713ed6e943b532372057f6e7f986081d448e378723d72fceb3",
+    "handling": ".local-archive/playtest-replays/42d7d30a23f03c713ed6e943b532372057f6e7f986081d448e378723d72fceb3.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 3170,
+    "sha256": "93c0767b8025014f232dbd73b753556ddbeb87f2b4de85b765183db54b538e26",
+    "handling": ".local-archive/playtest-replays/93c0767b8025014f232dbd73b753556ddbeb87f2b4de85b765183db54b538e26.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 9631,
+    "sha256": "94de4d6e1b3b85ef5e402336ac78a3069609c04df03be01e6ea13ca1a46fbc84",
+    "handling": ".local-archive/playtest-replays/94de4d6e1b3b85ef5e402336ac78a3069609c04df03be01e6ea13ca1a46fbc84.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 10028,
+    "sha256": "52ad0fefee2c8e04199093693b5909f3b8dfd8f5cc39e10b2da6443473db0c70",
+    "handling": ".local-archive/playtest-replays/52ad0fefee2c8e04199093693b5909f3b8dfd8f5cc39e10b2da6443473db0c70.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 113323,
+    "sha256": "7884d60bf94acb21068ee9395509595e6d5c1748b32aedf1b16193bd76a28f1e",
+    "handling": ".local-archive/playtest-replays/7884d60bf94acb21068ee9395509595e6d5c1748b32aedf1b16193bd76a28f1e.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 59976,
+    "sha256": "af41305105982c60da394f5e75bfbe9b0143d8dc4746caa57b44b08200e97afb",
+    "handling": ".local-archive/playtest-replays/af41305105982c60da394f5e75bfbe9b0143d8dc4746caa57b44b08200e97afb.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 27760,
+    "sha256": "ad9769d21996db5099d315b598d292597c8df2255f64065412327f5b0b38ff91",
+    "handling": ".local-archive/playtest-replays/ad9769d21996db5099d315b598d292597c8df2255f64065412327f5b0b38ff91.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 25267,
+    "sha256": "03ccdbb67eb4923602417c68b490db03468455177c43f7bb0ae864caf51f343e",
+    "handling": ".local-archive/playtest-replays/03ccdbb67eb4923602417c68b490db03468455177c43f7bb0ae864caf51f343e.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 294913,
+    "sha256": "e012d4ddfaca4fee61d1c78c9156807b2845d9661f349e639187186e5765891c",
+    "handling": ".local-archive/playtest-replays/e012d4ddfaca4fee61d1c78c9156807b2845d9661f349e639187186e5765891c.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 111906,
+    "sha256": "1977f641945834f01e58b3d52fb54512259ba5635278eedfb797ed925eb55541",
+    "handling": ".local-archive/playtest-replays/1977f641945834f01e58b3d52fb54512259ba5635278eedfb797ed925eb55541.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 277248,
+    "sha256": "c94a09070421120c6a1b8ccbdf91a3372b8f8d9c524e702c2d94d135e782e152",
+    "handling": ".local-archive/playtest-replays/c94a09070421120c6a1b8ccbdf91a3372b8f8d9c524e702c2d94d135e782e152.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 29145,
+    "sha256": "564ab4afe579dd82cdffd4bdd0e727e664dcdcc044b262c6190a651363670ed2",
+    "handling": ".local-archive/playtest-replays/564ab4afe579dd82cdffd4bdd0e727e664dcdcc044b262c6190a651363670ed2.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 83886,
+    "sha256": "a3d93f1548cb08d5709f6b04c3a6522d8259b5b6affd5b46babe1aac673d69f7",
+    "handling": ".local-archive/playtest-replays/a3d93f1548cb08d5709f6b04c3a6522d8259b5b6affd5b46babe1aac673d69f7.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 7149,
+    "sha256": "1c10f24c77b1e0a1b18dcb1f30dd54046e8197f2b3092eb20dc433da5fec1560",
+    "handling": ".local-archive/playtest-replays/1c10f24c77b1e0a1b18dcb1f30dd54046e8197f2b3092eb20dc433da5fec1560.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 127607,
+    "sha256": "c392783d2fd75723334febd874bd228f4ad48ffaa859ad0dbfabe4d3af6bcaec",
+    "handling": ".local-archive/playtest-replays/c392783d2fd75723334febd874bd228f4ad48ffaa859ad0dbfabe4d3af6bcaec.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 23366,
+    "sha256": "57d27b5439d191b973603d6daec6fd055e52371c505fbc10c349ab6d8559cb85",
+    "handling": ".local-archive/playtest-replays/57d27b5439d191b973603d6daec6fd055e52371c505fbc10c349ab6d8559cb85.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 237179,
+    "sha256": "eac26a44532a6c98ef80a25220d8859718f4914317aa3f6363a84d28be40cb22",
+    "handling": ".local-archive/playtest-replays/eac26a44532a6c98ef80a25220d8859718f4914317aa3f6363a84d28be40cb22.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 62131,
+    "sha256": "c510395aed7c929bccaa19c1608feab5b0fe17f16fabe0565f64be9adf70399c",
+    "handling": ".local-archive/playtest-replays/c510395aed7c929bccaa19c1608feab5b0fe17f16fabe0565f64be9adf70399c.json"
+  },
+  {
+    "file": "playtest-replays/（本機紀錄）",
+    "bytes": 3366,
+    "sha256": "4096fb9be28a2d578044f463d33cb9241538cd0e47442451d535245abfd4203c",
+    "handling": ".local-archive/playtest-replays/4096fb9be28a2d578044f463d33cb9241538cd0e47442451d535245abfd4203c.json"
+  },
+  {
+    "file": "research/dist/B/bots/attacker.ts",
+    "bytes": 4791,
+    "sha256": "4e9994f8a8eefacec6a40f81c8b65156819e5c9c9534c71a90e57b7990d5c60d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/bots/botRandom.ts",
+    "bytes": 1825,
+    "sha256": "daeca1f95e24d5f54b2f0cc442237fdc54a0c239eac75637a6b3410dfde98400",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/bots/codex/geometry.ts",
+    "bytes": 2815,
+    "sha256": "26f037e5abd9b8939a066ca720ec7ef1b107b116378c563e01acdeef05eb1ca6",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/bots/codex/index.ts",
+    "bytes": 16571,
+    "sha256": "aefc68e32dc6bf41a3c8effb4302ed40b79dd2f10fb2605fa4a64257f4e12ebc",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/bots/flagRunner.ts",
+    "bytes": 2114,
+    "sha256": "6a61ef369d620fec63ec682868a80134a091b962450f8d4ebcacde9a809fa818",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/bots/index.ts",
+    "bytes": 4000,
+    "sha256": "477b748b1cf074a3d0c5dfdf126e9c08674a232a3bbac86ea55f9fe688c89359",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/bots/pathfinding.ts",
+    "bytes": 7777,
+    "sha256": "625bb5e533113287759c1754215ff31fd0737f0ac2d4500dc2321da70c699c9c",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/bots/randomWalker.ts",
+    "bytes": 763,
+    "sha256": "0ece71b5100095250b17edea0ca09f0c3c0dcdf796121b399dc70bf5abc6e3d5",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/core/board.ts",
+    "bytes": 2324,
+    "sha256": "474eaec038a685726949d2d274bbb7d04914f932be0cbd7098949ae93cb8e329",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/core/config.ts",
+    "bytes": 4334,
+    "sha256": "5e2d03692224ba8d3c7d410ea0fd4664b5b48e18d4879118a7887db50b62b2f8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/core/flag.ts",
+    "bytes": 3693,
+    "sha256": "223588427cbc1d2ee5d4f79075b764ef09a014ffe56d73732b9e59a6f0d98c46",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/core/index.ts",
+    "bytes": 897,
+    "sha256": "72337c23dbe47a54d753bfca04bf8f2f9498dfa2d8d8e73d4a62ee5a83368db1",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/core/map.ts",
+    "bytes": 7346,
+    "sha256": "e53a9b3b2d38c88c056c050d19fdd0f7dd753292ebf32985dceb71a61d4e5ff7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/core/random.ts",
+    "bytes": 1898,
+    "sha256": "6eb8536217f5fc2f44946a7da39483b520d9d2d26ecae623b65b1faad898474d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/core/resolve.ts",
+    "bytes": 23064,
+    "sha256": "8d5491e12f7e13c0894495c062fa6f21ca7917ad6ef3e9e40fbeb82caca932e8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/core/scoreRow.ts",
+    "bytes": 1378,
+    "sha256": "0300988d41b805df95301c88bd104b5bf59d6c163186428cf2eedf86e0e44d82",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/core/shootRange.ts",
+    "bytes": 787,
+    "sha256": "84c4504617c545597b11d883bfa262db592d1884702098d8744bf6652344674d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/core/state.ts",
+    "bytes": 3272,
+    "sha256": "f0febdf02a13d74dda7b3eb897c3fb9d87007000a3bc7db2db48886cee4a2de6",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/core/types.ts",
+    "bytes": 7400,
+    "sha256": "3121f9416e7bfdfd162e6b41be39fbb73ff42374ff8c2fa0c3ce495f0b46bdcf",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/scripts/commandArgs.ts",
+    "bytes": 3301,
+    "sha256": "32e442497fde0f113a901fc7cb42474f2b9fc8dd7f2eee2a7a06bd28f2a22462",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/scripts/map.ts",
+    "bytes": 677,
+    "sha256": "a10db3406517b4d403cde3c93f2c3802e3e790febb3bb450deeed511d061b176",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/scripts/mapReport.ts",
+    "bytes": 729,
+    "sha256": "a4b189819ef700f2cd0ad62d43a4ecd2e0191fc8cb6cac2944d91be4ec94ef5f",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/scripts/match.ts",
+    "bytes": 998,
+    "sha256": "e0520134b37e38c198f5ac176320f1bd0da8d6b21582f27e56b38020d3cc2e5a",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/scripts/matchRunner.ts",
+    "bytes": 8516,
+    "sha256": "4bfdd6117705bbe78eb54cb0dc567d640d3b45eb39f509a51ad9d35567ce84d7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/scripts/renderBoard.ts",
+    "bytes": 2554,
+    "sha256": "abcc70026f6ac598b906c4f3821bdf113a8f1bb200faa9523f21a35a08ec28fa",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/scripts/tournament.ts",
+    "bytes": 786,
+    "sha256": "2df70facc56d062ef7a51f8743ac1c2833b50522ca68411d711c0a9b50bdf1dc",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/B/scripts/tournamentRunner.ts",
+    "bytes": 6657,
+    "sha256": "3f142a2d89b8c83a42e4eecfa5a93b8895cd24cabe9b2081a11ce2d66f3a0281",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/bots/attacker.ts",
+    "bytes": 4791,
+    "sha256": "4e9994f8a8eefacec6a40f81c8b65156819e5c9c9534c71a90e57b7990d5c60d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/bots/botRandom.ts",
+    "bytes": 1825,
+    "sha256": "daeca1f95e24d5f54b2f0cc442237fdc54a0c239eac75637a6b3410dfde98400",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/bots/codex/geometry.ts",
+    "bytes": 2924,
+    "sha256": "78c98b44ea60a927cdce6c729bbcc63984887407c25aabe632176342c982eaf4",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/bots/codex/index.ts",
+    "bytes": 16595,
+    "sha256": "be2957c66f1d298ede2b6b305f427f166d7e7e992aa40d9899688016ead041e3",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/bots/flagRunner.ts",
+    "bytes": 2114,
+    "sha256": "6a61ef369d620fec63ec682868a80134a091b962450f8d4ebcacde9a809fa818",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/bots/index.ts",
+    "bytes": 4000,
+    "sha256": "477b748b1cf074a3d0c5dfdf126e9c08674a232a3bbac86ea55f9fe688c89359",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/bots/pathfinding.ts",
+    "bytes": 7911,
+    "sha256": "a73461b66e9bb1312a1d5360cc26a4d2402ec437990ecf536266b97b9a4dc94b",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/bots/randomWalker.ts",
+    "bytes": 763,
+    "sha256": "0ece71b5100095250b17edea0ca09f0c3c0dcdf796121b399dc70bf5abc6e3d5",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/core/board.ts",
+    "bytes": 2493,
+    "sha256": "7557bb47a8e1ab4d5de767854dbfcb3db21cd68f4eb70e81bd7ca5696c4d6d6f",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/core/config.ts",
+    "bytes": 4334,
+    "sha256": "5e2d03692224ba8d3c7d410ea0fd4664b5b48e18d4879118a7887db50b62b2f8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/core/flag.ts",
+    "bytes": 3693,
+    "sha256": "223588427cbc1d2ee5d4f79075b764ef09a014ffe56d73732b9e59a6f0d98c46",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/core/index.ts",
+    "bytes": 891,
+    "sha256": "3a94b5a1d9db31799b2902ac7320e85b139c466808eb2e599fa3b0ec73d65941",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/core/map.ts",
+    "bytes": 7346,
+    "sha256": "e53a9b3b2d38c88c056c050d19fdd0f7dd753292ebf32985dceb71a61d4e5ff7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/core/random.ts",
+    "bytes": 1898,
+    "sha256": "6eb8536217f5fc2f44946a7da39483b520d9d2d26ecae623b65b1faad898474d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/core/resolve.ts",
+    "bytes": 23073,
+    "sha256": "832d0503473ed5fd4c9c4ca0a69575c046ffd80dc9c9775788249a9b5dcaf332",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/core/scoreRow.ts",
+    "bytes": 1378,
+    "sha256": "0300988d41b805df95301c88bd104b5bf59d6c163186428cf2eedf86e0e44d82",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/core/shootRange.ts",
+    "bytes": 787,
+    "sha256": "84c4504617c545597b11d883bfa262db592d1884702098d8744bf6652344674d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/core/state.ts",
+    "bytes": 3272,
+    "sha256": "f0febdf02a13d74dda7b3eb897c3fb9d87007000a3bc7db2db48886cee4a2de6",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/core/types.ts",
+    "bytes": 7400,
+    "sha256": "3121f9416e7bfdfd162e6b41be39fbb73ff42374ff8c2fa0c3ce495f0b46bdcf",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/scripts/commandArgs.ts",
+    "bytes": 3301,
+    "sha256": "32e442497fde0f113a901fc7cb42474f2b9fc8dd7f2eee2a7a06bd28f2a22462",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/scripts/map.ts",
+    "bytes": 677,
+    "sha256": "a10db3406517b4d403cde3c93f2c3802e3e790febb3bb450deeed511d061b176",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/scripts/mapReport.ts",
+    "bytes": 729,
+    "sha256": "a4b189819ef700f2cd0ad62d43a4ecd2e0191fc8cb6cac2944d91be4ec94ef5f",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/scripts/match.ts",
+    "bytes": 998,
+    "sha256": "e0520134b37e38c198f5ac176320f1bd0da8d6b21582f27e56b38020d3cc2e5a",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/scripts/matchRunner.ts",
+    "bytes": 8516,
+    "sha256": "4bfdd6117705bbe78eb54cb0dc567d640d3b45eb39f509a51ad9d35567ce84d7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/scripts/renderBoard.ts",
+    "bytes": 2554,
+    "sha256": "abcc70026f6ac598b906c4f3821bdf113a8f1bb200faa9523f21a35a08ec28fa",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/scripts/tournament.ts",
+    "bytes": 786,
+    "sha256": "2df70facc56d062ef7a51f8743ac1c2833b50522ca68411d711c0a9b50bdf1dc",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/dist/D/scripts/tournamentRunner.ts",
+    "bytes": 6657,
+    "sha256": "3f142a2d89b8c83a42e4eecfa5a93b8895cd24cabe9b2081a11ce2d66f3a0281",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/bots/attacker.ts",
+    "bytes": 4791,
+    "sha256": "4e9994f8a8eefacec6a40f81c8b65156819e5c9c9534c71a90e57b7990d5c60d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/bots/botRandom.ts",
+    "bytes": 1825,
+    "sha256": "daeca1f95e24d5f54b2f0cc442237fdc54a0c239eac75637a6b3410dfde98400",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/bots/codex/geometry.ts",
+    "bytes": 2815,
+    "sha256": "26f037e5abd9b8939a066ca720ec7ef1b107b116378c563e01acdeef05eb1ca6",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/bots/codex/index.ts",
+    "bytes": 16571,
+    "sha256": "aefc68e32dc6bf41a3c8effb4302ed40b79dd2f10fb2605fa4a64257f4e12ebc",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/bots/flagRunner.ts",
+    "bytes": 2114,
+    "sha256": "6a61ef369d620fec63ec682868a80134a091b962450f8d4ebcacde9a809fa818",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/bots/index.ts",
+    "bytes": 4000,
+    "sha256": "477b748b1cf074a3d0c5dfdf126e9c08674a232a3bbac86ea55f9fe688c89359",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/bots/pathfinding.ts",
+    "bytes": 7777,
+    "sha256": "625bb5e533113287759c1754215ff31fd0737f0ac2d4500dc2321da70c699c9c",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/bots/randomWalker.ts",
+    "bytes": 763,
+    "sha256": "0ece71b5100095250b17edea0ca09f0c3c0dcdf796121b399dc70bf5abc6e3d5",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/core/board.ts",
+    "bytes": 2324,
+    "sha256": "474eaec038a685726949d2d274bbb7d04914f932be0cbd7098949ae93cb8e329",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/core/config.ts",
+    "bytes": 4334,
+    "sha256": "5e2d03692224ba8d3c7d410ea0fd4664b5b48e18d4879118a7887db50b62b2f8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/core/flag.ts",
+    "bytes": 3693,
+    "sha256": "223588427cbc1d2ee5d4f79075b764ef09a014ffe56d73732b9e59a6f0d98c46",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/core/index.ts",
+    "bytes": 897,
+    "sha256": "72337c23dbe47a54d753bfca04bf8f2f9498dfa2d8d8e73d4a62ee5a83368db1",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/core/map.ts",
+    "bytes": 7346,
+    "sha256": "e53a9b3b2d38c88c056c050d19fdd0f7dd753292ebf32985dceb71a61d4e5ff7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/core/random.ts",
+    "bytes": 1898,
+    "sha256": "6eb8536217f5fc2f44946a7da39483b520d9d2d26ecae623b65b1faad898474d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/core/resolve.ts",
+    "bytes": 23064,
+    "sha256": "8d5491e12f7e13c0894495c062fa6f21ca7917ad6ef3e9e40fbeb82caca932e8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/core/scoreRow.ts",
+    "bytes": 1378,
+    "sha256": "0300988d41b805df95301c88bd104b5bf59d6c163186428cf2eedf86e0e44d82",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/core/shootRange.ts",
+    "bytes": 787,
+    "sha256": "84c4504617c545597b11d883bfa262db592d1884702098d8744bf6652344674d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/core/state.ts",
+    "bytes": 3272,
+    "sha256": "f0febdf02a13d74dda7b3eb897c3fb9d87007000a3bc7db2db48886cee4a2de6",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/core/types.ts",
+    "bytes": 7400,
+    "sha256": "3121f9416e7bfdfd162e6b41be39fbb73ff42374ff8c2fa0c3ce495f0b46bdcf",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/scripts/commandArgs.ts",
+    "bytes": 3301,
+    "sha256": "32e442497fde0f113a901fc7cb42474f2b9fc8dd7f2eee2a7a06bd28f2a22462",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/scripts/map.ts",
+    "bytes": 677,
+    "sha256": "a10db3406517b4d403cde3c93f2c3802e3e790febb3bb450deeed511d061b176",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/scripts/mapReport.ts",
+    "bytes": 729,
+    "sha256": "a4b189819ef700f2cd0ad62d43a4ecd2e0191fc8cb6cac2944d91be4ec94ef5f",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/scripts/match.ts",
+    "bytes": 998,
+    "sha256": "e0520134b37e38c198f5ac176320f1bd0da8d6b21582f27e56b38020d3cc2e5a",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/scripts/matchRunner.ts",
+    "bytes": 8516,
+    "sha256": "4bfdd6117705bbe78eb54cb0dc567d640d3b45eb39f509a51ad9d35567ce84d7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/scripts/renderBoard.ts",
+    "bytes": 2554,
+    "sha256": "abcc70026f6ac598b906c4f3821bdf113a8f1bb200faa9523f21a35a08ec28fa",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/scripts/tournament.ts",
+    "bytes": 786,
+    "sha256": "2df70facc56d062ef7a51f8743ac1c2833b50522ca68411d711c0a9b50bdf1dc",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eight/scripts/tournamentRunner.ts",
+    "bytes": 6657,
+    "sha256": "3f142a2d89b8c83a42e4eecfa5a93b8895cd24cabe9b2081a11ce2d66f3a0281",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/bots/attacker.ts",
+    "bytes": 4791,
+    "sha256": "4e9994f8a8eefacec6a40f81c8b65156819e5c9c9534c71a90e57b7990d5c60d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/bots/botRandom.ts",
+    "bytes": 1825,
+    "sha256": "daeca1f95e24d5f54b2f0cc442237fdc54a0c239eac75637a6b3410dfde98400",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/bots/codex/geometry.ts",
+    "bytes": 2815,
+    "sha256": "26f037e5abd9b8939a066ca720ec7ef1b107b116378c563e01acdeef05eb1ca6",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/bots/codex/index.ts",
+    "bytes": 16594,
+    "sha256": "24ce83232b49c288ca0ecd68f1f832f8ef3537d84fa5008026daab38149292b9",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/bots/flagRunner.ts",
+    "bytes": 2114,
+    "sha256": "6a61ef369d620fec63ec682868a80134a091b962450f8d4ebcacde9a809fa818",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/bots/index.ts",
+    "bytes": 4000,
+    "sha256": "477b748b1cf074a3d0c5dfdf126e9c08674a232a3bbac86ea55f9fe688c89359",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/bots/pathfinding.ts",
+    "bytes": 7777,
+    "sha256": "625bb5e533113287759c1754215ff31fd0737f0ac2d4500dc2321da70c699c9c",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/bots/randomWalker.ts",
+    "bytes": 763,
+    "sha256": "0ece71b5100095250b17edea0ca09f0c3c0dcdf796121b399dc70bf5abc6e3d5",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/core/board.ts",
+    "bytes": 2324,
+    "sha256": "474eaec038a685726949d2d274bbb7d04914f932be0cbd7098949ae93cb8e329",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/core/config.ts",
+    "bytes": 4334,
+    "sha256": "5e2d03692224ba8d3c7d410ea0fd4664b5b48e18d4879118a7887db50b62b2f8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/core/flag.ts",
+    "bytes": 3693,
+    "sha256": "223588427cbc1d2ee5d4f79075b764ef09a014ffe56d73732b9e59a6f0d98c46",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/core/index.ts",
+    "bytes": 897,
+    "sha256": "72337c23dbe47a54d753bfca04bf8f2f9498dfa2d8d8e73d4a62ee5a83368db1",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/core/map.ts",
+    "bytes": 7346,
+    "sha256": "e53a9b3b2d38c88c056c050d19fdd0f7dd753292ebf32985dceb71a61d4e5ff7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/core/random.ts",
+    "bytes": 1898,
+    "sha256": "6eb8536217f5fc2f44946a7da39483b520d9d2d26ecae623b65b1faad898474d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/core/resolve.ts",
+    "bytes": 23064,
+    "sha256": "8d5491e12f7e13c0894495c062fa6f21ca7917ad6ef3e9e40fbeb82caca932e8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/core/scoreRow.ts",
+    "bytes": 1378,
+    "sha256": "0300988d41b805df95301c88bd104b5bf59d6c163186428cf2eedf86e0e44d82",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/core/shootRange.ts",
+    "bytes": 787,
+    "sha256": "84c4504617c545597b11d883bfa262db592d1884702098d8744bf6652344674d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/core/state.ts",
+    "bytes": 3272,
+    "sha256": "f0febdf02a13d74dda7b3eb897c3fb9d87007000a3bc7db2db48886cee4a2de6",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/core/types.ts",
+    "bytes": 7400,
+    "sha256": "3121f9416e7bfdfd162e6b41be39fbb73ff42374ff8c2fa0c3ce495f0b46bdcf",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/scripts/commandArgs.ts",
+    "bytes": 3301,
+    "sha256": "32e442497fde0f113a901fc7cb42474f2b9fc8dd7f2eee2a7a06bd28f2a22462",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/scripts/map.ts",
+    "bytes": 677,
+    "sha256": "a10db3406517b4d403cde3c93f2c3802e3e790febb3bb450deeed511d061b176",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/scripts/mapReport.ts",
+    "bytes": 729,
+    "sha256": "a4b189819ef700f2cd0ad62d43a4ecd2e0191fc8cb6cac2944d91be4ec94ef5f",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/scripts/match.ts",
+    "bytes": 998,
+    "sha256": "e0520134b37e38c198f5ac176320f1bd0da8d6b21582f27e56b38020d3cc2e5a",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/scripts/matchRunner.ts",
+    "bytes": 8516,
+    "sha256": "4bfdd6117705bbe78eb54cb0dc567d640d3b45eb39f509a51ad9d35567ce84d7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/scripts/renderBoard.ts",
+    "bytes": 2554,
+    "sha256": "abcc70026f6ac598b906c4f3821bdf113a8f1bb200faa9523f21a35a08ec28fa",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/scripts/tournament.ts",
+    "bytes": 786,
+    "sha256": "2df70facc56d062ef7a51f8743ac1c2833b50522ca68411d711c0a9b50bdf1dc",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightFix/scripts/tournamentRunner.ts",
+    "bytes": 6657,
+    "sha256": "3f142a2d89b8c83a42e4eecfa5a93b8895cd24cabe9b2081a11ce2d66f3a0281",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/bots/attacker.ts",
+    "bytes": 4791,
+    "sha256": "4e9994f8a8eefacec6a40f81c8b65156819e5c9c9534c71a90e57b7990d5c60d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/bots/botRandom.ts",
+    "bytes": 1825,
+    "sha256": "daeca1f95e24d5f54b2f0cc442237fdc54a0c239eac75637a6b3410dfde98400",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/bots/codex/geometry.ts",
+    "bytes": 2815,
+    "sha256": "26f037e5abd9b8939a066ca720ec7ef1b107b116378c563e01acdeef05eb1ca6",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/bots/codex/index.ts",
+    "bytes": 16510,
+    "sha256": "c8d2f6e2958eb71112fb3ca614c2838219b54520fa9bf1f85c4ea441dd78c21f",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/bots/flagRunner.ts",
+    "bytes": 2114,
+    "sha256": "6a61ef369d620fec63ec682868a80134a091b962450f8d4ebcacde9a809fa818",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/bots/index.ts",
+    "bytes": 4000,
+    "sha256": "477b748b1cf074a3d0c5dfdf126e9c08674a232a3bbac86ea55f9fe688c89359",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/bots/pathfinding.ts",
+    "bytes": 7777,
+    "sha256": "625bb5e533113287759c1754215ff31fd0737f0ac2d4500dc2321da70c699c9c",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/bots/randomWalker.ts",
+    "bytes": 763,
+    "sha256": "0ece71b5100095250b17edea0ca09f0c3c0dcdf796121b399dc70bf5abc6e3d5",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/core/board.ts",
+    "bytes": 2324,
+    "sha256": "474eaec038a685726949d2d274bbb7d04914f932be0cbd7098949ae93cb8e329",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/core/config.ts",
+    "bytes": 4334,
+    "sha256": "5e2d03692224ba8d3c7d410ea0fd4664b5b48e18d4879118a7887db50b62b2f8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/core/flag.ts",
+    "bytes": 3604,
+    "sha256": "a59fab3c7f13bddfc1106f036c8db6464e23eb93aa75903ca7d56cc1a38555d4",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/core/index.ts",
+    "bytes": 897,
+    "sha256": "72337c23dbe47a54d753bfca04bf8f2f9498dfa2d8d8e73d4a62ee5a83368db1",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/core/map.ts",
+    "bytes": 7346,
+    "sha256": "e53a9b3b2d38c88c056c050d19fdd0f7dd753292ebf32985dceb71a61d4e5ff7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/core/random.ts",
+    "bytes": 1898,
+    "sha256": "6eb8536217f5fc2f44946a7da39483b520d9d2d26ecae623b65b1faad898474d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/core/resolve.ts",
+    "bytes": 23064,
+    "sha256": "8d5491e12f7e13c0894495c062fa6f21ca7917ad6ef3e9e40fbeb82caca932e8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/core/scoreRow.ts",
+    "bytes": 1378,
+    "sha256": "0300988d41b805df95301c88bd104b5bf59d6c163186428cf2eedf86e0e44d82",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/core/shootRange.ts",
+    "bytes": 787,
+    "sha256": "84c4504617c545597b11d883bfa262db592d1884702098d8744bf6652344674d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/core/state.ts",
+    "bytes": 3463,
+    "sha256": "ca6dca24feb8eaab0a369edb739cd7a074f71b414315b5eb5d071f3f30b6d9c1",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/core/types.ts",
+    "bytes": 7430,
+    "sha256": "fa31ddbff68bb12179faed029ea02d6a2714f5b4f060f7cef34ccfeed1802feb",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/scripts/commandArgs.ts",
+    "bytes": 3301,
+    "sha256": "32e442497fde0f113a901fc7cb42474f2b9fc8dd7f2eee2a7a06bd28f2a22462",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/scripts/map.ts",
+    "bytes": 677,
+    "sha256": "a10db3406517b4d403cde3c93f2c3802e3e790febb3bb450deeed511d061b176",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/scripts/mapReport.ts",
+    "bytes": 729,
+    "sha256": "a4b189819ef700f2cd0ad62d43a4ecd2e0191fc8cb6cac2944d91be4ec94ef5f",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/scripts/match.ts",
+    "bytes": 998,
+    "sha256": "e0520134b37e38c198f5ac176320f1bd0da8d6b21582f27e56b38020d3cc2e5a",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/scripts/matchRunner.ts",
+    "bytes": 8516,
+    "sha256": "4bfdd6117705bbe78eb54cb0dc567d640d3b45eb39f509a51ad9d35567ce84d7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/scripts/renderBoard.ts",
+    "bytes": 2554,
+    "sha256": "abcc70026f6ac598b906c4f3821bdf113a8f1bb200faa9523f21a35a08ec28fa",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/scripts/tournament.ts",
+    "bytes": 786,
+    "sha256": "2df70facc56d062ef7a51f8743ac1c2833b50522ca68411d711c0a9b50bdf1dc",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightP/scripts/tournamentRunner.ts",
+    "bytes": 6657,
+    "sha256": "3f142a2d89b8c83a42e4eecfa5a93b8895cd24cabe9b2081a11ce2d66f3a0281",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/bots/attacker.ts",
+    "bytes": 4791,
+    "sha256": "4e9994f8a8eefacec6a40f81c8b65156819e5c9c9534c71a90e57b7990d5c60d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/bots/botRandom.ts",
+    "bytes": 1825,
+    "sha256": "daeca1f95e24d5f54b2f0cc442237fdc54a0c239eac75637a6b3410dfde98400",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/bots/codex/geometry.ts",
+    "bytes": 2815,
+    "sha256": "26f037e5abd9b8939a066ca720ec7ef1b107b116378c563e01acdeef05eb1ca6",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/bots/codex/index.ts",
+    "bytes": 16533,
+    "sha256": "42cf13493cbc543dc47bc449ca60dd9563f846a60306ca8c4ede5d0cf0b13005",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/bots/flagRunner.ts",
+    "bytes": 2114,
+    "sha256": "6a61ef369d620fec63ec682868a80134a091b962450f8d4ebcacde9a809fa818",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/bots/index.ts",
+    "bytes": 4000,
+    "sha256": "477b748b1cf074a3d0c5dfdf126e9c08674a232a3bbac86ea55f9fe688c89359",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/bots/pathfinding.ts",
+    "bytes": 7777,
+    "sha256": "625bb5e533113287759c1754215ff31fd0737f0ac2d4500dc2321da70c699c9c",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/bots/randomWalker.ts",
+    "bytes": 763,
+    "sha256": "0ece71b5100095250b17edea0ca09f0c3c0dcdf796121b399dc70bf5abc6e3d5",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/core/board.ts",
+    "bytes": 2324,
+    "sha256": "474eaec038a685726949d2d274bbb7d04914f932be0cbd7098949ae93cb8e329",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/core/config.ts",
+    "bytes": 4334,
+    "sha256": "5e2d03692224ba8d3c7d410ea0fd4664b5b48e18d4879118a7887db50b62b2f8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/core/flag.ts",
+    "bytes": 3604,
+    "sha256": "a59fab3c7f13bddfc1106f036c8db6464e23eb93aa75903ca7d56cc1a38555d4",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/core/index.ts",
+    "bytes": 897,
+    "sha256": "72337c23dbe47a54d753bfca04bf8f2f9498dfa2d8d8e73d4a62ee5a83368db1",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/core/map.ts",
+    "bytes": 7346,
+    "sha256": "e53a9b3b2d38c88c056c050d19fdd0f7dd753292ebf32985dceb71a61d4e5ff7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/core/random.ts",
+    "bytes": 1898,
+    "sha256": "6eb8536217f5fc2f44946a7da39483b520d9d2d26ecae623b65b1faad898474d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/core/resolve.ts",
+    "bytes": 23064,
+    "sha256": "8d5491e12f7e13c0894495c062fa6f21ca7917ad6ef3e9e40fbeb82caca932e8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/core/scoreRow.ts",
+    "bytes": 1378,
+    "sha256": "0300988d41b805df95301c88bd104b5bf59d6c163186428cf2eedf86e0e44d82",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/core/shootRange.ts",
+    "bytes": 787,
+    "sha256": "84c4504617c545597b11d883bfa262db592d1884702098d8744bf6652344674d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/core/state.ts",
+    "bytes": 3463,
+    "sha256": "ca6dca24feb8eaab0a369edb739cd7a074f71b414315b5eb5d071f3f30b6d9c1",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/core/types.ts",
+    "bytes": 7430,
+    "sha256": "fa31ddbff68bb12179faed029ea02d6a2714f5b4f060f7cef34ccfeed1802feb",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/scripts/commandArgs.ts",
+    "bytes": 3301,
+    "sha256": "32e442497fde0f113a901fc7cb42474f2b9fc8dd7f2eee2a7a06bd28f2a22462",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/scripts/map.ts",
+    "bytes": 677,
+    "sha256": "a10db3406517b4d403cde3c93f2c3802e3e790febb3bb450deeed511d061b176",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/scripts/mapReport.ts",
+    "bytes": 729,
+    "sha256": "a4b189819ef700f2cd0ad62d43a4ecd2e0191fc8cb6cac2944d91be4ec94ef5f",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/scripts/match.ts",
+    "bytes": 998,
+    "sha256": "e0520134b37e38c198f5ac176320f1bd0da8d6b21582f27e56b38020d3cc2e5a",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/scripts/matchRunner.ts",
+    "bytes": 8516,
+    "sha256": "4bfdd6117705bbe78eb54cb0dc567d640d3b45eb39f509a51ad9d35567ce84d7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/scripts/renderBoard.ts",
+    "bytes": 2554,
+    "sha256": "abcc70026f6ac598b906c4f3821bdf113a8f1bb200faa9523f21a35a08ec28fa",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/scripts/tournament.ts",
+    "bytes": 786,
+    "sha256": "2df70facc56d062ef7a51f8743ac1c2833b50522ca68411d711c0a9b50bdf1dc",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/eightPFix/scripts/tournamentRunner.ts",
+    "bytes": 6657,
+    "sha256": "3f142a2d89b8c83a42e4eecfa5a93b8895cd24cabe9b2081a11ce2d66f3a0281",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/bots/attacker.ts",
+    "bytes": 4791,
+    "sha256": "4e9994f8a8eefacec6a40f81c8b65156819e5c9c9534c71a90e57b7990d5c60d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/bots/botRandom.ts",
+    "bytes": 1825,
+    "sha256": "daeca1f95e24d5f54b2f0cc442237fdc54a0c239eac75637a6b3410dfde98400",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/bots/codex/geometry.ts",
+    "bytes": 2606,
+    "sha256": "fc9db81c345cdd93d7491e2b509ce7228a43fd34ae68e76c7b9a07060d625ecf",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/bots/codex/index.ts",
+    "bytes": 16404,
+    "sha256": "e0213a08bac2cb8f48ab0d4f0e573f4b563125b062a42e590047208fbaaf0590",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/bots/flagRunner.ts",
+    "bytes": 2114,
+    "sha256": "6a61ef369d620fec63ec682868a80134a091b962450f8d4ebcacde9a809fa818",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/bots/index.ts",
+    "bytes": 4000,
+    "sha256": "477b748b1cf074a3d0c5dfdf126e9c08674a232a3bbac86ea55f9fe688c89359",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/bots/pathfinding.ts",
+    "bytes": 7708,
+    "sha256": "bab77993380ee97e299aa2a19234c2fd470a1e1970bb956ffea1c91032abae15",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/bots/randomWalker.ts",
+    "bytes": 763,
+    "sha256": "0ece71b5100095250b17edea0ca09f0c3c0dcdf796121b399dc70bf5abc6e3d5",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/core/board.ts",
+    "bytes": 1910,
+    "sha256": "0ee706bf193b58a2ac348a6c356681b7fa3060735c7751cac1ed68a1ee3268dd",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/core/config.ts",
+    "bytes": 4334,
+    "sha256": "5e2d03692224ba8d3c7d410ea0fd4664b5b48e18d4879118a7887db50b62b2f8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/core/flag.ts",
+    "bytes": 3693,
+    "sha256": "223588427cbc1d2ee5d4f79075b764ef09a014ffe56d73732b9e59a6f0d98c46",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/core/index.ts",
+    "bytes": 862,
+    "sha256": "a26a2a7746e993e2e000c5c6aa849f862a515c97916cc1868f2deb0d8a8b00ec",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/core/map.ts",
+    "bytes": 7346,
+    "sha256": "e53a9b3b2d38c88c056c050d19fdd0f7dd753292ebf32985dceb71a61d4e5ff7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/core/random.ts",
+    "bytes": 1898,
+    "sha256": "6eb8536217f5fc2f44946a7da39483b520d9d2d26ecae623b65b1faad898474d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/core/resolve.ts",
+    "bytes": 22954,
+    "sha256": "03077f39f3773ceea753892689639d378750dd1fe9d6fadcc57fb01e8518ac11",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/core/scoreRow.ts",
+    "bytes": 1378,
+    "sha256": "0300988d41b805df95301c88bd104b5bf59d6c163186428cf2eedf86e0e44d82",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/core/shootRange.ts",
+    "bytes": 787,
+    "sha256": "84c4504617c545597b11d883bfa262db592d1884702098d8744bf6652344674d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/core/state.ts",
+    "bytes": 3272,
+    "sha256": "f0febdf02a13d74dda7b3eb897c3fb9d87007000a3bc7db2db48886cee4a2de6",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/core/types.ts",
+    "bytes": 7350,
+    "sha256": "312db7f2d69c2020cbe11884414de0c5b649c6a731d4b2bbe52bc1f3535b8e50",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/scripts/commandArgs.ts",
+    "bytes": 3301,
+    "sha256": "32e442497fde0f113a901fc7cb42474f2b9fc8dd7f2eee2a7a06bd28f2a22462",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/scripts/map.ts",
+    "bytes": 677,
+    "sha256": "a10db3406517b4d403cde3c93f2c3802e3e790febb3bb450deeed511d061b176",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/scripts/mapReport.ts",
+    "bytes": 729,
+    "sha256": "a4b189819ef700f2cd0ad62d43a4ecd2e0191fc8cb6cac2944d91be4ec94ef5f",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/scripts/match.ts",
+    "bytes": 998,
+    "sha256": "e0520134b37e38c198f5ac176320f1bd0da8d6b21582f27e56b38020d3cc2e5a",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/scripts/matchRunner.ts",
+    "bytes": 8516,
+    "sha256": "4bfdd6117705bbe78eb54cb0dc567d640d3b45eb39f509a51ad9d35567ce84d7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/scripts/renderBoard.ts",
+    "bytes": 2554,
+    "sha256": "abcc70026f6ac598b906c4f3821bdf113a8f1bb200faa9523f21a35a08ec28fa",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/scripts/tournament.ts",
+    "bytes": 786,
+    "sha256": "2df70facc56d062ef7a51f8743ac1c2833b50522ca68411d711c0a9b50bdf1dc",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straight/scripts/tournamentRunner.ts",
+    "bytes": 6657,
+    "sha256": "3f142a2d89b8c83a42e4eecfa5a93b8895cd24cabe9b2081a11ce2d66f3a0281",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/bots/attacker.ts",
+    "bytes": 4791,
+    "sha256": "4e9994f8a8eefacec6a40f81c8b65156819e5c9c9534c71a90e57b7990d5c60d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/bots/botRandom.ts",
+    "bytes": 1825,
+    "sha256": "daeca1f95e24d5f54b2f0cc442237fdc54a0c239eac75637a6b3410dfde98400",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/bots/codex/geometry.ts",
+    "bytes": 2606,
+    "sha256": "fc9db81c345cdd93d7491e2b509ce7228a43fd34ae68e76c7b9a07060d625ecf",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/bots/codex/index.ts",
+    "bytes": 16427,
+    "sha256": "5ef9c77a905c34dcdccc53ee507b253ca51d94ac7fe8ff9d9cbb94c144971056",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/bots/flagRunner.ts",
+    "bytes": 2114,
+    "sha256": "6a61ef369d620fec63ec682868a80134a091b962450f8d4ebcacde9a809fa818",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/bots/index.ts",
+    "bytes": 4000,
+    "sha256": "477b748b1cf074a3d0c5dfdf126e9c08674a232a3bbac86ea55f9fe688c89359",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/bots/pathfinding.ts",
+    "bytes": 7708,
+    "sha256": "bab77993380ee97e299aa2a19234c2fd470a1e1970bb956ffea1c91032abae15",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/bots/randomWalker.ts",
+    "bytes": 763,
+    "sha256": "0ece71b5100095250b17edea0ca09f0c3c0dcdf796121b399dc70bf5abc6e3d5",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/core/board.ts",
+    "bytes": 1910,
+    "sha256": "0ee706bf193b58a2ac348a6c356681b7fa3060735c7751cac1ed68a1ee3268dd",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/core/config.ts",
+    "bytes": 4334,
+    "sha256": "5e2d03692224ba8d3c7d410ea0fd4664b5b48e18d4879118a7887db50b62b2f8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/core/flag.ts",
+    "bytes": 3693,
+    "sha256": "223588427cbc1d2ee5d4f79075b764ef09a014ffe56d73732b9e59a6f0d98c46",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/core/index.ts",
+    "bytes": 862,
+    "sha256": "a26a2a7746e993e2e000c5c6aa849f862a515c97916cc1868f2deb0d8a8b00ec",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/core/map.ts",
+    "bytes": 7346,
+    "sha256": "e53a9b3b2d38c88c056c050d19fdd0f7dd753292ebf32985dceb71a61d4e5ff7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/core/random.ts",
+    "bytes": 1898,
+    "sha256": "6eb8536217f5fc2f44946a7da39483b520d9d2d26ecae623b65b1faad898474d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/core/resolve.ts",
+    "bytes": 22954,
+    "sha256": "03077f39f3773ceea753892689639d378750dd1fe9d6fadcc57fb01e8518ac11",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/core/scoreRow.ts",
+    "bytes": 1378,
+    "sha256": "0300988d41b805df95301c88bd104b5bf59d6c163186428cf2eedf86e0e44d82",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/core/shootRange.ts",
+    "bytes": 787,
+    "sha256": "84c4504617c545597b11d883bfa262db592d1884702098d8744bf6652344674d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/core/state.ts",
+    "bytes": 3272,
+    "sha256": "f0febdf02a13d74dda7b3eb897c3fb9d87007000a3bc7db2db48886cee4a2de6",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/core/types.ts",
+    "bytes": 7350,
+    "sha256": "312db7f2d69c2020cbe11884414de0c5b649c6a731d4b2bbe52bc1f3535b8e50",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/scripts/commandArgs.ts",
+    "bytes": 3301,
+    "sha256": "32e442497fde0f113a901fc7cb42474f2b9fc8dd7f2eee2a7a06bd28f2a22462",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/scripts/map.ts",
+    "bytes": 677,
+    "sha256": "a10db3406517b4d403cde3c93f2c3802e3e790febb3bb450deeed511d061b176",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/scripts/mapReport.ts",
+    "bytes": 729,
+    "sha256": "a4b189819ef700f2cd0ad62d43a4ecd2e0191fc8cb6cac2944d91be4ec94ef5f",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/scripts/match.ts",
+    "bytes": 998,
+    "sha256": "e0520134b37e38c198f5ac176320f1bd0da8d6b21582f27e56b38020d3cc2e5a",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/scripts/matchRunner.ts",
+    "bytes": 8516,
+    "sha256": "4bfdd6117705bbe78eb54cb0dc567d640d3b45eb39f509a51ad9d35567ce84d7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/scripts/renderBoard.ts",
+    "bytes": 2554,
+    "sha256": "abcc70026f6ac598b906c4f3821bdf113a8f1bb200faa9523f21a35a08ec28fa",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/scripts/tournament.ts",
+    "bytes": 786,
+    "sha256": "2df70facc56d062ef7a51f8743ac1c2833b50522ca68411d711c0a9b50bdf1dc",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightFix/scripts/tournamentRunner.ts",
+    "bytes": 6657,
+    "sha256": "3f142a2d89b8c83a42e4eecfa5a93b8895cd24cabe9b2081a11ce2d66f3a0281",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/bots/attacker.ts",
+    "bytes": 4791,
+    "sha256": "4e9994f8a8eefacec6a40f81c8b65156819e5c9c9534c71a90e57b7990d5c60d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/bots/botRandom.ts",
+    "bytes": 1825,
+    "sha256": "daeca1f95e24d5f54b2f0cc442237fdc54a0c239eac75637a6b3410dfde98400",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/bots/codex/geometry.ts",
+    "bytes": 2606,
+    "sha256": "fc9db81c345cdd93d7491e2b509ce7228a43fd34ae68e76c7b9a07060d625ecf",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/bots/codex/index.ts",
+    "bytes": 16343,
+    "sha256": "a2dd37192acfc7ccb766d9df9dc1501ddfb4352b62cd78386a1012c84c7c06df",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/bots/flagRunner.ts",
+    "bytes": 2114,
+    "sha256": "6a61ef369d620fec63ec682868a80134a091b962450f8d4ebcacde9a809fa818",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/bots/index.ts",
+    "bytes": 4000,
+    "sha256": "477b748b1cf074a3d0c5dfdf126e9c08674a232a3bbac86ea55f9fe688c89359",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/bots/pathfinding.ts",
+    "bytes": 7708,
+    "sha256": "bab77993380ee97e299aa2a19234c2fd470a1e1970bb956ffea1c91032abae15",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/bots/randomWalker.ts",
+    "bytes": 763,
+    "sha256": "0ece71b5100095250b17edea0ca09f0c3c0dcdf796121b399dc70bf5abc6e3d5",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/core/board.ts",
+    "bytes": 1910,
+    "sha256": "0ee706bf193b58a2ac348a6c356681b7fa3060735c7751cac1ed68a1ee3268dd",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/core/config.ts",
+    "bytes": 4334,
+    "sha256": "5e2d03692224ba8d3c7d410ea0fd4664b5b48e18d4879118a7887db50b62b2f8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/core/flag.ts",
+    "bytes": 3604,
+    "sha256": "a59fab3c7f13bddfc1106f036c8db6464e23eb93aa75903ca7d56cc1a38555d4",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/core/index.ts",
+    "bytes": 862,
+    "sha256": "a26a2a7746e993e2e000c5c6aa849f862a515c97916cc1868f2deb0d8a8b00ec",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/core/map.ts",
+    "bytes": 7346,
+    "sha256": "e53a9b3b2d38c88c056c050d19fdd0f7dd753292ebf32985dceb71a61d4e5ff7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/core/random.ts",
+    "bytes": 1898,
+    "sha256": "6eb8536217f5fc2f44946a7da39483b520d9d2d26ecae623b65b1faad898474d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/core/resolve.ts",
+    "bytes": 22954,
+    "sha256": "03077f39f3773ceea753892689639d378750dd1fe9d6fadcc57fb01e8518ac11",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/core/scoreRow.ts",
+    "bytes": 1378,
+    "sha256": "0300988d41b805df95301c88bd104b5bf59d6c163186428cf2eedf86e0e44d82",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/core/shootRange.ts",
+    "bytes": 787,
+    "sha256": "84c4504617c545597b11d883bfa262db592d1884702098d8744bf6652344674d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/core/state.ts",
+    "bytes": 3463,
+    "sha256": "ca6dca24feb8eaab0a369edb739cd7a074f71b414315b5eb5d071f3f30b6d9c1",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/core/types.ts",
+    "bytes": 7380,
+    "sha256": "e0ecc1a2ef23464144d296ce12697740cf070937030d10d480f509f1db035f79",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/scripts/commandArgs.ts",
+    "bytes": 3301,
+    "sha256": "32e442497fde0f113a901fc7cb42474f2b9fc8dd7f2eee2a7a06bd28f2a22462",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/scripts/map.ts",
+    "bytes": 677,
+    "sha256": "a10db3406517b4d403cde3c93f2c3802e3e790febb3bb450deeed511d061b176",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/scripts/mapReport.ts",
+    "bytes": 729,
+    "sha256": "a4b189819ef700f2cd0ad62d43a4ecd2e0191fc8cb6cac2944d91be4ec94ef5f",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/scripts/match.ts",
+    "bytes": 998,
+    "sha256": "e0520134b37e38c198f5ac176320f1bd0da8d6b21582f27e56b38020d3cc2e5a",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/scripts/matchRunner.ts",
+    "bytes": 8516,
+    "sha256": "4bfdd6117705bbe78eb54cb0dc567d640d3b45eb39f509a51ad9d35567ce84d7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/scripts/renderBoard.ts",
+    "bytes": 2554,
+    "sha256": "abcc70026f6ac598b906c4f3821bdf113a8f1bb200faa9523f21a35a08ec28fa",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/scripts/tournament.ts",
+    "bytes": 786,
+    "sha256": "2df70facc56d062ef7a51f8743ac1c2833b50522ca68411d711c0a9b50bdf1dc",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightP/scripts/tournamentRunner.ts",
+    "bytes": 6657,
+    "sha256": "3f142a2d89b8c83a42e4eecfa5a93b8895cd24cabe9b2081a11ce2d66f3a0281",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/bots/attacker.ts",
+    "bytes": 4791,
+    "sha256": "4e9994f8a8eefacec6a40f81c8b65156819e5c9c9534c71a90e57b7990d5c60d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/bots/botRandom.ts",
+    "bytes": 1825,
+    "sha256": "daeca1f95e24d5f54b2f0cc442237fdc54a0c239eac75637a6b3410dfde98400",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/bots/codex/geometry.ts",
+    "bytes": 2606,
+    "sha256": "fc9db81c345cdd93d7491e2b509ce7228a43fd34ae68e76c7b9a07060d625ecf",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/bots/codex/index.ts",
+    "bytes": 16366,
+    "sha256": "ccebcbcf16b3adc5ff274aeff9fc08c1da4c46b9f2f3a8ded7335c23cab875bd",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/bots/flagRunner.ts",
+    "bytes": 2114,
+    "sha256": "6a61ef369d620fec63ec682868a80134a091b962450f8d4ebcacde9a809fa818",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/bots/index.ts",
+    "bytes": 4000,
+    "sha256": "477b748b1cf074a3d0c5dfdf126e9c08674a232a3bbac86ea55f9fe688c89359",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/bots/pathfinding.ts",
+    "bytes": 7708,
+    "sha256": "bab77993380ee97e299aa2a19234c2fd470a1e1970bb956ffea1c91032abae15",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/bots/randomWalker.ts",
+    "bytes": 763,
+    "sha256": "0ece71b5100095250b17edea0ca09f0c3c0dcdf796121b399dc70bf5abc6e3d5",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/core/board.ts",
+    "bytes": 1910,
+    "sha256": "0ee706bf193b58a2ac348a6c356681b7fa3060735c7751cac1ed68a1ee3268dd",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/core/config.ts",
+    "bytes": 4334,
+    "sha256": "5e2d03692224ba8d3c7d410ea0fd4664b5b48e18d4879118a7887db50b62b2f8",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/core/flag.ts",
+    "bytes": 3604,
+    "sha256": "a59fab3c7f13bddfc1106f036c8db6464e23eb93aa75903ca7d56cc1a38555d4",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/core/index.ts",
+    "bytes": 862,
+    "sha256": "a26a2a7746e993e2e000c5c6aa849f862a515c97916cc1868f2deb0d8a8b00ec",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/core/map.ts",
+    "bytes": 7346,
+    "sha256": "e53a9b3b2d38c88c056c050d19fdd0f7dd753292ebf32985dceb71a61d4e5ff7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/core/random.ts",
+    "bytes": 1898,
+    "sha256": "6eb8536217f5fc2f44946a7da39483b520d9d2d26ecae623b65b1faad898474d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/core/resolve.ts",
+    "bytes": 22954,
+    "sha256": "03077f39f3773ceea753892689639d378750dd1fe9d6fadcc57fb01e8518ac11",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/core/scoreRow.ts",
+    "bytes": 1378,
+    "sha256": "0300988d41b805df95301c88bd104b5bf59d6c163186428cf2eedf86e0e44d82",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/core/shootRange.ts",
+    "bytes": 787,
+    "sha256": "84c4504617c545597b11d883bfa262db592d1884702098d8744bf6652344674d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/core/state.ts",
+    "bytes": 3463,
+    "sha256": "ca6dca24feb8eaab0a369edb739cd7a074f71b414315b5eb5d071f3f30b6d9c1",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/core/types.ts",
+    "bytes": 7380,
+    "sha256": "e0ecc1a2ef23464144d296ce12697740cf070937030d10d480f509f1db035f79",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/scripts/commandArgs.ts",
+    "bytes": 3301,
+    "sha256": "32e442497fde0f113a901fc7cb42474f2b9fc8dd7f2eee2a7a06bd28f2a22462",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/scripts/map.ts",
+    "bytes": 677,
+    "sha256": "a10db3406517b4d403cde3c93f2c3802e3e790febb3bb450deeed511d061b176",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/scripts/mapReport.ts",
+    "bytes": 729,
+    "sha256": "a4b189819ef700f2cd0ad62d43a4ecd2e0191fc8cb6cac2944d91be4ec94ef5f",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/scripts/match.ts",
+    "bytes": 998,
+    "sha256": "e0520134b37e38c198f5ac176320f1bd0da8d6b21582f27e56b38020d3cc2e5a",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/scripts/matchRunner.ts",
+    "bytes": 8516,
+    "sha256": "4bfdd6117705bbe78eb54cb0dc567d640d3b45eb39f509a51ad9d35567ce84d7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/scripts/renderBoard.ts",
+    "bytes": 2554,
+    "sha256": "abcc70026f6ac598b906c4f3821bdf113a8f1bb200faa9523f21a35a08ec28fa",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/scripts/tournament.ts",
+    "bytes": 786,
+    "sha256": "2df70facc56d062ef7a51f8743ac1c2833b50522ca68411d711c0a9b50bdf1dc",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase2/dist/straightPFix/scripts/tournamentRunner.ts",
+    "bytes": 6657,
+    "sha256": "3f142a2d89b8c83a42e4eecfa5a93b8895cd24cabe9b2081a11ce2d66f3a0281",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/bots/attacker.ts",
+    "bytes": 4999,
+    "sha256": "cf16adbb36f5ceed5c9497b60d0d6ae48394b3071d885380426457810afb5907",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/bots/botRandom.ts",
+    "bytes": 1825,
+    "sha256": "daeca1f95e24d5f54b2f0cc442237fdc54a0c239eac75637a6b3410dfde98400",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/bots/codex/geometry.ts",
+    "bytes": 2815,
+    "sha256": "26f037e5abd9b8939a066ca720ec7ef1b107b116378c563e01acdeef05eb1ca6",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/bots/codex/index.ts",
+    "bytes": 17825,
+    "sha256": "5c4a8724a8bb94511f885a99e5d9548766aeaaf6ef1ea2cd998eecdb86655605",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/bots/flagRunner.ts",
+    "bytes": 2114,
+    "sha256": "6a61ef369d620fec63ec682868a80134a091b962450f8d4ebcacde9a809fa818",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/bots/index.ts",
+    "bytes": 4000,
+    "sha256": "477b748b1cf074a3d0c5dfdf126e9c08674a232a3bbac86ea55f9fe688c89359",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/bots/pathfinding.ts",
+    "bytes": 7777,
+    "sha256": "625bb5e533113287759c1754215ff31fd0737f0ac2d4500dc2321da70c699c9c",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/bots/randomWalker.ts",
+    "bytes": 763,
+    "sha256": "0ece71b5100095250b17edea0ca09f0c3c0dcdf796121b399dc70bf5abc6e3d5",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/core/board.ts",
+    "bytes": 2324,
+    "sha256": "474eaec038a685726949d2d274bbb7d04914f932be0cbd7098949ae93cb8e329",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/core/config.ts",
+    "bytes": 4357,
+    "sha256": "0d4ccf1b5de0e6a1148165ccf5eac06cb2845e27a432577e0118bea53c041961",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/core/flag.ts",
+    "bytes": 3604,
+    "sha256": "a59fab3c7f13bddfc1106f036c8db6464e23eb93aa75903ca7d56cc1a38555d4",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/core/index.ts",
+    "bytes": 897,
+    "sha256": "72337c23dbe47a54d753bfca04bf8f2f9498dfa2d8d8e73d4a62ee5a83368db1",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/core/map.ts",
+    "bytes": 7346,
+    "sha256": "e53a9b3b2d38c88c056c050d19fdd0f7dd753292ebf32985dceb71a61d4e5ff7",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/core/random.ts",
+    "bytes": 1898,
+    "sha256": "6eb8536217f5fc2f44946a7da39483b520d9d2d26ecae623b65b1faad898474d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/core/resolve.ts",
+    "bytes": 24613,
+    "sha256": "1b36b824d8a84add8efa1e2f3aee80c983ded8bb542162156010920ecebdb7c3",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/core/scoreRow.ts",
+    "bytes": 1378,
+    "sha256": "0300988d41b805df95301c88bd104b5bf59d6c163186428cf2eedf86e0e44d82",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/core/shootRange.ts",
+    "bytes": 787,
+    "sha256": "84c4504617c545597b11d883bfa262db592d1884702098d8744bf6652344674d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/core/state.ts",
+    "bytes": 3479,
+    "sha256": "61957b742e75ea8c4fc4fe02af056e1659e07701f5b77881707c5827bf32b19a",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "research/phase3/dist/core/types.ts",
+    "bytes": 7727,
+    "sha256": "2580ef020555b425370de7ec28b57fe9771b11ff722820e5318dee5e0b4432cb",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "web/dist/assets/index-BKSGUbSR.css",
+    "bytes": 6975,
+    "sha256": "f3828adf13b3f04c456c97ae837f133e97f8f8e2373fa67a2e9631f2fc87fbb1",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "web/dist/assets/index-CZ6We1RN.js",
+    "bytes": 26044,
+    "sha256": "a127f917718c6b961ef398fdb2d80264954edd3c0b2cb4c2431f2c97befcd29d",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  },
+  {
+    "file": "web/dist/index.html",
+    "bytes": 5445,
+    "sha256": "44c225eac427d7315a55dba0dffb4bc2ff1925200c954493942bb2dccfa0254c",
+    "handling": "可重建輸出；原件保留於來源同路徑"
+  }
+]

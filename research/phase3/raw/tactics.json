@@ -1,0 +1,12071 @@
+[
+ {
+  "name": "持旗退投後反擊，第一手被困在敵方射線附近",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 7,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "left"
+   },
+   "B1": {
+    "type": "move",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 6,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 2,
+     "y": 5
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagThrown",
+    "characterId": "A1",
+    "from": {
+     "x": 4,
+     "y": 5
+    },
+    "position": {
+     "x": 2,
+     "y": 5
+    },
+    "direction": "left"
+   },
+   {
+    "type": "moved",
+    "characterId": "B1",
+    "from": {
+     "x": 7,
+     "y": 5
+    },
+    "to": {
+     "x": 6,
+     "y": 5
+    }
+   }
+  ]
+ },
+ {
+  "name": "下一手可射擊",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 6,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 2,
+     "y": 5
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "shoot",
+    "direction": "right"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 2,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 1,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 6,
+      "y": 5
+     },
+     "hp": 2,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 2,
+     "y": 5
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 2,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "shot",
+    "shooterId": "A1",
+    "direction": "right",
+    "from": {
+     "x": 4,
+     "y": 5
+    },
+    "endPosition": {
+     "x": 6,
+     "y": 5
+    },
+    "hitId": "B1",
+    "dodgedId": null,
+    "movedIntoLine": false,
+    "range": 2
+   },
+   {
+    "type": "damaged",
+    "characterId": "B1",
+    "byId": "A1",
+    "damage": 1,
+    "hpLeft": 2
+   }
+  ]
+ },
+ {
+  "name": "等候仍持旗",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 7,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "stay"
+   },
+   "B1": {
+    "type": "move",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 6,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "moved",
+    "characterId": "B1",
+    "from": {
+     "x": 7,
+     "y": 5
+    },
+    "to": {
+     "x": 6,
+     "y": 5
+    }
+   }
+  ]
+ },
+ {
+  "name": "投擲當回合被對手撿起",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 6,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "right"
+   },
+   "B1": {
+    "type": "move",
+    "direction": "down"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 6,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "B1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagThrown",
+    "characterId": "A1",
+    "from": {
+     "x": 4,
+     "y": 5
+    },
+    "position": {
+     "x": 6,
+     "y": 5
+    },
+    "direction": "right"
+   },
+   {
+    "type": "moved",
+    "characterId": "B1",
+    "from": {
+     "x": 6,
+     "y": 4
+    },
+    "to": {
+     "x": 6,
+     "y": 5
+    }
+   },
+   {
+    "type": "flagPickedUp",
+    "characterId": "B1",
+    "position": {
+     "x": 6,
+     "y": 5
+    }
+   }
+  ]
+ },
+ {
+  "name": "留旗保持控制",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 6,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "stay"
+   },
+   "B1": {
+    "type": "move",
+    "direction": "down"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 6,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "moved",
+    "characterId": "B1",
+    "from": {
+     "x": 6,
+     "y": 4
+    },
+    "to": {
+     "x": 6,
+     "y": 5
+    }
+   }
+  ]
+ },
+ {
+  "name": "丟到得分排不計分",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 2,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 2,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 0,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagThrown",
+    "characterId": "A1",
+    "from": {
+     "x": 2,
+     "y": 4
+    },
+    "position": {
+     "x": 0,
+     "y": 4
+    },
+    "direction": "left"
+   }
+  ]
+ },
+ {
+  "name": "重撿得分前還需兩步之一",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 2,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 0,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "move",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 2,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 0,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 2,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "moved",
+    "characterId": "A1",
+    "from": {
+     "x": 2,
+     "y": 4
+    },
+    "to": {
+     "x": 1,
+     "y": 4
+    }
+   }
+  ]
+ },
+ {
+  "name": "重撿得分",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 2,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 0,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 2,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "move",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 3,
+   "phase": "regular",
+   "scores": {
+    "A": 1,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 0,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "hidden",
+    "roundsLeft": 2
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "moved",
+    "characterId": "A1",
+    "from": {
+     "x": 1,
+     "y": 4
+    },
+    "to": {
+     "x": 0,
+     "y": 4
+    }
+   },
+   {
+    "type": "flagPickedUp",
+    "characterId": "A1",
+    "position": {
+     "x": 0,
+     "y": 4
+    }
+   },
+   {
+    "type": "scored",
+    "characterId": "A1",
+    "team": "A",
+    "scores": {
+     "A": 1,
+     "B": 0
+    }
+   }
+  ]
+ },
+ {
+  "name": "正常走路送旗第一步",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 2,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "move",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "moved",
+    "characterId": "A1",
+    "from": {
+     "x": 2,
+     "y": 4
+    },
+    "to": {
+     "x": 1,
+     "y": 4
+    }
+   }
+  ]
+ },
+ {
+  "name": "正常走路較快",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "move",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 2,
+   "phase": "regular",
+   "scores": {
+    "A": 1,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 0,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "hidden",
+    "roundsLeft": 2
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "moved",
+    "characterId": "A1",
+    "from": {
+     "x": 1,
+     "y": 4
+    },
+    "to": {
+     "x": 0,
+     "y": 4
+    }
+   },
+   {
+    "type": "scored",
+    "characterId": "A1",
+    "team": "A",
+    "scores": {
+     "A": 1,
+     "B": 0
+    }
+   }
+  ]
+ },
+ {
+  "name": "固定牆",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [
+     {
+      "x": 6,
+      "y": 5
+     }
+    ],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "right"
+   },
+   "B1": {
+    "type": "move",
+    "direction": "up"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [
+     {
+      "x": 6,
+      "y": 5
+     }
+    ],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 7
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 5,
+     "y": 5
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagThrown",
+    "characterId": "A1",
+    "from": {
+     "x": 4,
+     "y": 5
+    },
+    "position": {
+     "x": 5,
+     "y": 5
+    },
+    "direction": "right"
+   },
+   {
+    "type": "moved",
+    "characterId": "B1",
+    "from": {
+     "x": 8,
+     "y": 8
+    },
+    "to": {
+     "x": 8,
+     "y": 7
+    }
+   }
+  ]
+ },
+ {
+  "name": "可破壞牆",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [
+     {
+      "x": 6,
+      "y": 5
+     }
+    ],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": [
+     {
+      "x": 6,
+      "y": 5
+     }
+    ]
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "right"
+   },
+   "B1": {
+    "type": "move",
+    "direction": "up"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [
+     {
+      "x": 6,
+      "y": 5
+     }
+    ],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": [
+     {
+      "x": 6,
+      "y": 5
+     }
+    ]
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 7
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 5,
+     "y": 5
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagThrown",
+    "characterId": "A1",
+    "from": {
+     "x": 4,
+     "y": 5
+    },
+    "position": {
+     "x": 5,
+     "y": 5
+    },
+    "direction": "right"
+   },
+   {
+    "type": "moved",
+    "characterId": "B1",
+    "from": {
+     "x": 8,
+     "y": 8
+    },
+    "to": {
+     "x": 8,
+     "y": 7
+    }
+   }
+  ]
+ },
+ {
+  "name": "角色動前格",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 6,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "right"
+   },
+   "B1": {
+    "type": "move",
+    "direction": "up"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 6,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 5,
+     "y": 5
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagThrown",
+    "characterId": "A1",
+    "from": {
+     "x": 4,
+     "y": 5
+    },
+    "position": {
+     "x": 5,
+     "y": 5
+    },
+    "direction": "right"
+   },
+   {
+    "type": "moved",
+    "characterId": "B1",
+    "from": {
+     "x": 6,
+     "y": 5
+    },
+    "to": {
+     "x": 6,
+     "y": 4
+    }
+   }
+  ]
+ },
+ {
+  "name": "地圖邊界",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "left"
+   },
+   "B1": {
+    "type": "move",
+    "direction": "up"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 7
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 0,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagThrown",
+    "characterId": "A1",
+    "from": {
+     "x": 1,
+     "y": 4
+    },
+    "position": {
+     "x": 0,
+     "y": 4
+    },
+    "direction": "left"
+   },
+   {
+    "type": "moved",
+    "characterId": "B1",
+    "from": {
+     "x": 8,
+     "y": 8
+    },
+    "to": {
+     "x": 8,
+     "y": 7
+    }
+   }
+  ]
+ },
+ {
+  "name": "出生點",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 2,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "left"
+   },
+   "B1": {
+    "type": "move",
+    "direction": "up"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 2,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 7
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 1,
+     "y": 5
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagThrown",
+    "characterId": "A1",
+    "from": {
+     "x": 2,
+     "y": 5
+    },
+    "position": {
+     "x": 1,
+     "y": 5
+    },
+    "direction": "left"
+   },
+   {
+    "type": "moved",
+    "characterId": "B1",
+    "from": {
+     "x": 8,
+     "y": 8
+    },
+    "to": {
+     "x": 8,
+     "y": 7
+    }
+   }
+  ]
+ },
+ {
+  "name": "零距離非法",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 19,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "invalidAction",
+    "characterId": "A1",
+    "action": {
+     "type": "throwFlag",
+     "direction": "left"
+    },
+    "reason": "此方向無法投擲"
+   }
+  ]
+ },
+ {
+  "name": "無旗不能投擲",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 19,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "B1": {
+    "type": "throwFlag",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "invalidAction",
+    "characterId": "B1",
+    "action": {
+     "type": "throwFlag",
+     "direction": "left"
+    },
+    "reason": "此方向無法投擲"
+   }
+  ]
+ },
+ {
+  "name": "投擲功能關閉",
+  "v": "EP",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 19,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "up"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "invalidAction",
+    "characterId": "A1",
+    "action": {
+     "type": "throwFlag",
+     "direction": "up"
+    },
+    "reason": "此方向無法投擲"
+   }
+  ]
+ },
+ {
+  "name": "斜投非法",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 19,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "upLeft"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "invalidAction",
+    "characterId": "A1",
+    "action": {
+     "type": "throwFlag",
+     "direction": "upLeft"
+    },
+    "reason": "此方向無法投擲"
+   }
+  ]
+ },
+ {
+  "name": "原地放旗保留",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 19,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "dropFlag"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 1,
+     "y": 5
+    }
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagDropped",
+    "characterId": "A1",
+    "position": {
+     "x": 1,
+     "y": 5
+    },
+    "reason": "dropped"
+   }
+  ]
+ },
+ {
+  "name": "投擲本身不延後重抽",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 19,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "up"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "hidden",
+    "roundsLeft": 2
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagThrown",
+    "characterId": "A1",
+    "from": {
+     "x": 1,
+     "y": 5
+    },
+    "position": {
+     "x": 1,
+     "y": 3
+    },
+    "direction": "up"
+   },
+   {
+    "type": "flagRerolled",
+    "position": {
+     "x": 1,
+     "y": 3
+    }
+   }
+  ]
+ },
+ {
+  "name": "兩發均被原牆擋住，破壞只記一次",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [
+     {
+      "x": 5,
+      "y": 5
+     }
+    ],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": [
+     {
+      "x": 5,
+      "y": 5
+     }
+    ]
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 6,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 5,
+     "y": 6
+    }
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "shoot",
+    "direction": "right"
+   },
+   "B1": {
+    "type": "shoot",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 1,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 6,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 1,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 5,
+     "y": 6
+    }
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "shot",
+    "shooterId": "A1",
+    "direction": "right",
+    "from": {
+     "x": 4,
+     "y": 5
+    },
+    "endPosition": {
+     "x": 5,
+     "y": 5
+    },
+    "hitId": null,
+    "wallHit": {
+     "x": 5,
+     "y": 5
+    },
+    "dodgedId": null,
+    "movedIntoLine": false,
+    "range": 2
+   },
+   {
+    "type": "shot",
+    "shooterId": "B1",
+    "direction": "left",
+    "from": {
+     "x": 6,
+     "y": 5
+    },
+    "endPosition": {
+     "x": 5,
+     "y": 5
+    },
+    "hitId": null,
+    "wallHit": {
+     "x": 5,
+     "y": 5
+    },
+    "dodgedId": null,
+    "movedIntoLine": false,
+    "range": 2
+   },
+   {
+    "type": "wallDestroyed",
+    "position": {
+     "x": 5,
+     "y": 5
+    },
+    "shooterIds": [
+     "A1",
+     "B1"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "下一回合才有貫通射線",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 1,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 6,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 1,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 5,
+     "y": 6
+    }
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "move",
+    "direction": "right"
+   },
+   "B1": {
+    "type": "shoot",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 2,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 5,
+      "y": 5
+     },
+     "hp": 2,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 6,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 2,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 5,
+     "y": 6
+    }
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 2,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "moved",
+    "characterId": "A1",
+    "from": {
+     "x": 4,
+     "y": 5
+    },
+    "to": {
+     "x": 5,
+     "y": 5
+    }
+   },
+   {
+    "type": "shot",
+    "shooterId": "B1",
+    "direction": "left",
+    "from": {
+     "x": 6,
+     "y": 5
+    },
+    "endPosition": {
+     "x": 5,
+     "y": 5
+    },
+    "hitId": "A1",
+    "dodgedId": null,
+    "movedIntoLine": true,
+    "range": 1
+   },
+   {
+    "type": "damaged",
+    "characterId": "A1",
+    "byId": "B1",
+    "damage": 1,
+    "hpLeft": 2
+   }
+  ]
+ },
+ {
+  "name": "先把旗投向回程障礙",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [
+     {
+      "x": 1,
+      "y": 4
+     }
+    ],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": [
+     {
+      "x": 1,
+      "y": 4
+     }
+    ]
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 3,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [
+     {
+      "x": 1,
+      "y": 4
+     }
+    ],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": [
+     {
+      "x": 1,
+      "y": 4
+     }
+    ]
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 3,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 2,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagThrown",
+    "characterId": "A1",
+    "from": {
+     "x": 3,
+     "y": 4
+    },
+    "position": {
+     "x": 2,
+     "y": 4
+    },
+    "direction": "left"
+   }
+  ]
+ },
+ {
+  "name": "放開旗後擊破路障",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [
+     {
+      "x": 1,
+      "y": 4
+     }
+    ],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": [
+     {
+      "x": 1,
+      "y": 4
+     }
+    ]
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 3,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 2,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "shoot",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 2,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 3,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 1,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 2,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 2,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "shot",
+    "shooterId": "A1",
+    "direction": "left",
+    "from": {
+     "x": 3,
+     "y": 4
+    },
+    "endPosition": {
+     "x": 1,
+     "y": 4
+    },
+    "hitId": null,
+    "wallHit": {
+     "x": 1,
+     "y": 4
+    },
+    "dodgedId": null,
+    "movedIntoLine": false,
+    "range": 2
+   },
+   {
+    "type": "wallDestroyed",
+    "position": {
+     "x": 1,
+     "y": 4
+    },
+    "shooterIds": [
+     "A1"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "重撿同一面旗",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 2,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 3,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 1,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 2,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 2,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "move",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 3,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 2,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "moved",
+    "characterId": "A1",
+    "from": {
+     "x": 3,
+     "y": 4
+    },
+    "to": {
+     "x": 2,
+     "y": 4
+    }
+   },
+   {
+    "type": "flagPickedUp",
+    "characterId": "A1",
+    "position": {
+     "x": 2,
+     "y": 4
+    }
+   }
+  ]
+ },
+ {
+  "name": "經新開路線",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 3,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 2,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "move",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 4,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "moved",
+    "characterId": "A1",
+    "from": {
+     "x": 2,
+     "y": 4
+    },
+    "to": {
+     "x": 1,
+     "y": 4
+    }
+   }
+  ]
+ },
+ {
+  "name": "穿過已開路線得分",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 4,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "move",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 5,
+   "phase": "regular",
+   "scores": {
+    "A": 1,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 0,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "hidden",
+    "roundsLeft": 2
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "moved",
+    "characterId": "A1",
+    "from": {
+     "x": 1,
+     "y": 4
+    },
+    "to": {
+     "x": 0,
+     "y": 4
+    }
+   },
+   {
+    "type": "scored",
+    "characterId": "A1",
+    "team": "A",
+    "scores": {
+     "A": 1,
+     "B": 0
+    }
+   }
+  ]
+ },
+ {
+  "name": "codex 主動投擲",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 2,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 2,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "down"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 2,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 2,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 4,
+     "y": 7
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagThrown",
+    "characterId": "A1",
+    "from": {
+     "x": 4,
+     "y": 5
+    },
+    "position": {
+     "x": 4,
+     "y": 7
+    },
+    "direction": "down"
+   }
+  ]
+ },
+ {
+  "name": "codex 主動破牆",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [
+     {
+      "x": 4,
+      "y": 6
+     }
+    ],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": [
+     {
+      "x": 4,
+      "y": 6
+     }
+    ]
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 3,
+      "y": 6
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 9,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 5,
+     "y": 6
+    }
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "shoot",
+    "direction": "right"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 3,
+      "y": 6
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 1,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 9,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 5,
+     "y": 6
+    }
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "shot",
+    "shooterId": "A1",
+    "direction": "right",
+    "from": {
+     "x": 3,
+     "y": 6
+    },
+    "endPosition": {
+     "x": 4,
+     "y": 6
+    },
+    "hitId": null,
+    "wallHit": {
+     "x": 4,
+     "y": 6
+    },
+    "dodgedId": null,
+    "movedIntoLine": false,
+    "range": 2
+   },
+   {
+    "type": "wallDestroyed",
+    "position": {
+     "x": 4,
+     "y": 6
+    },
+    "shooterIds": [
+     "A1"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "attacker 主動投擲",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 2,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 2,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "up"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 2,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 2,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 4,
+     "y": 3
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagThrown",
+    "characterId": "A1",
+    "from": {
+     "x": 4,
+     "y": 5
+    },
+    "position": {
+     "x": 4,
+     "y": 3
+    },
+    "direction": "up"
+   }
+  ]
+ },
+ {
+  "name": "attacker 主動破牆",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [
+     {
+      "x": 4,
+      "y": 6
+     }
+    ],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": [
+     {
+      "x": 4,
+      "y": 6
+     }
+    ]
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 3,
+      "y": 6
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 9,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 5,
+     "y": 6
+    }
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "shoot",
+    "direction": "right"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 3,
+      "y": 6
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 1,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 9,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 5,
+     "y": 6
+    }
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "shot",
+    "shooterId": "A1",
+    "direction": "right",
+    "from": {
+     "x": 3,
+     "y": 6
+    },
+    "endPosition": {
+     "x": 4,
+     "y": 6
+    },
+    "hitId": null,
+    "wallHit": {
+     "x": 4,
+     "y": 6
+    },
+    "dodgedId": null,
+    "movedIntoLine": false,
+    "range": 2
+   },
+   {
+    "type": "wallDestroyed",
+    "position": {
+     "x": 4,
+     "y": 6
+    },
+    "shooterIds": [
+     "A1"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "拆牆新增等長的回家第一步",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [
+     {
+      "x": 1,
+      "y": 5
+     },
+     {
+      "x": 2,
+      "y": 5
+     }
+    ],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": [
+     {
+      "x": 2,
+      "y": 5
+     }
+    ]
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 3,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 7,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 5,
+     "y": 6
+    }
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "shoot",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [
+     {
+      "x": 1,
+      "y": 5
+     }
+    ],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 3,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 1,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 7,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 5,
+     "y": 6
+    }
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "shot",
+    "shooterId": "A1",
+    "direction": "left",
+    "from": {
+     "x": 3,
+     "y": 5
+    },
+    "endPosition": {
+     "x": 2,
+     "y": 5
+    },
+    "hitId": null,
+    "wallHit": {
+     "x": 2,
+     "y": 5
+    },
+    "dodgedId": null,
+    "movedIntoLine": false,
+    "range": 2
+   },
+   {
+    "type": "wallDestroyed",
+    "position": {
+     "x": 2,
+     "y": 5
+    },
+    "shooterIds": [
+     "A1"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "同回合移動仍被牆擋，斜射可破牆",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [
+     {
+      "x": 5,
+      "y": 5
+     }
+    ],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": [
+     {
+      "x": 5,
+      "y": 5
+     }
+    ]
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 5,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 5,
+      "y": 6
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 5,
+     "y": 6
+    }
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "move",
+    "direction": "down"
+   },
+   "B1": {
+    "type": "shoot",
+    "direction": "up"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 5,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 5,
+      "y": 6
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 1,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 5,
+     "y": 6
+    }
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "moveBlocked",
+    "characterId": "A1",
+    "from": {
+     "x": 5,
+     "y": 4
+    },
+    "direction": "down",
+    "reason": "wall"
+   },
+   {
+    "type": "shot",
+    "shooterId": "B1",
+    "direction": "up",
+    "from": {
+     "x": 5,
+     "y": 6
+    },
+    "endPosition": {
+     "x": 5,
+     "y": 5
+    },
+    "hitId": null,
+    "wallHit": {
+     "x": 5,
+     "y": 5
+    },
+    "dodgedId": null,
+    "movedIntoLine": false,
+    "range": 2
+   },
+   {
+    "type": "wallDestroyed",
+    "position": {
+     "x": 5,
+     "y": 5
+    },
+    "shooterIds": [
+     "B1"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "斜射命中該牆",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [
+     {
+      "x": 5,
+      "y": 5
+     }
+    ],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": [
+     {
+      "x": 5,
+      "y": 5
+     }
+    ]
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 7,
+      "y": 7
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 5,
+     "y": 6
+    }
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "shoot",
+    "direction": "downRight"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 1,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 7,
+      "y": 7
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 5,
+     "y": 6
+    }
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "shot",
+    "shooterId": "A1",
+    "direction": "downRight",
+    "from": {
+     "x": 4,
+     "y": 4
+    },
+    "endPosition": {
+     "x": 5,
+     "y": 5
+    },
+    "hitId": null,
+    "wallHit": {
+     "x": 5,
+     "y": 5
+    },
+    "dodgedId": null,
+    "movedIntoLine": false,
+    "range": 1
+   },
+   {
+    "type": "wallDestroyed",
+    "position": {
+     "x": 5,
+     "y": 5
+    },
+    "shooterIds": [
+     "A1"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "TW 中先投擲會讓對手先搶，破牆計畫被打斷",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [
+     {
+      "x": 1,
+      "y": 5
+     }
+    ],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": [
+     {
+      "x": 1,
+      "y": 5
+     }
+    ]
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 6,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "right"
+   },
+   "B1": {
+    "type": "move",
+    "direction": "down"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [
+     {
+      "x": 1,
+      "y": 5
+     }
+    ],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": [
+     {
+      "x": 1,
+      "y": 5
+     }
+    ]
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 6,
+      "y": 5
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "B1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagThrown",
+    "characterId": "A1",
+    "from": {
+     "x": 4,
+     "y": 5
+    },
+    "position": {
+     "x": 6,
+     "y": 5
+    },
+    "direction": "right"
+   },
+   {
+    "type": "moved",
+    "characterId": "B1",
+    "from": {
+     "x": 6,
+     "y": 4
+    },
+    "to": {
+     "x": 6,
+     "y": 5
+    }
+   },
+   {
+    "type": "flagPickedUp",
+    "characterId": "B1",
+    "position": {
+     "x": 6,
+     "y": 5
+    }
+   }
+  ]
+ },
+ {
+  "name": "安靜地圖可反覆投擲",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 6,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 6,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 4,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagThrown",
+    "characterId": "A1",
+    "from": {
+     "x": 6,
+     "y": 4
+    },
+    "position": {
+     "x": 4,
+     "y": 4
+    },
+    "direction": "left"
+   }
+  ]
+ },
+ {
+  "name": "再走第一格",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 6,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 4,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "move",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 2,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 5,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 4,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 2,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "moved",
+    "characterId": "A1",
+    "from": {
+     "x": 6,
+     "y": 4
+    },
+    "to": {
+     "x": 5,
+     "y": 4
+    }
+   }
+  ]
+ },
+ {
+  "name": "重撿重置等待計數",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 2,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 5,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 4,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 2,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "move",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 3,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "moved",
+    "characterId": "A1",
+    "from": {
+     "x": 5,
+     "y": 4
+    },
+    "to": {
+     "x": 4,
+     "y": 4
+    }
+   },
+   {
+    "type": "flagPickedUp",
+    "characterId": "A1",
+    "position": {
+     "x": 4,
+     "y": 4
+    }
+   }
+  ]
+ },
+ {
+  "name": "安靜地圖可反覆投擲",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 3,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 4,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 2,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagThrown",
+    "characterId": "A1",
+    "from": {
+     "x": 4,
+     "y": 4
+    },
+    "position": {
+     "x": 2,
+     "y": 4
+    },
+    "direction": "left"
+   }
+  ]
+ },
+ {
+  "name": "再走第一格",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 4,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 4,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 2,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "move",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 5,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 3,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 2,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 2,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "moved",
+    "characterId": "A1",
+    "from": {
+     "x": 4,
+     "y": 4
+    },
+    "to": {
+     "x": 3,
+     "y": 4
+    }
+   }
+  ]
+ },
+ {
+  "name": "重撿重置等待計數",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 5,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 3,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 2,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 2,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "move",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 6,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 2,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "moved",
+    "characterId": "A1",
+    "from": {
+     "x": 3,
+     "y": 4
+    },
+    "to": {
+     "x": 2,
+     "y": 4
+    }
+   },
+   {
+    "type": "flagPickedUp",
+    "characterId": "A1",
+    "position": {
+     "x": 2,
+     "y": 4
+    }
+   }
+  ]
+ },
+ {
+  "name": "安靜地圖可反覆投擲",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 6,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 2,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 7,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 2,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 0,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagThrown",
+    "characterId": "A1",
+    "from": {
+     "x": 2,
+     "y": 4
+    },
+    "position": {
+     "x": 0,
+     "y": 4
+    },
+    "direction": "left"
+   }
+  ]
+ },
+ {
+  "name": "再走第一格",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 7,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 2,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 0,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 1,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "move",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 8,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 0,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 2,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "moved",
+    "characterId": "A1",
+    "from": {
+     "x": 2,
+     "y": 4
+    },
+    "to": {
+     "x": 1,
+     "y": 4
+    }
+   }
+  ]
+ },
+ {
+  "name": "重撿重置等待計數",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 8,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 1,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "onGround",
+    "position": {
+     "x": 0,
+     "y": 4
+    },
+    "thrownBy": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 2,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "move",
+    "direction": "left"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 9,
+   "phase": "regular",
+   "scores": {
+    "A": 1,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 0,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 8,
+      "y": 8
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "hidden",
+    "roundsLeft": 2
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "moved",
+    "characterId": "A1",
+    "from": {
+     "x": 1,
+     "y": 4
+    },
+    "to": {
+     "x": 0,
+     "y": 4
+    }
+   },
+   {
+    "type": "flagPickedUp",
+    "characterId": "A1",
+    "position": {
+     "x": 0,
+     "y": 4
+    }
+   },
+   {
+    "type": "scored",
+    "characterId": "A1",
+    "team": "A",
+    "scores": {
+     "A": 1,
+     "B": 0
+    }
+   }
+  ]
+ },
+ {
+  "name": "先移動撿旗則沿用原版重置閒置",
+  "v": "TW",
+  "state": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 0,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 2,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 0,
+      "y": 3
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "A1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 19,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "actions": {
+   "A1": {
+    "type": "throwFlag",
+    "direction": "left"
+   },
+   "B1": {
+    "type": "move",
+    "direction": "down"
+   }
+  },
+  "after": {
+   "map": {
+    "width": 11,
+    "height": 11,
+    "spawnPoints": {
+     "A": {
+      "x": 0,
+      "y": 5
+     },
+     "B": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    "walls": [],
+    "safeFlagCells": [
+     {
+      "x": 5,
+      "y": 0
+     },
+     {
+      "x": 5,
+      "y": 1
+     },
+     {
+      "x": 5,
+      "y": 2
+     },
+     {
+      "x": 5,
+      "y": 3
+     },
+     {
+      "x": 5,
+      "y": 4
+     },
+     {
+      "x": 5,
+      "y": 5
+     },
+     {
+      "x": 5,
+      "y": 6
+     },
+     {
+      "x": 5,
+      "y": 7
+     },
+     {
+      "x": 5,
+      "y": 8
+     },
+     {
+      "x": 5,
+      "y": 9
+     },
+     {
+      "x": 5,
+      "y": 10
+     }
+    ],
+    "breakable": []
+   },
+   "round": 1,
+   "phase": "regular",
+   "scores": {
+    "A": 0,
+    "B": 0
+   },
+   "knockdowns": {
+    "A": 0,
+    "B": 0
+   },
+   "characters": [
+    {
+     "id": "A1",
+     "team": "A",
+     "position": {
+      "x": 2,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    },
+    {
+     "id": "B1",
+     "team": "B",
+     "position": {
+      "x": 0,
+      "y": 4
+     },
+     "hp": 3,
+     "respawnCountdown": 0,
+     "invulnerableRoundsLeft": 0,
+     "stationaryShots": 0,
+     "overheated": false
+    }
+   ],
+   "flag": {
+    "status": "carried",
+    "carrierId": "B1"
+   },
+   "lastFlagSpawn": null,
+   "flagIdleRounds": 0,
+   "result": null,
+   "seed": 42,
+   "rngState": 42
+  },
+  "events": [
+   {
+    "type": "flagThrown",
+    "characterId": "A1",
+    "from": {
+     "x": 2,
+     "y": 4
+    },
+    "position": {
+     "x": 0,
+     "y": 4
+    },
+    "direction": "left"
+   },
+   {
+    "type": "moved",
+    "characterId": "B1",
+    "from": {
+     "x": 0,
+     "y": 3
+    },
+    "to": {
+     "x": 0,
+     "y": 4
+    }
+   },
+   {
+    "type": "flagPickedUp",
+    "characterId": "B1",
+    "position": {
+     "x": 0,
+     "y": 4
+    }
+   }
+  ]
+ }
+]

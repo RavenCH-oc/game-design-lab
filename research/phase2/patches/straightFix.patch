@@ -1,0 +1,13 @@
+diff --git a/bots/codex/index.ts b/bots/codex/index.ts
+index c599159..78cfe53 100644
+--- a/bots/codex/index.ts
++++ b/bots/codex/index.ts
+@@ -147,7 +147,7 @@ function evaluate(state: PublicGameState, selfId: string, geo: Geometry, config:
+           if (!geo.canMove(carrier.position, d, carrier.team)) continue;
+           const to = step(carrier.position, DIRECTIONS[d]!);
+           // v0.7：持旗者下一步安不安全，照防守者現在的射程
+-          if (geo.shotsFor(shootRangeOf(defender, config))[geo.key(defender.position)]![geo.key(to)]! < 0) {
++          if (defender.overheated || geo.shotsFor(shootRangeOf(defender, config))[geo.key(defender.position)]![geo.key(to)]! < 0) {
+             safe++;
+             // v0.8：下一步那一格到「最近的得分格」的距離比現在的離家距離小，就算前進
+             if (geo.distance(to, nearestScoringCell(state, carrier.team, to, geo, config), carrier.team) < homeDistance) progress++;

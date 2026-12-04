@@ -1,0 +1,414 @@
+{
+  "matches": [
+    {
+      "rules": "A",
+      "seed": 42,
+      "a": "codex",
+      "b": "codex",
+      "opening": "ef485e14152b4e3b2aaaddcd8178b1b46edbeed323f102bd5a7d7b631ceb8ff5",
+      "rounds": 175,
+      "scores": {
+        "A": 3,
+        "B": 2
+      },
+      "knockdowns": {
+        "A": 4,
+        "B": 4
+      },
+      "result": {
+        "winner": "A",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "e1e5d53c65ce5a1a4eced982f6893df16747879fdbff0eae118531fcd182c539"
+    },
+    {
+      "rules": "A",
+      "seed": 571002,
+      "a": "attacker",
+      "b": "codex",
+      "opening": "68d30bb6ebc08c52b73fe19acbfe4d9a5f48e7e793bd621e9f09efd1168fe39a",
+      "rounds": 66,
+      "scores": {
+        "A": 2,
+        "B": 3
+      },
+      "knockdowns": {
+        "A": 0,
+        "B": 1
+      },
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "1116b612f4f214294cd54c574e5b449e3dc07195ef7ceafbeb468ae3453559df"
+    },
+    {
+      "rules": "A",
+      "seed": 571012,
+      "a": "codex",
+      "b": "attacker",
+      "opening": "e2921c9792cc0524773e22544ff382d6a73fc156d139bb957f8beb0284a0cd9a",
+      "rounds": 68,
+      "scores": {
+        "A": 3,
+        "B": 2
+      },
+      "knockdowns": {
+        "A": 1,
+        "B": 0
+      },
+      "result": {
+        "winner": "A",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "401adbeb9a7817f46526250a2cc276df7224fb04b9ef605d88271c95f1f6eae0"
+    },
+    {
+      "rules": "CP",
+      "seed": 42,
+      "a": "codex",
+      "b": "codex",
+      "opening": "e7f91d18c4a11cff972e9a6d987feca7bd68c03f0d29dad4b3bd967a7a5a143f",
+      "rounds": 79,
+      "scores": {
+        "A": 2,
+        "B": 3
+      },
+      "knockdowns": {
+        "A": 0,
+        "B": 0
+      },
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "63f2230d6c04b883b90a4695e0f8521e961ad29c334762bffb21dde228086865"
+    },
+    {
+      "rules": "CP",
+      "seed": 571002,
+      "a": "attacker",
+      "b": "codex",
+      "opening": "9f355f599b1f91e306ede2b2902ac6eb73f923e8ae3427758520ff4d0b85744c",
+      "rounds": 63,
+      "scores": {
+        "A": 2,
+        "B": 3
+      },
+      "knockdowns": {
+        "A": 0,
+        "B": 1
+      },
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "795228369094b3e4d1cd99c0169b0837567a96f571c3c1a1b4ba9471f8806b83"
+    },
+    {
+      "rules": "CP",
+      "seed": 571012,
+      "a": "codex",
+      "b": "attacker",
+      "opening": "8d30f34c2b9a02a00d19bf7222f53717f23edfe3a2569891fd2614d6caa8c843",
+      "rounds": 76,
+      "scores": {
+        "A": 3,
+        "B": 2
+      },
+      "knockdowns": {
+        "A": 1,
+        "B": 0
+      },
+      "result": {
+        "winner": "A",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "c15340df118e2a705a0ddfb361873725e559c5f3015ffce849517a58497a6f92"
+    },
+    {
+      "rules": "EP",
+      "seed": 42,
+      "a": "codex",
+      "b": "codex",
+      "opening": "e7f91d18c4a11cff972e9a6d987feca7bd68c03f0d29dad4b3bd967a7a5a143f",
+      "rounds": 75,
+      "scores": {
+        "A": 3,
+        "B": 2
+      },
+      "knockdowns": {
+        "A": 0,
+        "B": 0
+      },
+      "result": {
+        "winner": "A",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "7948fac8e2d3a742c851fca885abb3b5de94c05e73b998c3a09a5c56defd670f"
+    },
+    {
+      "rules": "EP",
+      "seed": 571002,
+      "a": "attacker",
+      "b": "codex",
+      "opening": "9f355f599b1f91e306ede2b2902ac6eb73f923e8ae3427758520ff4d0b85744c",
+      "rounds": 63,
+      "scores": {
+        "A": 2,
+        "B": 3
+      },
+      "knockdowns": {
+        "A": 0,
+        "B": 1
+      },
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "bc8d2d7ace851da338eee9f662c1e5453e9110dab10df60ae41460546061cfc4"
+    },
+    {
+      "rules": "EP",
+      "seed": 571012,
+      "a": "codex",
+      "b": "attacker",
+      "opening": "8d30f34c2b9a02a00d19bf7222f53717f23edfe3a2569891fd2614d6caa8c843",
+      "rounds": 94,
+      "scores": {
+        "A": 3,
+        "B": 2
+      },
+      "knockdowns": {
+        "A": 1,
+        "B": 0
+      },
+      "result": {
+        "winner": "A",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "879884a1f93f9c642f5a90dc52e16571c77ca7f696bb927eb95a923f6c15c28d"
+    },
+    {
+      "rules": "T",
+      "seed": 42,
+      "a": "codex",
+      "b": "codex",
+      "opening": "e7f91d18c4a11cff972e9a6d987feca7bd68c03f0d29dad4b3bd967a7a5a143f",
+      "rounds": 89,
+      "scores": {
+        "A": 3,
+        "B": 2
+      },
+      "knockdowns": {
+        "A": 0,
+        "B": 0
+      },
+      "result": {
+        "winner": "A",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "99e2734221969c7084f0015f13d15c05a6ca78afca7775be633a466eb871ff82"
+    },
+    {
+      "rules": "T",
+      "seed": 571002,
+      "a": "attacker",
+      "b": "codex",
+      "opening": "9f355f599b1f91e306ede2b2902ac6eb73f923e8ae3427758520ff4d0b85744c",
+      "rounds": 78,
+      "scores": {
+        "A": 1,
+        "B": 3
+      },
+      "knockdowns": {
+        "A": 0,
+        "B": 3
+      },
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "924c9f905fa69c430a3e0e4c5968137bdbbf950cfbe059021d5ab28321d59a1c"
+    },
+    {
+      "rules": "T",
+      "seed": 571012,
+      "a": "codex",
+      "b": "attacker",
+      "opening": "8d30f34c2b9a02a00d19bf7222f53717f23edfe3a2569891fd2614d6caa8c843",
+      "rounds": 85,
+      "scores": {
+        "A": 3,
+        "B": 2
+      },
+      "knockdowns": {
+        "A": 1,
+        "B": 0
+      },
+      "result": {
+        "winner": "A",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "0642781744dc69d196f1e95962b2325aad5e6122295170b9e8cf47d12ae0e429"
+    },
+    {
+      "rules": "W",
+      "seed": 42,
+      "a": "codex",
+      "b": "codex",
+      "opening": "1a4cdec2767ed90e3cb4ca14627815b8e74fe0ee030a4154f152c1c504980e7b",
+      "rounds": 75,
+      "scores": {
+        "A": 3,
+        "B": 2
+      },
+      "knockdowns": {
+        "A": 0,
+        "B": 0
+      },
+      "result": {
+        "winner": "A",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "f620fc00c720a959c45edd8447dd002d8b1667d31041379f546c56155fd4d14c"
+    },
+    {
+      "rules": "W",
+      "seed": 571002,
+      "a": "attacker",
+      "b": "codex",
+      "opening": "301a1ce4ec43fdabd36919a9d7c5dfdeb8f13dca2a34990ee7c34482a9e3e384",
+      "rounds": 63,
+      "scores": {
+        "A": 2,
+        "B": 3
+      },
+      "knockdowns": {
+        "A": 0,
+        "B": 1
+      },
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "c6bc842d46a6f3bf79fc22022531a955fe32f642606d0ac00aeb1208d5e7be9d"
+    },
+    {
+      "rules": "W",
+      "seed": 571012,
+      "a": "codex",
+      "b": "attacker",
+      "opening": "99827d059e05ac99202fac8186f90dea2b20f2f42a26a33bc2c186265889d09f",
+      "rounds": 83,
+      "scores": {
+        "A": 3,
+        "B": 2
+      },
+      "knockdowns": {
+        "A": 1,
+        "B": 0
+      },
+      "result": {
+        "winner": "A",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "bfae8a912585edd3620615fd8a34436c6be32838e71916d419c49d514ae13a6a"
+    },
+    {
+      "rules": "TW",
+      "seed": 42,
+      "a": "codex",
+      "b": "codex",
+      "opening": "1a4cdec2767ed90e3cb4ca14627815b8e74fe0ee030a4154f152c1c504980e7b",
+      "rounds": 81,
+      "scores": {
+        "A": 3,
+        "B": 2
+      },
+      "knockdowns": {
+        "A": 0,
+        "B": 0
+      },
+      "result": {
+        "winner": "A",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "ef488af38d2d53ccaa06f432a5ffdec91bb6cee0beae50924cefcfaadf5f722a"
+    },
+    {
+      "rules": "TW",
+      "seed": 571002,
+      "a": "attacker",
+      "b": "codex",
+      "opening": "301a1ce4ec43fdabd36919a9d7c5dfdeb8f13dca2a34990ee7c34482a9e3e384",
+      "rounds": 63,
+      "scores": {
+        "A": 2,
+        "B": 3
+      },
+      "knockdowns": {
+        "A": 0,
+        "B": 1
+      },
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "d9a69ba2e4213666696af23b92abae77aa4651c78bda6620fd0967144f69d2c5"
+    },
+    {
+      "rules": "TW",
+      "seed": 571012,
+      "a": "codex",
+      "b": "attacker",
+      "opening": "99827d059e05ac99202fac8186f90dea2b20f2f42a26a33bc2c186265889d09f",
+      "rounds": 69,
+      "scores": {
+        "A": 3,
+        "B": 2
+      },
+      "knockdowns": {
+        "A": 1,
+        "B": 0
+      },
+      "result": {
+        "winner": "A",
+        "reason": "reachedWinningScore"
+      },
+      "trace": "5fe988cc31d3a963958b4cd996f712b1791d433631e1ad5af8306b8d68632c23"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "wall-route",
+      "round": 50,
+      "opening": "2161791f4bc0ed9ffa573349a5481f8538b1f65f5d9ad38dd7cd3e8b0aad138b",
+      "frame": "96d9d683bdaf17be0bb8ee041d44a2642ff89fd3c45ef108d97f2fa2abc4a79e"
+    },
+    {
+      "id": "wall-risk",
+      "round": 12,
+      "opening": "b1f5e40cc53819ffad9102b11f7d41eb01546ac27b68326af63eeffda4cc1fc0",
+      "frame": "f5f3de675ad10767be9be858c5ebb30f14f4234d55845bcc47fda7de0d566e3d"
+    },
+    {
+      "id": "throw-counter",
+      "round": 39,
+      "opening": "b52d42299617a99d21ce26899412d3e6c89bb387a7d683b3d3d71083234c9ea2",
+      "frame": "09695ed75eaee75c3ce3cb9530949d2ac08297b3c36b93faef6c372097214cec"
+    },
+    {
+      "id": "throw-loop",
+      "round": 122,
+      "opening": "7875f8976997a40d591a7e28bfa5712fadc4c1d1d8b6ba8a62e37620bc10c9c4",
+      "frame": "fb487239b49b129f1c6c663e0af765812f9a0f252b993d0e60b6ba5327236d94"
+    },
+    {
+      "id": "throw-wall",
+      "round": 14,
+      "opening": "2c95cd9b771693ad70e9b48b4b6c4d2bfcc9809b692911e766785bdcd63ccfe4",
+      "frame": "233f663479156e8b81a433c3cffc3225920ccae1a2d6911795eee9df26f5af30"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "formalGames": 2240,
+  "formalActions": 429498,
+  "batchGames": 4352,
+  "allActions": 811277,
+  "routeChecks": 2318,
+  "identical": 747,
+  "unchangedAttacker": 128,
+  "representativeReplays": 10
+}

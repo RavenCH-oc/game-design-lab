@@ -1,0 +1,183 @@
+diff --git a/core/board.ts b/core/board.ts
+index af1bb4c..f8288ca 100644
+--- a/core/board.ts
++++ b/core/board.ts
+@@ -5,7 +5,18 @@ import type { Direction, GameMap, Position, Team } from './types.ts';
+ 
+ export const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
+ 
++export const SHOT_DIRECTIONS: readonly Direction[] = [...DIRECTIONS, 'upLeft', 'upRight', 'downLeft', 'downRight'];
++
++export function rangeInDirection(direction: Direction, range: number): number {
++  if (DIRECTIONS.includes(direction) || range === 0) return range;
++  return Math.max(1, range - 1);
++}
++
+ const DIRECTION_DELTA: Record<Direction, Position> = {
++  upLeft: { x: -1, y: -1 },
++  upRight: { x: 1, y: -1 },
++  downLeft: { x: -1, y: 1 },
++  downRight: { x: 1, y: 1 },
+   up: { x: 0, y: -1 },
+   down: { x: 0, y: 1 },
+   left: { x: -1, y: 0 },
+diff --git a/core/index.ts b/core/index.ts
+index 2998587..05da030 100644
+--- a/core/index.ts
++++ b/core/index.ts
+@@ -17,7 +17,7 @@ export { resolveRound } from './resolve.ts';
+ export { shootRangeOf } from './shootRange.ts';
+ export { isScoringCell, scoringCells } from './scoreRow.ts';
+ export {
+-  DIRECTIONS,
++  DIRECTIONS, SHOT_DIRECTIONS, rangeInDirection,
+   isDirection,
+   isEnemySpawn,
+   isInsideBoard,
+diff --git a/core/resolve.ts b/core/resolve.ts
+index 50cee0a..3b894b3 100644
+--- a/core/resolve.ts
++++ b/core/resolve.ts
+@@ -5,7 +5,7 @@
+ // 所以同樣的輸入一定得到同樣的輸出。
+ 
+ import {
+-  isDirection,
++  isDirection, SHOT_DIRECTIONS, rangeInDirection,
+   isEnemySpawn,
+   isInsideBoard,
+   isWall,
+@@ -186,11 +186,11 @@ function normalizeAction(
+       if (!isDirection(action.direction)) return reject('方向不正確');
+       return { type: 'move', direction: action.direction };
+     case 'shoot':
+-      if (!isDirection(action.direction)) return reject('方向不正確');
++      if (!SHOT_DIRECTIONS.includes(action.direction as Direction)) return reject('方向不正確');
+       if (isCarrier) return reject('持旗者不能射擊');
+       // v0.7：過熱的那一回合不能射擊
+       if (character.overheated) return reject('過熱，這回合不能開槍');
+-      return { type: 'shoot', direction: action.direction };
++      return { type: 'shoot', direction: action.direction as Direction };
+     case 'dropFlag':
+       if (!isCarrier) return reject('沒有拿旗不能放旗');
+       return { type: 'dropFlag' };
+@@ -232,7 +232,7 @@ function resolveShooting(
+     if (action?.type !== 'shoot' || !from) continue;
+ 
+     // v0.7：這一槍的射程照開槍者「回合開始時」的原地連射次數（次數在射擊做完之後才更新）
+-    const range = shootRangeOf(shooter, config);
++    const range = rangeInDirection(action.direction, shootRangeOf(shooter, config));
+     // 子彈停在路徑上第一個角色身上；無敵的角色也會擋下子彈
+     const { character: target, endPosition } = traceBullet(next, shooter.id, from, action.direction, positionsNow, range);
+     // 給畫面用：回合開始時站在這條線上的人，如果現在沒被打到，就是「閃掉了」；
+diff --git a/core/types.ts b/core/types.ts
+index cb263b0..cacc3c7 100644
+--- a/core/types.ts
++++ b/core/types.ts
+@@ -2,7 +2,7 @@
+ 
+ export type Team = 'A' | 'B';
+ 
+-export type Direction = 'up' | 'down' | 'left' | 'right';
++export type Direction = 'up' | 'down' | 'left' | 'right' | 'upLeft' | 'upRight' | 'downLeft' | 'downRight';
+ 
+ export interface Position {
+   x: number;
+diff --git a/bots/codex/geometry.ts b/bots/codex/geometry.ts
+index 23a4f2e..eb0b38f 100644
+--- a/bots/codex/geometry.ts
++++ b/bots/codex/geometry.ts
+@@ -1,4 +1,4 @@
+-import { DIRECTIONS, otherTeam, step, type GameMap, type Position, type Team } from '../../core/index.ts';
++import { SHOT_DIRECTIONS, rangeInDirection, DIRECTIONS, otherTeam, step, type GameMap, type Position, type Team } from '../../core/index.ts';
+ 
+ /** 每場獨立、只由公開地圖建立的路徑快取；第一次決策的時間包含建表。 */
+ export function createGeometry(map: GameMap, range: number) {
+@@ -8,6 +8,10 @@ export function createGeometry(map: GameMap, range: number) {
+   const walls = new Set(map.walls.map(key));
+   const open = (p: Position): boolean => p.x >= 0 && p.y >= 0 && p.x < map.width && p.y < map.height && !walls.has(key(p));
+   const next = cells.map(p => DIRECTIONS.map(d => { const q = step(p, d); return open(q) ? key(q) : -1; }));
++  const rayNext = cells.map(p => SHOT_DIRECTIONS.map(d => {
++    const q = step(p, d);
++    return open(q) ? key(q) : -1;
++  }));
+   const paths = {} as Record<Team, Int16Array[]>;
+   for (const team of ['A', 'B'] as const) {
+     const forbidden = key(map.spawnPoints[otherTeam(team)]);
+@@ -30,10 +34,10 @@ export function createGeometry(map: GameMap, range: number) {
+   // v0.7：射程會因原地連射變短，每一種射程（0 到 range）各建一張射線表，用的時候照角色現在的射程挑。
+   const shotsByRange = Array.from({ length: range + 1 }, (_, r) => cells.map((_, from) => {
+     const line = new Int8Array(size).fill(-1);
+-    for (let d = 0; d < DIRECTIONS.length; d++) {
++    for (let d = 0; d < SHOT_DIRECTIONS.length; d++) {
+       let at = from;
+-      for (let n = 0; n < r; n++) {
+-        at = next[at]![d]!;
++      for (let n = 0; n < rangeInDirection(SHOT_DIRECTIONS[d]!, r); n++) {
++        at = rayNext[at]![d]!;
+         if (at < 0) break;
+         line[at] = d;
+       }
+diff --git a/bots/codex/index.ts b/bots/codex/index.ts
+index c599159..b453def 100644
+--- a/bots/codex/index.ts
++++ b/bots/codex/index.ts
+@@ -1,5 +1,5 @@
+ import {
+-  CTF_CONFIG, DIRECTIONS, otherTeam, resolveRound, samePosition, scoringCells, shootRangeOf, step,
++  CTF_CONFIG, SHOT_DIRECTIONS, DIRECTIONS, otherTeam, resolveRound, samePosition, scoringCells, shootRangeOf, step,
+   type Action, type Bot, type Character, type CtfConfig, type GameState, type Position, type PublicGameState, type Team,
+ } from '../../core/index.ts';
+ import { createRoundRandom } from '../botRandom.ts';
+@@ -28,11 +28,14 @@ export function legalActions(state: PublicGameState, who: Character, geo: Geomet
+   // v0.7：可以開的槍照開槍者現在的射程；過熱的角色沒有射擊這個選項
+   const shots = geo.shotsFor(shootRangeOf(who, config));
+   if (state.flag.status === 'carried' && state.flag.carrierId === who.id) actions.push({ type: 'dropFlag' });
+-  else if (!who.overheated) directions.forEach(d => {
++  else if (!who.overheated) {
++    const diagonals = state.map.spawnPoints[who.team].x < state.map.width / 2 ? [4, 5, 6, 7] : [5, 4, 7, 6];
++    [...directions, ...diagonals].forEach(d => {
+     const possible = state.characters.some(c => c.team !== who.team && c.position && c.invulnerableRoundsLeft === 0 &&
+       [geo.key(c.position), ...geo.next[geo.key(c.position)]!].some(p => p >= 0 && shots[geo.key(who.position!)]![p] === d));
+-    if (possible) actions.push({ type: 'shoot', direction: DIRECTIONS[d]! });
+-  });
++    if (possible) actions.push({ type: 'shoot', direction: SHOT_DIRECTIONS[d]! });
++    });
++  }
+   return actions;
+ }
+ 
+@@ -91,7 +94,7 @@ function prior(state: PublicGameState, who: Character, rival: Character, actions
+     for (const { p, weight } of targets) {
+       const d = whoShots[geo.key(who.position)]![geo.key(p)]!;
+       if (d < 0) continue;
+-      const i = actions.findIndex(a => a.type === 'shoot' && a.direction === DIRECTIONS[d]);
++      const i = actions.findIndex(a => a.type === 'shoot' && a.direction === SHOT_DIRECTIONS[d]);
+       if (i >= 0) shotWeights[i]! += weight;
+     }
+   }
+diff --git a/bots/pathfinding.ts b/bots/pathfinding.ts
+index f7d4208..7c20eab 100644
+--- a/bots/pathfinding.ts
++++ b/bots/pathfinding.ts
+@@ -4,7 +4,7 @@
+ // v0.6：場地大小、重生點、牆壁一律從 AI 看到的場面裡的地圖讀。
+ 
+ import {
+-  DIRECTIONS,
++  DIRECTIONS, SHOT_DIRECTIONS, rangeInDirection,
+   isEnemySpawn,
+   isInsideBoard,
+   isWall,
+@@ -169,9 +169,9 @@ export function seekFlag(self: { position: Position; team: Team }, state: Public
+  * 在的話回傳射擊方向，不在回傳 null。
+  */
+ export function shootingDirection(from: Position, target: Position, map: GameMap, shootRange: number): Direction | null {
+-  for (const direction of DIRECTIONS) {
++  for (const direction of SHOT_DIRECTIONS) {
+     let cell = from;
+-    for (let distance = 1; distance <= shootRange; distance++) {
++    for (let distance = 1; distance <= rangeInDirection(direction, shootRange); distance++) {
+       cell = step(cell, direction);
+       if (!isInsideBoard(cell, map) || isWall(cell, map)) break;
+       if (samePosition(cell, target)) return direction;

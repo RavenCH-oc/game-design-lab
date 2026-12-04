@@ -1,0 +1,10 @@
+{
+  "variants":["A","B","C","E","AP","CP","EP"],
+  "explore":{"start":71001,"self":16,"others":16},
+  "formal":{"start":271001,"self":128,"others":64},
+  "control":{"start":310001,"self":32,"others":16},
+  "confirm":{"start":371001,"self":128,"others":64},
+  "condition":"控制組以 Codex 自我為主。滿200率或持旗未進率改變至少5個百分點且95%成對區間排除零，或A/C/E在滿200排序逆轉且相差至少5個百分點時，另用 confirm 種子、修正前後各跑主要候選案。",
+  "cold":[10,20,30],
+  "bootstrap":2000
+}

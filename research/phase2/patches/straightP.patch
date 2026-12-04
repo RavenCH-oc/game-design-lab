@@ -1,0 +1,74 @@
+diff --git a/core/flag.ts b/core/flag.ts
+index eb5cc6b..fff3260 100644
+--- a/core/flag.ts
++++ b/core/flag.ts
+@@ -11,13 +11,8 @@ import type { GameEvent, GameMap, GameState, Position } from './types.ts';
+  * v0.6：照這一場的地圖來算，每場的格數不一定一樣。
+  */
+ export function flagCandidateCells(map: GameMap): Position[] {
+-  const x = midlineX(map);
+-  const cells: Position[] = [];
+-  for (let y = 0; y < map.height; y++) {
+-    const cell = { x, y };
+-    if (!isWall(cell, map)) cells.push(cell);
+-  }
+-  return cells;
++  if (!map.safeFlagCells) throw Error('缺少已驗證的 P 候選清單');
++  return map.safeFlagCells;
+ }
+ 
+ /**
+diff --git a/core/state.ts b/core/state.ts
+index bc219d7..b239feb 100644
+--- a/core/state.ts
++++ b/core/state.ts
+@@ -1,6 +1,7 @@
+ // 開場的場面，以及給 AI 腳本看的場面。
+ 
+ import { CTF_CONFIG, type CtfConfig } from './config.ts';
++import { survey } from '../../../routes.ts';
+ import { startFlagCycle } from './flag.ts';
+ import { generateMap, normalizeMap } from './map.ts';
+ import { isValidSeed } from './random.ts';
+@@ -28,6 +29,8 @@ export function createInitialState(
+     ? normalizeMap(fixedMap)
+     : generateMap(seed, config.boardWidth, config.boardHeight, config.map).map;
+ 
++  map.safeFlagCells = survey(map).filter(c => c.allowed).map(({x,y}) => ({x,y}));
++  if (map.safeFlagCells.length < 2) throw Error('P 不適用');
+   const characters: Character[] = [
+     {
+       id: 'A1',
+diff --git a/core/types.ts b/core/types.ts
+index cb263b0..12c3421 100644
+--- a/core/types.ts
++++ b/core/types.ts
+@@ -73,6 +73,7 @@ export interface GameMap {
+   spawnPoints: Record<Team, Position>;
+   /** 牆壁清單，照「y 由小到大，y 相同時 x 由小到大」排列 */
+   walls: Position[];
++  safeFlagCells?: Position[];
+ }
+ 
+ /**
+diff --git a/bots/codex/index.ts b/bots/codex/index.ts
+index c599159..ef859e1 100644
+--- a/bots/codex/index.ts
++++ b/bots/codex/index.ts
+@@ -1,5 +1,5 @@
+ import {
+-  CTF_CONFIG, DIRECTIONS, otherTeam, resolveRound, samePosition, scoringCells, shootRangeOf, step,
++  flagCandidateCells, CTF_CONFIG, DIRECTIONS, otherTeam, resolveRound, samePosition, scoringCells, shootRangeOf, step,
+   type Action, type Bot, type Character, type CtfConfig, type GameState, type Position, type PublicGameState, type Team,
+ } from '../../core/index.ts';
+ import { createRoundRandom } from '../botRandom.ts';
+@@ -164,8 +164,7 @@ function evaluate(state: PublicGameState, selfId: string, geo: Geometry, config:
+     value += 2.5 * (theirs - mine) + 5 * Math.max(-1, Math.min(1, theirs - mine));
+   } else {
+     // 未預告時對所有合法候選格取平均距離，絕不猜下一次抽樣。
+-    const candidates = geo.cells.filter(p => p.x === Math.floor(state.map.width / 2) &&
+-      !state.map.walls.some(w => samePosition(p, w)) && (!state.lastFlagSpawn || !samePosition(p, state.lastFlagSpawn)));
++    const candidates = flagCandidateCells(state.map).filter(p => !state.lastFlagSpawn || !samePosition(p, state.lastFlagSpawn));
+     value += candidates.reduce((sum, p) => sum + distance(enemy, p) - distance(me, p), 0) / Math.max(1, candidates.length);
+   }
+   return value;

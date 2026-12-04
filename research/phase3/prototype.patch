@@ -1,0 +1,87 @@
+diff --git a/core/config.ts b/core/config.ts
+index c7e5e11..99b7ab9 100644
+--- a/core/config.ts
++++ b/core/config.ts
+@@ -6,0 +7 @@ export interface CtfConfig {
++  throwFlag?: boolean;
+diff --git a/core/resolve.ts b/core/resolve.ts
+index 3b894b3..efcd3fc 100644
+--- a/core/resolve.ts
++++ b/core/resolve.ts
+@@ -16,0 +17 @@ import { CTF_CONFIG, type CtfConfig } from './config.ts';
++import { throwLanding, key } from '../../mechanics.ts';
+@@ -68 +69 @@ export function resolveRound(
+-    const action = normalizeAction(character, actions[character.id], carrierIdAtStart, events);
++    const action = normalizeAction(character, actions[character.id], carrierIdAtStart, next, config, events);
+@@ -75 +76,8 @@ export function resolveRound(
+-    if (chosenActions.get(character.id)?.type !== 'dropFlag') continue;
++    const action = chosenActions.get(character.id);
++    if (action?.type === 'throwFlag') {
++      const position = throwLanding(next, character.position, action.direction)!;
++      next.flag = { status: 'onGround', position, thrownBy: character.id };
++      events.push({ type: 'flagThrown', characterId: character.id, from: character.position, position, direction: action.direction });
++      continue;
++    }
++    if (action?.type !== 'dropFlag') continue;
+@@ -164,0 +173,2 @@ function normalizeAction(
++  state: GameState,
++  config: CtfConfig,
+@@ -193,0 +204,4 @@ function normalizeAction(
++    case 'throwFlag':
++      if (!config.throwFlag || !isCarrier || !isDirection(action.direction) ||
++        !throwLanding(state, character.position!, action.direction)) return reject('此方向無法投擲');
++      return { type: 'throwFlag', direction: action.direction };
+@@ -227,0 +242 @@ function resolveShooting(
++  const broken = new Map<string, { position: Position; shooterIds: string[] }>();
+@@ -237 +252 @@ function resolveShooting(
+-    const { character: target, endPosition } = traceBullet(next, shooter.id, from, action.direction, positionsNow, range);
++    const { character: target, endPosition, wallHit } = traceBullet(next, shooter.id, from, action.direction, positionsNow, range);
+@@ -247,0 +263 @@ function resolveShooting(
++      ...(wallHit ? { wallHit } : {}),
+@@ -251,0 +268,5 @@ function resolveShooting(
++    if (wallHit) {
++      const hit = broken.get(key(wallHit)) ?? { position: wallHit, shooterIds: [] };
++      hit.shooterIds.push(shooter.id);
++      broken.set(key(wallHit), hit);
++    }
+@@ -306,0 +328,5 @@ function resolveShooting(
++  if (broken.size) {
++    next.map.walls = next.map.walls.filter(p => !broken.has(key(p)));
++    next.map.breakable = next.map.breakable!.filter(p => !broken.has(key(p)));
++    for (const hit of broken.values()) events.push({ type: 'wallDestroyed', ...hit });
++  }
+@@ -322 +348 @@ function traceBullet(
+-): { character: Character | null; endPosition: Position } {
++): { character: Character | null; endPosition: Position; wallHit?: Position } {
+@@ -327 +353,7 @@ function traceBullet(
+-    if (!isInsideBoard(nextCell, state.map) || isWall(nextCell, state.map)) break;
++    if (!isInsideBoard(nextCell, state.map)) break;
++    if (isWall(nextCell, state.map)) {
++      if (state.map.breakable?.some(p => samePosition(p, nextCell))) {
++        return { character: null, endPosition: nextCell, wallHit: nextCell };
++      }
++      break;
++    }
+diff --git a/core/state.ts b/core/state.ts
+index 6e6ae1a..a92f0d3 100644
+--- a/core/state.ts
++++ b/core/state.ts
+@@ -4 +4 @@ import { CTF_CONFIG, type CtfConfig } from './config.ts';
+-import { survey } from '../../../../../../research/phase2/routes.ts';
++import { survey } from '../../../phase2/routes.ts';
+diff --git a/core/types.ts b/core/types.ts
+index 0f9f38d..f83308b 100644
+--- a/core/types.ts
++++ b/core/types.ts
+@@ -16,0 +17 @@ export type Action =
++  | { type: 'throwFlag'; direction: Direction }
+@@ -46 +47 @@ export type FlagState =
+-  | { status: 'onGround'; position: Position }
++  | { status: 'onGround'; position: Position; thrownBy?: string }
+@@ -75,0 +77 @@ export interface GameMap {
++  breakable?: Position[];
+@@ -129,0 +132 @@ export type GameEvent =
++      wallHit?: Position;
+@@ -136,0 +140,2 @@ export type GameEvent =
++  | { type: 'flagThrown'; characterId: string; from: Position; position: Position; direction: Direction }
++  | { type: 'wallDestroyed'; position: Position; shooterIds: string[] }

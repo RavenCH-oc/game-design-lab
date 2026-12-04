@@ -1,0 +1,78 @@
+diff --git a/bots/attacker.ts b/bots/attacker.ts
+index d77266a..f294bfb 100644
+--- a/bots/attacker.ts
++++ b/bots/attacker.ts
+@@ -23,0 +24 @@ import {
++import { attackerThrow, attackerWall } from '../../ai.ts';
+@@ -42 +43 @@ export function createAttacker(aiSeed: number, config: CtfConfig = CTF_CONFIG):
+-      return moveTowards(position, homeTarget(position, self.team, map, config), self.team, map, random);
++      return attackerThrow(state, self, config) ?? moveTowards(position, homeTarget(position, self.team, map, config), self.team, map, random);
+@@ -58,0 +60,3 @@ export function createAttacker(aiSeed: number, config: CtfConfig = CTF_CONFIG):
++    const opening = skipShooting ? null : attackerWall(state, self, config);
++    if (opening) return opening;
++
+diff --git a/bots/codex/index.ts b/bots/codex/index.ts
+index f7f9471..d14823f 100644
+--- a/bots/codex/index.ts
++++ b/bots/codex/index.ts
+@@ -4,0 +5,2 @@ import {
++import { wallTarget, tacticalFlags, mapVersion } from '../../../ai.ts';
++import { throwLanding } from '../../../mechanics.ts';
+@@ -30 +32,7 @@ export function legalActions(state: PublicGameState, who: Character, geo: Geomet
+-  if (state.flag.status === 'carried' && state.flag.carrierId === who.id) actions.push({ type: 'dropFlag' });
++  if (state.flag.status === 'carried' && state.flag.carrierId === who.id) {
++    actions.push({ type: 'dropFlag' });
++    if (config.throwFlag) for (const d of directions) {
++      const direction = DIRECTIONS[d]!;
++      if (throwLanding(state, who.position, direction)) actions.push({ type: 'throwFlag', direction });
++    }
++  }
+@@ -36 +44 @@ export function legalActions(state: PublicGameState, who: Character, geo: Geomet
+-    if (possible) actions.push({ type: 'shoot', direction: SHOT_DIRECTIONS[d]! });
++    if (possible || wallTarget(state, who, SHOT_DIRECTIONS[d]!, config)) actions.push({ type: 'shoot', direction: SHOT_DIRECTIONS[d]! });
+@@ -173 +181 @@ function evaluate(state: PublicGameState, selfId: string, geo: Geometry, config:
+-  return value;
++  return value + tacticalFlags(state, me, enemy, geo, config);
+@@ -177 +185,15 @@ export function createCodex(aiSeed: number, config: CtfConfig = CTF_CONFIG, opti
+-  let geo: Geometry | undefined;
++  let rootGeo: Geometry | undefined;
++  let rootVersion: string | undefined;
++  let previousGeo: Geometry | undefined;
++  const hypothetical = new Map<string, Geometry>();
++  const geometryFor = (state: PublicGameState): Geometry => {
++    if (!state.map.breakable) return rootGeo ??= createGeometry(state.map, config.shootRange);
++    const version = mapVersion(state.map);
++    if (version === rootVersion && rootGeo) return rootGeo;
++    let geometry = hypothetical.get(version);
++    if (!geometry) {
++      geometry = createGeometry(state.map, config.shootRange);
++      hypothetical.set(version, geometry);
++    }
++    return geometry;
++  };
+@@ -183 +205 @@ export function createCodex(aiSeed: number, config: CtfConfig = CTF_CONFIG, opti
+-  const fingerprint = (s: PublicGameState): string => JSON.stringify([s.characters.map(c => [c.position, c.hp, c.invulnerableRoundsLeft, c.respawnCountdown]), s.flag, s.scores, s.knockdowns.A - s.knockdowns.B]);
++  const fingerprint = (s: PublicGameState): string => JSON.stringify([s.characters.map(c => [c.position, c.hp, c.invulnerableRoundsLeft, c.respawnCountdown]), s.flag, s.scores, s.knockdowns.A - s.knockdowns.B, ...(s.map.breakable ? [mapVersion(s.map)] : [])]);
+@@ -188 +210,4 @@ export function createCodex(aiSeed: number, config: CtfConfig = CTF_CONFIG, opti
+-    geo ??= createGeometry(state.map, config.shootRange);
++    const geo = geometryFor(state);
++    rootGeo = geo;
++    rootVersion = state.map.breakable ? mapVersion(state.map) : undefined;
++    hypothetical.clear();
+@@ -194 +219 @@ export function createCodex(aiSeed: number, config: CtfConfig = CTF_CONFIG, opti
+-      else if (geo.shotsFor(shootRangeOf(previous.enemy, config))[geo.key(previous.enemy.position)]![geo.key(previous.self.position)]! >= 0) {
++      else if ((previousGeo ?? geo).shotsFor(shootRangeOf(previous.enemy, config))[geo.key(previous.enemy.position)]![geo.key(previous.self.position)]! >= 0) {
+@@ -198,0 +224 @@ export function createCodex(aiSeed: number, config: CtfConfig = CTF_CONFIG, opti
++    previousGeo = geo;
+@@ -205 +231 @@ export function createCodex(aiSeed: number, config: CtfConfig = CTF_CONFIG, opti
+-    const valueOf = (s: PublicGameState): number => evaluate(s, selfId, geo!, config, options.future) -
++    const valueOf = (s: PublicGameState): number => evaluate(s, selfId, geometryFor(s), config, options.future) -
+@@ -218,2 +244,3 @@ export function createCodex(aiSeed: number, config: CtfConfig = CTF_CONFIG, opti
+-      const responses = legalActions(node, opponent, geo!, config);
+-      const weights = prior(node, opponent, self, responses, geo!, aggression, opponent.position && enemy.position && samePosition(opponent.position, enemy.position) ? inertia : 0, config);
++      const nodeGeo = geometryFor(node);
++      const responses = legalActions(node, opponent, nodeGeo, config);
++      const weights = prior(node, opponent, self, responses, nodeGeo, aggression, opponent.position && enemy.position && samePosition(opponent.position, enemy.position) ? inertia : 0, config);
+@@ -221 +248 @@ export function createCodex(aiSeed: number, config: CtfConfig = CTF_CONFIG, opti
+-      for (const action of legalActions(node, self, geo!, config)) {
++      for (const action of legalActions(node, self, nodeGeo, config)) {

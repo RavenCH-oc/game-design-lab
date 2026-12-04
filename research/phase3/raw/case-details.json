@@ -1,0 +1,800 @@
+{
+  "samples": [
+    {
+      "label": "投擲反擊並回收同面旗",
+      "v": "T",
+      "seed": 571002,
+      "a": "attacker",
+      "b": "codex",
+      "rounds": 78,
+      "scores": {
+        "A": 1,
+        "B": 3
+      },
+      "event": {
+        "r": 39,
+        "id": "B1",
+        "d": "right",
+        "from": {
+          "x": 7,
+          "y": 7
+        },
+        "to": {
+          "x": 9,
+          "y": 7
+        },
+        "steps": 2,
+        "cycle": 2,
+        "before": [
+          7,
+          3
+        ],
+        "after": [
+          9,
+          1
+        ],
+        "next": "B1",
+        "nextRound": 44,
+        "fire": 3,
+        "hit": 3,
+        "ko": 1,
+        "breaks": 0
+      }
+    },
+    {
+      "label": "投擲後原持旗者擊倒對手",
+      "v": "T",
+      "seed": 571002,
+      "a": "attacker",
+      "b": "codex",
+      "rounds": 78,
+      "scores": {
+        "A": 1,
+        "B": 3
+      },
+      "event": {
+        "r": 39,
+        "id": "B1",
+        "d": "right",
+        "from": {
+          "x": 7,
+          "y": 7
+        },
+        "to": {
+          "x": 9,
+          "y": 7
+        },
+        "steps": 2,
+        "cycle": 2,
+        "before": [
+          7,
+          3
+        ],
+        "after": [
+          9,
+          1
+        ],
+        "next": "B1",
+        "nextRound": 44,
+        "fire": 3,
+        "hit": 3,
+        "ko": 1,
+        "breaks": 0
+      }
+    },
+    {
+      "label": "投擲後未回收而重抽",
+      "v": "T",
+      "seed": 571002,
+      "a": "codex",
+      "b": "codex",
+      "rounds": 200,
+      "scores": {
+        "A": 1,
+        "B": 0
+      },
+      "event": {
+        "r": 110,
+        "id": "B1",
+        "d": "down",
+        "from": {
+          "x": 5,
+          "y": 4
+        },
+        "to": {
+          "x": 5,
+          "y": 6
+        },
+        "steps": 2,
+        "cycle": 3,
+        "before": [
+          5,
+          5
+        ],
+        "after": [
+          6,
+          6
+        ],
+        "next": "reroll",
+        "nextRound": 129,
+        "fire": 3,
+        "hit": 0,
+        "ko": 0,
+        "breaks": 0
+      }
+    },
+    {
+      "label": "同旗反覆投擲",
+      "v": "T",
+      "seed": 571114,
+      "a": "codex",
+      "b": "codex",
+      "rounds": 200,
+      "scores": {
+        "A": 1,
+        "B": 2
+      },
+      "event": {
+        "r": 122,
+        "id": "B1",
+        "d": "down",
+        "from": {
+          "x": 6,
+          "y": 1
+        },
+        "to": {
+          "x": 6,
+          "y": 2
+        },
+        "steps": 1,
+        "cycle": 4,
+        "before": [
+          7,
+          5
+        ],
+        "after": [
+          6,
+          4
+        ],
+        "next": "B1",
+        "nextRound": 123,
+        "fire": 0,
+        "hit": 0,
+        "ko": 0,
+        "breaks": 0
+      }
+    },
+    {
+      "label": "破牆並實際走過捷徑",
+      "v": "TW",
+      "seed": 571030,
+      "a": "attacker",
+      "b": "codex",
+      "rounds": 72,
+      "scores": {
+        "A": 0,
+        "B": 3
+      },
+      "event": {
+        "r": 21,
+        "p": {
+          "x": 8,
+          "y": 0
+        },
+        "by": [
+          "B1"
+        ],
+        "phase": "onGround",
+        "gains": [
+          {
+            "id": "A1",
+            "home": 0,
+            "approach": 0
+          },
+          {
+            "id": "B1",
+            "home": 2,
+            "approach": 0
+          }
+        ],
+        "exitGain": [
+          0,
+          0
+        ],
+        "forwardGain": [
+          0,
+          -1
+        ],
+        "walks": 4,
+        "rays": 0,
+        "rayHits": 0,
+        "firstWalk": 23,
+        "firstRay": null
+      }
+    },
+    {
+      "label": "新增最短路第一步且曾被使用",
+      "v": "W",
+      "seed": 571017,
+      "a": "attacker",
+      "b": "codex",
+      "rounds": 73,
+      "scores": {
+        "A": 1,
+        "B": 3
+      },
+      "event": {
+        "r": 50,
+        "p": {
+          "x": 6,
+          "y": 4
+        },
+        "by": [
+          "B1"
+        ],
+        "phase": "announced",
+        "gains": [
+          {
+            "id": "A1",
+            "home": 0,
+            "approach": 0
+          },
+          {
+            "id": "B1",
+            "home": 0,
+            "approach": 0
+          }
+        ],
+        "exitGain": [
+          0,
+          0
+        ],
+        "forwardGain": [
+          0,
+          1
+        ],
+        "walks": 3,
+        "rays": 2,
+        "rayHits": 2,
+        "firstWalk": 52,
+        "firstRay": 64
+      }
+    },
+    {
+      "label": "破牆後新射線打中",
+      "v": "W",
+      "seed": 571009,
+      "a": "attacker",
+      "b": "codex",
+      "rounds": 77,
+      "scores": {
+        "A": 3,
+        "B": 2
+      },
+      "event": {
+        "r": 33,
+        "p": {
+          "x": 5,
+          "y": 3
+        },
+        "by": [
+          "B1"
+        ],
+        "phase": "onGround",
+        "gains": [
+          {
+            "id": "A1",
+            "home": 0,
+            "approach": 0
+          },
+          {
+            "id": "B1",
+            "home": 0,
+            "approach": 6
+          }
+        ],
+        "exitGain": [
+          0,
+          0
+        ],
+        "forwardGain": [
+          0,
+          0
+        ],
+        "walks": 3,
+        "rays": 6,
+        "rayHits": 3,
+        "firstWalk": 35,
+        "firstRay": 35
+      }
+    },
+    {
+      "label": "破牆未走過也未用其射線",
+      "v": "W",
+      "seed": 571002,
+      "a": "codex",
+      "b": "codex",
+      "rounds": 150,
+      "scores": {
+        "A": 2,
+        "B": 3
+      },
+      "event": {
+        "r": 22,
+        "p": {
+          "x": 3,
+          "y": 9
+        },
+        "by": [
+          "A1"
+        ],
+        "phase": "onGround",
+        "gains": [
+          {
+            "id": "A1",
+            "home": 0,
+            "approach": 0
+          },
+          {
+            "id": "B1",
+            "home": 0,
+            "approach": 0
+          }
+        ],
+        "exitGain": [
+          0,
+          0
+        ],
+        "forwardGain": [
+          0,
+          0
+        ],
+        "walks": 0,
+        "rays": 0,
+        "rayHits": 0,
+        "firstWalk": null,
+        "firstRay": null
+      }
+    },
+    {
+      "label": "破牆對對手回家更有利",
+      "v": "W",
+      "seed": 571031,
+      "a": "codex",
+      "b": "codex",
+      "rounds": 187,
+      "scores": {
+        "A": 1,
+        "B": 3
+      },
+      "event": {
+        "r": 12,
+        "p": {
+          "x": 3,
+          "y": 1
+        },
+        "by": [
+          "B1"
+        ],
+        "phase": "onGround",
+        "gains": [
+          {
+            "id": "A1",
+            "home": 2,
+            "approach": 0
+          },
+          {
+            "id": "B1",
+            "home": 0,
+            "approach": 0
+          }
+        ],
+        "exitGain": [
+          1,
+          0
+        ],
+        "forwardGain": [
+          0,
+          0
+        ],
+        "walks": 1,
+        "rays": 2,
+        "rayHits": 0,
+        "firstWalk": 181,
+        "firstRay": 179
+      }
+    },
+    {
+      "label": "投後破牆並重撿同一面旗得分",
+      "v": "TW",
+      "seed": 571012,
+      "a": "attacker",
+      "b": "codex",
+      "rounds": 73,
+      "scores": {
+        "A": 3,
+        "B": 2
+      },
+      "event": {
+        "r": 14,
+        "id": "B1",
+        "d": "right",
+        "from": {
+          "x": 5,
+          "y": 0
+        },
+        "to": {
+          "x": 6,
+          "y": 0
+        },
+        "steps": 1,
+        "cycle": 0,
+        "before": [
+          8,
+          8
+        ],
+        "after": [
+          9,
+          7
+        ],
+        "next": "B1",
+        "nextRound": 16,
+        "fire": 1,
+        "hit": 0,
+        "ko": 0,
+        "breaks": 1
+      }
+    },
+    {
+      "label": "跨案對照的最長冷場",
+      "v": "TW",
+      "seed": 571097,
+      "a": "codex",
+      "b": "codex",
+      "rounds": 200,
+      "scores": {
+        "A": 2,
+        "B": 1
+      },
+      "event": {
+        "r": null
+      }
+    },
+    {
+      "label": "疑似來不及攔截仍持續追離中線",
+      "v": "EP",
+      "seed": 571001,
+      "a": "attacker",
+      "b": "attacker",
+      "rounds": 59,
+      "scores": {
+        "A": 3,
+        "B": 2
+      },
+      "event": {
+        "r": 27,
+        "team": "B",
+        "before": {
+          "A": 1,
+          "B": 0
+        },
+        "after": {
+          "A": 1,
+          "B": 1
+        },
+        "candidate": [
+          8.1,
+          4.9
+        ],
+        "hp": [
+          3,
+          2
+        ],
+        "chase": [
+          {
+            "r": 23,
+            "id": "A1",
+            "away": false,
+            "forward": true,
+            "late": false,
+            "home": 5,
+            "separation": 5
+          },
+          {
+            "r": 24,
+            "id": "A1",
+            "away": false,
+            "forward": true,
+            "late": false,
+            "home": 4,
+            "separation": 5
+          },
+          {
+            "r": 25,
+            "id": "A1",
+            "away": false,
+            "forward": true,
+            "late": false,
+            "home": 3,
+            "separation": 5
+          },
+          {
+            "r": 26,
+            "id": "A1",
+            "away": true,
+            "forward": true,
+            "late": true,
+            "home": 2,
+            "separation": 5
+          },
+          {
+            "r": 27,
+            "id": "A1",
+            "away": true,
+            "forward": true,
+            "late": true,
+            "home": 1,
+            "separation": 5
+          }
+        ],
+        "next": {
+          "r": 29,
+          "position": {
+            "x": 5,
+            "y": 8
+          },
+          "distance": [
+            7,
+            2
+          ],
+          "hp": [
+            3,
+            2
+          ]
+        }
+      }
+    }
+  ],
+  "alternatives": [
+    {
+      "label": "投擲反擊並回收同面旗",
+      "v": "T",
+      "seed": 571002,
+      "a": "attacker",
+      "b": "codex",
+      "r": 39,
+      "id": "B1",
+      "action": {
+        "type": "move",
+        "direction": "right"
+      },
+      "originalEvents": [
+        {
+          "type": "flagThrown",
+          "characterId": "B1",
+          "from": {
+            "x": 7,
+            "y": 7
+          },
+          "position": {
+            "x": 9,
+            "y": 7
+          },
+          "direction": "right"
+        },
+        {
+          "type": "moved",
+          "characterId": "A1",
+          "from": {
+            "x": 5,
+            "y": 6
+          },
+          "to": {
+            "x": 5,
+            "y": 7
+          }
+        }
+      ],
+      "alternativeEvents": [
+        {
+          "type": "moved",
+          "characterId": "A1",
+          "from": {
+            "x": 5,
+            "y": 6
+          },
+          "to": {
+            "x": 5,
+            "y": 7
+          }
+        },
+        {
+          "type": "moved",
+          "characterId": "B1",
+          "from": {
+            "x": 7,
+            "y": 7
+          },
+          "to": {
+            "x": 8,
+            "y": 7
+          }
+        }
+      ],
+      "original": {
+        "scores": {
+          "A": 1,
+          "B": 3
+        },
+        "rounds": 78
+      },
+      "alternative": {
+        "scores": {
+          "A": 2,
+          "B": 3
+        },
+        "rounds": 65
+      }
+    },
+    {
+      "label": "投擲後未回收而重抽",
+      "v": "T",
+      "seed": 571002,
+      "a": "codex",
+      "b": "codex",
+      "r": 110,
+      "id": "B1",
+      "action": {
+        "type": "move",
+        "direction": "right"
+      },
+      "originalEvents": [
+        {
+          "type": "flagThrown",
+          "characterId": "B1",
+          "from": {
+            "x": 5,
+            "y": 4
+          },
+          "position": {
+            "x": 5,
+            "y": 6
+          },
+          "direction": "down"
+        },
+        {
+          "type": "moved",
+          "characterId": "A1",
+          "from": {
+            "x": 5,
+            "y": 1
+          },
+          "to": {
+            "x": 6,
+            "y": 1
+          }
+        }
+      ],
+      "alternativeEvents": [
+        {
+          "type": "moved",
+          "characterId": "A1",
+          "from": {
+            "x": 5,
+            "y": 1
+          },
+          "to": {
+            "x": 6,
+            "y": 1
+          }
+        },
+        {
+          "type": "moved",
+          "characterId": "B1",
+          "from": {
+            "x": 5,
+            "y": 4
+          },
+          "to": {
+            "x": 6,
+            "y": 4
+          }
+        }
+      ],
+      "original": {
+        "scores": {
+          "A": 1,
+          "B": 0
+        },
+        "rounds": 200
+      },
+      "alternative": {
+        "scores": {
+          "A": 0,
+          "B": 2
+        },
+        "rounds": 200
+      }
+    },
+    {
+      "label": "同旗反覆投擲",
+      "v": "T",
+      "seed": 571114,
+      "a": "codex",
+      "b": "codex",
+      "r": 122,
+      "id": "B1",
+      "action": {
+        "type": "move",
+        "direction": "up"
+      },
+      "originalEvents": [
+        {
+          "type": "flagThrown",
+          "characterId": "B1",
+          "from": {
+            "x": 6,
+            "y": 1
+          },
+          "position": {
+            "x": 6,
+            "y": 2
+          },
+          "direction": "down"
+        },
+        {
+          "type": "moved",
+          "characterId": "A1",
+          "from": {
+            "x": 8,
+            "y": 0
+          },
+          "to": {
+            "x": 8,
+            "y": 1
+          }
+        }
+      ],
+      "alternativeEvents": [
+        {
+          "type": "moved",
+          "characterId": "A1",
+          "from": {
+            "x": 8,
+            "y": 0
+          },
+          "to": {
+            "x": 8,
+            "y": 1
+          }
+        },
+        {
+          "type": "moved",
+          "characterId": "B1",
+          "from": {
+            "x": 6,
+            "y": 1
+          },
+          "to": {
+            "x": 6,
+            "y": 0
+          }
+        }
+      ],
+      "original": {
+        "scores": {
+          "A": 1,
+          "B": 2
+        },
+        "rounds": 200
+      },
+      "alternative": {
+        "scores": {
+          "A": 1,
+          "B": 2
+        },
+        "rounds": 200
+      }
+    }
+  ]
+}

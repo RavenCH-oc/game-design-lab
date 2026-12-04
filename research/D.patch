@@ -1,0 +1,233 @@
+diff --git a/core/board.ts b/core/board.ts
+index af1bb4c..24364b7 100644
+--- a/core/board.ts
++++ b/core/board.ts
+@@ -5,7 +5,20 @@ import type { Direction, GameMap, Position, Team } from './types.ts';
+ 
+ export const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
+ 
++export const MOVE_DIRECTIONS: readonly Direction[] = [...DIRECTIONS, 'upLeft', 'upRight', 'downLeft', 'downRight'];
++
++/** 斜走時兩側地形都必須可通過，敵方重生格視同牆。 */
++export function cornerOpen(from: Position, to: Position, team: Team, map: GameMap): boolean {
++  if (from.x === to.x || from.y === to.y) return true;
++  return [{ x: from.x, y: to.y }, { x: to.x, y: from.y }]
++    .every(p => !isWall(p, map) && !isEnemySpawn(p, team, map));
++}
++
+ const DIRECTION_DELTA: Record<Direction, Position> = {
++  upLeft: { x: -1, y: -1 },
++  upRight: { x: 1, y: -1 },
++  downLeft: { x: -1, y: 1 },
++  downRight: { x: 1, y: 1 },
+   up: { x: 0, y: -1 },
+   down: { x: 0, y: 1 },
+   left: { x: -1, y: 0 },
+diff --git a/core/index.ts b/core/index.ts
+index 2998587..8adf702 100644
+--- a/core/index.ts
++++ b/core/index.ts
+@@ -17,7 +17,7 @@ export { resolveRound } from './resolve.ts';
+ export { shootRangeOf } from './shootRange.ts';
+ export { isScoringCell, scoringCells } from './scoreRow.ts';
+ export {
+-  DIRECTIONS,
++  DIRECTIONS, MOVE_DIRECTIONS, cornerOpen,
+   isDirection,
+   isEnemySpawn,
+   isInsideBoard,
+diff --git a/core/resolve.ts b/core/resolve.ts
+index 50cee0a..39e8435 100644
+--- a/core/resolve.ts
++++ b/core/resolve.ts
+@@ -5,7 +5,7 @@
+ // 所以同樣的輸入一定得到同樣的輸出。
+ 
+ import {
+-  isDirection,
++  isDirection, MOVE_DIRECTIONS, cornerOpen,
+   isEnemySpawn,
+   isInsideBoard,
+   isWall,
+@@ -183,8 +183,8 @@ function normalizeAction(
+     case 'stay':
+       return STAY;
+     case 'move':
+-      if (!isDirection(action.direction)) return reject('方向不正確');
+-      return { type: 'move', direction: action.direction };
++      if (!MOVE_DIRECTIONS.includes(action.direction as Direction)) return reject('方向不正確');
++      return { type: 'move', direction: action.direction as Direction };
+     case 'shoot':
+       if (!isDirection(action.direction)) return reject('方向不正確');
+       if (isCarrier) return reject('持旗者不能射擊');
+@@ -362,7 +362,7 @@ function resolveMovement(
+     let reason: MoveBlockReason | null = null;
+     // v0.6：牆壁、場地大小、重生點照場面裡的地圖
+     if (!isInsideBoard(to, next.map)) reason = 'outOfBounds';
+-    else if (isWall(to, next.map)) reason = 'wall';
++    else if (isWall(to, next.map) || !cornerOpen(from, to, character.team, next.map)) reason = 'wall';
+     else if (isEnemySpawn(to, character.team, next.map)) reason = 'enemySpawn';
+ 
+     if (reason) {
+diff --git a/core/types.ts b/core/types.ts
+index cb263b0..cacc3c7 100644
+--- a/core/types.ts
++++ b/core/types.ts
+@@ -2,7 +2,7 @@
+ 
+ export type Team = 'A' | 'B';
+ 
+-export type Direction = 'up' | 'down' | 'left' | 'right';
++export type Direction = 'up' | 'down' | 'left' | 'right' | 'upLeft' | 'upRight' | 'downLeft' | 'downRight';
+ 
+ export interface Position {
+   x: number;
+diff --git a/bots/codex/geometry.ts b/bots/codex/geometry.ts
+index 23a4f2e..2077231 100644
+--- a/bots/codex/geometry.ts
++++ b/bots/codex/geometry.ts
+@@ -1,4 +1,4 @@
+-import { DIRECTIONS, otherTeam, step, type GameMap, type Position, type Team } from '../../core/index.ts';
++import { MOVE_DIRECTIONS, cornerOpen, DIRECTIONS, otherTeam, step, type GameMap, type Position, type Team } from '../../core/index.ts';
+ 
+ /** 每場獨立、只由公開地圖建立的路徑快取；第一次決策的時間包含建表。 */
+ export function createGeometry(map: GameMap, range: number) {
+@@ -7,7 +7,11 @@ export function createGeometry(map: GameMap, range: number) {
+   const cells = Array.from({ length: size }, (_, i) => ({ x: i % map.width, y: Math.floor(i / map.width) }));
+   const walls = new Set(map.walls.map(key));
+   const open = (p: Position): boolean => p.x >= 0 && p.y >= 0 && p.x < map.width && p.y < map.height && !walls.has(key(p));
+-  const next = cells.map(p => DIRECTIONS.map(d => { const q = step(p, d); return open(q) ? key(q) : -1; }));
++  const next = cells.map(p => MOVE_DIRECTIONS.map(d => { const q = step(p, d); return open(q) ? key(q) : -1; }));
++  const neighbors = (team: Team) => cells.map((p,i) =>
++    next[i]!.map(to => to >= 0 && cornerOpen(p, cells[to]!, team, map) &&
++      to !== key(map.spawnPoints[otherTeam(team)]) ? to : -1));
++  const teamNext = { A: neighbors('A'), B: neighbors('B') };
+   const paths = {} as Record<Team, Int16Array[]>;
+   for (const team of ['A', 'B'] as const) {
+     const forbidden = key(map.spawnPoints[otherTeam(team)]);
+@@ -18,7 +22,7 @@ export function createGeometry(map: GameMap, range: number) {
+       dist[goal] = 0;
+       for (let head = 0; head < queue.length; head++) {
+         const at = queue[head]!;
+-        for (const to of next[at]!) {
++        for (const to of teamNext[team][at]!) {
+           if (to < 0 || to === forbidden || dist[to]! !== 999) continue;
+           dist[to] = dist[at]! + 1;
+           queue.push(to);
+@@ -43,12 +47,12 @@ export function createGeometry(map: GameMap, range: number) {
+   /** 射程 range 的射線表（原本的那一張，研究工具沿用） */
+   const shots = shotsByRange[range]!;
+   return {
+-    key, cells, next, shots,
++    key, cells, next, teamNext, shots,
+     /** 指定射程的射線表；超出範圍時夾在 0 到 range 之間 */
+     shotsFor: (r: number) => shotsByRange[Math.max(0, Math.min(range, r))]!,
+     distance: (from: Position, to: Position, team: Team): number => paths[team][key(to)]![key(from)]!,
+     canMove: (from: Position, d: number, team: Team): boolean => {
+-      const to = next[key(from)]![d]!;
++      const to = teamNext[team][key(from)]![d]!;
+       return to >= 0 && to !== key(map.spawnPoints[otherTeam(team)]);
+     },
+   };
+diff --git a/bots/codex/index.ts b/bots/codex/index.ts
+index c599159..cad3e3d 100644
+--- a/bots/codex/index.ts
++++ b/bots/codex/index.ts
+@@ -1,5 +1,5 @@
+ import {
+-  CTF_CONFIG, DIRECTIONS, otherTeam, resolveRound, samePosition, scoringCells, shootRangeOf, step,
++  CTF_CONFIG, MOVE_DIRECTIONS, DIRECTIONS, otherTeam, resolveRound, samePosition, scoringCells, shootRangeOf, step,
+   type Action, type Bot, type Character, type CtfConfig, type GameState, type Position, type PublicGameState, type Team,
+ } from '../../core/index.ts';
+ import { createRoundRandom } from '../botRandom.ts';
+@@ -21,8 +21,9 @@ export function legalActions(state: PublicGameState, who: Character, geo: Geomet
+   if (!who.position) return [{ type: 'stay' }];
+   const actions: Action[] = [{ type: 'stay' }];
+   const directions = state.map.spawnPoints[who.team].x < state.map.width / 2 ? [0, 1, 2, 3] : [0, 1, 3, 2];
+-  directions.forEach(d => {
+-    const direction = DIRECTIONS[d]!;
++  const diagonals = state.map.spawnPoints[who.team].x < state.map.width / 2 ? [4, 5, 6, 7] : [5, 4, 7, 6];
++  [...directions, ...diagonals].forEach(d => {
++    const direction = MOVE_DIRECTIONS[d]!;
+     if (geo.canMove(who.position!, d, who.team)) actions.push({ type: 'move', direction });
+   });
+   // v0.7：可以開的槍照開槍者現在的射程；過熱的角色沒有射擊這個選項
+@@ -30,7 +31,7 @@ export function legalActions(state: PublicGameState, who: Character, geo: Geomet
+   if (state.flag.status === 'carried' && state.flag.carrierId === who.id) actions.push({ type: 'dropFlag' });
+   else if (!who.overheated) directions.forEach(d => {
+     const possible = state.characters.some(c => c.team !== who.team && c.position && c.invulnerableRoundsLeft === 0 &&
+-      [geo.key(c.position), ...geo.next[geo.key(c.position)]!].some(p => p >= 0 && shots[geo.key(who.position!)]![p] === d));
++      [geo.key(c.position), ...geo.teamNext[c.team][geo.key(c.position)]!].some(p => p >= 0 && shots[geo.key(who.position!)]![p] === d));
+     if (possible) actions.push({ type: 'shoot', direction: DIRECTIONS[d]! });
+   });
+   return actions;
+@@ -81,7 +82,7 @@ function prior(state: PublicGameState, who: Character, rival: Character, actions
+     const rivalGoal = goal(state, rival, geo, config);
+     const before = geo.distance(rival.position, rivalGoal, rival.team);
+     const targets = [{ p: rival.position, weight: 0.35 }];
+-    const candidates = DIRECTIONS.filter((d, i) => geo.canMove(rival.position!, i, rival.team) &&
++    const candidates = MOVE_DIRECTIONS.filter((d, i) => geo.canMove(rival.position!, i, rival.team) &&
+       geo.distance(step(rival.position!, d), rivalGoal, rival.team) < before);
+     for (const d of candidates) {
+       const p = step(rival.position, d);
+@@ -143,9 +144,9 @@ function evaluate(state: PublicGameState, selfId: string, geo: Geometry, config:
+       if (future && carrier.invulnerableRoundsLeft === 0) {
+         let safe = 0;
+         let progress = 0;
+-        for (let d = 0; d < 4; d++) {
++        for (let d = 0; d < MOVE_DIRECTIONS.length; d++) {
+           if (!geo.canMove(carrier.position, d, carrier.team)) continue;
+-          const to = step(carrier.position, DIRECTIONS[d]!);
++          const to = step(carrier.position, MOVE_DIRECTIONS[d]!);
+           // v0.7：持旗者下一步安不安全，照防守者現在的射程
+           if (geo.shotsFor(shootRangeOf(defender, config))[geo.key(defender.position)]![geo.key(to)]! < 0) {
+             safe++;
+diff --git a/bots/pathfinding.ts b/bots/pathfinding.ts
+index f7d4208..c980407 100644
+--- a/bots/pathfinding.ts
++++ b/bots/pathfinding.ts
+@@ -4,7 +4,7 @@
+ // v0.6：場地大小、重生點、牆壁一律從 AI 看到的場面裡的地圖讀。
+ 
+ import {
+-  DIRECTIONS,
++  DIRECTIONS, MOVE_DIRECTIONS, cornerOpen,
+   isEnemySpawn,
+   isInsideBoard,
+   isWall,
+@@ -39,9 +39,9 @@ function distancesTo(goal: Position, team: Team, map: GameMap): Map<string, numb
+   while (queue.length > 0) {
+     const current = queue.shift()!;
+     const distance = distances.get(key(current))!;
+-    for (const direction of DIRECTIONS) {
++    for (const direction of MOVE_DIRECTIONS) {
+       const next = step(current, direction);
+-      if (distances.has(key(next)) || !canEnter(next, team, map)) continue;
++      if (distances.has(key(next)) || !canEnter(next, team, map) || !cornerOpen(current, next, team, map)) continue;
+       distances.set(key(next), distance + 1);
+       queue.push(next);
+     }
+@@ -62,9 +62,9 @@ export function shorteningDirections(start: Position, goal: Position, team: Team
+   const distances = distancesTo(goal, team, map);
+   const here = distances.get(key(start));
+   if (here === undefined || here === 0) return [];
+-  return DIRECTIONS.filter((direction) => {
++  return MOVE_DIRECTIONS.filter((direction) => {
+     const next = step(start, direction);
+-    return canEnter(next, team, map) && distances.get(key(next)) === here - 1;
++    return canEnter(next, team, map) && cornerOpen(start, next, team, map) && distances.get(key(next)) === here - 1;
+   });
+ }
+ 
+@@ -87,7 +87,10 @@ export function moveTowards(start: Position, goal: Position, team: Team, map: Ga
+ 
+ /** 往旁邊能走的方向隨機走一步（站在旗子或預告格上時用） */
+ export function stepAside(position: Position, team: Team, map: GameMap, random: RandomSource): Action {
+-  const choices = DIRECTIONS.filter((direction) => canEnter(step(position, direction), team, map));
++  const choices = MOVE_DIRECTIONS.filter(direction => {
++    const next = step(position, direction);
++    return canEnter(next, team, map) && cornerOpen(position, next, team, map);
++  });
+   const direction = pickOne(choices, random);
+   return direction ? { type: 'move', direction } : STAY;
+ }

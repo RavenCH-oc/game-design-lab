@@ -1,0 +1,146 @@
+{
+  "branches": {
+    "feat/ctf-human-playtest": "04613d7928c98498ee68c9bfcc39c44cf75eeff2",
+    "feat/ctf-human-playtest-phase3": "a15c158cd0aa607183772948b1d8fece3f943f56",
+    "feat/ctf-phase2": "ef5b0edfa9021ac8a5002b155c1a7a4577f57241",
+    "feat/ctf-phase3": "06901637195553f25e9a7ac12b9d764cf7407282",
+    "feat/ctf-v08-direction-lab": "bdff4adfd0dfe26b542c9cbfb4b28ac652032dfa",
+    "main": "0381b6231f9cdbe266837a1452f3547150fdaa5e"
+  },
+  "log": [
+    {
+      "commit": "ba789f749af95bb3956826812081030a8f66e9fc",
+      "subject": "chore: 初始化專案（CLAUDE.md、ctf 規則、README、.gitignore）"
+    },
+    {
+      "commit": "6126aa1bb0a2ccad83e8bc2afaf4bb76af84dd37",
+      "subject": "feat(ctf): 奪旗遊戲核心、範例 AI 與對打指令 (#1)"
+    },
+    {
+      "commit": "6f13f58b6e4568b025a52c924873c90e8e1e2331",
+      "subject": "feat(ctf): 依規則 v0.2 加入生命值、擊倒數、新勝負判定與延長賽 (#2)"
+    },
+    {
+      "commit": "ac13f01c101dac57b147aa56ccc32e7a17ffd61e",
+      "subject": "feat(web): 網頁版第一版－房間伺服器與大廳、遊戲畫面 (#3)"
+    },
+    {
+      "commit": "4f82d975f591ccc5e08389895f7cc67af64a81f0",
+      "subject": "feat(ctf): 規則 v0.3－被打中掉旗、旗子位置輪流、攻擊型 AI (#4)"
+    },
+    {
+      "commit": "e7ce545291f0d2d9fa34b592ba4d1f933c168f51",
+      "subject": "feat(server): 有人倒地時回合縮短為 1.5 秒 (#5)"
+    },
+    {
+      "commit": "fb2608afa16d83c40d8a8b6212e79724dca610a5",
+      "subject": "feat(ctf): 規則 v0.4－射擊改在移動之後判定、射程 3、攻擊型 AI 預判 (#6)"
+    },
+    {
+      "commit": "b1dfbb8e13e8338c9b5f4fc7b1672d4bf3f519bb",
+      "subject": "feat(ctf): 規則 v0.5－種子亂數、旗子隱藏→預告→出現、中線隨機位置、得分後重新開局開關、AI 隨機性 (#7)"
+    },
+    {
+      "commit": "a704d60214e801cd28c11be6c11c1db5996be210",
+      "subject": "feat(ctf): 規則 v0.6－11×11 左右鏡像隨機地圖 (#8)"
+    },
+    {
+      "commit": "419b4605d0b9dfd8745867345df84934447d285e",
+      "subject": "feat(ctf): AI 登記表、批次對打 ctf:tournament、GitHub Actions、AGENTS.md (#9)"
+    },
+    {
+      "commit": "d57adc425ca79e7f871c80d27eabaafb47b95dac",
+      "subject": "Feat/ctf codex bot (#10)"
+    },
+    {
+      "commit": "57454aff29f96ff3e5409c5257fe9ad210d68327",
+      "subject": "feat(ctf): 規則 v0.7－原地連射與過熱、旗子重抽（減少僵持） (#11)"
+    },
+    {
+      "commit": "0381b6231f9cdbe266837a1452f3547150fdaa5e",
+      "subject": "feat(ctf): 規則 v0.8－整排得分 (#12)"
+    },
+    {
+      "commit": "bdff4adfd0dfe26b542c9cbfb4b28ac652032dfa",
+      "subject": "research(ctf): 比較 v0.8 射擊與移動方向的僵持"
+    },
+    {
+      "commit": "ef5b0edfa9021ac8a5002b155c1a7a4577f57241",
+      "subject": "research(ctf): 驗證旗點雙路、近距斜射與先搶旗收益"
+    },
+    {
+      "commit": "04613d7928c98498ee68c9bfcc39c44cf75eeff2",
+      "subject": "feat(ctf): 建立獨立真人試玩與對局重播"
+    },
+    {
+      "commit": "06901637195553f25e9a7ac12b9d764cf7407282",
+      "subject": "research(ctf): 驗證投擲、同步破牆與組合戰術"
+    },
+    {
+      "commit": "a15c158cd0aa607183772948b1d8fece3f943f56",
+      "subject": "feat(ctf): 整合第三輪真人試玩與固定局面"
+    }
+  ],
+  "history": [
+    {
+      "commit": "ba789f749af95bb3956826812081030a8f66e9fc",
+      "file": "docs/rules-history/ba789f7.md",
+      "title": "# 方塊格奪旗（CTF）規則說明 v0.1",
+      "sha256": "f6ddedc03805e5aba37e2664592ca8fa7730d038e75507ba66693203a909dbcf"
+    },
+    {
+      "commit": "6f13f58b6e4568b025a52c924873c90e8e1e2331",
+      "file": "docs/rules-history/6f13f58.md",
+      "title": "# 方塊格奪旗（CTF）規則說明 v0.2",
+      "sha256": "0001b4f8ae699ae77af1a77556088797382569902ebc3469b712c207ad3cc4bb"
+    },
+    {
+      "commit": "ac13f01c101dac57b147aa56ccc32e7a17ffd61e",
+      "file": "docs/rules-history/ac13f01.md",
+      "title": "# 方塊格奪旗（CTF）規則說明 v0.2.1",
+      "sha256": "ec089bf9b2a4f523919509f5e52da00bdd7cad36aceafe31b30362d1bc1a8ecf"
+    },
+    {
+      "commit": "4f82d975f591ccc5e08389895f7cc67af64a81f0",
+      "file": "docs/rules-history/4f82d97.md",
+      "title": "# 方塊格奪旗（CTF）規則說明 v0.3",
+      "sha256": "50148ae005b4f6e08e186a4bdc0a5bf4580ee5a9c05c37b8aa3e8527f88f1182"
+    },
+    {
+      "commit": "fb2608afa16d83c40d8a8b6212e79724dca610a5",
+      "file": "docs/rules-history/fb2608a.md",
+      "title": "# 方塊格奪旗（CTF）規則說明 v0.4",
+      "sha256": "2c9ce7c7391a687ef006d324add4015c8ea0f89a5e52d013a5baf0c882271b40"
+    },
+    {
+      "commit": "b1dfbb8e13e8338c9b5f4fc7b1672d4bf3f519bb",
+      "file": "docs/rules-history/b1dfbb8.md",
+      "title": "# 方塊格奪旗（CTF）規則說明 v0.5",
+      "sha256": "359e272f9707be9f2aa63f20be684d80223ea75fe181e47975cdeadc2ccf6dea"
+    },
+    {
+      "commit": "a704d60214e801cd28c11be6c11c1db5996be210",
+      "file": "docs/rules-history/a704d60.md",
+      "title": "# 方塊格奪旗（CTF）規則說明 v0.6",
+      "sha256": "3108d5a927192db32afa370fb5e044107f1abda9c8915b6c3fde261380060b59"
+    },
+    {
+      "commit": "419b4605d0b9dfd8745867345df84934447d285e",
+      "file": "docs/rules-history/419b460.md",
+      "title": "# 方塊格奪旗（CTF）規則說明 v0.6",
+      "sha256": "85b60e35bbe9417e2dbb74d0e804f7bd2b49b045c0fe6794fddc64cc14d14105"
+    },
+    {
+      "commit": "57454aff29f96ff3e5409c5257fe9ad210d68327",
+      "file": "docs/rules-history/57454af.md",
+      "title": "# 方塊格奪旗（CTF）規則說明 v0.7",
+      "sha256": "6949e54fc7e139d4ae5c6703a42af5d7621e9791754b414fcf5af888057f4519"
+    },
+    {
+      "commit": "0381b6231f9cdbe266837a1452f3547150fdaa5e",
+      "file": "docs/ctf-rules.md",
+      "title": "# 方塊格奪旗（CTF）規則說明 v0.8",
+      "sha256": "6d2a70b974d59e3dc09b1aefa4a1412e45f692291bba311cedc3abcf2beb5225"
+    }
+  ]
+}

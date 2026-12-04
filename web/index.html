@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>方塊格奪旗 · 真人試玩</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="connection-banner" class="banner" hidden>連線中斷，正在重新連線…</div>
+
+    <!-- 大廳 -->
+    <main id="lobby-screen" class="screen" hidden>
+      <h1>方塊格奪旗 · 真人試玩</h1>
+
+      <label class="field">
+        <span>暱稱（1 到 12 個字）</span>
+        <input id="nickname-input" type="text" maxlength="12" autocomplete="nickname" />
+      </label>
+
+      <section class="card">
+        <h2>開房間</h2>
+        <!-- AI 的選項由伺服器送來的 AI 清單產生（來自 AI 登記表），這裡不寫死 -->
+        <div id="opponent-choices" class="choices" role="radiogroup" aria-label="對手">
+          <label><input type="radio" name="opponent" value="friend" checked /> 等朋友</label>
+        </div>
+        <label class="field">
+          <span>規則</span>
+          <select id="rules-input"></select>
+        </label>
+        <label class="field">
+          <span>地圖種子（留空為隨機）</span>
+          <input id="seed-input" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="0 到 4294967295" />
+        </label>
+        <p id="rules-note" class="muted hint" hidden></p>
+        <p id="bot-note" class="muted hint" hidden></p>
+        <button id="create-button" class="primary">開房間</button>
+      </section>
+
+      <section class="card">
+        <h2>加入房間</h2>
+        <label class="field">
+          <span>4 碼房號</span>
+          <input id="room-code-input" type="text" maxlength="4" autocomplete="off" placeholder="例如 ABCD" />
+        </label>
+        <button id="join-button" class="primary">加入</button>
+      </section>
+
+      <section class="card">
+        <h2>固定戰術局面</h2>
+        <label class="field">
+          <span>選擇局面（你接管紅方）</span>
+          <select id="scenario-input"></select>
+        </label>
+        <button id="scenario-button">開始局面</button>
+      </section>
+      <p id="lobby-error" class="error" role="alert" hidden></p>
+    </main>
+
+    <!-- 等待朋友 -->
+    <main id="waiting-screen" class="screen" hidden>
+      <h1>等待朋友加入</h1>
+      <p>把房號告訴朋友：</p>
+      <p id="waiting-room-code" class="room-code"></p>
+      <p id="waiting-rules" class="muted"></p>
+      <button id="cancel-waiting-button">取消，回大廳</button>
+    </main>
+
+    <!-- 比賽 -->
+    <main id="game-screen" class="screen" hidden>
+      <header class="scoreboard">
+        <div class="team team-a">
+          <span id="name-a" class="team-name"></span>
+          <span id="score-a" class="score"></span>
+          <span id="knockdowns-a" class="knockdowns"></span>
+        </div>
+        <div class="round-info">
+          <div id="round-label"></div>
+          <div id="room-label" class="muted"></div>
+          <div id="rules-label" class="muted"></div>
+        </div>
+        <div class="team team-b">
+          <span id="name-b" class="team-name"></span>
+          <span id="score-b" class="score"></span>
+          <span id="knockdowns-b" class="knockdowns"></span>
+        </div>
+      </header>
+
+      <div class="timer"><div id="timer-fill" class="timer-fill"></div></div>
+
+      <!-- v0.5：旗子隱藏、預告中的提示 -->
+      <p id="flag-status" class="flag-status" role="status" hidden></p>
+
+      <div class="board-wrap">
+        <div id="board" class="board"></div>
+        <svg id="shot-layer" class="shot-layer" viewBox="0 0 11 11" preserveAspectRatio="none"></svg>
+        <div id="countdown-overlay" class="overlay" hidden></div>
+      </div>
+
+      <p id="status-line" class="status"></p>
+
+      <div class="controls">
+        <button id="shoot-button">射擊</button>
+        <button id="drop-button">放下旗子</button>
+        <button id="throw-button" aria-pressed="false" hidden>投擲旗子</button>
+        <button id="stay-button">不動</button>
+        <button id="stop-scenario-button" hidden>結束局面並下載紀錄</button>
+      </div>
+      <p id="control-hint" class="muted hint" aria-live="polite"></p>
+      <p class="muted hint">鍵盤：W A S D 移動 · 方向鍵 射擊 · F 放下旗子 · 空白鍵 不動</p>
+
+      <section class="log-card">
+        <h2>最近發生的事</h2>
+        <ol id="event-log" class="log"></ol>
+      </section>
+
+      <div id="finished-panel" class="finished" hidden>
+        <div class="finished-card">
+          <h2 id="finished-title"></h2>
+          <p id="finished-reason"></p>
+          <p id="finished-stats"></p>
+          <p id="finished-seed" class="muted seed"></p>
+          <p id="finished-summary" class="muted"></p>
+          <p id="rematch-status" class="muted"></p>
+          <p id="finished-error" class="error" role="alert" hidden></p>
+          <div class="controls">
+            <button id="rematch-button" class="primary">再來一場</button>
+            <button id="export-replay-button">下載對局紀錄</button>
+            <button id="lobby-button">回大廳</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

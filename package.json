@@ -1,0 +1,38 @@
+{
+  "name": "game-design-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "獨立遊戲機制、AI 對戰與真人試玩研究",
+  "scripts": {
+    "playtest:prepare": "node games/ctf/playtest/prepare.mjs",
+    "predev": "npm run playtest:prepare",
+    "prebuild": "npm run playtest:prepare",
+    "prestart": "npm run playtest:prepare",
+    "pretest": "npm run playtest:prepare",
+    "pretypecheck": "npm run playtest:prepare",
+    "preplaytest:replay": "npm run playtest:prepare",
+    "playtest:replay": "node server/replayCli.ts",
+    "dev": "node --watch-path=server --watch-path=games server/main.ts --dev",
+    "build": "vite build",
+    "start": "node server/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "ctf:match": "node games/ctf/scripts/match.ts",
+    "ctf:map": "node games/ctf/scripts/map.ts",
+    "ctf:tournament": "node games/ctf/scripts/tournament.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.0.2",
+    "vite": "^7.1.12",
+    "vitest": "^5.1.0"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  }
+}

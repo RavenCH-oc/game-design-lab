@@ -1,0 +1,33 @@
+import { readFileSync } from 'node:fs';
+import { getCharacterView } from '../games/ctf/core/index.ts';
+import { engineFor } from '../games/ctf/playtest/engine.ts';
+import { roomConfig, type GameState } from '../games/ctf/playtest/rules.ts';
+import { SCENARIOS, type ScenarioId } from '../games/ctf/playtest/scenarioList.ts';
+
+const cache = new Map<ScenarioId, GameState[]>();
+export function scenarioHistory(id: ScenarioId): readonly GameState[] {
+  const cached = cache.get(id);
+  if (cached) return cached;
+  const { rules, seed, a, b, round } = SCENARIOS[id];
+  const file = new URL(`../research/phase3/replays/${rules}-${seed}-${a}-${b}.jsonl`, import.meta.url);
+  const [header, ...frames] = readFileSync(file, 'utf8').trimEnd().split('\n').slice(0, round).map(line => JSON.parse(line));
+  const states: GameState[] = [header.initial, ...frames.map(frame => frame.state)];
+  if (states.length !== round || states.some((s, i) => s.round !== i || s.seed !== seed || s.result)) {
+    throw new Error(`固定局面 ${id} 的重播資料不完整`);
+  }
+  cache.set(id, states);
+  return states;
+}
+
+export function scenarioOpening(id: ScenarioId): GameState {
+  return structuredClone(scenarioHistory(id).at(-1)!);
+}
+
+export function scenarioOpponent(id: ScenarioId) {
+  const { rules, seed, a } = SCENARIOS[id];
+  const bot = engineFor(rules).createBot(a, seed, 'A1', roomConfig(rules));
+  for (const state of scenarioHistory(id).slice(0, -1)) {
+    if (state.characters.some(c => c.id === 'A1' && c.position)) bot(getCharacterView(state, 'A1'));
+  }
+  return bot;
+}
