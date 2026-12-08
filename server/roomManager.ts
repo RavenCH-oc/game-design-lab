@@ -6,11 +6,13 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { findBot, listBots } from '../games/ctf/bots/index.ts';
 import { engineFor } from '../games/ctf/playtest/engine.ts';
-import { isMoveDirection, isRulesId, isShotDirection, phase3Rules, roomConfig, shotDirections, supportsThrow, throwLanding,
+import { isMoveDirection, isRulesId, isShotDirection, phase3Rules, phase4Rules, roomConfig, shotDirections, supportsMoveShoot, supportsThrow, throwLanding,
   type Action, type Bot, type CtfConfig, type GameEvent, type GameMap, type GameState, type RulesId } from '../games/ctf/playtest/rules.ts';
-import { SCENARIOS, isScenarioId, type ScenarioId } from '../games/ctf/playtest/scenarioList.ts';
+import { PLAYTEST_SCENARIOS, isPhase4Scenario, isScenarioId, type ScenarioId } from '../games/ctf/playtest/scenarioList.ts';
 import { scenarioHistory, scenarioOpening, scenarioOpponent } from './scenarios.ts';
-import { REPLAY_VERSION, summarize, type MatchReplay } from './replay.ts';
+import { MOBILITY_REPLAY_VERSION, REPLAY_VERSION, summarize, type MatchReplay } from './replay.ts';
+import { canShoot } from '../games/ctf/phase4/engine.ts';
+import { PillarGenerationError } from '../games/ctf/phase4/pillars.ts';
 import {
   CLASSIC_MAP_9X9,
   CTF_CONFIG,
@@ -211,8 +213,9 @@ export class RoomManager {
       case 'createRoom':
         return this.createRoom(record, message.nickname, message.opponent, message.rules ?? 'A', message.seed ?? null);
       case 'startScenario': {
-        const { rules, seed, a } = SCENARIOS[message.scenario];
-        return this.createRoom(record, message.nickname, { kind: 'ai', botId: a }, rules, seed, message.scenario);
+        const scenario = PLAYTEST_SCENARIOS[message.scenario];
+        return this.createRoom(record, message.nickname, { kind: 'ai', botId: 'a' in scenario ? scenario.a : 'codex' },
+          scenario.rules, scenario.seed, message.scenario);
       }
       case 'stopScenario': {
         const room = this.roomOf(record);
@@ -260,8 +263,9 @@ export class RoomManager {
 
     const ctfConfig = roomConfig(rules, scenario ? CTF_CONFIG : this.ctfConfig);
     const opening = scenario ? scenarioOpening(scenario) : this.createOpening(rules, ctfConfig, seed);
-    const humanTeam = scenario ? 'B' : 'A';
-    if (!opening) return this.sendError(record, '這個種子的地圖找不到兩個合格旗點，請選其他種子或再試一次。');
+    const humanTeam = scenario && !isPhase4Scenario(scenario) ? 'B' : 'A';
+    if (!opening || typeof opening === 'string') return this.sendError(record,
+      opening ?? '這個種子的地圖找不到兩個合格旗點，請選其他種子或再試一次。');
 
     const room: Room = {
       code: this.generateRoomCode(),
@@ -374,6 +378,12 @@ export class RoomManager {
     if (action.type === 'shoot' && !shotDirections(room.rules).includes(action.direction)) {
       return this.sendError(record, '這個規則只能四向射擊。');
     }
+    if (action.type === 'moveShoot' && (!supportsMoveShoot(room.rules) || !canShoot(room.game, character))) {
+      return this.sendError(record, '這回合無法移動射擊。');
+    }
+    if (action.type === 'shoot' && supportsMoveShoot(room.rules) && character.moveShootCooling) {
+      return this.sendError(record, '移動射擊冷卻，這回合不能開槍。');
+    }
 
     if (action.type === 'throwFlag' && (!supportsThrow(room.rules) ||
       room.game.flag.status !== 'carried' || room.game.flag.carrierId !== characterId ||
@@ -407,10 +417,11 @@ export class RoomManager {
     return humansInPlay > 0;
   }
 
-  private createOpening(rules: RulesId, config: CtfConfig, seed: number | null): GameState | null {
+  private createOpening(rules: RulesId, config: CtfConfig, seed: number | null): GameState | string | null {
     try {
       return engineFor(rules).createInitialState(config, seed ?? this.generateSeed(), this.fixedMap);
     } catch (error) {
+      if (error instanceof PillarGenerationError) return error.message;
       if (error instanceof RangeError && error.message === 'P 不適用') return null;
       throw error;
     }
@@ -420,12 +431,12 @@ export class RoomManager {
     const opening = room.opening ?? (room.scenario
       ? scenarioOpening(room.scenario)
       : this.createOpening(room.rules, room.ctfConfig, room.requestedSeed));
-    if (!opening) {
+    if (!opening || typeof opening === 'string') {
       for (const team of TEAMS) {
         const seat = room.seats[team];
         if (seat) seat.wantsRematch = false;
         const record = seat?.connectionId ? this.connections.get(seat.connectionId) : undefined;
-        if (record) this.sendError(record, '這次抽到的地圖找不到兩個合格旗點，可以再次按「再來一場」。');
+        if (record) this.sendError(record, opening ?? '這次抽到的地圖找不到兩個合格旗點，可以再次按「再來一場」。');
       }
       this.broadcast(room);
       return;
@@ -438,11 +449,12 @@ export class RoomManager {
     const players = (team: Team) => {
       const seat = room.seats[team]!;
       const version = this.createBot && !room.scenario ? 'injected'
+        : supportsMoveShoot(room.rules) && (seat.botKind === 'codex' || seat.botKind === 'attacker') ? 'phase4-search-2'
         : phase3Rules(room.rules) ? '0690163' : room.rules === 'A' ? '0381b62' : '04613d7';
       return { nickname: seat.nickname, botId: seat.botKind, botVersion: seat.botKind ? version : null };
     };
     room.replay = {
-      version: REPLAY_VERSION, id: randomUUID(), rules: room.rules, config: room.ctfConfig,
+      version: phase4Rules(room.rules) ? MOBILITY_REPLAY_VERSION : REPLAY_VERSION, id: randomUUID(), rules: room.rules, config: room.ctfConfig,
       seed: opening.seed, map: opening.map, players: { A: players('A'), B: players('B') },
       ...(room.scenario ? { scenario: room.scenario, originalMap: scenarioHistory(room.scenario)[0]!.map } : {}),
       initial: toPublicState(opening), roundCount: opening.round,
@@ -812,6 +824,9 @@ function parseAction(value: unknown): Action | null {
       return { type: 'stay' };
     case 'dropFlag':
       return { type: 'dropFlag' };
+    case 'moveShoot':
+      return isMoveDirection(value.moveDirection) && isMoveDirection(value.shootDirection)
+        ? { type: 'moveShoot', moveDirection: value.moveDirection, shootDirection: value.shootDirection } : null;
     case 'move':
     case 'throwFlag':
     case 'shoot':

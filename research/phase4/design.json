@@ -1,0 +1,10 @@
+{
+  "baseline": "fc7be5d8920557f6591e522b8c2e7f49c0cda734",
+  "explore": { "first": 641001, "count": 32, "mixedAndAttacker": 32 },
+  "formal": { "first": 651001, "count": 128, "mixedAndAttacker": 64 },
+  "generationAudit": { "first": 661001, "count": 2048 },
+  "variants": ["EP", "W", "G", "M", "GM"],
+  "control": "M，同一搜尋但禁止受控一方選用移動射擊；探索種子雙側交叉，以及雙方都禁用",
+  "choiceSampling": "每場第 1、11、21……回合，雙方合法動作矩陣",
+  "replaySampling": "各資料集首個種子，五案各保存四座位對陣"
+}

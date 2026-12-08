@@ -1,6 +1,6 @@
 # game-design-lab
 
-獨立遊戲研發庫。目前收錄 **方塊格奪旗（CTF）** 的決定性引擎、AI、三輪研究資料及可連線的真人試玩版。Codex 在這裡設計、實作與驗證玩法；Claude Code 在 [game-room](https://github.com/RavenCH-oc/game-room) 負責正式平台、Discord、網路整合、美術與動畫。
+獨立遊戲研發庫。目前收錄 **方塊格奪旗（CTF）** 的決定性引擎、AI、四輪研究資料及可連線的真人試玩版。Codex 在這裡設計、實作與驗證玩法；Claude Code 在 [game-room](https://github.com/RavenCH-oc/game-room) 負責正式平台、Discord、網路整合、美術與動畫。
 
 ## 開始試玩
 
@@ -12,7 +12,7 @@ npm.cmd run build
 npm.cmd start
 ```
 
-開啟 [本機大廳](http://localhost:3001/)。選 AI 即可單人試玩；同網路雙人可用終端顯示的網址與房號。大廳預設 W，可選 A、C+P、E+P、T、W、TW 或五個固定局面。用種子 42 在同一張地圖比較 E+P 與 W。按 Ctrl+C 結束。開發時可用 `npm.cmd run dev`。[操作、除錯與回放](docs/ctf-human-playtest-phase3.md)
+開啟 [本機大廳](http://localhost:3001/)。選 AI 即可單人試玩；同網路雙人可用終端顯示的網址與房號。大廳預設 W，可選 A、C+P、E+P、T、W、TW、G、M、GM 或固定局面。以 641001 在同一張短牆圖比較 E+P、W、M，並以同種子的另一張柱子圖比較 G、GM。按 Ctrl+C 結束。開發時可用 `npm.cmd run dev`。[第四輪操作與回放](docs/ctf-human-playtest-phase4.md)
 
 ## 測試與模擬
 
@@ -38,8 +38,8 @@ node research/phase3/game.mjs TW 571012 attacker codex
 
 | 位置 | 用途 |
 | --- | --- |
-| [games/ctf](games/ctf/) | core 規則與地圖、bots、scripts 對戰工具、tests、playtest 六案共用的試玩入口 |
-| [研究索引](research/ctf/STATUS.md) | 歷史版本、三輪報告、數據、回放、已知限制與候選方向 |
+| [games/ctf](games/ctf/) | core 規則與地圖、bots、scripts 對戰工具、tests、playtest 九案共用的試玩入口 |
+| [研究索引](research/ctf/STATUS.md) | 歷史版本、四輪報告、數據、回放、已知限制與候選方向 |
 | [server](server/) · [web](web/) | 研究試玩用的房間、同步、重連、局面、匯出，以及棋盤與操作介面 |
 | [規則](docs/ctf-rules.md) · [AI 說明](docs/ctf-bots.md) | 原版 v0.8 與 bot 合約。實驗差異由各輪報告及預設定義 |
 | [整合契約](contracts/ctf.md) | 如何從指定 Git 版本取得核心、送出動作、讀取事件並重播 |

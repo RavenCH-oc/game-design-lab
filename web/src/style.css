@@ -585,3 +585,12 @@ select {
 [hidden] {
   display: none !important;
 }
+.cell.compound-origin {
+  outline: 3px solid #6d28d9;
+  outline-offset: -3px;
+}
+
+.cell.compound-selected {
+  outline: 3px solid #b45309;
+  outline-offset: -3px;
+}

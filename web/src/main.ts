@@ -1,9 +1,10 @@
 // 網頁的主程式：大廳、等待、比賽、結束畫面的切換與操作。
 
-import { CTF_CONFIG, isValidSeed, shootRangeOf, type Direction, type Position, type PublicGameState } from '../../games/ctf/core/index.ts';
+import { CTF_CONFIG, DIRECTIONS, isEnemySpawn, isInsideBoard, isValidSeed, isWall, shootRangeOf, step,
+  type Direction, type Position } from '../../games/ctf/core/index.ts';
 import { DEFAULT_PLAYTEST_RULES, PLAYTEST_RULES, isRulesId, phase3Rules, rangeInDirection,
-  supportsThrow, type Action, type GameEvent } from '../../games/ctf/playtest/rules.ts';
-import { SCENARIOS, isScenarioId } from '../../games/ctf/playtest/scenarioList.ts';
+  supportsMoveShoot, supportsThrow, type Action, type GameEvent, type PublicGameState } from '../../games/ctf/playtest/rules.ts';
+import { PLAYTEST_SCENARIOS, isScenarioId } from '../../games/ctf/playtest/scenarioList.ts';
 import type { MatchReplay } from '../../server/replay.ts';
 import { aimDirection, throwChoices } from './aim.ts';
 import type { BotListItem, OpponentChoice, RoomView, ServerMessage } from '../../server/protocol.ts';
@@ -35,11 +36,13 @@ const seedInput = $('seed-input') as HTMLInputElement;
 for (const [id, rule] of Object.entries(PLAYTEST_RULES)) rulesInput.add(new Option(rule.label, id));
 rulesInput.value = DEFAULT_PLAYTEST_RULES;
 const scenarioInput = $('scenario-input') as HTMLSelectElement;
-for (const [id, scenario] of Object.entries(SCENARIOS)) {
-  scenarioInput.add(new Option(`${scenario.label} · ${scenario.seed} 第 ${scenario.round} 回合`, id));
+for (const [id, scenario] of Object.entries(PLAYTEST_SCENARIOS)) {
+  scenarioInput.add(new Option('round' in scenario ? `${scenario.label} · 紅方 · 第 ${scenario.round} 回合` : `${scenario.label} · 藍方`, id));
 }
 const lobbyError = $('lobby-error');
 const shootButton = $('shoot-button') as HTMLButtonElement;
+const moveShootButton = $('move-shoot-button') as HTMLButtonElement;
+const moveShootConfirm = $('move-shoot-confirm') as HTMLButtonElement;
 const dropButton = $('drop-button') as HTMLButtonElement;
 const throwButton = $('throw-button') as HTMLButtonElement;
 const stayButton = $('stay-button') as HTMLButtonElement;
@@ -55,6 +58,7 @@ let roomReceivedAt = 0;
 let previousGame: PublicGameState | null = null;
 let shootMode = false;
 let throwMode = false;
+let moveShootDraft: { move: Direction | null; shot: Direction | null } | null = null;
 let flashIds = new Set<string>();
 let logLines: string[] = [];
 let connected = false;
@@ -129,6 +133,7 @@ function onRoomUpdate(next: RoomView, events: GameEvent[] | undefined): void {
     $('finished-error').hidden = true;
     shootMode = false;
     throwMode = false;
+    moveShootDraft = null;
     setHint('');
   }
 
@@ -148,9 +153,11 @@ function onRoomUpdate(next: RoomView, events: GameEvent[] | undefined): void {
     // 新的一回合：取消上一回合的瞄準
     shootMode = false;
     throwMode = false;
+    moveShootDraft = null;
     setHint('');
   }
   previousGame = next.game;
+  if (before?.round !== next.game?.round || next.phase !== 'playing') moveShootDraft = null;
   render();
 }
 
@@ -272,6 +279,7 @@ function amCarrier(): boolean {
 function shootBlockReason(): string | null {
   if (amCarrier()) return '拿著旗子時不能射擊';
   if (myCharacter()?.overheated) return '過熱，這回合不能開槍';
+  if (myCharacter()?.moveShootCooling) return '冷卻，這回合不能開槍';
   return null;
 }
 
@@ -285,6 +293,7 @@ function sendAction(action: Action): void {
   connection.send({ type: 'action', round: room.game.round + 1, action });
   shootMode = false;
   throwMode = false;
+  moveShootDraft = null;
   setHint('');
   render();
 }
@@ -292,6 +301,18 @@ function sendAction(action: Action): void {
 function onCellClick(position: Position): void {
   const me = myCharacter();
   if (!room?.game || !canAct() || !me?.position) return;
+  if (moveShootDraft) {
+    const from = moveShootDraft.move ? step(me.position, moveShootDraft.move) : me.position;
+    if (Math.abs(from.x - position.x) + Math.abs(from.y - position.y) !== 1) return;
+    const direction = directionTowards(from, position);
+    if (!direction) return;
+    if (!moveShootDraft.move) chooseCompoundMove(direction);
+    else {
+      moveShootDraft.shot = direction;
+      render();
+    }
+    return;
+  }
   if (throwMode) {
     const landing = throwChoices(room.game, me.position).find(({ cell }) => cell.x === position.x && cell.y === position.y);
     if (landing && amCarrier()) sendAction({ type: 'throwFlag', direction: landing.direction });
@@ -313,6 +334,7 @@ shootButton.addEventListener('click', () => {
   const blocked = shootBlockReason();
   if (blocked) return setHint(`${blocked}。`);
   shootMode = !shootMode;
+  moveShootDraft = null;
   setHint('');
   render();
 });
@@ -321,6 +343,7 @@ throwButton.addEventListener('click', () => {
   if (throwButton.disabled || !canAct()) return;
   throwMode = !throwMode;
   shootMode = false;
+  moveShootDraft = null;
   setHint('');
   render();
 });
@@ -335,14 +358,43 @@ stayButton.addEventListener('click', () => sendAction({ type: 'stay' }));
 const KEY_MOVES: Record<string, Direction> = { w: 'up', a: 'left', s: 'down', d: 'right' };
 const KEY_SHOTS: Record<string, Direction> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 
+function chooseCompoundMove(direction: Direction): void {
+  const me = myCharacter();
+  const map = room?.game?.map;
+  if (!moveShootDraft || !map || !me?.position) return;
+  const target = step(me.position, direction);
+  if (!isInsideBoard(target, map) || isWall(target, map) || isEnemySpawn(target, me.team, map)) return;
+  moveShootDraft = { move: direction, shot: null };
+  render();
+}
+
+function toggleCompound(): void {
+  if (!room || !supportsMoveShoot(room.rules) || !canAct() || shootBlockReason()) return;
+  shootMode = false;
+  throwMode = false;
+  moveShootDraft = moveShootDraft ? null : { move: null, shot: null };
+  setHint('');
+  render();
+}
+
+function confirmCompound(): void {
+  if (moveShootDraft?.move && moveShootDraft.shot && !shootBlockReason() && room && supportsMoveShoot(room.rules)) {
+    sendAction({ type: 'moveShoot', moveDirection: moveShootDraft.move, shootDirection: moveShootDraft.shot });
+  }
+}
+
+moveShootButton.addEventListener('click', toggleCompound);
+moveShootConfirm.addEventListener('click', confirmCompound);
+
 document.addEventListener('keydown', (event) => {
   if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
   if (!canAct()) return;
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
 
-  if (key === 'Escape' && (throwMode || shootMode)) {
+  if (key === 'Escape' && (throwMode || shootMode || moveShootDraft)) {
     throwMode = false;
     shootMode = false;
+    moveShootDraft = null;
     setHint('');
     render();
     return;
@@ -350,6 +402,25 @@ document.addEventListener('keydown', (event) => {
 
   const moveDirection = KEY_MOVES[key];
   const shotDirection = KEY_SHOTS[key];
+  if (key === 'x' && room && supportsMoveShoot(room.rules)) {
+    toggleCompound();
+    return;
+  }
+  if (moveShootDraft) {
+    if (moveDirection) chooseCompoundMove(moveDirection);
+    else if (shotDirection) {
+      event.preventDefault();
+      if (!moveShootDraft.move) chooseCompoundMove(shotDirection);
+      else {
+        moveShootDraft.shot = shotDirection;
+        render();
+      }
+    } else if (key === 'Enter' && !(event.target instanceof HTMLButtonElement)) {
+      event.preventDefault();
+      confirmCompound();
+    }
+    return;
+  }
   if (moveDirection) {
     sendAction({ type: 'move', direction: moveDirection });
   } else if (shotDirection) {
@@ -426,14 +497,21 @@ function render(): void {
   const nextRound = room.phase === 'finished' ? game.round : game.round + 1;
   $('round-label').textContent = game.phase === 'overtime' ? `延長賽 · 第 ${nextRound} 回合` : `第 ${nextRound} / ${CTF_CONFIG.regularMaxRounds} 回合`;
   $('room-label').textContent = `房號 ${room.roomCode}`;
-  $('rules-label').textContent = room.scenario ? SCENARIOS[room.scenario].label : PLAYTEST_RULES[room.rules].label;
+  $('rules-label').textContent = room.scenario ? PLAYTEST_SCENARIOS[room.scenario].label : PLAYTEST_RULES[room.rules].label;
   $('stop-scenario-button').hidden = !room.scenario || room.phase === 'finished';
 
   // 場地
+  const origin = myCharacter()?.position;
+  const landing = moveShootDraft?.move && origin ? step(origin, moveShootDraft.move) : null;
   board.render({
     game,
     myId: room.yourCharacterId,
-    highlight: canAct() ? (throwMode ? 'throw' : shootMode ? 'shoot' : 'move') : null,
+    highlight: canAct() && !landing ? (throwMode ? 'throw' : shootMode ? 'shoot' : 'move') : null,
+    ...(landing ? { compound: {
+      from: landing,
+      targets: DIRECTIONS.map(direction => step(landing, direction)).filter(p => isInsideBoard(p, game.map)),
+      selected: moveShootDraft?.shot ? step(landing, moveShootDraft.shot) : null,
+    } } : {}),
     rules: room.rules,
     shootRange: room.range,
     flashIds,
@@ -473,7 +551,7 @@ function render(): void {
     const theirs = opponentSeat?.isAi ? '' : room.opponentReady ? ' · 對手已選好 ✓' : ' · 對手還在想…';
     // v0.7：自己過熱時在狀態列寫出來
     const overheated = me?.overheated ? ' · 你的槍過熱，這回合不能開槍' : '';
-    status = mine + theirs + overheated;
+    status = mine + theirs + overheated + (me?.moveShootCooling ? ' · 你的槍正在冷卻' : '');
   }
   $('status-line').textContent = status;
 
@@ -483,13 +561,27 @@ function render(): void {
   // 拿著旗子、v0.7：過熱時，射擊按鈕停用並顯示原因
   const blocked = shootBlockReason();
   if (blocked) shootMode = false;
+  moveShootButton.hidden = !supportsMoveShoot(room.rules);
+  $('move-shoot-keys').hidden = moveShootButton.hidden;
+  moveShootButton.disabled = !acting || blocked !== null;
+  moveShootButton.setAttribute('aria-pressed', String(Boolean(moveShootDraft)));
+  moveShootButton.textContent = moveShootDraft ? '取消移動射擊' : blocked ? `移動射擊（${blocked}）` : '移動射擊';
+  moveShootConfirm.hidden = !moveShootDraft;
+  moveShootConfirm.disabled = !acting || Boolean(blocked) || !moveShootDraft?.shot;
+  if (moveShootDraft && !moveShootDraft.move) setHint('點亮格或按 WASD 選移動方向。Esc 取消。');
+  if (moveShootDraft?.move) {
+    const direction = DIRECTION_TEXT[moveShootDraft.move];
+    setHint(moveShootDraft.shot
+      ? `往${direction}移動，往${DIRECTION_TEXT[moveShootDraft.shot]}射擊。確認前可重選。`
+      : `預計向${direction}移動。點亮格或按方向鍵選射擊方向，WASD 可重選移動。`);
+  }
   shootButton.disabled = !acting || blocked !== null;
   shootButton.title = blocked ?? '';
   shootButton.textContent = carrier ? '射擊（拿著旗子不能用）' : blocked ? `射擊（${blocked}）` : '射擊';
   shootButton.classList.toggle('active', shootMode);
   if (shootMode && me) {
     const range = shootRangeOf(me, { ...CTF_CONFIG, shootRange: room.range });
-    const diagonal = room.rules === 'EP' ? `、斜射 ${rangeInDirection('upLeft', range)} 格` : '';
+    const diagonal = PLAYTEST_RULES[room.rules].diagonal ? `、斜射 ${rangeInDirection('upLeft', range)} 格` : '';
     setHint(`直射 ${range} 格${diagonal}。點格子選方向，亮格標出射程。再按一次「射擊」取消。`);
   }
   const landings = acting && carrier && me?.position && supportsThrow(room.rules) ? throwChoices(game, me.position) : [];

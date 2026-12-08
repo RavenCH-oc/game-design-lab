@@ -7,12 +7,15 @@ import { createBot as eightBot } from './dist/eight/bots/index.ts';
 import * as phase3 from '../../../research/phase3/dist/core/index.ts';
 import { createBot as phase3Bot } from '../../../research/phase3/dist/bots/index.ts';
 import { selectWalls } from '../../../research/phase3/mechanics.ts';
-import type { ActionMap, Bot, GameEvent, CtfConfig, GameMap, GameState } from '../../../research/phase3/dist/core/index.ts';
-import { supportsWalls, type RulesId } from './rules.ts';
+import type { ActionMap as Phase3Actions } from '../../../research/phase3/dist/core/index.ts';
+import * as phase4 from '../phase4/engine.ts';
+import { createPhase4Bot } from '../phase4/bots.ts';
+import { generatePillarMap } from '../phase4/pillars.ts';
+import { supportsWalls, type Action, type Bot, type CtfConfig, type GameEvent, type GameMap, type GameState, type RulesId } from './rules.ts';
 
 interface PlaytestEngine {
   createInitialState(config: CtfConfig, seed: number, fixedMap?: GameMap): GameState;
-  resolveRound(state: GameState, actions: ActionMap, config: CtfConfig): { state: GameState; events: GameEvent[] };
+  resolveRound(state: GameState, actions: Record<string, Action | undefined>, config: CtfConfig): { state: GameState; events: GameEvent[] };
   createBot(botId: string, seed: number, characterId: string, config: CtfConfig): Bot;
 }
 
@@ -23,11 +26,14 @@ const engines: Record<RulesId, PlaytestEngine> = {
     resolveRound: (state, actions, config) => original.resolveRound(state, actions as original.ActionMap, config),
     createBot: originalBot,
   },
-  CP: { ...straight, createBot: straightBot },
-  EP: { ...eight, createBot: eightBot },
+  CP: { ...straight, resolveRound: (state, actions, config) => straight.resolveRound(state, actions as straight.ActionMap, config), createBot: straightBot },
+  EP: { ...eight, resolveRound: (state, actions, config) => eight.resolveRound(state, actions as eight.ActionMap, config), createBot: eightBot },
   W: researchEngine('W'),
   T: researchEngine('T'),
   TW: researchEngine('TW'),
+  G: mobilityEngine('G'),
+  M: mobilityEngine('M'),
+  GM: mobilityEngine('GM'),
 };
 
 function researchEngine(rules: RulesId): PlaytestEngine {
@@ -38,8 +44,20 @@ function researchEngine(rules: RulesId): PlaytestEngine {
         ? structuredClone(fixedMap.breakable) : selectWalls(state.map, seed);
       return state;
     },
-    resolveRound: phase3.resolveRound,
+    resolveRound: (state, actions, config) => phase3.resolveRound(state, actions as Phase3Actions, config),
     createBot: phase3Bot,
+  };
+}
+
+function mobilityEngine(rules: phase4.Phase4Rules): PlaytestEngine {
+  return {
+    createInitialState: (config, seed, fixedMap) =>
+      phase4.createInitialState(config, seed, fixedMap ?? (rules === 'M' ? undefined : generatePillarMap(seed).map)),
+    resolveRound: (state, actions, config) => phase4.resolveRound(state, actions as phase4.ActionMap, config),
+    createBot(botId, seed, characterId, config) {
+      if (rules !== 'G' && (botId === 'codex' || botId === 'attacker')) return createPhase4Bot(rules, botId, seed, characterId, { config });
+      return eightBot(botId, seed, characterId, config);
+    },
   };
 }
 

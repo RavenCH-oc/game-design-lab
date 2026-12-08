@@ -30,6 +30,7 @@ export interface BoardRenderInput {
   highlight: Highlight;
   rules: RulesId;
   shootRange: number;
+  compound?: { from: Position | null; targets: Position[]; selected: Position | null };
   /** 剛被打中、要閃一下的角色 */
   flashIds: Set<string>;
 }
@@ -96,7 +97,7 @@ export function createBoard(
     const rerollLeft = flagRerollRoundsLeft(game);
     const shotConfig = { ...config, shootRange: input.shootRange };
     const carrier = game.flag.status === 'carried' && game.flag.carrierId === myId;
-    const shootTargets = input.highlight === 'shoot' && me && myPosition && !me.overheated && !carrier
+    const shootTargets = input.highlight === 'shoot' && me && myPosition && !me.overheated && !me.moveShootCooling && !carrier
       ? shotCells(myPosition, map, shootRangeOf(me, shotConfig), input.rules) : [];
 
     const landings = input.highlight === 'throw' && carrier && myPosition ? throwChoices(game, myPosition) : [];
@@ -113,9 +114,11 @@ export function createBoard(
         if (samePosition(position, map.spawnPoints.B)) classes.push('spawn-b');
         else if (isScoringCell(position, 'B', map, config)) classes.push('score-b'); // v0.8：得分格塗淡紅
         const movable = moveTargets.some((target) => samePosition(target, position));
-        const shootable = shootTargets.some((target) => samePosition(target, position));
+        const shootable = (input.compound?.targets ?? shootTargets).some((target) => samePosition(target, position));
         if (movable) classes.push('can-move');
         if (shootable) classes.push('can-shoot');
+        if (input.compound?.from && samePosition(input.compound.from, position)) classes.push('compound-origin');
+        if (input.compound?.selected && samePosition(input.compound.selected, position)) classes.push('compound-selected');
         const landing = landings.find(target => samePosition(target.cell, position));
         if (landing) classes.push('can-throw');
         const description = landing ? `往${DIRECTION_TEXT[landing.direction]}投 ${landing.distance} 格`
@@ -141,7 +144,8 @@ export function createBoard(
           piece.appendChild(hpBar(character.hp));
           // v0.7：射程比射擊距離短時顯示「射程 N」；過熱時角色上有記號和「過熱」字樣
           const range = shootRangeOf(character, shotConfig);
-          if (range < shotConfig.shootRange && !character.overheated) piece.appendChild(label(`直射${range}`, 'range-label'));
+          if (character.moveShootCooling) piece.appendChild(label('冷卻', 'range-label'));
+          else if (range < shotConfig.shootRange && !character.overheated) piece.appendChild(label(`直射${range}`, 'range-label'));
           if (character.overheated) {
             piece.classList.add('overheated');
             piece.appendChild(label('過熱', 'overheat-label'));

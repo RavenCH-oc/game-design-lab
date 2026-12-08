@@ -1,0 +1,346 @@
+{
+  "legacy": [
+    {
+      "rules": "A",
+      "seed": 42,
+      "rounds": 60,
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "2716e7165502090e97bfe24af6811a48c529fcac55600ca57a6762a3d21c46c1"
+    },
+    {
+      "rules": "A",
+      "seed": 641001,
+      "rounds": 64,
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "3a1246c870c931fb71cc77cc5bae5c9a70765d6e89121d64438422905be43580"
+    },
+    {
+      "rules": "A",
+      "seed": 571012,
+      "rounds": 88,
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "66f87a0e197345cfff76baf79747cfe1df95c329674005148cc170b1a18ef76f"
+    },
+    {
+      "rules": "CP",
+      "seed": 42,
+      "rounds": 76,
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "9f5e52116c4dba10b89b37e18b73669d1716d6e0f6d9c9b28dba843af83b21a5"
+    },
+    {
+      "rules": "CP",
+      "seed": 641001,
+      "rounds": 102,
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "de5ab50dc1db2d1ae0703e490532df4cd762e80a842e83628ca811c0ac116af2"
+    },
+    {
+      "rules": "CP",
+      "seed": 571012,
+      "rounds": 64,
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "ada00b71ac0aed58c278b0e834dc87d140ca089a031f083007e5a899cfd0b17d"
+    },
+    {
+      "rules": "EP",
+      "seed": 42,
+      "rounds": 71,
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "fff9dea50dbaca2e06033fcffde78222acc29e316c27d28aa3dec07ac3795e83"
+    },
+    {
+      "rules": "EP",
+      "seed": 641001,
+      "rounds": 86,
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "4be7a70cd21a766cbed773c41cf3f5fda9131647edefa0f3c30ce85ef6115f6c"
+    },
+    {
+      "rules": "EP",
+      "seed": 571012,
+      "rounds": 75,
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "f6e2d660007b10583b92d7fae5b43120f906430a8e4b0a0a8d6876e954a50377"
+    },
+    {
+      "rules": "T",
+      "seed": 42,
+      "rounds": 73,
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "b96a2004b266d39dfad4424795df9694e2d76a0cc2729851e3b99d441389ecc8"
+    },
+    {
+      "rules": "T",
+      "seed": 641001,
+      "rounds": 87,
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "77dc76129eecce6f55b3b7b997e442928d14a267b546fe2bf5d878744e6a4634"
+    },
+    {
+      "rules": "T",
+      "seed": 571012,
+      "rounds": 103,
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "705247bb856245a712e2aa872c7862384da6a1a571e65f9170aa6def89e28fd9"
+    },
+    {
+      "rules": "W",
+      "seed": 42,
+      "rounds": 71,
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "93a7ac55e1803af3cd68a792354848752e773419fb861aab22d23b4945068f35"
+    },
+    {
+      "rules": "W",
+      "seed": 641001,
+      "rounds": 86,
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "09351a4a9b6ee7e20a0b30695b81b6d5760a5611792ce7159345287dee8d97bb"
+    },
+    {
+      "rules": "W",
+      "seed": 571012,
+      "rounds": 75,
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "ae3a6e65a51c07274c543cb719068ffd38446f3797c83f27f25f0b7501387a12"
+    },
+    {
+      "rules": "TW",
+      "seed": 42,
+      "rounds": 73,
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "0cd818c1bc4dcbfc87c823cd72a0179fbbbac305352db7a07acc204c5f95afd3"
+    },
+    {
+      "rules": "TW",
+      "seed": 641001,
+      "rounds": 87,
+      "result": {
+        "winner": "B",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "d7102016f88a82e34d3efaebd7a27a6bc65d74d10f63a7476a4a91a3ae3f04ec"
+    },
+    {
+      "rules": "TW",
+      "seed": 571012,
+      "rounds": 73,
+      "result": {
+        "winner": "A",
+        "reason": "reachedWinningScore"
+      },
+      "sha256": "e5e066a63304b983b09e1e458ca498321520f3a364e36bd0188796f2dfc9bdd2"
+    }
+  ],
+  "replays": [
+    {
+      "name": "EP-641001-attacker-attacker.jsonl.gz",
+      "rounds": 89
+    },
+    {
+      "name": "EP-641001-attacker-codex.jsonl.gz",
+      "rounds": 86
+    },
+    {
+      "name": "EP-641001-codex-attacker.jsonl.gz",
+      "rounds": 84
+    },
+    {
+      "name": "EP-641001-codex-codex.jsonl.gz",
+      "rounds": 87
+    },
+    {
+      "name": "EP-651001-attacker-attacker.jsonl.gz",
+      "rounds": 84
+    },
+    {
+      "name": "EP-651001-attacker-codex.jsonl.gz",
+      "rounds": 78
+    },
+    {
+      "name": "EP-651001-codex-attacker.jsonl.gz",
+      "rounds": 91
+    },
+    {
+      "name": "EP-651001-codex-codex.jsonl.gz",
+      "rounds": 90
+    },
+    {
+      "name": "G-641001-attacker-attacker.jsonl.gz",
+      "rounds": 81
+    },
+    {
+      "name": "G-641001-attacker-codex.jsonl.gz",
+      "rounds": 80
+    },
+    {
+      "name": "G-641001-codex-attacker.jsonl.gz",
+      "rounds": 89
+    },
+    {
+      "name": "G-641001-codex-codex.jsonl.gz",
+      "rounds": 153
+    },
+    {
+      "name": "G-651001-attacker-attacker.jsonl.gz",
+      "rounds": 99
+    },
+    {
+      "name": "G-651001-attacker-codex.jsonl.gz",
+      "rounds": 78
+    },
+    {
+      "name": "G-651001-codex-attacker.jsonl.gz",
+      "rounds": 66
+    },
+    {
+      "name": "G-651001-codex-codex.jsonl.gz",
+      "rounds": 78
+    },
+    {
+      "name": "GM-641001-attacker-attacker.jsonl.gz",
+      "rounds": 138
+    },
+    {
+      "name": "GM-641001-attacker-codex.jsonl.gz",
+      "rounds": 250
+    },
+    {
+      "name": "GM-641001-codex-attacker.jsonl.gz",
+      "rounds": 143
+    },
+    {
+      "name": "GM-641001-codex-codex.jsonl.gz",
+      "rounds": 172
+    },
+    {
+      "name": "GM-651001-attacker-attacker.jsonl.gz",
+      "rounds": 168
+    },
+    {
+      "name": "GM-651001-attacker-codex.jsonl.gz",
+      "rounds": 99
+    },
+    {
+      "name": "GM-651001-codex-attacker.jsonl.gz",
+      "rounds": 176
+    },
+    {
+      "name": "GM-651001-codex-codex.jsonl.gz",
+      "rounds": 200
+    },
+    {
+      "name": "M-641001-attacker-attacker.jsonl.gz",
+      "rounds": 200
+    },
+    {
+      "name": "M-641001-attacker-codex.jsonl.gz",
+      "rounds": 250
+    },
+    {
+      "name": "M-641001-codex-attacker.jsonl.gz",
+      "rounds": 250
+    },
+    {
+      "name": "M-641001-codex-codex.jsonl.gz",
+      "rounds": 200
+    },
+    {
+      "name": "M-651001-attacker-attacker.jsonl.gz",
+      "rounds": 200
+    },
+    {
+      "name": "M-651001-attacker-codex.jsonl.gz",
+      "rounds": 159
+    },
+    {
+      "name": "M-651001-codex-attacker.jsonl.gz",
+      "rounds": 200
+    },
+    {
+      "name": "M-651001-codex-codex.jsonl.gz",
+      "rounds": 250
+    },
+    {
+      "name": "W-641001-attacker-attacker.jsonl.gz",
+      "rounds": 89
+    },
+    {
+      "name": "W-641001-attacker-codex.jsonl.gz",
+      "rounds": 86
+    },
+    {
+      "name": "W-641001-codex-attacker.jsonl.gz",
+      "rounds": 84
+    },
+    {
+      "name": "W-641001-codex-codex.jsonl.gz",
+      "rounds": 87
+    },
+    {
+      "name": "W-651001-attacker-attacker.jsonl.gz",
+      "rounds": 84
+    },
+    {
+      "name": "W-651001-attacker-codex.jsonl.gz",
+      "rounds": 78
+    },
+    {
+      "name": "W-651001-codex-attacker.jsonl.gz",
+      "rounds": 86
+    },
+    {
+      "name": "W-651001-codex-codex.jsonl.gz",
+      "rounds": 134
+    }
+  ]
+}

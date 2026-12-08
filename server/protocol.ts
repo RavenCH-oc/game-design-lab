@@ -1,7 +1,7 @@
 // 瀏覽器和伺服器之間傳的訊息格式。網頁那邊只引用這裡的型別。
 
-import type { GameResult, PublicGameState, Team } from '../games/ctf/core/index.ts';
-import type { Action, GameEvent, RulesId } from '../games/ctf/playtest/rules.ts';
+import type { GameResult, Team } from '../games/ctf/core/index.ts';
+import type { Action, GameEvent, PublicGameState, RulesId } from '../games/ctf/playtest/rules.ts';
 import type { MatchReplay, ReplaySummary } from './replay.ts';
 import type { ScenarioId } from '../games/ctf/playtest/scenarioList.ts';
 

@@ -15,6 +15,8 @@ export function describeAction(action: Action): string {
       return `往${DIRECTION_TEXT[action.direction]}移動`;
     case 'shoot':
       return `往${DIRECTION_TEXT[action.direction]}射擊`;
+    case 'moveShoot':
+      return `往${DIRECTION_TEXT[action.moveDirection]}移動，往${DIRECTION_TEXT[action.shootDirection]}射擊`;
     case 'dropFlag':
       return '放下旗子';
     case 'throwFlag':

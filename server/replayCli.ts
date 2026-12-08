@@ -4,20 +4,20 @@ import { inspect, isDeepStrictEqual } from 'node:util';
 import { engineFor } from '../games/ctf/playtest/engine.ts';
 import { isRulesId } from '../games/ctf/playtest/rules.ts';
 import { isValidSeed, toPublicState } from '../games/ctf/core/index.ts';
-import { SCENARIOS, isScenarioId } from '../games/ctf/playtest/scenarioList.ts';
+import { PLAYTEST_SCENARIOS, isScenarioId } from '../games/ctf/playtest/scenarioList.ts';
 import { scenarioOpening } from './scenarios.ts';
 import { renderBoard } from '../games/ctf/scripts/renderBoard.ts';
-import { LEGACY_REPLAY_VERSION, REPLAY_VERSION, summarize, type MatchReplay } from './replay.ts';
+import { LEGACY_REPLAY_VERSION, MOBILITY_REPLAY_VERSION, REPLAY_VERSION, summarize, type MatchReplay } from './replay.ts';
 
 const [file, requestedRound] = process.argv.slice(2);
 try {
   if (!file) throw new Error('用法：npm run playtest:replay -- <紀錄.json> [回合]');
   const replay: MatchReplay = JSON.parse(readFileSync(file, 'utf8'));
-  assert([LEGACY_REPLAY_VERSION, REPLAY_VERSION].includes(replay.version) && isRulesId(replay.rules)
+  assert([LEGACY_REPLAY_VERSION, REPLAY_VERSION, MOBILITY_REPLAY_VERSION].includes(replay.version) && isRulesId(replay.rules)
     && isValidSeed(replay.seed), '紀錄版本、規則或種子無效');
   if (replay.scenario !== undefined) {
     assert(isScenarioId(replay.scenario), '固定局面無效');
-    assert(SCENARIOS[replay.scenario].rules === replay.rules && SCENARIOS[replay.scenario].seed === replay.seed, '固定局面與紀錄不符');
+    assert(PLAYTEST_SCENARIOS[replay.scenario].rules === replay.rules && PLAYTEST_SCENARIOS[replay.scenario].seed === replay.seed, '固定局面與紀錄不符');
   }
   const engine = engineFor(replay.rules);
   let state = replay.scenario ? scenarioOpening(replay.scenario) : engine.createInitialState(replay.config, replay.seed, replay.map);

@@ -8,7 +8,8 @@
 | Phase 1 | 比較原版 A、八向射擊 B、短射程 C、八向移動 D。128 個保留種子中，Codex 自我打到 200 回合從 A 的 53 場降為 C 的 10 場；C 仍有長冷場。D 出現反覆碰撞。 | [報告與重現指令](../ctf-v08-directions.md) · [統計與回放](../results/) |
 | Phase 2 | P 要求旗點具備合格替代路線。C+P 與 E+P 共用 P，E+P 另有一格斜射。相較 C+P，E+P 的 Codex 自我長冷場較少，持旗未前進較多。保留原版／修正版過熱威脅模型的比較。 | [報告](../phase2/ctf-phase2-report.md) · [統計](../phase2/tables.md) · [種子與重現](../phase2/reproduce.md) |
 | Phase 3 | W 的部分拆牆確實改變回家路線，也可能幫到對手。T 有投後還擊，也出現領先方重複投旗回收；保留組 T 自我對戰到 200 回合為 19/128，E+P 為 8/128。TW 有投旗、拆牆、重拾送回的實例。 | [報告](../phase3/ctf-phase3-report.md) · [統計](../phase3/tables.md) · [案例](../phase3/case-index.md) · [重現](../phase3/reproduce.md) |
+| Phase 4 | G 減少窄格並增加走位選擇，安全返家尚未優於 W。M／GM 有原地射擊無法命中的新攻擊角度，也有反覆搶旗碰撞；正式 Codex 自我到 200 回合為 EP 5/128、M 69/128、GM 87/128。大廳保留 W 預設。 | [報告](../phase4/ctf-phase4-report.md) · [統計](../phase4/tables.md) · [重現](../phase4/reproduce.md) · [真人試玩](../../docs/ctf-human-playtest-phase4.md) |
 
 **真人仍需回答的問題。** 用種子 42 比較 E+P 和 W，換邊後觀察雙方能否預判拆牆的利益。用 T 的領先局面檢查對手是否有可理解的反制；用 TW 571012 第 14 回合體驗投擲佔用整回合的取捨。[試玩方式與五個固定局面](../../docs/ctf-human-playtest-phase3.md)
 
-**下一輪提案，尚未驗證。** G 為單格柱子地圖，M 為有限制的移動射擊，GM 為兩者組合。其後可研究持旗掉落、攻擊與得分的結算順序、雙旗模式。本標記保存第三輪基準，沒有第四輪實作。
+**第四輪真人仍需回答的問題。** 同一對玩家先比較 W、EP、G 的返家路與掩體，再用 M 的追擊與冷卻局面確認操作負擔、預判和反制。現有證據來自人工戰術局面及 AI 資料。[第四輪試玩方式](../../docs/ctf-human-playtest-phase4.md)
