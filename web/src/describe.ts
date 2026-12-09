@@ -30,6 +30,8 @@ export function describeAction(action: Action): string {
 export function describeEvent(event: GameEvent, myId: string): string | null {
   const who = (id: string): string => (id === myId ? '你' : '對手');
   switch (event.type) {
+    case 'collisionPriorityUsed':
+      return `${event.winner === 'A' ? '藍方' : '紅方'}以優先權進入同格，優先權轉給${event.next === 'A' ? '藍方' : '紅方'}。`;
     case 'shot':
       // v0.4：射擊在移動之後判定，所以可以「閃掉」，也可能「走進射擊線」
       if (event.dodgedId) return `${who(event.dodgedId)}閃掉了${who(event.shooterId)}的子彈！`;

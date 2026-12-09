@@ -13,10 +13,19 @@ export const PHASE4_SCENARIOS = {
   '04-pillar-escape': { rules: 'G', seed: 641001, fixture: '12-pillar-escape', label: 'G · 柱子旁的兩條回家路' },
   '04-exposed': { rules: 'G', seed: 641001, fixture: '13-exposed', label: 'G · 開闊角落的預射' },
 } as const;
-export const PLAYTEST_SCENARIOS = { ...SCENARIOS, ...PHASE4_SCENARIOS };
+export const CONTEST_SCENARIOS = {
+  '041-shot': { rules: 'MC1', seed: 671001, fixture: 'occupied-hit', label: 'MC1 · 被占位仍可短射' },
+  '041-off-flag': { rules: 'MC2', seed: 671001, fixture: 'non-flag', label: 'MC2 · 非旗點也會轉移優先權' },
+  '041-pickup': { rules: 'MC3', seed: 671001, fixture: 'flag', label: 'MC3 · 同時搶旗的優先權' },
+  '041-counter': { rules: 'MC3', seed: 671001, fixture: 'counter', label: 'MC3 · 預射反制優先方' },
+  '041-leading': { rules: 'MC3', seed: 671001, fixture: 'leading', label: 'MC3 · 領先方的賽點反例' },
+} as const;
+export const PLAYTEST_SCENARIOS = { ...SCENARIOS, ...PHASE4_SCENARIOS, ...CONTEST_SCENARIOS };
 export type ScenarioId = keyof typeof PLAYTEST_SCENARIOS;
 export const isPhase4Scenario = (id: ScenarioId): id is keyof typeof PHASE4_SCENARIOS =>
   Object.hasOwn(PHASE4_SCENARIOS, id);
+export const isContestScenario = (id: ScenarioId): id is keyof typeof CONTEST_SCENARIOS =>
+  Object.hasOwn(CONTEST_SCENARIOS, id);
 export function isScenarioId(value: unknown): value is ScenarioId {
   return typeof value === 'string' && Object.hasOwn(PLAYTEST_SCENARIOS, value);
 }

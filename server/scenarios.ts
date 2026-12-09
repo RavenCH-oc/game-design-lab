@@ -2,13 +2,20 @@ import { readFileSync } from 'node:fs';
 import { getCharacterView } from '../games/ctf/core/index.ts';
 import { engineFor } from '../games/ctf/playtest/engine.ts';
 import { roomConfig, type GameState } from '../games/ctf/playtest/rules.ts';
-import { isPhase4Scenario, PLAYTEST_SCENARIOS, type ScenarioId } from '../games/ctf/playtest/scenarioList.ts';
+import { isContestScenario, isPhase4Scenario, PLAYTEST_SCENARIOS, type ScenarioId } from '../games/ctf/playtest/scenarioList.ts';
 import { tactics } from '../games/ctf/phase4/tactics.ts';
+import { contestFixture } from '../games/ctf/phase41/tactics.ts';
 
 const cache = new Map<ScenarioId, GameState[]>();
 export function scenarioHistory(id: ScenarioId): readonly GameState[] {
   const cached = cache.get(id);
   if (cached) return cached;
+  if (isContestScenario(id)) {
+    const { rules, fixture } = PLAYTEST_SCENARIOS[id];
+    const states = [contestFixture(rules, fixture)];
+    cache.set(id, states);
+    return states;
+  }
   if (isPhase4Scenario(id)) {
     const fixture = tactics().find(entry => entry.id === PLAYTEST_SCENARIOS[id].fixture);
     if (!fixture) throw new Error(`找不到固定局面 ${id}`);
@@ -32,7 +39,7 @@ export function scenarioOpening(id: ScenarioId): GameState {
 }
 
 export function scenarioOpponent(id: ScenarioId) {
-  if (isPhase4Scenario(id)) {
+  if (isPhase4Scenario(id) || isContestScenario(id)) {
     const { rules, seed } = PLAYTEST_SCENARIOS[id];
     return engineFor(rules).createBot('codex', seed, 'B1', roomConfig(rules));
   }

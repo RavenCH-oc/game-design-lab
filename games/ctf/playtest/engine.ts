@@ -11,6 +11,8 @@ import type { ActionMap as Phase3Actions } from '../../../research/phase3/dist/c
 import * as phase4 from '../phase4/engine.ts';
 import { createPhase4Bot } from '../phase4/bots.ts';
 import { generatePillarMap } from '../phase4/pillars.ts';
+import { initialContestState, resolveContestRound, type CollisionRules, type ActionMap as ContestActions } from '../phase41/engine.ts';
+import { createContestBot } from '../phase41/dist/bots.ts';
 import { supportsWalls, type Action, type Bot, type CtfConfig, type GameEvent, type GameMap, type GameState, type RulesId } from './rules.ts';
 
 interface PlaytestEngine {
@@ -34,7 +36,21 @@ const engines: Record<RulesId, PlaytestEngine> = {
   G: mobilityEngine('G'),
   M: mobilityEngine('M'),
   GM: mobilityEngine('GM'),
+  MC1: contestEngine('MC1'),
+  MC2: contestEngine('MC2'),
+  MC3: contestEngine('MC3'),
 };
+
+function contestEngine(rules: CollisionRules): PlaytestEngine {
+  return {
+    createInitialState: initialContestState,
+    resolveRound: (state, actions, config) => resolveContestRound(state, actions as ContestActions, config),
+    createBot(id, seed, characterId, config) {
+      return id === 'codex' || id === 'attacker' ? createContestBot(rules, id, seed, characterId, { config }) :
+        eightBot(id, seed, characterId, config);
+    },
+  };
+}
 
 function researchEngine(rules: RulesId): PlaytestEngine {
   return {

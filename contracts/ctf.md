@@ -40,6 +40,8 @@ const publicFrame = { state: toPublicState(next.state), events: next.events };
 
 ## 回放與版本交付
 
+Phase 4.1 的 `MC1/MC2/MC3` 仍使用 `moveShoot` 動作及 M 的生命、冷卻、計分。MC1 允許在角色碰撞後從停留點發射；若是牆壁、邊界或敵方重生點則取消。MC2／MC3 公開 `collisionPriority?: Team`。符合條件的爭格完成移動後發送 `collisionPriorityUsed`，內有 `winner`、`next`、`position`、`atFlag`。MC3 只在目標為可撿地面旗時使用。新案匯出 v4，舊版 ID 與欄位維持可讀。使用 `npm.cmd run ctf:phase41:prepare` 產生本分支的試玩核心。[規則與回放說明](../docs/ctf-human-playtest-phase4.1.md)
+
 真人 JSON 格式為 ctf-v0.8-playtest-2，現有 CLI 也接受 ctf-v0.8-playtest-1。內容含規則、設定、種子、地圖、雙方玩家及 bot、每回合 actions/events、終局；v2 可含公開狀態、局面 ID、摘要。匯出與公開直播的權限由呼叫端控制。研究 JSONL 首列記錄開局，後續含動作、事件與完整狀態（含私有亂數）。固定局面依指定的研究 JSONL 還原。[真人格式](../server/replay.ts) · [逐回核對](../server/replayCli.ts) · [研究重播](../research/phase3/replay.mjs)
 
 整合時先固定 tag 及解析出的 commit。最小原版交付為 core 加所需 bots；六案交付需保留 games/ctf、研究補丁、phase2/routes.ts、phase3 的 ai.ts 與 mechanics.ts，以及 prepare 所用相對位置。最簡單的方式是檢出整個 tag，完成 prepare，透過上述入口接入平台；有固定局面時一併供應對應回放和載入器。使用同版本契約、規則及回歸資料驗證。日後可封裝成有型別宣告的版本化套件，本次交付以 Git 為準。

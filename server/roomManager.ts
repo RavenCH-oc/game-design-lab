@@ -6,11 +6,11 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { findBot, listBots } from '../games/ctf/bots/index.ts';
 import { engineFor } from '../games/ctf/playtest/engine.ts';
-import { isMoveDirection, isRulesId, isShotDirection, phase3Rules, phase4Rules, roomConfig, shotDirections, supportsMoveShoot, supportsThrow, throwLanding,
+import { collisionRules, isMoveDirection, isRulesId, isShotDirection, phase3Rules, phase4Rules, roomConfig, shotDirections, supportsMoveShoot, supportsThrow, throwLanding,
   type Action, type Bot, type CtfConfig, type GameEvent, type GameMap, type GameState, type RulesId } from '../games/ctf/playtest/rules.ts';
-import { PLAYTEST_SCENARIOS, isPhase4Scenario, isScenarioId, type ScenarioId } from '../games/ctf/playtest/scenarioList.ts';
+import { PLAYTEST_SCENARIOS, SCENARIOS, isScenarioId, type ScenarioId } from '../games/ctf/playtest/scenarioList.ts';
 import { scenarioHistory, scenarioOpening, scenarioOpponent } from './scenarios.ts';
-import { MOBILITY_REPLAY_VERSION, REPLAY_VERSION, summarize, type MatchReplay } from './replay.ts';
+import { CONTEST_REPLAY_VERSION, MOBILITY_REPLAY_VERSION, REPLAY_VERSION, summarize, type MatchReplay } from './replay.ts';
 import { canShoot } from '../games/ctf/phase4/engine.ts';
 import { PillarGenerationError } from '../games/ctf/phase4/pillars.ts';
 import {
@@ -263,7 +263,7 @@ export class RoomManager {
 
     const ctfConfig = roomConfig(rules, scenario ? CTF_CONFIG : this.ctfConfig);
     const opening = scenario ? scenarioOpening(scenario) : this.createOpening(rules, ctfConfig, seed);
-    const humanTeam = scenario && !isPhase4Scenario(scenario) ? 'B' : 'A';
+    const humanTeam = scenario && Object.hasOwn(SCENARIOS, scenario) ? 'B' : 'A';
     if (!opening || typeof opening === 'string') return this.sendError(record,
       opening ?? '這個種子的地圖找不到兩個合格旗點，請選其他種子或再試一次。');
 
@@ -449,12 +449,14 @@ export class RoomManager {
     const players = (team: Team) => {
       const seat = room.seats[team]!;
       const version = this.createBot && !room.scenario ? 'injected'
-        : supportsMoveShoot(room.rules) && (seat.botKind === 'codex' || seat.botKind === 'attacker') ? 'phase4-search-2'
+        : supportsMoveShoot(room.rules) && (seat.botKind === 'codex' || seat.botKind === 'attacker')
+          ? collisionRules(room.rules) ? 'phase41-search-1' : 'phase4-search-2'
         : phase3Rules(room.rules) ? '0690163' : room.rules === 'A' ? '0381b62' : '04613d7';
       return { nickname: seat.nickname, botId: seat.botKind, botVersion: seat.botKind ? version : null };
     };
     room.replay = {
-      version: phase4Rules(room.rules) ? MOBILITY_REPLAY_VERSION : REPLAY_VERSION, id: randomUUID(), rules: room.rules, config: room.ctfConfig,
+      version: collisionRules(room.rules) ? CONTEST_REPLAY_VERSION : phase4Rules(room.rules) ? MOBILITY_REPLAY_VERSION : REPLAY_VERSION,
+      id: randomUUID(), rules: room.rules, config: room.ctfConfig,
       seed: opening.seed, map: opening.map, players: { A: players('A'), B: players('B') },
       ...(room.scenario ? { scenario: room.scenario, originalMap: scenarioHistory(room.scenario)[0]!.map } : {}),
       initial: toPublicState(opening), roundCount: opening.round,

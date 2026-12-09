@@ -554,6 +554,13 @@ function render(): void {
     status = mine + theirs + overheated + (me?.moveShootCooling ? ' · 你的槍正在冷卻' : '');
   }
   $('status-line').textContent = status;
+  const priority = $('collision-priority');
+  priority.hidden = game.collisionPriority === undefined;
+  if (game.collisionPriority) {
+    const holder = game.collisionPriority === 'A' ? '藍方' : '紅方';
+    const scope = room.rules === 'MC3' ? '只適用於雙方同時進入地面旗所在的空格' : '適用於雙方同時進入同一空格';
+    priority.textContent = `碰撞優先權：${holder}。${scope}。`;
+  }
 
   // 按鈕
   const acting = canAct();

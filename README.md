@@ -14,6 +14,8 @@ npm.cmd start
 
 開啟 [本機大廳](http://localhost:3001/)。選 AI 即可單人試玩；同網路雙人可用終端顯示的網址與房號。大廳預設 W，可選 A、C+P、E+P、T、W、TW、G、M、GM 或固定局面。以 641001 在同一張短牆圖比較 E+P、W、M，並以同種子的另一張柱子圖比較 G、GM。按 Ctrl+C 結束。開發時可用 `npm.cmd run dev`。[第四輪操作與回放](docs/ctf-human-playtest-phase4.md)
 
+Phase 4.1 大廳另有 MC1、MC2、MC3。用種子 671001 比較 M 的碰撞、MC1 的碰撞後短射，以及 MC2／MC3 的碰撞優先權。[Phase 4.1 試玩與回放](docs/ctf-human-playtest-phase4.1.md)
+
 ## 測試與模擬
 
 ```powershell

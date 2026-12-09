@@ -1,0 +1,12 @@
+{
+  "baseline": "c75bdf28b0000e3e0ae06d5eccc3e7238d235921",
+  "primary": [671001, 671002, 671003, 671004, 671005, 671006, 671007, 671008],
+  "mixed": [672001, 672002, 672003, 672004],
+  "holdout": [673001, 673002, 673003, 673004],
+  "variants": ["EP", "EP-N", "M", "MC1", "MC2", "MC3"],
+  "maxGames": 88,
+  "workerThreads": 0,
+  "choiceSampleRounds": [8, 16, 24],
+  "holdoutSelection": "取主組與混合組的每百回合角色碰撞率等權平均最低者，平手優先較窄的 MC3。若三案皆未比 M 降低，省略保留組。",
+  "saveReplay": "每資料組各案首種子且 Codex 在 A 側"
+}

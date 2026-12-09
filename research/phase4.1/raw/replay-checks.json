@@ -1,0 +1,70 @@
+[
+  {
+    "name": "holdout-M-673001-codex-codex.jsonl.gz",
+    "rounds": 200
+  },
+  {
+    "name": "holdout-MC2-673001-codex-codex.jsonl.gz",
+    "rounds": 250
+  },
+  {
+    "name": "mixed-M-672001-codex-attacker.jsonl.gz",
+    "rounds": 250
+  },
+  {
+    "name": "mixed-MC1-672001-codex-attacker.jsonl.gz",
+    "rounds": 95
+  },
+  {
+    "name": "mixed-MC2-672001-codex-attacker.jsonl.gz",
+    "rounds": 62
+  },
+  {
+    "name": "mixed-MC3-672001-codex-attacker.jsonl.gz",
+    "rounds": 85
+  },
+  {
+    "name": "primary-EP-671001-codex-codex.jsonl.gz",
+    "rounds": 90
+  },
+  {
+    "name": "primary-EP-N-671001-codex-codex.jsonl.gz",
+    "rounds": 250
+  },
+  {
+    "name": "primary-M-671001-codex-codex.jsonl.gz",
+    "rounds": 250
+  },
+  {
+    "name": "primary-MC1-671001-codex-codex.jsonl.gz",
+    "rounds": 250
+  },
+  {
+    "name": "primary-MC2-671001-codex-codex.jsonl.gz",
+    "rounds": 250
+  },
+  {
+    "name": "primary-MC3-671001-codex-codex.jsonl.gz",
+    "rounds": 127
+  },
+  {
+    "name": "EP-651001-codex-codex.jsonl.gz",
+    "rounds": 90
+  },
+  {
+    "name": "G-651001-codex-codex.jsonl.gz",
+    "rounds": 78
+  },
+  {
+    "name": "M-651001-codex-codex.jsonl.gz",
+    "rounds": 250
+  },
+  {
+    "name": "GM-651001-codex-codex.jsonl.gz",
+    "rounds": 200
+  },
+  {
+    "name": "W-651001-codex-codex.jsonl.gz",
+    "rounds": 134
+  }
+]

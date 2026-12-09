@@ -1,0 +1,10 @@
+{
+  "affinity": 1,
+  "workers": 0,
+  "executionLanes": 1,
+  "pid": 31424,
+  "errors": [],
+  "priority": "BelowNormal",
+  "node": "v24.19.0",
+  "completeGames": 88
+}

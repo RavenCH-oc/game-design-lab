@@ -7,13 +7,13 @@ import { isValidSeed, toPublicState } from '../games/ctf/core/index.ts';
 import { PLAYTEST_SCENARIOS, isScenarioId } from '../games/ctf/playtest/scenarioList.ts';
 import { scenarioOpening } from './scenarios.ts';
 import { renderBoard } from '../games/ctf/scripts/renderBoard.ts';
-import { LEGACY_REPLAY_VERSION, MOBILITY_REPLAY_VERSION, REPLAY_VERSION, summarize, type MatchReplay } from './replay.ts';
+import { CONTEST_REPLAY_VERSION, LEGACY_REPLAY_VERSION, MOBILITY_REPLAY_VERSION, REPLAY_VERSION, summarize, type MatchReplay } from './replay.ts';
 
 const [file, requestedRound] = process.argv.slice(2);
 try {
   if (!file) throw new Error('用法：npm run playtest:replay -- <紀錄.json> [回合]');
   const replay: MatchReplay = JSON.parse(readFileSync(file, 'utf8'));
-  assert([LEGACY_REPLAY_VERSION, REPLAY_VERSION, MOBILITY_REPLAY_VERSION].includes(replay.version) && isRulesId(replay.rules)
+  assert([LEGACY_REPLAY_VERSION, REPLAY_VERSION, MOBILITY_REPLAY_VERSION, CONTEST_REPLAY_VERSION].includes(replay.version) && isRulesId(replay.rules)
     && isValidSeed(replay.seed), '紀錄版本、規則或種子無效');
   if (replay.scenario !== undefined) {
     assert(isScenarioId(replay.scenario), '固定局面無效');

@@ -6,6 +6,7 @@ import type { MatchResult } from './protocol.ts';
 export const LEGACY_REPLAY_VERSION = 'ctf-v0.8-playtest-1';
 export const REPLAY_VERSION = 'ctf-v0.8-playtest-2';
 export const MOBILITY_REPLAY_VERSION = 'ctf-v0.8-playtest-3';
+export const CONTEST_REPLAY_VERSION = 'ctf-v0.8-playtest-4';
 
 export interface ReplaySummary {
   throws: number;
@@ -28,7 +29,7 @@ export interface ReplayRound {
 }
 
 export interface MatchReplay {
-  version: typeof REPLAY_VERSION | typeof LEGACY_REPLAY_VERSION | typeof MOBILITY_REPLAY_VERSION;
+  version: typeof REPLAY_VERSION | typeof LEGACY_REPLAY_VERSION | typeof MOBILITY_REPLAY_VERSION | typeof CONTEST_REPLAY_VERSION;
   id: string;
   rules: RulesId;
   config: CtfConfig;

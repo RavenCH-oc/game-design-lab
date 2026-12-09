@@ -9,6 +9,7 @@
 | Phase 2 | P 要求旗點具備合格替代路線。C+P 與 E+P 共用 P，E+P 另有一格斜射。相較 C+P，E+P 的 Codex 自我長冷場較少，持旗未前進較多。保留原版／修正版過熱威脅模型的比較。 | [報告](../phase2/ctf-phase2-report.md) · [統計](../phase2/tables.md) · [種子與重現](../phase2/reproduce.md) |
 | Phase 3 | W 的部分拆牆確實改變回家路線，也可能幫到對手。T 有投後還擊，也出現領先方重複投旗回收；保留組 T 自我對戰到 200 回合為 19/128，E+P 為 8/128。TW 有投旗、拆牆、重拾送回的實例。 | [報告](../phase3/ctf-phase3-report.md) · [統計](../phase3/tables.md) · [案例](../phase3/case-index.md) · [重現](../phase3/reproduce.md) |
 | Phase 4 | G 減少窄格並增加走位選擇，安全返家尚未優於 W。M／GM 有原地射擊無法命中的新攻擊角度，也有反覆搶旗碰撞；正式 Codex 自我到 200 回合為 EP 5/128、M 69/128、GM 87/128。大廳保留 W 預設。 | [報告](../phase4/ctf-phase4-report.md) · [統計](../phase4/tables.md) · [重現](../phase4/reproduce.md) · [真人試玩](../../docs/ctf-human-playtest-phase4.md) |
+| Phase 4.1 | 88 場低資源研究。EP-N 沿用 EP 規則仍長局；MC2 大幅降低同格彈回，保留組仍有兩場 250 回合 0:0；MC3 可解開旗點爭奪，但保留其他格的碰撞風險。 | [報告](../phase4.1/ctf-phase4.1-report.md) · [統計](../phase4.1/tables.md) · [重現](../phase4.1/reproduce.md) · [真人試玩](../../docs/ctf-human-playtest-phase4.1.md) |
 
 **真人仍需回答的問題。** 用種子 42 比較 E+P 和 W，換邊後觀察雙方能否預判拆牆的利益。用 T 的領先局面檢查對手是否有可理解的反制；用 TW 571012 第 14 回合體驗投擲佔用整回合的取捨。[試玩方式與五個固定局面](../../docs/ctf-human-playtest-phase3.md)
 

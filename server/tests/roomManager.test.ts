@@ -23,6 +23,28 @@ import { SCENARIOS } from '../../games/ctf/playtest/scenarioList.ts';
 const ROUND_MS = CTF_CONFIG.roundSeconds * 1000;
 
 describe('真人試玩房間', () => {
+  it('MC2、MC3 固定種子重賽重現起始優先權並可完成 v4 匯出', () => {
+    const manager = new RoomManager({ ctfConfig: { ...CTF_CONFIG, regularMaxRounds: 1, overtimeMaxRounds: 1 } });
+    for (const rules of ['MC2', 'MC3'] as const) {
+      const a = fakeClient(manager), b = fakeClient(manager);
+      a.send({ type: 'createRoom', nickname: '甲', opponent: { kind: 'friend' }, rules, seed: 671001 });
+      b.send({ type: 'joinRoom', nickname: '乙', roomCode: a.lastRoom().roomCode });
+      vi.advanceTimersByTime(COUNTDOWN_MS);
+      const initial = a.lastRoom().game;
+      expect(initial?.collisionPriority).toBe('A');
+      for (let i = 0; i < 2; i++) {
+        actionFor(a, { type: 'stay' });
+        actionFor(b, { type: 'stay' });
+      }
+      a.send({ type: 'exportReplay' });
+      expect(a.lastOfType('replay')?.replay).toMatchObject({ version: 'ctf-v0.8-playtest-4', seed: 671001, initial });
+      a.send({ type: 'rematch' });
+      b.send({ type: 'rematch' });
+      vi.advanceTimersByTime(COUNTDOWN_MS);
+      expect(a.lastRoom().game).toEqual(initial);
+    }
+  });
+
   it('五個固定局面恢復原開局前狀態與 AI 歷史，玩家接管紅方', () => {
     const manager = new RoomManager();
     for (const [scenario, meta] of Object.entries(SCENARIOS)) {
