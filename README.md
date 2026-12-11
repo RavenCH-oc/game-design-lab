@@ -16,6 +16,8 @@ npm.cmd start
 
 Phase 4.1 大廳另有 MC1、MC2、MC3。用種子 671001 比較 M 的碰撞、MC1 的碰撞後短射，以及 MC2／MC3 的碰撞優先權。[Phase 4.1 試玩與回放](docs/ctf-human-playtest-phase4.1.md)
 
+Phase 4.2 在 M、GM、MC1–MC3 支援兩步移射。Shift＋WASD 或右鍵選落腳格，再按方向鍵或左鍵選射向並送出。X 與畫面按鈕仍可開啟，Esc 取消預覽。[快捷操作](docs/ctf-human-playtest-phase4.2.md) · [雙旗待確認提案](research/phase5/design-proposal.md)
+
 ## 測試與模擬
 
 ```powershell

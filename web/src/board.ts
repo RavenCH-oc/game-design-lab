@@ -30,7 +30,7 @@ export interface BoardRenderInput {
   highlight: Highlight;
   rules: RulesId;
   shootRange: number;
-  compound?: { from: Position | null; targets: Position[]; selected: Position | null };
+  compound?: { from: Position; targets: Position[] };
   /** 剛被打中、要閃一下的角色 */
   flashIds: Set<string>;
 }
@@ -46,6 +46,7 @@ export function createBoard(
   boardElement: HTMLElement,
   shotLayer: SVGSVGElement,
   onCellClick: (position: Position) => void,
+  onCellContext: (position: Position) => boolean,
 ): BoardView {
   let cells: HTMLElement[][] = [];
   let gridSize = '';
@@ -71,12 +72,17 @@ export function createBoard(
         cell.dataset.y = String(y);
         cell.setAttribute('role', 'button');
         cell.setAttribute('aria-label', `格子 (${x}, ${y})`);
-        cell.addEventListener('click', () => onCellClick({ x, y }));
+        cell.addEventListener('click', event => {
+          if (event.button === 0 && event.detail <= 1) onCellClick({ x, y });
+        });
+        cell.addEventListener('contextmenu', event => {
+          if (event.button === 2 && onCellContext({ x, y })) event.preventDefault();
+        });
         cell.addEventListener('keydown', (event) => {
           if (cell.tabIndex === 0 && (event.key === 'Enter' || event.key === ' ')) {
             event.preventDefault();
             event.stopPropagation();
-            onCellClick({ x, y });
+            if (!event.repeat) onCellClick({ x, y });
           }
         });
         boardElement.appendChild(cell);
@@ -118,7 +124,6 @@ export function createBoard(
         if (movable) classes.push('can-move');
         if (shootable) classes.push('can-shoot');
         if (input.compound?.from && samePosition(input.compound.from, position)) classes.push('compound-origin');
-        if (input.compound?.selected && samePosition(input.compound.selected, position)) classes.push('compound-selected');
         const landing = landings.find(target => samePosition(target.cell, position));
         if (landing) classes.push('can-throw');
         const description = landing ? `往${DIRECTION_TEXT[landing.direction]}投 ${landing.distance} 格`
