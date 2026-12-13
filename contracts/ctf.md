@@ -4,7 +4,7 @@
 
 ## 初始化與結算
 
-以 Node 24.19.0、ES modules 驗證。安裝鎖定依賴並執行 `npm.cmd run ctf:phase4:prepare`，由歷史補丁與獨立 Phase 4 差異產生各版 TypeScript 引擎。原版純核心只需 [games/ctf/core](../games/ctf/core/)。以下為根目錄模組的呼叫方式：
+以 Node 24.19.0、ES modules 驗證。安裝鎖定依賴並執行 `npm.cmd run ctf:phase5:prepare`，由歷史補丁與獨立 Phase 4 差異產生各版 TypeScript 引擎。原版純核心只需 [games/ctf/core](../games/ctf/core/)。以下為根目錄模組的呼叫方式：
 
 ```ts
 import { getCharacterView, toPublicState } from './games/ctf/core/index.ts';
@@ -40,8 +40,19 @@ const publicFrame = { state: toPublicState(next.state), events: next.events };
 
 ## 回放與版本交付
 
-Phase 4.1 的 `MC1/MC2/MC3` 仍使用 `moveShoot` 動作及 M 的生命、冷卻、計分。MC1 允許在角色碰撞後從停留點發射；若是牆壁、邊界或敵方重生點則取消。MC2／MC3 公開 `collisionPriority?: Team`。符合條件的爭格完成移動後發送 `collisionPriorityUsed`，內有 `winner`、`next`、`position`、`atFlag`。MC3 只在目標為可撿地面旗時使用。新案匯出 v4，舊版 ID 與欄位維持可讀。使用 `npm.cmd run ctf:phase41:prepare` 產生本分支的試玩核心。[規則與回放說明](../docs/ctf-human-playtest-phase4.1.md)
+Phase 4.1 的 `MC1/MC2/MC3` 仍使用 `moveShoot` 動作及 M 的生命、冷卻、計分。MC1 允許在角色碰撞後從停留點發射；若是牆壁、邊界或敵方重生點則取消。MC2／MC3 公開 `collisionPriority?: Team`。符合條件的爭格完成移動後發送 `collisionPriorityUsed`，內有 `winner`、`next`、`position`、`atFlag`。MC3 只在目標為可撿地面旗時使用。新案匯出 v4，舊版 ID 與欄位維持可讀。使用 `npm.cmd run ctf:phase5:prepare` 產生本分支的試玩核心。[規則與回放說明](../docs/ctf-human-playtest-phase4.1.md)
 
 真人 JSON 格式為 ctf-v0.8-playtest-2，現有 CLI 也接受 ctf-v0.8-playtest-1。內容含規則、設定、種子、地圖、雙方玩家及 bot、每回合 actions/events、終局；v2 可含公開狀態、局面 ID、摘要。匯出與公開直播的權限由呼叫端控制。研究 JSONL 首列記錄開局，後續含動作、事件與完整狀態（含私有亂數）。固定局面依指定的研究 JSONL 還原。[真人格式](../server/replay.ts) · [逐回核對](../server/replayCli.ts) · [研究重播](../research/phase3/replay.mjs)
 
 整合時先固定 tag 及解析出的 commit。最小原版交付為 core 加所需 bots；六案交付需保留 games/ctf、研究補丁、phase2/routes.ts、phase3 的 ai.ts 與 mechanics.ts，以及 prepare 所用相對位置。最簡單的方式是檢出整個 tag，完成 prepare，透過上述入口接入平台；有固定局面時一併供應對應回放和載入器。使用同版本契約、規則及回歸資料驗證。日後可封裝成有型別宣告的版本化套件，本次交付以 Git 為準。
+
+## Phase 5 雙旗實驗契約
+
+先執行 `npm.cmd run ctf:phase5:prepare`。以 `roomConfig('GF')` 或 `roomConfig('GMF')` 配合相同 ID 的 `engineFor`。GF 只開雙旗，GMF 再開 M。兩者沒有投擲、拆牆或 MC1。預設無碰撞優先權。獨立實驗可在初始化前將 config.contest 設為 `emptyCell` 或 `groundFlag`，建局、bot 與每步結算傳同一份設定。後者要求兩人均無旗且爭進有地面旗的空格，重疊時只轉移一次。大廳未另列排列組合。
+
+- [雙旗入口](../games/ctf/phase5/engine.ts) 提供 initialDual、resolveDual、getCharacterView、toPublicState、slots、holding。共用試玩狀態的根層 flagId 為 F1，second.flagId 為 F2。兩個槽各自保存 flag、lastFlagSpawn、flagIdleRounds。僅 carried.carrierId 指示持有者，角色不存第二份旗號。取用時以 slots(state) 依序檢視。單旗沒有 second、flagId 或 secondRng。
+- 私有 seed、rngState、secondRng 全部從公開副本移除。CharacterView 為 {selfId,state}。兩旗亂數分別由 fnv1a 對 phase5:F1:種子與 phase5:F2:種子派生。雙旗策略忽略建局傳入的種子，以公開局面決定同值選項。每局每角重建閉包。房間只在完賽顯示種子。
+- state.round 是已完成回合數。α／β 先隱藏 2／7 回合，預告 2 回合，下一回合開始可取。後續各自隱藏 2、預告 2。G 固定地圖重驗柱距、鏡像、出生區、連通及 P 上下區容量，失敗拋 RangeError。隨機圖用 dualMap 取得 seed、mapSeed、retries、map。首抽沿用 G，重抽種子為 fnv1a(phase5:map:種子:重抽序號)。各旗按 y 遞增只在 x=5 的 0–3 或 7–10 抽位，排除自身前次位置與另一地面／預告旗。無候選則隱藏剩 1 再試，不推進 RNG。既有預告不改位。閒置 20 回合沿用原重置條件，持有中不重抽。
+- WebSocket 延用 room.game 和 events。flagAnnounced、flagAppeared、flagPickedUp、flagDropped、flagRerolled、scored 皆具 flagId。旗點優先權事件附第一個地面旗 ID。主動放下依角色順序，拾取、得分、階段推進各依 F1、F2，傷害掉落依原同步命中順序。移入重疊格只取第一面，持旗不換旗，撿旗取消移射。
+- 先收集雙方得分再發 scored，每筆含同一份更新後比分，之後結算射擊與死亡。整回合後才判勝。正規賽至少三分且領先，200 回合比分再比擊倒。延長只認單方得分，無分才看單方擊倒，250 回合為上限。
+- GF、GMF 使用 `ctf-v0.8-playtest-5`。MatchReplay 保存 rules、config、seed、map、players、initial、可選 scenario、rounds（含 actions、events、公開 state）、scores、knockdowns、status、result 和 roundCount。場景需相同版本的 scenarioOpening。CLI 依動作重算，不呼叫 bot。v1–v4 沿用原引擎，不需遷移。此契約只在實驗庫驗證。

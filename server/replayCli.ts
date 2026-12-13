@@ -3,17 +3,22 @@ import { readFileSync } from 'node:fs';
 import { inspect, isDeepStrictEqual } from 'node:util';
 import { engineFor } from '../games/ctf/playtest/engine.ts';
 import { isRulesId } from '../games/ctf/playtest/rules.ts';
-import { isValidSeed, toPublicState } from '../games/ctf/core/index.ts';
+import { isValidSeed } from '../games/ctf/core/index.ts';
 import { PLAYTEST_SCENARIOS, isScenarioId } from '../games/ctf/playtest/scenarioList.ts';
 import { scenarioOpening } from './scenarios.ts';
-import { renderBoard } from '../games/ctf/scripts/renderBoard.ts';
-import { CONTEST_REPLAY_VERSION, LEGACY_REPLAY_VERSION, MOBILITY_REPLAY_VERSION, REPLAY_VERSION, summarize, type MatchReplay } from './replay.ts';
+import { renderBoard as singleBoard } from '../games/ctf/scripts/renderBoard.ts';
+import { toPublicState } from '../games/ctf/phase5/engine.ts';
+import { DUAL_REPLAY_VERSION, CONTEST_REPLAY_VERSION, LEGACY_REPLAY_VERSION, MOBILITY_REPLAY_VERSION, REPLAY_VERSION, summarize, type MatchReplay } from './replay.ts';
 
+function renderBoard(state:import('../games/ctf/playtest/rules.ts').GameState){
+  return singleBoard(state)+(state.second?'\nα '+JSON.stringify(state.flag)+'  β '+JSON.stringify(state.second.flag):'');
+}
 const [file, requestedRound] = process.argv.slice(2);
 try {
   if (!file) throw new Error('用法：npm run playtest:replay -- <紀錄.json> [回合]');
   const replay: MatchReplay = JSON.parse(readFileSync(file, 'utf8'));
-  assert([LEGACY_REPLAY_VERSION, REPLAY_VERSION, MOBILITY_REPLAY_VERSION, CONTEST_REPLAY_VERSION].includes(replay.version) && isRulesId(replay.rules)
+  assert((replay.version === DUAL_REPLAY_VERSION) === (replay.rules === 'GF' || replay.rules === 'GMF'));
+  assert([DUAL_REPLAY_VERSION, LEGACY_REPLAY_VERSION, REPLAY_VERSION, MOBILITY_REPLAY_VERSION, CONTEST_REPLAY_VERSION].includes(replay.version) && isRulesId(replay.rules)
     && isValidSeed(replay.seed), '紀錄版本、規則或種子無效');
   if (replay.scenario !== undefined) {
     assert(isScenarioId(replay.scenario), '固定局面無效');
@@ -21,6 +26,10 @@ try {
   }
   const engine = engineFor(replay.rules);
   let state = replay.scenario ? scenarioOpening(replay.scenario) : engine.createInitialState(replay.config, replay.seed, replay.map);
+  if (replay.version === DUAL_REPLAY_VERSION) {
+    assert(replay.initial && replay.rounds.every(frame=>frame.state),'v5 缺少逐回狀態');
+    assert.deepEqual(state.map,replay.map);
+  }
   if (replay.initial) assert.deepEqual(toPublicState(state), replay.initial);
   const selected = requestedRound === undefined ? null : Number(requestedRound);
   if (selected !== null) assert(Number.isInteger(selected) && selected >= state.round &&

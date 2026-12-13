@@ -1,0 +1,4948 @@
+[
+  {
+    "id": "G-750501-codex-codex",
+    "rules": "G",
+    "seed": 750501,
+    "a": "codex",
+    "b": "codex",
+    "n": 91,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 4
+    },
+    "goals": {
+      "F1": 89,
+      "tie-stop": 7,
+      "tie-stage": 14,
+      "ahead-stage": 10,
+      "ahead-stop": 2
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 42,
+    "moveShots": 0,
+    "hits": 5,
+    "ko": 1,
+    "collision": 10,
+    "blocked": 10,
+    "repeat": 1,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 34,
+    "cold": 34,
+    "fight": 21,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 5,
+    "F2": 0,
+    "p1": 6,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 0,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": false,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 1
+  },
+  {
+    "id": "GM-750501-codex-codex",
+    "rules": "GM",
+    "seed": 750501,
+    "a": "codex",
+    "b": "codex",
+    "n": 136,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 4
+    },
+    "goals": {
+      "F1": 181,
+      "tie-stage": 11,
+      "ahead-stop": 4,
+      "ahead-stage": 6,
+      "tie-stop": 6
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 98,
+    "moveShots": 13,
+    "hits": 7,
+    "ko": 2,
+    "collision": 36,
+    "blocked": 36,
+    "repeat": 3,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 60,
+    "cold": 52,
+    "fight": 60,
+    "cycles": 5,
+    "converted": 3,
+    "F1": 5,
+    "F2": 0,
+    "p1": 7,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 0,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GF-750501-codex-codex",
+    "rules": "GF",
+    "seed": 750501,
+    "a": "codex",
+    "b": "codex",
+    "n": 53,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 1,
+      "F2": 9
+    },
+    "goals": {
+      "F1": 31,
+      "F2": 31,
+      "tie-stop": 1,
+      "tie-stage": 6,
+      "tie-race": 9,
+      "ahead-stage": 1,
+      "ahead-race": 10,
+      "behind-race": 3
+    },
+    "switches": [
+      {
+        "at": 11,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 11,
+        "who": "B1",
+        "to": "F2",
+        "picked": 19
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 6,
+    "moveShots": 0,
+    "hits": 4,
+    "ko": 1,
+    "collision": 2,
+    "blocked": 2,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 1,
+    "dry": 30,
+    "cold": 21,
+    "fight": 30,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 2,
+    "F2": 3,
+    "p1": 2,
+    "p2": 5,
+    "dual": 3,
+    "double": 0,
+    "exchange": 4,
+    "turn": 3,
+    "success": 1,
+    "after": 2,
+    "otherAfterPickup": 3,
+    "otherAfterScore": 2,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GMF-750501-codex-codex",
+    "rules": "GMF",
+    "seed": 750501,
+    "a": "codex",
+    "b": "codex",
+    "n": 56,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 1,
+      "F2": 9
+    },
+    "goals": {
+      "F1": 33,
+      "F2": 38,
+      "tie-race": 13,
+      "tie-stage": 4,
+      "ahead-race": 11,
+      "behind-race": 2
+    },
+    "switches": [
+      {
+        "at": 11,
+        "who": "A1",
+        "to": "F2",
+        "picked": 20
+      },
+      {
+        "at": 11,
+        "who": "B1",
+        "to": "F2",
+        "picked": 19
+      },
+      {
+        "at": 31,
+        "who": "A1",
+        "to": "F2",
+        "picked": 35
+      },
+      {
+        "at": 50,
+        "who": "B1",
+        "to": "F1",
+        "picked": 53
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 6,
+    "moveShots": 3,
+    "hits": 5,
+    "ko": 1,
+    "collision": 2,
+    "blocked": 2,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 27,
+    "cold": 20,
+    "fight": 27,
+    "cycles": 6,
+    "converted": 4,
+    "F1": 2,
+    "F2": 3,
+    "p1": 3,
+    "p2": 6,
+    "dual": 5,
+    "double": 0,
+    "exchange": 4,
+    "turn": 6,
+    "success": 4,
+    "after": 3,
+    "otherAfterPickup": 4,
+    "otherAfterScore": 3,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "G-750502-codex-codex",
+    "rules": "G",
+    "seed": 750502,
+    "a": "codex",
+    "b": "codex",
+    "n": 100,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 6
+    },
+    "goals": {
+      "F1": 116,
+      "tie-stage": 14,
+      "ahead-stage": 10,
+      "tie-stop": 1
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 50,
+    "moveShots": 0,
+    "hits": 11,
+    "ko": 3,
+    "collision": 20,
+    "blocked": 20,
+    "repeat": 3,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 12,
+    "dry": 59,
+    "cold": 30,
+    "fight": 59,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 5,
+    "F2": 0,
+    "p1": 6,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 2,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GM-750502-codex-codex",
+    "rules": "GM",
+    "seed": 750502,
+    "a": "codex",
+    "b": "codex",
+    "n": 101,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 6
+    },
+    "goals": {
+      "F1": 119,
+      "tie-stage": 13,
+      "ahead-stage": 10,
+      "tie-stop": 1
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 52,
+    "moveShots": 6,
+    "hits": 11,
+    "ko": 3,
+    "collision": 24,
+    "blocked": 24,
+    "repeat": 3,
+    "chain": 3,
+    "invalidRun": 3,
+    "sustained": 11,
+    "dry": 60,
+    "cold": 30,
+    "fight": 60,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 5,
+    "F2": 0,
+    "p1": 8,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 2,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GF-750502-codex-codex",
+    "rules": "GF",
+    "seed": 750502,
+    "a": "codex",
+    "b": "codex",
+    "n": 57,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 0,
+      "F2": 9
+    },
+    "goals": {
+      "F1": 36,
+      "F2": 37,
+      "tie-stop": 2,
+      "tie-race": 11,
+      "tie-stage": 4,
+      "ahead-race": 10,
+      "behind-race": 2,
+      "ahead-stage": 1
+    },
+    "switches": [
+      {
+        "at": 12,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 12,
+        "who": "B1",
+        "to": "F2",
+        "picked": 21
+      },
+      {
+        "at": 30,
+        "who": "B1",
+        "to": "F2",
+        "picked": 35
+      },
+      {
+        "at": 50,
+        "who": "A1",
+        "to": "F1",
+        "picked": 55
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 4,
+    "moveShots": 0,
+    "hits": 0,
+    "ko": 0,
+    "collision": 4,
+    "blocked": 4,
+    "repeat": 2,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 26,
+    "cold": 26,
+    "fight": 0,
+    "cycles": 6,
+    "converted": 5,
+    "F1": 2,
+    "F2": 3,
+    "p1": 3,
+    "p2": 3,
+    "dual": 4,
+    "double": 0,
+    "exchange": 4,
+    "turn": 4,
+    "success": 3,
+    "after": 3,
+    "otherAfterPickup": 3,
+    "otherAfterScore": 3,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GMF-750502-codex-codex",
+    "rules": "GMF",
+    "seed": 750502,
+    "a": "codex",
+    "b": "codex",
+    "n": 58,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 0,
+      "F2": 9
+    },
+    "goals": {
+      "F1": 38,
+      "F2": 39,
+      "tie-stop": 2,
+      "tie-race": 7,
+      "ahead-race": 11,
+      "behind-race": 5,
+      "tie-stage": 3
+    },
+    "switches": [
+      {
+        "at": 12,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 12,
+        "who": "B1",
+        "to": "F2",
+        "picked": 21
+      },
+      {
+        "at": 27,
+        "who": "A1",
+        "to": "F1",
+        "picked": 37
+      },
+      {
+        "at": 27,
+        "who": "B1",
+        "to": "F1"
+      },
+      {
+        "at": 35,
+        "who": "B1",
+        "to": "F2",
+        "picked": 38
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 9,
+    "moveShots": 4,
+    "hits": 1,
+    "ko": 0,
+    "collision": 8,
+    "blocked": 8,
+    "repeat": 2,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 31,
+    "cold": 31,
+    "fight": 0,
+    "cycles": 5,
+    "converted": 5,
+    "F1": 2,
+    "F2": 3,
+    "p1": 2,
+    "p2": 4,
+    "dual": 5,
+    "double": 0,
+    "exchange": 3,
+    "turn": 6,
+    "success": 3,
+    "after": 2,
+    "otherAfterPickup": 3,
+    "otherAfterScore": 2,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "G-750503-codex-codex",
+    "rules": "G",
+    "seed": 750503,
+    "a": "codex",
+    "b": "codex",
+    "n": 75,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 1,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 0
+    },
+    "goals": {
+      "F1": 81,
+      "tie-stop": 1,
+      "tie-stage": 4,
+      "behind-stage": 11,
+      "ahead-stage": 4,
+      "ahead-stop": 1
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 4,
+    "shots": 34,
+    "moveShots": 0,
+    "hits": 10,
+    "ko": 3,
+    "collision": 8,
+    "blocked": 8,
+    "repeat": 1,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 36,
+    "cold": 36,
+    "fight": 15,
+    "cycles": 4,
+    "converted": 3,
+    "F1": 4,
+    "F2": 0,
+    "p1": 7,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 0,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 2,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GM-750503-codex-codex",
+    "rules": "GM",
+    "seed": 750503,
+    "a": "codex",
+    "b": "codex",
+    "n": 205,
+    "result": {
+      "winner": "A",
+      "reason": "overtimeKnockdown"
+    },
+    "scores": {
+      "A": 0,
+      "B": 0
+    },
+    "spawn": {
+      "F1": 0
+    },
+    "goals": {
+      "F1": 354,
+      "tie-stop": 2
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 0,
+    "shots": 184,
+    "moveShots": 6,
+    "hits": 29,
+    "ko": 9,
+    "collision": 84,
+    "blocked": 84,
+    "repeat": 9,
+    "chain": 3,
+    "invalidRun": 3,
+    "sustained": 27,
+    "dry": 205,
+    "cold": 53,
+    "fight": 205,
+    "cycles": 2,
+    "converted": 0,
+    "F1": 0,
+    "F2": 0,
+    "p1": 2,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 0,
+    "turn": 0,
+    "success": 0,
+    "after": 1,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "none",
+    "firstWon": false,
+    "behind": {
+      "A": 0,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GF-750503-codex-codex",
+    "rules": "GF",
+    "seed": 750503,
+    "a": "codex",
+    "b": "codex",
+    "n": 65,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 0,
+      "F2": 7
+    },
+    "goals": {
+      "F1": 47,
+      "F2": 45,
+      "tie-race": 9,
+      "ahead-race": 11,
+      "behind-race": 3,
+      "tie-stage": 4
+    },
+    "switches": [
+      {
+        "at": 12,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 12,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 21,
+        "who": "A1",
+        "to": "F1"
+      },
+      {
+        "at": 21,
+        "who": "B1",
+        "to": "F1"
+      },
+      {
+        "at": 27,
+        "who": "A1",
+        "to": "F1"
+      },
+      {
+        "at": 27,
+        "who": "B1",
+        "to": "F1"
+      },
+      {
+        "at": 29,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 29,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 32,
+        "who": "A1",
+        "to": "F2",
+        "picked": 43
+      },
+      {
+        "at": 42,
+        "who": "B1",
+        "to": "F1",
+        "picked": 46
+      },
+      {
+        "at": 54,
+        "who": "B1",
+        "to": "F1",
+        "picked": 59
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 8,
+    "moveShots": 0,
+    "hits": 5,
+    "ko": 1,
+    "collision": 8,
+    "blocked": 8,
+    "repeat": 3,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 38,
+    "cold": 31,
+    "fight": 38,
+    "cycles": 6,
+    "converted": 4,
+    "F1": 3,
+    "F2": 2,
+    "p1": 4,
+    "p2": 3,
+    "dual": 3,
+    "double": 0,
+    "exchange": 4,
+    "turn": 15,
+    "success": 3,
+    "after": 2,
+    "otherAfterPickup": 3,
+    "otherAfterScore": 2,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GMF-750503-codex-codex",
+    "rules": "GMF",
+    "seed": 750503,
+    "a": "codex",
+    "b": "codex",
+    "n": 64,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 0,
+      "F2": 7
+    },
+    "goals": {
+      "F1": 48,
+      "F2": 42,
+      "tie-race": 7,
+      "ahead-race": 11,
+      "behind-race": 5,
+      "tie-stage": 4
+    },
+    "switches": [
+      {
+        "at": 12,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 12,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 21,
+        "who": "A1",
+        "to": "F1"
+      },
+      {
+        "at": 21,
+        "who": "B1",
+        "to": "F1"
+      },
+      {
+        "at": 27,
+        "who": "A1",
+        "to": "F1",
+        "picked": 30
+      },
+      {
+        "at": 27,
+        "who": "B1",
+        "to": "F1",
+        "picked": 31
+      },
+      {
+        "at": 41,
+        "who": "A1",
+        "to": "F1",
+        "picked": 45
+      },
+      {
+        "at": 53,
+        "who": "A1",
+        "to": "F1",
+        "picked": 58
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 8,
+    "moveShots": 3,
+    "hits": 5,
+    "ko": 1,
+    "collision": 8,
+    "blocked": 8,
+    "repeat": 3,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 37,
+    "cold": 30,
+    "fight": 37,
+    "cycles": 5,
+    "converted": 5,
+    "F1": 3,
+    "F2": 2,
+    "p1": 5,
+    "p2": 2,
+    "dual": 5,
+    "double": 0,
+    "exchange": 4,
+    "turn": 11,
+    "success": 4,
+    "after": 2,
+    "otherAfterPickup": 3,
+    "otherAfterScore": 2,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "G-750504-codex-codex",
+    "rules": "G",
+    "seed": 750504,
+    "a": "codex",
+    "b": "codex",
+    "n": 140,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 7
+    },
+    "goals": {
+      "F1": 192,
+      "tie-stop": 9,
+      "ahead-stop": 3,
+      "ahead-stage": 8,
+      "tie-stage": 8
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 93,
+    "moveShots": 0,
+    "hits": 4,
+    "ko": 0,
+    "collision": 34,
+    "blocked": 34,
+    "repeat": 5,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 37,
+    "cold": 37,
+    "fight": 0,
+    "cycles": 5,
+    "converted": 5,
+    "F1": 5,
+    "F2": 0,
+    "p1": 5,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 0,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GM-750504-codex-codex",
+    "rules": "GM",
+    "seed": 750504,
+    "a": "codex",
+    "b": "codex",
+    "n": 117,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 7
+    },
+    "goals": {
+      "F1": 146,
+      "tie-stop": 12,
+      "ahead-stop": 3,
+      "ahead-stage": 8,
+      "tie-stage": 6
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 63,
+    "moveShots": 11,
+    "hits": 5,
+    "ko": 1,
+    "collision": 18,
+    "blocked": 18,
+    "repeat": 2,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 38,
+    "cold": 38,
+    "fight": 37,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 5,
+    "F2": 0,
+    "p1": 6,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 0,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "A",
+    "firstWon": false,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 1
+  },
+  {
+    "id": "GF-750504-codex-codex",
+    "rules": "GF",
+    "seed": 750504,
+    "a": "codex",
+    "b": "codex",
+    "n": 54,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 1,
+      "F2": 9
+    },
+    "goals": {
+      "F1": 31,
+      "F2": 35,
+      "tie-stop": 1,
+      "tie-stage": 4,
+      "tie-race": 10,
+      "ahead-stage": 2,
+      "ahead-race": 9,
+      "behind-race": 3
+    },
+    "switches": [
+      {
+        "at": 11,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 11,
+        "who": "B1",
+        "to": "F2",
+        "picked": 19
+      },
+      {
+        "at": 46,
+        "who": "A1",
+        "to": "F2",
+        "picked": 49
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 6,
+    "moveShots": 0,
+    "hits": 4,
+    "ko": 1,
+    "collision": 2,
+    "blocked": 2,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 1,
+    "dry": 30,
+    "cold": 21,
+    "fight": 30,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 2,
+    "F2": 3,
+    "p1": 2,
+    "p2": 5,
+    "dual": 3,
+    "double": 0,
+    "exchange": 4,
+    "turn": 4,
+    "success": 2,
+    "after": 2,
+    "otherAfterPickup": 3,
+    "otherAfterScore": 2,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GMF-750504-codex-codex",
+    "rules": "GMF",
+    "seed": 750504,
+    "a": "codex",
+    "b": "codex",
+    "n": 55,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 1,
+      "F2": 9
+    },
+    "goals": {
+      "F1": 30,
+      "F2": 40,
+      "tie-race": 17,
+      "tie-stage": 2,
+      "ahead-race": 8,
+      "ahead-stage": 2
+    },
+    "switches": [
+      {
+        "at": 11,
+        "who": "A1",
+        "to": "F2",
+        "picked": 20
+      },
+      {
+        "at": 11,
+        "who": "B1",
+        "to": "F2",
+        "picked": 19
+      },
+      {
+        "at": 50,
+        "who": "B1",
+        "to": "F1",
+        "picked": 52
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 6,
+    "moveShots": 3,
+    "hits": 5,
+    "ko": 1,
+    "collision": 2,
+    "blocked": 2,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 27,
+    "cold": 20,
+    "fight": 27,
+    "cycles": 6,
+    "converted": 4,
+    "F1": 2,
+    "F2": 3,
+    "p1": 3,
+    "p2": 6,
+    "dual": 4,
+    "double": 0,
+    "exchange": 4,
+    "turn": 6,
+    "success": 3,
+    "after": 3,
+    "otherAfterPickup": 4,
+    "otherAfterScore": 3,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "G-750505-codex-codex",
+    "rules": "G",
+    "seed": 750505,
+    "a": "codex",
+    "b": "codex",
+    "n": 94,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 1,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 9
+    },
+    "goals": {
+      "F1": 120,
+      "tie-stop": 1,
+      "tie-stage": 4,
+      "behind-stop": 3,
+      "behind-stage": 9,
+      "ahead-stage": 5
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 4,
+    "shots": 65,
+    "moveShots": 0,
+    "hits": 4,
+    "ko": 0,
+    "collision": 20,
+    "blocked": 20,
+    "repeat": 3,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 35,
+    "cold": 35,
+    "fight": 0,
+    "cycles": 4,
+    "converted": 4,
+    "F1": 4,
+    "F2": 0,
+    "p1": 4,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 0,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 2,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GM-750505-codex-codex",
+    "rules": "GM",
+    "seed": 750505,
+    "a": "codex",
+    "b": "codex",
+    "n": 84,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 9
+    },
+    "goals": {
+      "F1": 88,
+      "tie-stage": 10,
+      "ahead-stage": 10,
+      "tie-stop": 5
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 39,
+    "moveShots": 12,
+    "hits": 7,
+    "ko": 2,
+    "collision": 8,
+    "blocked": 8,
+    "repeat": 1,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 38,
+    "cold": 32,
+    "fight": 38,
+    "cycles": 5,
+    "converted": 3,
+    "F1": 5,
+    "F2": 0,
+    "p1": 9,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 0,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "A",
+    "firstWon": false,
+    "behind": {
+      "A": 1,
+      "B": 1
+    },
+    "comeback": 1
+  },
+  {
+    "id": "GF-750505-codex-codex",
+    "rules": "GF",
+    "seed": 750505,
+    "a": "codex",
+    "b": "codex",
+    "n": 200,
+    "result": {
+      "winner": "A",
+      "reason": "higherScore"
+    },
+    "scores": {
+      "A": 1,
+      "B": 0
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 10
+    },
+    "goals": {
+      "F1": 158,
+      "F2": 208,
+      "tie-race": 4,
+      "behind-race": 4,
+      "ahead-race": 3
+    },
+    "switches": [
+      {
+        "at": 9,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 9,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 18,
+        "who": "A1",
+        "to": "F1"
+      },
+      {
+        "at": 18,
+        "who": "B1",
+        "to": "F1"
+      },
+      {
+        "at": 34,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 34,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 51,
+        "who": "A1",
+        "to": "F1"
+      },
+      {
+        "at": 51,
+        "who": "B1",
+        "to": "F1"
+      },
+      {
+        "at": 58,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 58,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 66,
+        "who": "A1",
+        "to": "F1"
+      },
+      {
+        "at": 66,
+        "who": "B1",
+        "to": "F1"
+      },
+      {
+        "at": 81,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 81,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 99,
+        "who": "A1",
+        "to": "F1"
+      },
+      {
+        "at": 99,
+        "who": "B1",
+        "to": "F1"
+      },
+      {
+        "at": 108,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 108,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 128,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 128,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 131,
+        "who": "A1",
+        "to": "F1"
+      },
+      {
+        "at": 131,
+        "who": "B1",
+        "to": "F1"
+      },
+      {
+        "at": 141,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 141,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 167,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 167,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 176,
+        "who": "A1",
+        "to": "F2",
+        "picked": 182
+      },
+      {
+        "at": 176,
+        "who": "B1",
+        "to": "F2",
+        "picked": 178
+      },
+      {
+        "at": 190,
+        "who": "A1",
+        "to": "F2",
+        "picked": 196
+      },
+      {
+        "at": 195,
+        "who": "B1",
+        "to": "F1",
+        "picked": 197
+      }
+    ],
+    "deficits": [],
+    "points": 1,
+    "shots": 37,
+    "moveShots": 0,
+    "hits": 29,
+    "ko": 9,
+    "collision": 36,
+    "blocked": 36,
+    "repeat": 12,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 51,
+    "dry": 186,
+    "cold": 45,
+    "fight": 186,
+    "cycles": 3,
+    "converted": 0,
+    "F1": 0,
+    "F2": 1,
+    "p1": 1,
+    "p2": 3,
+    "dual": 4,
+    "double": 0,
+    "exchange": 0,
+    "turn": 46,
+    "success": 4,
+    "after": 1,
+    "otherAfterPickup": 2,
+    "otherAfterScore": 1,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GMF-750505-codex-codex",
+    "rules": "GMF",
+    "seed": 750505,
+    "a": "codex",
+    "b": "codex",
+    "n": 205,
+    "result": {
+      "winner": "B",
+      "reason": "overtimeScore"
+    },
+    "scores": {
+      "A": 1,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 10
+    },
+    "goals": {
+      "F1": 168,
+      "F2": 205,
+      "tie-race": 11,
+      "ahead-stage": 2,
+      "ahead-race": 2
+    },
+    "switches": [
+      {
+        "at": 9,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 9,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 18,
+        "who": "A1",
+        "to": "F1"
+      },
+      {
+        "at": 18,
+        "who": "B1",
+        "to": "F1"
+      },
+      {
+        "at": 34,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 34,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 51,
+        "who": "A1",
+        "to": "F1"
+      },
+      {
+        "at": 51,
+        "who": "B1",
+        "to": "F1"
+      },
+      {
+        "at": 58,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 58,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 66,
+        "who": "A1",
+        "to": "F1"
+      },
+      {
+        "at": 66,
+        "who": "B1",
+        "to": "F1"
+      },
+      {
+        "at": 81,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 81,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 99,
+        "who": "A1",
+        "to": "F1"
+      },
+      {
+        "at": 99,
+        "who": "B1",
+        "to": "F1"
+      },
+      {
+        "at": 108,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 108,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 128,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 128,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 131,
+        "who": "A1",
+        "to": "F1"
+      },
+      {
+        "at": 131,
+        "who": "B1",
+        "to": "F1"
+      },
+      {
+        "at": 141,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 141,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 167,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 167,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 176,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 176,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 179,
+        "who": "A1",
+        "to": "F1"
+      },
+      {
+        "at": 179,
+        "who": "B1",
+        "to": "F1",
+        "picked": 187
+      },
+      {
+        "at": 186,
+        "who": "A1",
+        "to": "F2",
+        "picked": 191
+      },
+      {
+        "at": 199,
+        "who": "A1",
+        "to": "F2"
+      }
+    ],
+    "deficits": [],
+    "points": 3,
+    "shots": 35,
+    "moveShots": 1,
+    "hits": 27,
+    "ko": 8,
+    "collision": 36,
+    "blocked": 36,
+    "repeat": 12,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 53,
+    "dry": 191,
+    "cold": 45,
+    "fight": 191,
+    "cycles": 3,
+    "converted": 3,
+    "F1": 2,
+    "F2": 1,
+    "p1": 2,
+    "p2": 1,
+    "dual": 1,
+    "double": 0,
+    "exchange": 2,
+    "turn": 46,
+    "success": 2,
+    "after": 1,
+    "otherAfterPickup": 1,
+    "otherAfterScore": 1,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "G-750506-codex-codex",
+    "rules": "G",
+    "seed": 750506,
+    "a": "codex",
+    "b": "codex",
+    "n": 99,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 1
+    },
+    "spawn": {
+      "F1": 6
+    },
+    "goals": {
+      "F1": 126,
+      "tie-stop": 6,
+      "tie-stage": 6,
+      "ahead-stage": 6,
+      "behind-stop": 1,
+      "behind-stage": 5
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 4,
+    "shots": 61,
+    "moveShots": 0,
+    "hits": 2,
+    "ko": 0,
+    "collision": 24,
+    "blocked": 24,
+    "repeat": 3,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 38,
+    "cold": 38,
+    "fight": 0,
+    "cycles": 4,
+    "converted": 4,
+    "F1": 4,
+    "F2": 0,
+    "p1": 4,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 0,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GM-750506-codex-codex",
+    "rules": "GM",
+    "seed": 750506,
+    "a": "codex",
+    "b": "codex",
+    "n": 139,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 6
+    },
+    "goals": {
+      "F1": 183,
+      "tie-stage": 13,
+      "ahead-stage": 7,
+      "ahead-stop": 6,
+      "tie-stop": 3
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 97,
+    "moveShots": 13,
+    "hits": 8,
+    "ko": 2,
+    "collision": 36,
+    "blocked": 36,
+    "repeat": 4,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 41,
+    "cold": 37,
+    "fight": 41,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 5,
+    "F2": 0,
+    "p1": 9,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 0,
+    "turn": 0,
+    "success": 0,
+    "after": 1,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GF-750506-codex-codex",
+    "rules": "GF",
+    "seed": 750506,
+    "a": "codex",
+    "b": "codex",
+    "n": 55,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 0,
+      "F2": 10
+    },
+    "goals": {
+      "F1": 35,
+      "F2": 33,
+      "tie-stop": 4,
+      "tie-race": 6,
+      "ahead-race": 12,
+      "behind-race": 4,
+      "tie-stage": 4
+    },
+    "switches": [
+      {
+        "at": 12,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 12,
+        "who": "B1",
+        "to": "F2",
+        "picked": 22
+      },
+      {
+        "at": 32,
+        "who": "B1",
+        "to": "F2",
+        "picked": 36
+      },
+      {
+        "at": 44,
+        "who": "B1",
+        "to": "F2",
+        "picked": 49
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 5,
+    "moveShots": 0,
+    "hits": 0,
+    "ko": 0,
+    "collision": 4,
+    "blocked": 4,
+    "repeat": 2,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 28,
+    "cold": 28,
+    "fight": 0,
+    "cycles": 5,
+    "converted": 5,
+    "F1": 2,
+    "F2": 3,
+    "p1": 2,
+    "p2": 3,
+    "dual": 4,
+    "double": 0,
+    "exchange": 3,
+    "turn": 4,
+    "success": 3,
+    "after": 2,
+    "otherAfterPickup": 2,
+    "otherAfterScore": 2,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GMF-750506-codex-codex",
+    "rules": "GMF",
+    "seed": 750506,
+    "a": "codex",
+    "b": "codex",
+    "n": 60,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 0,
+      "F2": 10
+    },
+    "goals": {
+      "F1": 37,
+      "F2": 43,
+      "tie-race": 13,
+      "ahead-stage": 1,
+      "ahead-race": 11,
+      "tie-stage": 3,
+      "behind-race": 1
+    },
+    "switches": [
+      {
+        "at": 12,
+        "who": "A1",
+        "to": "F2",
+        "picked": 23
+      },
+      {
+        "at": 12,
+        "who": "B1",
+        "to": "F2",
+        "picked": 22
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 9,
+    "moveShots": 8,
+    "hits": 5,
+    "ko": 1,
+    "collision": 4,
+    "blocked": 4,
+    "repeat": 1,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 33,
+    "cold": 25,
+    "fight": 33,
+    "cycles": 6,
+    "converted": 4,
+    "F1": 2,
+    "F2": 3,
+    "p1": 3,
+    "p2": 8,
+    "dual": 1,
+    "double": 0,
+    "exchange": 4,
+    "turn": 4,
+    "success": 2,
+    "after": 3,
+    "otherAfterPickup": 4,
+    "otherAfterScore": 3,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "G-750507-codex-codex",
+    "rules": "G",
+    "seed": 750507,
+    "a": "codex",
+    "b": "codex",
+    "n": 100,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 1,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 10
+    },
+    "goals": {
+      "F1": 130,
+      "tie-stage": 6,
+      "behind-stage": 9,
+      "ahead-stop": 3,
+      "ahead-stage": 3,
+      "behind-stop": 1
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 4,
+    "shots": 63,
+    "moveShots": 0,
+    "hits": 4,
+    "ko": 1,
+    "collision": 20,
+    "blocked": 20,
+    "repeat": 3,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 63,
+    "cold": 55,
+    "fight": 63,
+    "cycles": 5,
+    "converted": 3,
+    "F1": 4,
+    "F2": 0,
+    "p1": 6,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 0,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 2,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GM-750507-codex-codex",
+    "rules": "GM",
+    "seed": 750507,
+    "a": "codex",
+    "b": "codex",
+    "n": 83,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 10
+    },
+    "goals": {
+      "F1": 86,
+      "tie-stage": 13,
+      "ahead-stop": 5,
+      "ahead-stage": 6,
+      "tie-stop": 1
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 39,
+    "moveShots": 9,
+    "hits": 7,
+    "ko": 2,
+    "collision": 8,
+    "blocked": 8,
+    "repeat": 1,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 36,
+    "cold": 30,
+    "fight": 36,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 5,
+    "F2": 0,
+    "p1": 10,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 1,
+    "turn": 0,
+    "success": 0,
+    "after": 1,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GF-750507-codex-codex",
+    "rules": "GF",
+    "seed": 750507,
+    "a": "codex",
+    "b": "codex",
+    "n": 105,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 2,
+      "F2": 8
+    },
+    "goals": {
+      "F1": 98,
+      "F2": 64,
+      "tie-stage": 6,
+      "tie-race": 5,
+      "ahead-stage": 1,
+      "ahead-race": 11,
+      "behind-race": 6
+    },
+    "switches": [
+      {
+        "at": 10,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 10,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 18,
+        "who": "A1",
+        "to": "F1"
+      },
+      {
+        "at": 18,
+        "who": "B1",
+        "to": "F1"
+      },
+      {
+        "at": 45,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 45,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 75,
+        "who": "A1",
+        "to": "F1",
+        "picked": 77
+      },
+      {
+        "at": 96,
+        "who": "A1",
+        "to": "F1",
+        "picked": 99
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 12,
+    "moveShots": 0,
+    "hits": 12,
+    "ko": 4,
+    "collision": 16,
+    "blocked": 16,
+    "repeat": 3,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 33,
+    "dry": 82,
+    "cold": 33,
+    "fight": 82,
+    "cycles": 5,
+    "converted": 5,
+    "F1": 3,
+    "F2": 2,
+    "p1": 3,
+    "p2": 2,
+    "dual": 6,
+    "double": 0,
+    "exchange": 4,
+    "turn": 16,
+    "success": 2,
+    "after": 2,
+    "otherAfterPickup": 2,
+    "otherAfterScore": 2,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GMF-750507-codex-codex",
+    "rules": "GMF",
+    "seed": 750507,
+    "a": "codex",
+    "b": "codex",
+    "n": 105,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 2,
+      "F2": 8
+    },
+    "goals": {
+      "F1": 98,
+      "F2": 64,
+      "tie-stage": 6,
+      "tie-race": 5,
+      "ahead-stage": 1,
+      "ahead-race": 11,
+      "behind-race": 6
+    },
+    "switches": [
+      {
+        "at": 10,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 10,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 18,
+        "who": "A1",
+        "to": "F1"
+      },
+      {
+        "at": 18,
+        "who": "B1",
+        "to": "F1"
+      },
+      {
+        "at": 45,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 45,
+        "who": "B1",
+        "to": "F2"
+      },
+      {
+        "at": 75,
+        "who": "A1",
+        "to": "F1",
+        "picked": 77
+      },
+      {
+        "at": 96,
+        "who": "A1",
+        "to": "F1",
+        "picked": 99
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 13,
+    "moveShots": 1,
+    "hits": 12,
+    "ko": 4,
+    "collision": 16,
+    "blocked": 16,
+    "repeat": 3,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 33,
+    "dry": 82,
+    "cold": 33,
+    "fight": 82,
+    "cycles": 5,
+    "converted": 5,
+    "F1": 3,
+    "F2": 2,
+    "p1": 3,
+    "p2": 2,
+    "dual": 6,
+    "double": 0,
+    "exchange": 4,
+    "turn": 16,
+    "success": 2,
+    "after": 2,
+    "otherAfterPickup": 2,
+    "otherAfterScore": 2,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "G-750508-codex-codex",
+    "rules": "G",
+    "seed": 750508,
+    "a": "codex",
+    "b": "codex",
+    "n": 90,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 8
+    },
+    "goals": {
+      "F1": 102,
+      "tie-stop": 1,
+      "tie-stage": 14,
+      "behind-stop": 1,
+      "ahead-stop": 2,
+      "ahead-stage": 8
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 38,
+    "moveShots": 0,
+    "hits": 4,
+    "ko": 1,
+    "collision": 12,
+    "blocked": 12,
+    "repeat": 2,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 40,
+    "cold": 40,
+    "fight": 40,
+    "cycles": 6,
+    "converted": 4,
+    "F1": 5,
+    "F2": 0,
+    "p1": 8,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 0,
+    "turn": 0,
+    "success": 0,
+    "after": 1,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": false,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 1
+  },
+  {
+    "id": "GM-750508-codex-codex",
+    "rules": "GM",
+    "seed": 750508,
+    "a": "codex",
+    "b": "codex",
+    "n": 52,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 1,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 8
+    },
+    "goals": {
+      "F1": 47,
+      "tie-stop": 1,
+      "tie-stage": 4,
+      "behind-stage": 9,
+      "ahead-stage": 5
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 4,
+    "shots": 8,
+    "moveShots": 6,
+    "hits": 5,
+    "ko": 1,
+    "collision": 0,
+    "blocked": 0,
+    "repeat": 0,
+    "chain": 0,
+    "invalidRun": 0,
+    "sustained": 0,
+    "dry": 14,
+    "cold": 12,
+    "fight": 14,
+    "cycles": 4,
+    "converted": 3,
+    "F1": 4,
+    "F2": 0,
+    "p1": 9,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 0,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 2,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GF-750508-codex-codex",
+    "rules": "GF",
+    "seed": 750508,
+    "a": "codex",
+    "b": "codex",
+    "n": 43,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 1,
+      "F2": 10
+    },
+    "goals": {
+      "F1": 27,
+      "tie-stop": 1,
+      "tie-race": 11,
+      "F2": 23,
+      "ahead-race": 10,
+      "behind-race": 1,
+      "tie-stage": 4
+    },
+    "switches": [
+      {
+        "at": 17,
+        "who": "B1",
+        "to": "F1",
+        "picked": 24
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 4,
+    "moveShots": 0,
+    "hits": 0,
+    "ko": 0,
+    "collision": 0,
+    "blocked": 0,
+    "repeat": 0,
+    "chain": 0,
+    "invalidRun": 0,
+    "sustained": 0,
+    "dry": 13,
+    "cold": 13,
+    "fight": 0,
+    "cycles": 6,
+    "converted": 5,
+    "F1": 3,
+    "F2": 2,
+    "p1": 3,
+    "p2": 3,
+    "dual": 1,
+    "double": 0,
+    "exchange": 3,
+    "turn": 2,
+    "success": 1,
+    "after": 2,
+    "otherAfterPickup": 2,
+    "otherAfterScore": 2,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GMF-750508-codex-codex",
+    "rules": "GMF",
+    "seed": 750508,
+    "a": "codex",
+    "b": "codex",
+    "n": 50,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 1,
+      "F2": 10
+    },
+    "goals": {
+      "F1": 40,
+      "tie-race": 13,
+      "F2": 25,
+      "ahead-race": 10,
+      "behind-race": 1,
+      "tie-stage": 2
+    },
+    "switches": [
+      {
+        "at": 22,
+        "who": "A1",
+        "to": "F1",
+        "picked": 29
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 7,
+    "moveShots": 6,
+    "hits": 5,
+    "ko": 1,
+    "collision": 0,
+    "blocked": 0,
+    "repeat": 0,
+    "chain": 0,
+    "invalidRun": 0,
+    "sustained": 0,
+    "dry": 18,
+    "cold": 12,
+    "fight": 18,
+    "cycles": 6,
+    "converted": 4,
+    "F1": 3,
+    "F2": 2,
+    "p1": 8,
+    "p2": 3,
+    "dual": 1,
+    "double": 0,
+    "exchange": 3,
+    "turn": 4,
+    "success": 1,
+    "after": 3,
+    "otherAfterPickup": 4,
+    "otherAfterScore": 3,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "G-750509-codex-attacker",
+    "rules": "G",
+    "seed": 750509,
+    "a": "codex",
+    "b": "attacker",
+    "n": 84,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 4
+    },
+    "goals": {
+      "F1": 81,
+      "tie-stop": 5,
+      "tie-stage": 15,
+      "ahead-stage": 8
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 22,
+    "moveShots": 0,
+    "hits": 12,
+    "ko": 4,
+    "collision": 11,
+    "blocked": 11,
+    "repeat": 3,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 25,
+    "cold": 16,
+    "fight": 25,
+    "cycles": 5,
+    "converted": 3,
+    "F1": 5,
+    "F2": 0,
+    "p1": 13,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 1,
+    "turn": 0,
+    "success": 0,
+    "after": 3,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": false,
+    "behind": {
+      "A": 1,
+      "B": 1
+    },
+    "comeback": 1
+  },
+  {
+    "id": "G-750509-attacker-codex",
+    "rules": "G",
+    "seed": 750509,
+    "a": "attacker",
+    "b": "codex",
+    "n": 77,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 4
+    },
+    "goals": {
+      "F1": 76,
+      "tie-stop": 1,
+      "tie-stage": 14,
+      "ahead-stage": 9
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 21,
+    "moveShots": 0,
+    "hits": 12,
+    "ko": 4,
+    "collision": 7,
+    "blocked": 7,
+    "repeat": 2,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 19,
+    "cold": 14,
+    "fight": 19,
+    "cycles": 5,
+    "converted": 3,
+    "F1": 5,
+    "F2": 0,
+    "p1": 10,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 1,
+    "turn": 0,
+    "success": 0,
+    "after": 1,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "A",
+    "firstWon": false,
+    "behind": {
+      "A": 1,
+      "B": 1
+    },
+    "comeback": 1
+  },
+  {
+    "id": "GM-750509-codex-attacker",
+    "rules": "GM",
+    "seed": 750509,
+    "a": "codex",
+    "b": "attacker",
+    "n": 63,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 4
+    },
+    "goals": {
+      "F1": 52,
+      "tie-stage": 13,
+      "ahead-stage": 9,
+      "tie-stop": 2
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 16,
+    "moveShots": 8,
+    "hits": 10,
+    "ko": 2,
+    "collision": 0,
+    "blocked": 0,
+    "repeat": 0,
+    "chain": 0,
+    "invalidRun": 0,
+    "sustained": 0,
+    "dry": 15,
+    "cold": 13,
+    "fight": 15,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 5,
+    "F2": 0,
+    "p1": 10,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 1,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GM-750509-attacker-codex",
+    "rules": "GM",
+    "seed": 750509,
+    "a": "attacker",
+    "b": "codex",
+    "n": 67,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 4
+    },
+    "goals": {
+      "F1": 57,
+      "tie-stage": 15,
+      "ahead-stage": 10
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 14,
+    "moveShots": 9,
+    "hits": 10,
+    "ko": 3,
+    "collision": 0,
+    "blocked": 0,
+    "repeat": 0,
+    "chain": 0,
+    "invalidRun": 0,
+    "sustained": 0,
+    "dry": 15,
+    "cold": 13,
+    "fight": 15,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 5,
+    "F2": 0,
+    "p1": 11,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 0,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GF-750509-codex-attacker",
+    "rules": "GF",
+    "seed": 750509,
+    "a": "codex",
+    "b": "attacker",
+    "n": 51,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 7
+    },
+    "goals": {
+      "F1": 37,
+      "tie-stop": 2,
+      "tie-race": 13,
+      "F2": 19,
+      "ahead-stage": 2,
+      "ahead-race": 10,
+      "tie-stage": 4,
+      "behind-race": 1
+    },
+    "switches": [
+      {
+        "at": 39,
+        "who": "A1",
+        "to": "F1",
+        "picked": 45
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 5,
+    "moveShots": 0,
+    "hits": 5,
+    "ko": 1,
+    "collision": 5,
+    "blocked": 5,
+    "repeat": 1,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 24,
+    "cold": 15,
+    "fight": 24,
+    "cycles": 5,
+    "converted": 5,
+    "F1": 3,
+    "F2": 2,
+    "p1": 7,
+    "p2": 2,
+    "dual": 1,
+    "double": 0,
+    "exchange": 4,
+    "turn": 1,
+    "success": 1,
+    "after": 3,
+    "otherAfterPickup": 2,
+    "otherAfterScore": 1,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GF-750509-attacker-codex",
+    "rules": "GF",
+    "seed": 750509,
+    "a": "attacker",
+    "b": "codex",
+    "n": 43,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 7
+    },
+    "goals": {
+      "F1": 31,
+      "tie-stop": 1,
+      "tie-race": 4,
+      "F2": 18,
+      "ahead-race": 12,
+      "behind-race": 9,
+      "tie-stage": 2
+    },
+    "switches": [
+      {
+        "at": 22,
+        "who": "A1",
+        "to": "F1",
+        "picked": 25
+      },
+      {
+        "at": 33,
+        "who": "A1",
+        "to": "F1",
+        "picked": 37
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 5,
+    "moveShots": 0,
+    "hits": 5,
+    "ko": 1,
+    "collision": 4,
+    "blocked": 4,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 18,
+    "cold": 12,
+    "fight": 18,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 3,
+    "F2": 2,
+    "p1": 5,
+    "p2": 2,
+    "dual": 9,
+    "double": 1,
+    "exchange": 3,
+    "turn": 3,
+    "success": 2,
+    "after": 3,
+    "otherAfterPickup": 3,
+    "otherAfterScore": 2,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GMF-750509-codex-attacker",
+    "rules": "GMF",
+    "seed": 750509,
+    "a": "codex",
+    "b": "attacker",
+    "n": 46,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 7
+    },
+    "goals": {
+      "F1": 34,
+      "tie-race": 8,
+      "F2": 20,
+      "ahead-race": 12,
+      "behind-race": 3,
+      "tie-stage": 4
+    },
+    "switches": [
+      {
+        "at": 21,
+        "who": "B1",
+        "to": "F1",
+        "picked": 26
+      },
+      {
+        "at": 34,
+        "who": "B1",
+        "to": "F1",
+        "picked": 40
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 5,
+    "moveShots": 4,
+    "hits": 5,
+    "ko": 1,
+    "collision": 2,
+    "blocked": 2,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 17,
+    "cold": 11,
+    "fight": 17,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 3,
+    "F2": 2,
+    "p1": 8,
+    "p2": 2,
+    "dual": 3,
+    "double": 0,
+    "exchange": 3,
+    "turn": 3,
+    "success": 2,
+    "after": 2,
+    "otherAfterPickup": 3,
+    "otherAfterScore": 2,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GMF-750509-attacker-codex",
+    "rules": "GMF",
+    "seed": 750509,
+    "a": "attacker",
+    "b": "codex",
+    "n": 48,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 7
+    },
+    "goals": {
+      "F1": 38,
+      "tie-race": 12,
+      "F2": 22,
+      "ahead-race": 12,
+      "behind-race": 1,
+      "tie-stage": 2
+    },
+    "switches": [
+      {
+        "at": 21,
+        "who": "A1",
+        "to": "F1",
+        "picked": 26
+      },
+      {
+        "at": 34,
+        "who": "A1",
+        "to": "F1",
+        "picked": 42
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 5,
+    "moveShots": 4,
+    "hits": 5,
+    "ko": 1,
+    "collision": 2,
+    "blocked": 2,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 17,
+    "cold": 11,
+    "fight": 17,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 3,
+    "F2": 2,
+    "p1": 8,
+    "p2": 2,
+    "dual": 1,
+    "double": 0,
+    "exchange": 4,
+    "turn": 4,
+    "success": 2,
+    "after": 3,
+    "otherAfterPickup": 4,
+    "otherAfterScore": 3,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "G-750510-codex-attacker",
+    "rules": "G",
+    "seed": 750510,
+    "a": "codex",
+    "b": "attacker",
+    "n": 68,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 3
+    },
+    "goals": {
+      "F1": 57,
+      "tie-stage": 15,
+      "ahead-stop": 3,
+      "ahead-stage": 8,
+      "tie-stop": 1
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 14,
+    "moveShots": 0,
+    "hits": 8,
+    "ko": 2,
+    "collision": 4,
+    "blocked": 4,
+    "repeat": 2,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 19,
+    "cold": 11,
+    "fight": 16,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 5,
+    "F2": 0,
+    "p1": 9,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 2,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": false,
+    "behind": {
+      "A": 1,
+      "B": 1
+    },
+    "comeback": 1
+  },
+  {
+    "id": "G-750510-attacker-codex",
+    "rules": "G",
+    "seed": 750510,
+    "a": "attacker",
+    "b": "codex",
+    "n": 68,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 3
+    },
+    "goals": {
+      "F1": 56,
+      "tie-stop": 1,
+      "tie-stage": 16,
+      "ahead-stop": 3,
+      "ahead-stage": 8
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 15,
+    "moveShots": 0,
+    "hits": 8,
+    "ko": 2,
+    "collision": 1,
+    "blocked": 1,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 19,
+    "cold": 11,
+    "fight": 19,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 5,
+    "F2": 0,
+    "p1": 9,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 2,
+    "turn": 0,
+    "success": 0,
+    "after": 1,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GM-750510-codex-attacker",
+    "rules": "GM",
+    "seed": 750510,
+    "a": "codex",
+    "b": "attacker",
+    "n": 69,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 3
+    },
+    "goals": {
+      "F1": 62,
+      "tie-stage": 13,
+      "ahead-stage": 6,
+      "tie-stop": 1,
+      "ahead-stop": 4
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 19,
+    "moveShots": 8,
+    "hits": 10,
+    "ko": 3,
+    "collision": 2,
+    "blocked": 2,
+    "repeat": 1,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 17,
+    "cold": 11,
+    "fight": 17,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 5,
+    "F2": 0,
+    "p1": 8,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 0,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": false,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 1
+  },
+  {
+    "id": "GM-750510-attacker-codex",
+    "rules": "GM",
+    "seed": 750510,
+    "a": "attacker",
+    "b": "codex",
+    "n": 56,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 1
+    },
+    "spawn": {
+      "F1": 3
+    },
+    "goals": {
+      "F1": 50,
+      "tie-stage": 8,
+      "ahead-stage": 5,
+      "tie-stop": 1,
+      "behind-stage": 5
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 4,
+    "shots": 19,
+    "moveShots": 11,
+    "hits": 11,
+    "ko": 3,
+    "collision": 0,
+    "blocked": 0,
+    "repeat": 0,
+    "chain": 0,
+    "invalidRun": 0,
+    "sustained": 0,
+    "dry": 16,
+    "cold": 12,
+    "fight": 16,
+    "cycles": 4,
+    "converted": 3,
+    "F1": 4,
+    "F2": 0,
+    "p1": 9,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 0,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GF-750510-codex-attacker",
+    "rules": "GF",
+    "seed": 750510,
+    "a": "codex",
+    "b": "attacker",
+    "n": 47,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 9
+    },
+    "goals": {
+      "F1": 35,
+      "tie-stop": 2,
+      "F2": 20,
+      "tie-race": 16,
+      "ahead-stage": 3,
+      "ahead-race": 7,
+      "tie-stage": 1
+    },
+    "switches": [
+      {
+        "at": 14,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 14,
+        "who": "B1",
+        "to": "F2",
+        "picked": 22
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 7,
+    "moveShots": 0,
+    "hits": 2,
+    "ko": 0,
+    "collision": 4,
+    "blocked": 4,
+    "repeat": 0,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 20,
+    "cold": 20,
+    "fight": 0,
+    "cycles": 5,
+    "converted": 5,
+    "F1": 3,
+    "F2": 2,
+    "p1": 5,
+    "p2": 2,
+    "dual": 1,
+    "double": 0,
+    "exchange": 4,
+    "turn": 3,
+    "success": 1,
+    "after": 4,
+    "otherAfterPickup": 5,
+    "otherAfterScore": 3,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GF-750510-attacker-codex",
+    "rules": "GF",
+    "seed": 750510,
+    "a": "attacker",
+    "b": "codex",
+    "n": 45,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 9
+    },
+    "goals": {
+      "F1": 33,
+      "tie-stop": 1,
+      "tie-race": 7,
+      "F2": 19,
+      "ahead-race": 11,
+      "behind-race": 4,
+      "tie-stage": 4
+    },
+    "switches": [
+      {
+        "at": 22,
+        "who": "A1",
+        "to": "F1",
+        "picked": 26
+      },
+      {
+        "at": 35,
+        "who": "A1",
+        "to": "F1",
+        "picked": 40
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 5,
+    "moveShots": 0,
+    "hits": 5,
+    "ko": 1,
+    "collision": 4,
+    "blocked": 4,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 18,
+    "cold": 12,
+    "fight": 18,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 3,
+    "F2": 2,
+    "p1": 5,
+    "p2": 2,
+    "dual": 4,
+    "double": 0,
+    "exchange": 4,
+    "turn": 3,
+    "success": 2,
+    "after": 3,
+    "otherAfterPickup": 3,
+    "otherAfterScore": 2,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GMF-750510-codex-attacker",
+    "rules": "GMF",
+    "seed": 750510,
+    "a": "codex",
+    "b": "attacker",
+    "n": 46,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 9
+    },
+    "goals": {
+      "F1": 35,
+      "tie-race": 11,
+      "F2": 20,
+      "ahead-race": 10,
+      "behind-race": 1,
+      "tie-stage": 3,
+      "ahead-stage": 1
+    },
+    "switches": [
+      {
+        "at": 21,
+        "who": "B1",
+        "to": "F1",
+        "picked": 27
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 5,
+    "moveShots": 4,
+    "hits": 5,
+    "ko": 1,
+    "collision": 2,
+    "blocked": 2,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 17,
+    "cold": 11,
+    "fight": 17,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 3,
+    "F2": 2,
+    "p1": 8,
+    "p2": 2,
+    "dual": 1,
+    "double": 0,
+    "exchange": 4,
+    "turn": 2,
+    "success": 1,
+    "after": 3,
+    "otherAfterPickup": 4,
+    "otherAfterScore": 3,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GMF-750510-attacker-codex",
+    "rules": "GMF",
+    "seed": 750510,
+    "a": "attacker",
+    "b": "codex",
+    "n": 48,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 9
+    },
+    "goals": {
+      "F1": 39,
+      "tie-race": 12,
+      "F2": 21,
+      "ahead-race": 10,
+      "behind-race": 1,
+      "tie-stage": 2,
+      "ahead-stage": 1
+    },
+    "switches": [
+      {
+        "at": 21,
+        "who": "A1",
+        "to": "F1",
+        "picked": 27
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 5,
+    "moveShots": 4,
+    "hits": 5,
+    "ko": 1,
+    "collision": 2,
+    "blocked": 2,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 17,
+    "cold": 11,
+    "fight": 17,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 3,
+    "F2": 2,
+    "p1": 8,
+    "p2": 2,
+    "dual": 1,
+    "double": 0,
+    "exchange": 4,
+    "turn": 3,
+    "success": 1,
+    "after": 3,
+    "otherAfterPickup": 4,
+    "otherAfterScore": 3,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "G-750511-codex-attacker",
+    "rules": "G",
+    "seed": 750511,
+    "a": "codex",
+    "b": "attacker",
+    "n": 69,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 1,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 6
+    },
+    "goals": {
+      "F1": 75,
+      "tie-stop": 1,
+      "tie-stage": 10,
+      "ahead-stage": 5,
+      "behind-stop": 1,
+      "behind-stage": 3
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 4,
+    "shots": 24,
+    "moveShots": 0,
+    "hits": 11,
+    "ko": 3,
+    "collision": 5,
+    "blocked": 5,
+    "repeat": 1,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 6,
+    "dry": 35,
+    "cold": 17,
+    "fight": 35,
+    "cycles": 4,
+    "converted": 3,
+    "F1": 4,
+    "F2": 0,
+    "p1": 7,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 1,
+    "turn": 0,
+    "success": 0,
+    "after": 1,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "G-750511-attacker-codex",
+    "rules": "G",
+    "seed": 750511,
+    "a": "attacker",
+    "b": "codex",
+    "n": 47,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 1,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 6
+    },
+    "goals": {
+      "F1": 36,
+      "tie-stop": 1,
+      "tie-stage": 10,
+      "ahead-stage": 5,
+      "behind-stop": 2,
+      "behind-stage": 3
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 4,
+    "shots": 7,
+    "moveShots": 0,
+    "hits": 2,
+    "ko": 0,
+    "collision": 0,
+    "blocked": 0,
+    "repeat": 0,
+    "chain": 0,
+    "invalidRun": 0,
+    "sustained": 0,
+    "dry": 13,
+    "cold": 13,
+    "fight": 0,
+    "cycles": 4,
+    "converted": 4,
+    "F1": 4,
+    "F2": 0,
+    "p1": 4,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 1,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GM-750511-codex-attacker",
+    "rules": "GM",
+    "seed": 750511,
+    "a": "codex",
+    "b": "attacker",
+    "n": 77,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 6
+    },
+    "goals": {
+      "F1": 49,
+      "tie-stop": 8,
+      "tie-stage": 13,
+      "ahead-stage": 10,
+      "behind-stop": 9
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 18,
+    "moveShots": 9,
+    "hits": 6,
+    "ko": 2,
+    "collision": 2,
+    "blocked": 2,
+    "repeat": 1,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 25,
+    "cold": 18,
+    "fight": 25,
+    "cycles": 5,
+    "converted": 3,
+    "F1": 5,
+    "F2": 0,
+    "p1": 7,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 1,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GM-750511-attacker-codex",
+    "rules": "GM",
+    "seed": 750511,
+    "a": "attacker",
+    "b": "codex",
+    "n": 77,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 6
+    },
+    "goals": {
+      "F1": 49,
+      "tie-stop": 8,
+      "tie-stage": 13,
+      "ahead-stage": 10,
+      "behind-stop": 9
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 18,
+    "moveShots": 9,
+    "hits": 6,
+    "ko": 2,
+    "collision": 2,
+    "blocked": 2,
+    "repeat": 1,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 25,
+    "cold": 18,
+    "fight": 25,
+    "cycles": 5,
+    "converted": 3,
+    "F1": 5,
+    "F2": 0,
+    "p1": 7,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 1,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GF-750511-codex-attacker",
+    "rules": "GF",
+    "seed": 750511,
+    "a": "codex",
+    "b": "attacker",
+    "n": 45,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 9
+    },
+    "goals": {
+      "F1": 30,
+      "tie-stop": 2,
+      "F2": 20,
+      "tie-race": 12,
+      "ahead-stage": 2,
+      "ahead-race": 9,
+      "behind-race": 1,
+      "tie-stage": 3
+    },
+    "switches": [
+      {
+        "at": 14,
+        "who": "A1",
+        "to": "F2"
+      },
+      {
+        "at": 14,
+        "who": "B1",
+        "to": "F2",
+        "picked": 22
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 7,
+    "moveShots": 0,
+    "hits": 2,
+    "ko": 0,
+    "collision": 4,
+    "blocked": 4,
+    "repeat": 0,
+    "chain": 2,
+    "invalidRun": 2,
+    "sustained": 0,
+    "dry": 20,
+    "cold": 20,
+    "fight": 0,
+    "cycles": 5,
+    "converted": 5,
+    "F1": 3,
+    "F2": 2,
+    "p1": 5,
+    "p2": 2,
+    "dual": 1,
+    "double": 0,
+    "exchange": 4,
+    "turn": 2,
+    "success": 1,
+    "after": 4,
+    "otherAfterPickup": 5,
+    "otherAfterScore": 3,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GF-750511-attacker-codex",
+    "rules": "GF",
+    "seed": 750511,
+    "a": "attacker",
+    "b": "codex",
+    "n": 41,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 1
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 9
+    },
+    "goals": {
+      "F1": 29,
+      "tie-stop": 1,
+      "tie-race": 4,
+      "F2": 18,
+      "ahead-race": 9,
+      "behind-race": 10,
+      "tie-stage": 1
+    },
+    "switches": [
+      {
+        "at": 22,
+        "who": "A1",
+        "to": "F1",
+        "picked": 25
+      }
+    ],
+    "deficits": [],
+    "points": 4,
+    "shots": 5,
+    "moveShots": 0,
+    "hits": 5,
+    "ko": 1,
+    "collision": 4,
+    "blocked": 4,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 18,
+    "cold": 12,
+    "fight": 18,
+    "cycles": 5,
+    "converted": 3,
+    "F1": 3,
+    "F2": 1,
+    "p1": 5,
+    "p2": 2,
+    "dual": 8,
+    "double": 0,
+    "exchange": 1,
+    "turn": 3,
+    "success": 1,
+    "after": 2,
+    "otherAfterPickup": 3,
+    "otherAfterScore": 2,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GMF-750511-codex-attacker",
+    "rules": "GMF",
+    "seed": 750511,
+    "a": "codex",
+    "b": "attacker",
+    "n": 44,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 9
+    },
+    "goals": {
+      "F1": 32,
+      "tie-race": 7,
+      "F2": 19,
+      "ahead-race": 11,
+      "behind-race": 4,
+      "tie-stage": 4
+    },
+    "switches": [
+      {
+        "at": 21,
+        "who": "B1",
+        "to": "F1",
+        "picked": 26
+      },
+      {
+        "at": 35,
+        "who": "B1",
+        "to": "F1",
+        "picked": 39
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 5,
+    "moveShots": 4,
+    "hits": 5,
+    "ko": 1,
+    "collision": 2,
+    "blocked": 2,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 17,
+    "cold": 11,
+    "fight": 17,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 3,
+    "F2": 2,
+    "p1": 8,
+    "p2": 2,
+    "dual": 4,
+    "double": 0,
+    "exchange": 3,
+    "turn": 3,
+    "success": 2,
+    "after": 2,
+    "otherAfterPickup": 3,
+    "otherAfterScore": 2,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GMF-750511-attacker-codex",
+    "rules": "GMF",
+    "seed": 750511,
+    "a": "attacker",
+    "b": "codex",
+    "n": 44,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 9
+    },
+    "goals": {
+      "F1": 32,
+      "tie-race": 7,
+      "F2": 19,
+      "ahead-race": 11,
+      "behind-race": 4,
+      "tie-stage": 4
+    },
+    "switches": [
+      {
+        "at": 21,
+        "who": "A1",
+        "to": "F1",
+        "picked": 26
+      },
+      {
+        "at": 35,
+        "who": "A1",
+        "to": "F1",
+        "picked": 39
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 5,
+    "moveShots": 4,
+    "hits": 5,
+    "ko": 1,
+    "collision": 2,
+    "blocked": 2,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 17,
+    "cold": 11,
+    "fight": 17,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 3,
+    "F2": 2,
+    "p1": 8,
+    "p2": 2,
+    "dual": 4,
+    "double": 0,
+    "exchange": 3,
+    "turn": 3,
+    "success": 2,
+    "after": 2,
+    "otherAfterPickup": 3,
+    "otherAfterScore": 2,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "G-750512-codex-attacker",
+    "rules": "G",
+    "seed": 750512,
+    "a": "codex",
+    "b": "attacker",
+    "n": 60,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 9
+    },
+    "goals": {
+      "F1": 44,
+      "tie-stop": 1,
+      "tie-stage": 16,
+      "ahead-stage": 11
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 2,
+    "moveShots": 0,
+    "hits": 0,
+    "ko": 0,
+    "collision": 0,
+    "blocked": 0,
+    "repeat": 0,
+    "chain": 0,
+    "invalidRun": 0,
+    "sustained": 0,
+    "dry": 14,
+    "cold": 14,
+    "fight": 0,
+    "cycles": 5,
+    "converted": 5,
+    "F1": 5,
+    "F2": 0,
+    "p1": 5,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 2,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "G-750512-attacker-codex",
+    "rules": "G",
+    "seed": 750512,
+    "a": "attacker",
+    "b": "codex",
+    "n": 60,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 9
+    },
+    "goals": {
+      "F1": 44,
+      "tie-stop": 1,
+      "tie-stage": 16,
+      "ahead-stage": 11
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 2,
+    "moveShots": 0,
+    "hits": 0,
+    "ko": 0,
+    "collision": 0,
+    "blocked": 0,
+    "repeat": 0,
+    "chain": 0,
+    "invalidRun": 0,
+    "sustained": 0,
+    "dry": 14,
+    "cold": 14,
+    "fight": 0,
+    "cycles": 5,
+    "converted": 5,
+    "F1": 5,
+    "F2": 0,
+    "p1": 5,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 2,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GM-750512-codex-attacker",
+    "rules": "GM",
+    "seed": 750512,
+    "a": "codex",
+    "b": "attacker",
+    "n": 60,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 9
+    },
+    "goals": {
+      "F1": 44,
+      "tie-stop": 1,
+      "tie-stage": 16,
+      "ahead-stage": 11
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 3,
+    "moveShots": 1,
+    "hits": 0,
+    "ko": 0,
+    "collision": 0,
+    "blocked": 0,
+    "repeat": 0,
+    "chain": 0,
+    "invalidRun": 0,
+    "sustained": 0,
+    "dry": 14,
+    "cold": 14,
+    "fight": 0,
+    "cycles": 5,
+    "converted": 5,
+    "F1": 5,
+    "F2": 0,
+    "p1": 5,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 2,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GM-750512-attacker-codex",
+    "rules": "GM",
+    "seed": 750512,
+    "a": "attacker",
+    "b": "codex",
+    "n": 60,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 9
+    },
+    "goals": {
+      "F1": 44,
+      "tie-stop": 1,
+      "tie-stage": 16,
+      "ahead-stage": 11
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 3,
+    "moveShots": 1,
+    "hits": 0,
+    "ko": 0,
+    "collision": 0,
+    "blocked": 0,
+    "repeat": 0,
+    "chain": 0,
+    "invalidRun": 0,
+    "sustained": 0,
+    "dry": 14,
+    "cold": 14,
+    "fight": 0,
+    "cycles": 5,
+    "converted": 5,
+    "F1": 5,
+    "F2": 0,
+    "p1": 5,
+    "p2": 0,
+    "dual": 0,
+    "double": 0,
+    "exchange": 2,
+    "turn": 0,
+    "success": 0,
+    "after": 0,
+    "otherAfterPickup": 0,
+    "otherAfterScore": 0,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GF-750512-codex-attacker",
+    "rules": "GF",
+    "seed": 750512,
+    "a": "codex",
+    "b": "attacker",
+    "n": 48,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 7
+    },
+    "goals": {
+      "F1": 32,
+      "tie-stop": 3,
+      "F2": 23,
+      "tie-race": 14,
+      "ahead-race": 9,
+      "ahead-stage": 1,
+      "tie-stage": 2
+    },
+    "switches": [],
+    "deficits": [],
+    "points": 5,
+    "shots": 6,
+    "moveShots": 0,
+    "hits": 5,
+    "ko": 1,
+    "collision": 4,
+    "blocked": 4,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 21,
+    "cold": 14,
+    "fight": 21,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 3,
+    "F2": 2,
+    "p1": 6,
+    "p2": 2,
+    "dual": 0,
+    "double": 0,
+    "exchange": 4,
+    "turn": 3,
+    "success": 0,
+    "after": 5,
+    "otherAfterPickup": 6,
+    "otherAfterScore": 3,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GF-750512-attacker-codex",
+    "rules": "GF",
+    "seed": 750512,
+    "a": "attacker",
+    "b": "codex",
+    "n": 46,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 7
+    },
+    "goals": {
+      "F1": 36,
+      "tie-stop": 1,
+      "tie-race": 15,
+      "F2": 18,
+      "ahead-race": 9,
+      "tie-stage": 2,
+      "ahead-stage": 1
+    },
+    "switches": [
+      {
+        "at": 22,
+        "who": "A1",
+        "to": "F1",
+        "picked": 27
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 5,
+    "moveShots": 0,
+    "hits": 5,
+    "ko": 1,
+    "collision": 4,
+    "blocked": 4,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 18,
+    "cold": 12,
+    "fight": 18,
+    "cycles": 6,
+    "converted": 4,
+    "F1": 3,
+    "F2": 2,
+    "p1": 5,
+    "p2": 3,
+    "dual": 2,
+    "double": 0,
+    "exchange": 4,
+    "turn": 3,
+    "success": 1,
+    "after": 4,
+    "otherAfterPickup": 4,
+    "otherAfterScore": 3,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GMF-750512-codex-attacker",
+    "rules": "GMF",
+    "seed": 750512,
+    "a": "codex",
+    "b": "attacker",
+    "n": 45,
+    "result": {
+      "winner": "B",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 2,
+      "B": 3
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 7
+    },
+    "goals": {
+      "F1": 35,
+      "tie-race": 13,
+      "F2": 20,
+      "ahead-race": 9,
+      "ahead-stage": 1,
+      "tie-stage": 2
+    },
+    "switches": [
+      {
+        "at": 21,
+        "who": "B1",
+        "to": "F1",
+        "picked": 28
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 5,
+    "moveShots": 4,
+    "hits": 5,
+    "ko": 1,
+    "collision": 2,
+    "blocked": 2,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 17,
+    "cold": 11,
+    "fight": 17,
+    "cycles": 5,
+    "converted": 4,
+    "F1": 3,
+    "F2": 2,
+    "p1": 8,
+    "p2": 2,
+    "dual": 0,
+    "double": 0,
+    "exchange": 4,
+    "turn": 3,
+    "success": 1,
+    "after": 3,
+    "otherAfterPickup": 4,
+    "otherAfterScore": 3,
+    "first": "B",
+    "firstWon": true,
+    "behind": {
+      "A": 1,
+      "B": 0
+    },
+    "comeback": 0
+  },
+  {
+    "id": "GMF-750512-attacker-codex",
+    "rules": "GMF",
+    "seed": 750512,
+    "a": "attacker",
+    "b": "codex",
+    "n": 45,
+    "result": {
+      "winner": "A",
+      "reason": "reachedWinningScore"
+    },
+    "scores": {
+      "A": 3,
+      "B": 2
+    },
+    "spawn": {
+      "F1": 3,
+      "F2": 7
+    },
+    "goals": {
+      "F1": 37,
+      "tie-race": 18,
+      "F2": 17,
+      "ahead-race": 7,
+      "ahead-stage": 2
+    },
+    "switches": [
+      {
+        "at": 21,
+        "who": "A1",
+        "to": "F1",
+        "picked": 28
+      }
+    ],
+    "deficits": [],
+    "points": 5,
+    "shots": 5,
+    "moveShots": 4,
+    "hits": 5,
+    "ko": 1,
+    "collision": 2,
+    "blocked": 2,
+    "repeat": 0,
+    "chain": 1,
+    "invalidRun": 1,
+    "sustained": 0,
+    "dry": 17,
+    "cold": 11,
+    "fight": 17,
+    "cycles": 6,
+    "converted": 4,
+    "F1": 3,
+    "F2": 2,
+    "p1": 8,
+    "p2": 3,
+    "dual": 3,
+    "double": 0,
+    "exchange": 4,
+    "turn": 4,
+    "success": 1,
+    "after": 3,
+    "otherAfterPickup": 4,
+    "otherAfterScore": 3,
+    "first": "A",
+    "firstWon": true,
+    "behind": {
+      "A": 0,
+      "B": 1
+    },
+    "comeback": 0
+  }
+]

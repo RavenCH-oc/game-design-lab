@@ -102,7 +102,7 @@ export function createBoard(
     // v0.7：可射擊的格子照自己現在的射程畫
     const rerollLeft = flagRerollRoundsLeft(game);
     const shotConfig = { ...config, shootRange: input.shootRange };
-    const carrier = game.flag.status === 'carried' && game.flag.carrierId === myId;
+    const carrier = [game.flag,game.second?.flag].some(f=>f?.status==='carried'&&f.carrierId===myId);
     const shootTargets = input.highlight === 'shoot' && me && myPosition && !me.overheated && !me.moveShootCooling && !carrier
       ? shotCells(myPosition, map, shootRangeOf(me, shotConfig), input.rules) : [];
 
@@ -155,21 +155,34 @@ export function createBoard(
             piece.classList.add('overheated');
             piece.appendChild(label('過熱', 'overheat-label'));
           }
-          if (game.flag.status === 'carried' && game.flag.carrierId === character.id) {
+          if (!game.second && game.flag.status === 'carried' && game.flag.carrierId === character.id) {
             piece.appendChild(label('🚩', 'carried-flag'));
           }
           cell.appendChild(piece);
-        } else if (game.flag.status === 'onGround' && samePosition(game.flag.position, position)) {
+        } else if (!game.second && game.flag.status === 'onGround' && samePosition(game.flag.position, position)) {
           cell.appendChild(label('🚩', 'flag'));
         }
         // v0.8：旗子在地上、5 回合以內要重抽時，旗子那一格直接顯示剩餘回合數（閃爍的小圓牌；有人站在上面也顯示）
-        if (rerollLeft !== null && game.flag.status === 'onGround' && samePosition(game.flag.position, position)) {
+        if(game.second){
+          for(const {flag:f,flagId} of [game,game.second]){
+            const here=f.status==='carried'?character?.id===f.carrierId:
+              f.status==='onGround'?samePosition(f.position,position):
+              f.status==='announced'&&samePosition(f.nextPosition,position);
+            if(!here) continue;
+            const symbol=flagId==='F1'?'α':'β';
+            const badge=label(symbol+(f.status==='announced'?'·'+f.roundsLeft:f.status==='carried'?'↑':''),'dual '+flagId);
+            badge.title=symbol+(f.status==='announced'?' 預告':f.status==='carried'?' 持有':' 地面');
+            cell.setAttribute("aria-label",cell.getAttribute("aria-label")+" · "+badge.title);
+            cell.appendChild(badge);
+          }
+        }
+        if (!game.second && rerollLeft !== null && game.flag.status === 'onGround' && samePosition(game.flag.position, position)) {
           const badge = label(String(rerollLeft), 'reroll-badge');
           badge.title = `旗子 ${rerollLeft} 回合後換位置`;
           cell.appendChild(badge);
         }
         // v0.5：預告階段，在預告的格子上顯示淡淡的旗子和剩餘回合數（隱藏階段場地上什麼都沒有）
-        if (game.flag.status === 'announced' && samePosition(game.flag.nextPosition, position)) {
+        if (!game.second && game.flag.status === 'announced' && samePosition(game.flag.nextPosition, position)) {
           const preview = document.createElement('div');
           preview.className = 'flag-preview';
           preview.title = `旗子 ${game.flag.roundsLeft} 回合後出現在這裡`;

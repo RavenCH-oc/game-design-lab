@@ -19,6 +19,8 @@ export const PLAYTEST_RULES = {
   G: { label: 'G · E+P ＋ 單格柱子', range: 2, diagonal: true, safeFlags: true },
   M: { label: 'M · E+P ＋ 移動射擊', range: 2, diagonal: true, safeFlags: true },
   GM: { label: 'GM · 單格柱子 ＋ 移動射擊', range: 2, diagonal: true, safeFlags: true },
+  GF: { label: 'GF · 柱子雙旗', range: 2, diagonal: true, safeFlags: true },
+  GMF: { label: 'GMF · 柱子雙旗＋移動射擊', range: 2, diagonal: true, safeFlags: true },
   MC1: { label: 'MC1 · M ＋ 角色碰撞後短射', range: 2, diagonal: true, safeFlags: true },
   MC2: { label: 'MC2 · M ＋ 同格碰撞優先權', range: 2, diagonal: true, safeFlags: true },
   MC3: { label: 'MC3 · M ＋ 搶地面旗優先權', range: 2, diagonal: true, safeFlags: true },
@@ -28,12 +30,14 @@ export type RulesId = keyof typeof PLAYTEST_RULES;
 export type { ShotDirection };
 export type Action = Phase3Action | Extract<MobilityAction, { type: 'moveShoot' }>;
 export type CtfConfig = Phase3Config & Pick<ContestConfig, 'moveShoot' | 'contest'>;
-export type GameEvent = (Phase3Event & { moveShoot?: true }) | Extract<ContestEvent, { type: 'collisionPriorityUsed' }>;
+export type GameEvent = { flagId?: 'F1' | 'F2' } & ((Phase3Event & { moveShoot?: true }) | Extract<ContestEvent, { type: 'collisionPriorityUsed' }>);
 export type PublicGameState = Omit<Phase3PublicState, 'characters'> & {
   characters: Array<Character & { moveShootCooling?: boolean }>;
   collisionPriority?: Team;
+  flagId?: 'F1';
+  second?: Pick<Phase3PublicState, 'flag' | 'lastFlagSpawn' | 'flagIdleRounds'> & { flagId: 'F2' };
 };
-export type GameState = PublicGameState & Pick<Phase3State, 'seed' | 'rngState'>;
+export type GameState = PublicGameState & { secondRng?: number } & Pick<Phase3State, 'seed' | 'rngState'>;
 export type Bot = (view: { state: PublicGameState; selfId: string }) => Action;
 export type { GameMap } from '../../../research/phase3/dist/core/index.ts';
 export { step as shotStep } from '../../../research/phase3/dist/core/index.ts';
@@ -43,7 +47,7 @@ export const supportsThrow = (rules: RulesId): boolean => rules === 'T' || rules
 export const supportsWalls = (rules: RulesId): boolean => rules === 'W' || rules === 'TW';
 export const phase3Rules = (rules: RulesId): boolean => supportsWalls(rules) || supportsThrow(rules);
 export const collisionRules = (rules: RulesId): rules is CollisionRules => rules === 'MC1' || rules === 'MC2' || rules === 'MC3';
-export const supportsMoveShoot = (rules: RulesId): boolean => rules === 'M' || rules === 'GM' || collisionRules(rules);
+export const supportsMoveShoot = (rules: RulesId): boolean => rules === 'M' || rules === 'GM' || rules === 'GMF' || collisionRules(rules);
 export const phase4Rules = (rules: RulesId): rules is Phase4Rules => rules === 'G' || rules === 'M' || rules === 'GM';
 
 export function isRulesId(value: unknown): value is RulesId {
@@ -70,6 +74,8 @@ export function roomConfig(rules: RulesId, base: CtfConfig = CTF_CONFIG): CtfCon
   if (supportsMoveShoot(rules)) config.moveShoot = true;
   else delete config.moveShoot;
   if (collisionRules(rules)) return contestConfig(rules, config);
+  if ((rules === 'GF' || rules === 'GMF') &&
+      (config.contest === 'emptyCell' || config.contest === 'groundFlag')) return config;
   delete config.contest;
   return config;
 }

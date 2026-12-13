@@ -3,6 +3,7 @@ import type { Action, CtfConfig, GameEvent, GameMap, PublicGameState, RulesId } 
 import type { ScenarioId } from '../games/ctf/playtest/scenarioList.ts';
 import type { MatchResult } from './protocol.ts';
 
+export const DUAL_REPLAY_VERSION = 'ctf-v0.8-playtest-5';
 export const LEGACY_REPLAY_VERSION = 'ctf-v0.8-playtest-1';
 export const REPLAY_VERSION = 'ctf-v0.8-playtest-2';
 export const MOBILITY_REPLAY_VERSION = 'ctf-v0.8-playtest-3';
@@ -29,7 +30,7 @@ export interface ReplayRound {
 }
 
 export interface MatchReplay {
-  version: typeof REPLAY_VERSION | typeof LEGACY_REPLAY_VERSION | typeof MOBILITY_REPLAY_VERSION | typeof CONTEST_REPLAY_VERSION;
+  version: typeof DUAL_REPLAY_VERSION | typeof REPLAY_VERSION | typeof LEGACY_REPLAY_VERSION | typeof MOBILITY_REPLAY_VERSION | typeof CONTEST_REPLAY_VERSION;
   id: string;
   rules: RulesId;
   config: CtfConfig;

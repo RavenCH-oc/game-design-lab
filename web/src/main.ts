@@ -150,7 +150,10 @@ function onRoomUpdate(next: RoomView, events: GameEvent[] | undefined): void {
 
   if (events && before && next.game) {
     const myId = next.yourCharacterId;
-    const lines = events.map((event) => describeEvent(event, myId)).filter((line): line is string => line !== null);
+    const lines = events.map(event => {
+      const line=describeEvent(event,myId);
+      return line && event.flagId ? (event.flagId==='F1'?'α ':'β ')+line : line;
+    }).filter((line): line is string => line !== null);
     if (lines.length > 0) {
       logLines.unshift(...lines.reverse().map((line) => `第 ${next.game!.round} 回合：${line}`));
       logLines = logLines.slice(0, LOG_LIMIT);
@@ -294,7 +297,7 @@ function myCharacter() {
 }
 
 function amCarrier(): boolean {
-  return room?.game?.flag.status === 'carried' && room.game.flag.carrierId === room.yourCharacterId;
+  return [room?.game?.flag,room?.game?.second?.flag].some(f=>f?.status==='carried' && f.carrierId===room?.yourCharacterId);
 }
 
 /** 現在不能射擊的原因（拿著旗子、v0.7：過熱）；可以射擊時回傳 null */
@@ -489,7 +492,13 @@ function render(): void {
 
   // v0.5：旗子隱藏、預告中的提示（在場地上方）
   const flagStatus = $('flag-status');
-  const flagText =
+  const flagText = game.second ? [game,game.second].map(({flag:f,flagId,flagIdleRounds})=>{
+    const name = flagId==='F1'?'α':'β';
+    return name+' '+(f.status==='hidden'?f.roundsLeft+' 回後預告':
+      f.status==='announced'?f.roundsLeft+' 回後出現 ('+f.nextPosition.x+','+f.nextPosition.y+')':
+      f.status==='carried'?(f.carrierId===room?.yourCharacterId?'你':'對手')+'持旗':
+      '地面 ('+f.position.x+','+f.position.y+') · '+(20-flagIdleRounds)+' 回重抽');
+  }).join(' ｜ ') :
     game.flag.status === 'hidden'
       ? `旗子還沒出現，${game.flag.roundsLeft} 回合後公布位置`
       : game.flag.status === 'announced'

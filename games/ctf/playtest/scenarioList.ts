@@ -20,7 +20,16 @@ export const CONTEST_SCENARIOS = {
   '041-counter': { rules: 'MC3', seed: 671001, fixture: 'counter', label: 'MC3 · 預射反制優先方' },
   '041-leading': { rules: 'MC3', seed: 671001, fixture: 'leading', label: 'MC3 · 領先方的賽點反例' },
 } as const;
-export const PLAYTEST_SCENARIOS = { ...SCENARIOS, ...PHASE4_SCENARIOS, ...CONTEST_SCENARIOS };
+export const DUAL_SCENARIOS = {
+  'five-switch':{rules:'GF',seed:750501,label:'GF · α 僵持，何時轉 β'},
+  'five-race':{rules:'GF',seed:750501,label:'GF · 追不上時搶 β'},
+  'five-stop':{rules:'GMF',seed:750501,label:'GMF · 落後攔截賽點'},
+  'five-trade':{rules:'GF',seed:750501,label:'GF · 領先交換得分'},
+  'five-tie':{rules:'GMF',seed:750501,label:'GMF · 同回合三比三'},
+  'five-stack':{rules:'GMF',seed:750501,label:'GMF · 重疊旗與移射取消'},
+} as const;
+export const isDualScenario=(id:ScenarioId):id is keyof typeof DUAL_SCENARIOS=>Object.hasOwn(DUAL_SCENARIOS,id);
+export const PLAYTEST_SCENARIOS = { ...DUAL_SCENARIOS, ...SCENARIOS, ...PHASE4_SCENARIOS, ...CONTEST_SCENARIOS };
 export type ScenarioId = keyof typeof PLAYTEST_SCENARIOS;
 export const isPhase4Scenario = (id: ScenarioId): id is keyof typeof PHASE4_SCENARIOS =>
   Object.hasOwn(PHASE4_SCENARIOS, id);

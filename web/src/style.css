@@ -589,3 +589,7 @@ select {
   outline: 3px solid #6d28d9;
   outline-offset: -3px;
 }
+
+.dual {position:absolute;top:2%;z-index:6;pointer-events:none;padding:0 3px;border-radius:5px;color:#171324;font:bold clamp(12px,2vmin,18px)/1.15 sans-serif}
+.dual.F1 {left:1%;background:#ffd663}
+.dual.F2 {right:1%;background:#d4afff}

@@ -15,6 +15,15 @@ import { initialContestState, resolveContestRound, type CollisionRules, type Act
 import { createContestBot } from '../phase41/dist/bots.ts';
 import { supportsWalls, type Action, type Bot, type CtfConfig, type GameEvent, type GameMap, type GameState, type RulesId } from './rules.ts';
 
+import { initialDual, resolveDual } from '../phase5/engine.ts';
+import { strategic } from '../phase5/bot.ts';
+
+const dual: PlaytestEngine = {
+  createInitialState: initialDual,
+  resolveRound: (state, actions, config) => resolveDual(state, actions as ContestActions, config),
+  createBot: (id, _, self, config) => strategic(id, self, config),
+};
+
 interface PlaytestEngine {
   createInitialState(config: CtfConfig, seed: number, fixedMap?: GameMap): GameState;
   resolveRound(state: GameState, actions: Record<string, Action | undefined>, config: CtfConfig): { state: GameState; events: GameEvent[] };
@@ -22,6 +31,7 @@ interface PlaytestEngine {
 }
 
 const engines: Record<RulesId, PlaytestEngine> = {
+  GF: dual, GMF: dual,
   A: {
     createInitialState: original.createInitialState,
     // 原核心會檢查傳入方向。這個型別轉換讓它能接收通訊格式中的任意方向並正常回報無效動作。

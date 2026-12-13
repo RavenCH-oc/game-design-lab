@@ -2,12 +2,14 @@ import { readFileSync } from 'node:fs';
 import { getCharacterView } from '../games/ctf/core/index.ts';
 import { engineFor } from '../games/ctf/playtest/engine.ts';
 import { roomConfig, type GameState } from '../games/ctf/playtest/rules.ts';
-import { isContestScenario, isPhase4Scenario, PLAYTEST_SCENARIOS, type ScenarioId } from '../games/ctf/playtest/scenarioList.ts';
+import { fixture } from '../games/ctf/phase5/tactics.ts';
+import { isDualScenario, isContestScenario, isPhase4Scenario, PLAYTEST_SCENARIOS, type ScenarioId } from '../games/ctf/playtest/scenarioList.ts';
 import { tactics } from '../games/ctf/phase4/tactics.ts';
 import { contestFixture } from '../games/ctf/phase41/tactics.ts';
 
 const cache = new Map<ScenarioId, GameState[]>();
 export function scenarioHistory(id: ScenarioId): readonly GameState[] {
+  if(isDualScenario(id)) return [fixture(id)];
   const cached = cache.get(id);
   if (cached) return cached;
   if (isContestScenario(id)) {
@@ -39,7 +41,7 @@ export function scenarioOpening(id: ScenarioId): GameState {
 }
 
 export function scenarioOpponent(id: ScenarioId) {
-  if (isPhase4Scenario(id) || isContestScenario(id)) {
+  if (isDualScenario(id) || isPhase4Scenario(id) || isContestScenario(id)) {
     const { rules, seed } = PLAYTEST_SCENARIOS[id];
     return engineFor(rules).createBot('codex', seed, 'B1', roomConfig(rules));
   }

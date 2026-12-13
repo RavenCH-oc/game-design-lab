@@ -75,7 +75,7 @@ export function createInitialState(
  * 給的是複本，拿到的人怎麼改都不會影響真正的場面。
  */
 export function toPublicState(state: GameState | PublicGameState): PublicGameState {
-  const { seed: _seed, rngState: _rngState, ...rest } = state as GameState;
+  const { seed: _seed, rngState: _rngState, secondRng: _private, ...rest } = state as GameState & { secondRng?: number };
   return structuredClone(rest);
 }
 
