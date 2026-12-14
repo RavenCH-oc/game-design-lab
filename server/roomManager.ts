@@ -10,7 +10,7 @@ import { collisionRules, isMoveDirection, isRulesId, isShotDirection, phase3Rule
   type Action, type Bot, type CtfConfig, type GameEvent, type GameMap, type GameState, type RulesId } from '../games/ctf/playtest/rules.ts';
 import { PLAYTEST_SCENARIOS, SCENARIOS, isScenarioId, type ScenarioId } from '../games/ctf/playtest/scenarioList.ts';
 import { scenarioHistory, scenarioOpening, scenarioOpponent } from './scenarios.ts';
-import { DUAL_REPLAY_VERSION, CONTEST_REPLAY_VERSION, MOBILITY_REPLAY_VERSION, REPLAY_VERSION, summarize, type MatchReplay } from './replay.ts';
+import { STEAL_REPLAY_VERSION, DUAL_REPLAY_VERSION, CONTEST_REPLAY_VERSION, MOBILITY_REPLAY_VERSION, REPLAY_VERSION, summarize, type MatchReplay } from './replay.ts';
 import { getCharacterView, toPublicState, holding } from '../games/ctf/phase5/engine.ts';
 import { canShoot } from '../games/ctf/phase4/engine.ts';
 import { PillarGenerationError } from '../games/ctf/phase4/pillars.ts';
@@ -421,7 +421,7 @@ export class RoomManager {
     try {
       return engineFor(rules).createInitialState(config, seed ?? this.generateSeed(), this.fixedMap);
     } catch (error) {
-      if (error instanceof RangeError && (rules==='GF'||rules==='GMF')) return error.message;
+      if (error instanceof RangeError && (rules==='GS'||rules==='GF'||rules==='GMF')) return error.message;
       if (error instanceof PillarGenerationError) return error.message;
       if (error instanceof RangeError && error.message === 'P 不適用') return null;
       throw error;
@@ -449,14 +449,14 @@ export class RoomManager {
     room.game = opening;
     const players = (team: Team) => {
       const seat = room.seats[team]!;
-      const version = this.createBot && !room.scenario ? 'injected' : opening.second ? 'phase5-1'
+      const version = this.createBot && !room.scenario ? 'injected' : room.rules==='GS' ? 'phase51-1' : opening.second ? 'phase5-1'
         : supportsMoveShoot(room.rules) && (seat.botKind === 'codex' || seat.botKind === 'attacker')
           ? collisionRules(room.rules) ? 'phase41-search-1' : 'phase4-search-2'
         : phase3Rules(room.rules) ? '0690163' : room.rules === 'A' ? '0381b62' : '04613d7';
       return { nickname: seat.nickname, botId: seat.botKind, botVersion: seat.botKind ? version : null };
     };
     room.replay = {
-      version: opening.second ? DUAL_REPLAY_VERSION : collisionRules(room.rules) ? CONTEST_REPLAY_VERSION : phase4Rules(room.rules) ? MOBILITY_REPLAY_VERSION : REPLAY_VERSION,
+      version: room.rules==='GS' ? STEAL_REPLAY_VERSION : opening.second ? DUAL_REPLAY_VERSION : collisionRules(room.rules) ? CONTEST_REPLAY_VERSION : phase4Rules(room.rules) ? MOBILITY_REPLAY_VERSION : REPLAY_VERSION,
       id: randomUUID(), rules: room.rules, config: room.ctfConfig,
       seed: opening.seed, map: opening.map, players: { A: players('A'), B: players('B') },
       ...(room.scenario ? { scenario: room.scenario, originalMap: scenarioHistory(room.scenario)[0]!.map } : {}),

@@ -29,7 +29,13 @@ export const DUAL_SCENARIOS = {
   'five-stack':{rules:'GMF',seed:750501,label:'GMF · 重疊旗與移射取消'},
 } as const;
 export const isDualScenario=(id:ScenarioId):id is keyof typeof DUAL_SCENARIOS=>Object.hasOwn(DUAL_SCENARIOS,id);
-export const PLAYTEST_SCENARIOS = { ...DUAL_SCENARIOS, ...SCENARIOS, ...PHASE4_SCENARIOS, ...CONTEST_SCENARIOS };
+export const STEAL_SCENARIOS = {
+  'steal-chase': {rules:'GS',seed:750501,label:'GS · 落後預射截旗'},
+  'steal-risk': {rules:'GS',seed:750501,label:'GS · 先撿先丟？'},
+  'steal-line': {rules:'GS',seed:750501,label:'GS · 差一步來不及'},
+} as const;
+export const isStealScenario=(id:ScenarioId):id is keyof typeof STEAL_SCENARIOS=>Object.hasOwn(STEAL_SCENARIOS,id);
+export const PLAYTEST_SCENARIOS = { ...STEAL_SCENARIOS, ...DUAL_SCENARIOS, ...SCENARIOS, ...PHASE4_SCENARIOS, ...CONTEST_SCENARIOS };
 export type ScenarioId = keyof typeof PLAYTEST_SCENARIOS;
 export const isPhase4Scenario = (id: ScenarioId): id is keyof typeof PHASE4_SCENARIOS =>
   Object.hasOwn(PHASE4_SCENARIOS, id);

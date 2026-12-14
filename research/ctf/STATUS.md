@@ -12,7 +12,8 @@
 | Phase 4.1 | 88 場低資源研究。EP-N 沿用 EP 規則仍長局；MC2 大幅降低同格彈回，保留組仍有兩場 250 回合 0:0；MC3 可解開旗點爭奪，但保留其他格的碰撞風險。 | [報告](../phase4.1/ctf-phase4.1-report.md) · [統計](../phase4.1/tables.md) · [重現](../phase4.1/reproduce.md) · [真人試玩](../../docs/ctf-human-playtest-phase4.1.md) |
 | Phase 4.2 | 真人回饋偏好 G 的走位，肯定移射趣味，也指出原操作難在三秒內完成。對腳本時碰撞優先權體感差異不明顯，MC2 保留可選，MC3 保留並暫緩。使用者已實測快速移射，確認操作方便許多，結束待試玩狀態。 | [真人回饋](human-playtest-phase4.2.md) · [新版操作](../../docs/ctf-human-playtest-phase4.2.md) · [雙旗提案](../phase5/design-proposal.md) |
 | Phase 5 | G、GM、GF、GMF 各 16 場。雙旗中位局長約 49 回合，雙旗首得分方 32/32 勝，仍有長期無分反例。這是 AI 小樣本結果。 | [報告](../phase5/ctf-phase5-report.md) · [統計](../phase5/tables.md) · [真人試玩](../../docs/ctf-human-playtest-phase5.md) |
+| Phase 5.1 | 真人確認雙旗能轉點，也有全程不射擊的分流競速。三輪研究 240 場，只加入 GS 單旗命中奪旗。保留組純跑 0/8 勝，GS 首分 23/32 勝，仍有 131 回合無分。 | [報告](../phase5.1/ctf-phase5.1-report.md) · [決策與真人回饋](../phase5.1/plan.md) · [操作](../../docs/ctf-human-playtest-phase5.1.md) |
 
 **真人仍需回答的問題。** 用種子 42 比較 E+P 和 W，換邊後觀察雙方能否預判拆牆的利益。用 T 的領先局面檢查對手是否有可理解的反制；用 TW 571012 第 14 回合體驗投擲佔用整回合的取捨。[試玩方式與五個固定局面](../../docs/ctf-human-playtest-phase3.md)
 
-**Phase 5 待真人試玩。** 優先檢查落後方攔截窗口、連續交換得分及三秒內能否看清兩旗倒數。
+**GS 待真人試玩。** 優先觀察先撿旗的風險、被截後的回搶機會及互等僵局。

@@ -56,3 +56,7 @@ Phase 4.1 的 `MC1/MC2/MC3` 仍使用 `moveShoot` 動作及 M 的生命、冷卻
 - WebSocket 延用 room.game 和 events。flagAnnounced、flagAppeared、flagPickedUp、flagDropped、flagRerolled、scored 皆具 flagId。旗點優先權事件附第一個地面旗 ID。主動放下依角色順序，拾取、得分、階段推進各依 F1、F2，傷害掉落依原同步命中順序。移入重疊格只取第一面，持旗不換旗，撿旗取消移射。
 - 先收集雙方得分再發 scored，每筆含同一份更新後比分，之後結算射擊與死亡。整回合後才判勝。正規賽至少三分且領先，200 回合比分再比擊倒。延長只認單方得分，無分才看單方擊倒，250 回合為上限。
 - GF、GMF 使用 `ctf-v0.8-playtest-5`。MatchReplay 保存 rules、config、seed、map、players、initial、可選 scenario、rounds（含 actions、events、公開 state）、scores、knockdowns、status、result 和 roundCount。場景需相同版本的 scenarioOpening。CLI 依動作重算，不呼叫 bot。v1–v4 沿用原引擎，不需遷移。此契約只在實驗庫驗證。
+
+## Phase 5.1 單旗命中奪旗
+
+使用 roomConfig('GS') 與 engineFor('GS')，與 GM 共用公開視野、G 地圖及移射操作。唯一旗權來源為 flag.carrierId。有效命中造成掉旗後立即由射手取得，事件依序為 flagDropped、flagPickedUp（射手與所在格）。若同回合先拾取，可見兩筆不同角色的拾取。重新計算閒置從零起，移除同一步無效重抽。射擊之前已得分者不再持旗，不發生奪旗。取得後下一步才可計分。主動放旗與無敵不觸發。僅 GS 使用 ctf-v0.8-playtest-6，資料欄位同 v5 但單旗，逐回事件與公開場面必備。舊版仍走各自引擎。研究用 GR、GX、GC 不列為房間規則。

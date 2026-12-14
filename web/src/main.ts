@@ -151,6 +151,8 @@ function onRoomUpdate(next: RoomView, events: GameEvent[] | undefined): void {
   if (events && before && next.game) {
     const myId = next.yourCharacterId;
     const lines = events.map(event => {
+      if(next.rules==='GS' && event.type==='flagPickedUp' && events.some(e=>e.type==='flagDropped' && e.reason!=='dropped' && e.characterId!==event.characterId))
+        return (event.characterId===myId?'你':'對手')+'命中奪旗！';
       const line=describeEvent(event,myId);
       return line && event.flagId ? (event.flagId==='F1'?'α ':'β ')+line : line;
     }).filter((line): line is string => line !== null);
@@ -504,8 +506,8 @@ function render(): void {
       : game.flag.status === 'announced'
         ? `旗子 ${game.flag.roundsLeft} 回合後出現`
         : flagRerollText(game);
-  flagStatus.textContent = flagText;
-  flagStatus.hidden = flagText === '' || room.phase === 'finished';
+  flagStatus.textContent = room.rules==='GS' ? '命中持旗者即奪旗，先得分再判命中。 '+flagText : flagText;
+  flagStatus.hidden = !flagStatus.textContent || room.phase === 'finished';
 
   // 倒數
   const countdown = $('countdown-overlay');

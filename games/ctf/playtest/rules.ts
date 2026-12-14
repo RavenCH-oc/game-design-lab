@@ -19,6 +19,7 @@ export const PLAYTEST_RULES = {
   G: { label: 'G · E+P ＋ 單格柱子', range: 2, diagonal: true, safeFlags: true },
   M: { label: 'M · E+P ＋ 移動射擊', range: 2, diagonal: true, safeFlags: true },
   GM: { label: 'GM · 單格柱子 ＋ 移動射擊', range: 2, diagonal: true, safeFlags: true },
+  GS: { label: 'GS · 單旗命中奪旗＋移射', range: 2, diagonal: true, safeFlags: true },
   GF: { label: 'GF · 柱子雙旗', range: 2, diagonal: true, safeFlags: true },
   GMF: { label: 'GMF · 柱子雙旗＋移動射擊', range: 2, diagonal: true, safeFlags: true },
   MC1: { label: 'MC1 · M ＋ 角色碰撞後短射', range: 2, diagonal: true, safeFlags: true },
@@ -47,7 +48,7 @@ export const supportsThrow = (rules: RulesId): boolean => rules === 'T' || rules
 export const supportsWalls = (rules: RulesId): boolean => rules === 'W' || rules === 'TW';
 export const phase3Rules = (rules: RulesId): boolean => supportsWalls(rules) || supportsThrow(rules);
 export const collisionRules = (rules: RulesId): rules is CollisionRules => rules === 'MC1' || rules === 'MC2' || rules === 'MC3';
-export const supportsMoveShoot = (rules: RulesId): boolean => rules === 'M' || rules === 'GM' || rules === 'GMF' || collisionRules(rules);
+export const supportsMoveShoot = (rules: RulesId): boolean => rules === 'M' || rules === 'GM' || rules === 'GS' || rules === 'GMF' || collisionRules(rules);
 export const phase4Rules = (rules: RulesId): rules is Phase4Rules => rules === 'G' || rules === 'M' || rules === 'GM';
 
 export function isRulesId(value: unknown): value is RulesId {

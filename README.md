@@ -52,3 +52,5 @@ node research/phase3/game.mjs TW 571012 attacker codex
 | [遷移報告](docs/migration-report.md) | 來源、檔案清單、驗證與發布資訊 |
 
 研發基準標記為 `ctf-phase3-baseline`。新遊戲可在 `games/<遊戲名>/` 建立自己的規則、引擎、AI 與測試。
+
+Phase 5.1 新增 [GS 單旗命中奪旗](docs/ctf-human-playtest-phase5.1.md)。先試 851109，再看 851110 的僵持反例。[三輪研究](research/phase5.1/ctf-phase5.1-report.md)

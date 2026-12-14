@@ -18,6 +18,8 @@ import { supportsWalls, type Action, type Bot, type CtfConfig, type GameEvent, t
 import { initialDual, resolveDual } from '../phase5/engine.ts';
 import { strategic } from '../phase5/bot.ts';
 
+import {variant,policy} from '../phase51/variants.ts';
+
 const dual: PlaytestEngine = {
   createInitialState: initialDual,
   resolveRound: (state, actions, config) => resolveDual(state, actions as ContestActions, config),
@@ -31,6 +33,11 @@ interface PlaytestEngine {
 }
 
 const engines: Record<RulesId, PlaytestEngine> = {
+  GS: {
+    createInitialState: variant('GS').createInitialState,
+    resolveRound: (s,a,c)=>variant('GS').resolveRound(s,a as ContestActions,c),
+    createBot: (kind,_,id,c)=>policy(kind,id,c),
+  },
   GF: dual, GMF: dual,
   A: {
     createInitialState: original.createInitialState,
