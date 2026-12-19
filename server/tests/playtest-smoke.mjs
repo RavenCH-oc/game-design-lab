@@ -5,7 +5,7 @@ import { readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import WebSocket from 'ws';
 
 const address = 'http://127.0.0.1:3001';
-const server = spawn(process.execPath, ['server/main.ts'], {
+const server = spawn(process.execPath, ['server/main.ts', '--research-rules'], {
   env: { ...process.env, PORT: '3001' },
   stdio: ['ignore', 'pipe', 'inherit'],
 });

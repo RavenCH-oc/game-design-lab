@@ -14,21 +14,19 @@ import {
   type Direction,
   type Position,
 } from '../../games/ctf/core/index.ts';
-import type { GameEvent, GameMap, PublicGameState, RulesId } from '../../games/ctf/playtest/rules.ts';
+import { DEFAULT_PLAYTEST_RULES, type GameEvent, type GameMap, type PublicGameState } from '../../games/ctf/playtest/rules.ts';
 import { flagRerollRoundsLeft } from './flagReroll.ts';
-import { shotCells, throwChoices } from './aim.ts';
-import { DIRECTION_TEXT } from './describe.ts';
+import { shotCells } from './aim.ts';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const config = CTF_CONFIG;
 
-export type Highlight = 'move' | 'shoot' | 'throw' | null;
+type Highlight = 'move' | 'shoot' | null;
 
 export interface BoardRenderInput {
   game: PublicGameState;
   myId: string;
   highlight: Highlight;
-  rules: RulesId;
   shootRange: number;
   compound?: { from: Position; targets: Position[] };
   /** 剛被打中、要閃一下的角色 */
@@ -51,7 +49,6 @@ export function createBoard(
   let cells: HTMLElement[][] = [];
   let gridSize = '';
   let shotTimer: ReturnType<typeof setTimeout> | undefined;
-  let flagTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** 地圖大小和現在的格子數不一樣時，重新建立格子（每一場的地圖可能不同） */
   function ensureGrid(map: GameMap): void {
@@ -102,19 +99,16 @@ export function createBoard(
     // v0.7：可射擊的格子照自己現在的射程畫
     const rerollLeft = flagRerollRoundsLeft(game);
     const shotConfig = { ...config, shootRange: input.shootRange };
-    const carrier = [game.flag,game.second?.flag].some(f=>f?.status==='carried'&&f.carrierId===myId);
+    const carrier = game.flag.status === 'carried' && game.flag.carrierId === myId;
     const shootTargets = input.highlight === 'shoot' && me && myPosition && !me.overheated && !me.moveShootCooling && !carrier
-      ? shotCells(myPosition, map, shootRangeOf(me, shotConfig), input.rules) : [];
+      ? shotCells(myPosition, map, shootRangeOf(me, shotConfig), DEFAULT_PLAYTEST_RULES) : [];
 
-    const landings = input.highlight === 'throw' && carrier && myPosition ? throwChoices(game, myPosition) : [];
     for (let y = 0; y < map.height; y++) {
       for (let x = 0; x < map.width; x++) {
         const position = { x, y };
         const cell = cells[y]![x]!;
         const classes = ['cell'];
         if (isWall(position, map)) classes.push('wall');
-        const breakable = map.breakable?.some(p => samePosition(position, p));
-        if (breakable) classes.push('breakable-wall');
         if (samePosition(position, map.spawnPoints.A)) classes.push('spawn-a');
         else if (isScoringCell(position, 'A', map, config)) classes.push('score-a'); // v0.8：得分格塗淡藍（重生點維持原樣）
         if (samePosition(position, map.spawnPoints.B)) classes.push('spawn-b');
@@ -124,16 +118,9 @@ export function createBoard(
         if (movable) classes.push('can-move');
         if (shootable) classes.push('can-shoot');
         if (input.compound?.from && samePosition(input.compound.from, position)) classes.push('compound-origin');
-        const landing = landings.find(target => samePosition(target.cell, position));
-        if (landing) classes.push('can-throw');
-        const description = landing ? `往${DIRECTION_TEXT[landing.direction]}投 ${landing.distance} 格`
-          : breakable ? '可破壞裂牆' : '';
-        cell.title = description;
-        cell.tabIndex = movable || shootable || landing ? 0 : -1;
-        cell.setAttribute('aria-label', `格子 (${x}, ${y})${description ? ' · ' + description : ''}`);
+        cell.tabIndex = movable || shootable ? 0 : -1;
         cell.className = classes.join(' ');
         cell.replaceChildren();
-        if (landing) cell.appendChild(label(String(landing.distance), 'throw-distance'));
 
         if (samePosition(position, map.spawnPoints.A)) cell.appendChild(label('A', 'spawn-label'));
         if (samePosition(position, map.spawnPoints.B)) cell.appendChild(label('B', 'spawn-label'));
@@ -155,34 +142,21 @@ export function createBoard(
             piece.classList.add('overheated');
             piece.appendChild(label('過熱', 'overheat-label'));
           }
-          if (!game.second && game.flag.status === 'carried' && game.flag.carrierId === character.id) {
+          if (game.flag.status === 'carried' && game.flag.carrierId === character.id) {
             piece.appendChild(label('🚩', 'carried-flag'));
           }
           cell.appendChild(piece);
-        } else if (!game.second && game.flag.status === 'onGround' && samePosition(game.flag.position, position)) {
+        } else if (game.flag.status === 'onGround' && samePosition(game.flag.position, position)) {
           cell.appendChild(label('🚩', 'flag'));
         }
         // v0.8：旗子在地上、5 回合以內要重抽時，旗子那一格直接顯示剩餘回合數（閃爍的小圓牌；有人站在上面也顯示）
-        if(game.second){
-          for(const {flag:f,flagId} of [game,game.second]){
-            const here=f.status==='carried'?character?.id===f.carrierId:
-              f.status==='onGround'?samePosition(f.position,position):
-              f.status==='announced'&&samePosition(f.nextPosition,position);
-            if(!here) continue;
-            const symbol=flagId==='F1'?'α':'β';
-            const badge=label(symbol+(f.status==='announced'?'·'+f.roundsLeft:f.status==='carried'?'↑':''),'dual '+flagId);
-            badge.title=symbol+(f.status==='announced'?' 預告':f.status==='carried'?' 持有':' 地面');
-            cell.setAttribute("aria-label",cell.getAttribute("aria-label")+" · "+badge.title);
-            cell.appendChild(badge);
-          }
-        }
-        if (!game.second && rerollLeft !== null && game.flag.status === 'onGround' && samePosition(game.flag.position, position)) {
+        if (rerollLeft !== null && game.flag.status === 'onGround' && samePosition(game.flag.position, position)) {
           const badge = label(String(rerollLeft), 'reroll-badge');
           badge.title = `旗子 ${rerollLeft} 回合後換位置`;
           cell.appendChild(badge);
         }
         // v0.5：預告階段，在預告的格子上顯示淡淡的旗子和剩餘回合數（隱藏階段場地上什麼都沒有）
-        if (!game.second && game.flag.status === 'announced' && samePosition(game.flag.nextPosition, position)) {
+        if (game.flag.status === 'announced' && samePosition(game.flag.nextPosition, position)) {
           const preview = document.createElement('div');
           preview.className = 'flag-preview';
           preview.title = `旗子 ${game.flag.roundsLeft} 回合後出現在這裡`;
@@ -196,32 +170,12 @@ export function createBoard(
 
   function clearShots(): void {
     clearTimeout(shotTimer);
-    clearTimeout(flagTimer);
-    boardElement.classList.remove('flag-in-flight');
     shotLayer.replaceChildren();
   }
 
   function drawShots(previous: PublicGameState, events: GameEvent[]): void {
     clearShots();
     for (const event of events) {
-      if (event.type === 'flagThrown') {
-        drawThrow(event);
-        continue;
-      }
-      if (event.type === 'wallDestroyed') {
-        const burst = document.createElementNS(SVG_NS, 'g');
-        burst.setAttribute('class', 'wall-burst');
-        burst.setAttribute('transform', `translate(${event.position.x + 0.5} ${event.position.y + 0.5})`);
-        for (const [dx, dy] of [[-.39, -.35], [.35, -.3], [-.32, .24], [.4, .29]] as const) {
-          const chip = document.createElementNS(SVG_NS, 'circle');
-          chip.setAttribute('cx', String(dx));
-          chip.setAttribute('cy', String(dy));
-          chip.setAttribute('r', '.1');
-          burst.appendChild(chip);
-        }
-        shotLayer.appendChild(burst);
-        continue;
-      }
       if (event.type !== 'shot') continue;
       const shooter = previous.characters.find((character) => character.id === event.shooterId);
       // v0.4：射擊在移動之後判定，子彈停在哪一格由遊戲核心算好放在事件裡
@@ -235,27 +189,6 @@ export function createBoard(
       shotLayer.appendChild(line);
     }
     if (shotLayer.childElementCount) shotTimer = setTimeout(clearShots, 450);
-  }
-
-  function drawThrow(event: Extract<GameEvent, { type: 'flagThrown' }>): void {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const { from, position } = event;
-    const flag = document.createElementNS(SVG_NS, 'text');
-    flag.setAttribute('class', 'flying-flag');
-    flag.setAttribute('text-anchor', 'middle');
-    flag.setAttribute('dominant-baseline', 'central');
-    flag.textContent = '🚩';
-    const motion = document.createElementNS(SVG_NS, 'animateMotion');
-    motion.setAttribute('dur', '0.32s');
-    motion.setAttribute('fill', 'freeze');
-    motion.setAttribute('path', `M ${from.x + .5} ${from.y + .5} Q ${(from.x + position.x + 1) / 2} ${(from.y + position.y + 1) / 2 - .8} ${position.x + .5} ${position.y + .5}`);
-    flag.appendChild(motion);
-    boardElement.classList.add('flag-in-flight');
-    shotLayer.appendChild(flag);
-    flagTimer = setTimeout(() => {
-      flag.remove();
-      boardElement.classList.remove('flag-in-flight');
-    }, 320);
   }
 
   return { render, drawShots, clearShots };

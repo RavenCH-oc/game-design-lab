@@ -6,7 +6,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { findBot, listBots } from '../games/ctf/bots/index.ts';
 import { engineFor } from '../games/ctf/playtest/engine.ts';
-import { collisionRules, isMoveDirection, isRulesId, isShotDirection, phase3Rules, phase4Rules, roomConfig, shotDirections, supportsMoveShoot, supportsThrow, throwLanding,
+import { DEFAULT_PLAYTEST_RULES, collisionRules, isMoveDirection, isRulesId, isShotDirection, phase3Rules, phase4Rules, roomConfig, shotDirections, supportsMoveShoot, supportsThrow, throwLanding,
   type Action, type Bot, type CtfConfig, type GameEvent, type GameMap, type GameState, type RulesId } from '../games/ctf/playtest/rules.ts';
 import { PLAYTEST_SCENARIOS, SCENARIOS, isScenarioId, type ScenarioId } from '../games/ctf/playtest/scenarioList.ts';
 import { scenarioHistory, scenarioOpening, scenarioOpponent } from './scenarios.ts';
@@ -92,6 +92,8 @@ interface ConnectionRecord {
 }
 
 export interface RoomManagerOptions {
+  /** 歷史 WebSocket 回歸可明確選擇其他規則。 */
+  researchRules?: boolean;
   config?: ServerConfig;
   ctfConfig?: CtfConfig;
   /** 產生房號用的亂數（測試可以換掉） */
@@ -118,6 +120,7 @@ function randomSeed(): number {
 const TEAMS: readonly Team[] = ['A', 'B'];
 
 export class RoomManager {
+  private readonly researchRules: boolean;
   private readonly config: ServerConfig;
   private readonly ctfConfig: CtfConfig;
   private readonly random: () => number;
@@ -132,6 +135,7 @@ export class RoomManager {
   private readonly tokens = new Map<string, { roomCode: string; team: Team }>();
 
   constructor(options: RoomManagerOptions = {}) {
+    this.researchRules = options.researchRules ?? false;
     this.config = options.config ?? SERVER_CONFIG;
     this.ctfConfig = options.ctfConfig ?? CTF_CONFIG;
     this.random = options.random ?? Math.random;
@@ -210,7 +214,7 @@ export class RoomManager {
   private dispatch(record: ConnectionRecord, message: ClientMessage): void {
     switch (message.type) {
       case 'createRoom':
-        return this.createRoom(record, message.nickname, message.opponent, message.rules ?? 'A', message.seed ?? null);
+        return this.createRoom(record, message.nickname, message.opponent, message.rules ?? DEFAULT_PLAYTEST_RULES, message.seed ?? null);
       case 'startScenario': {
         const scenario = PLAYTEST_SCENARIOS[message.scenario];
         return this.createRoom(record, message.nickname, { kind: 'ai', botId: 'a' in scenario ? scenario.a : 'codex' },
@@ -249,6 +253,9 @@ export class RoomManager {
 
   private createRoom(record: ConnectionRecord, nickname: string, opponent: OpponentChoice, rules: RulesId, seed: number | null, scenario: ScenarioId | null = null): void {
     if (record.roomCode) return;
+    if (!this.researchRules && rules !== DEFAULT_PLAYTEST_RULES) {
+      return this.sendError(record, '試玩房只支援 GS。');
+    }
     const nicknameError = this.checkNickname(nickname);
     if (nicknameError) return this.sendError(record, nicknameError);
     if (this.rooms.size >= this.config.maxRooms) {

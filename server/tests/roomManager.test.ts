@@ -19,12 +19,14 @@ import { RoomManager, parseClientMessage, type RoomManagerOptions } from '../roo
 import type { MatchReplay } from '../replay.ts';
 import { readFileSync } from 'node:fs';
 import { SCENARIOS } from '../../games/ctf/playtest/scenarioList.ts';
+import { engineFor } from '../../games/ctf/playtest/engine.ts';
+import { roomConfig } from '../../games/ctf/playtest/rules.ts';
 
 const ROUND_MS = CTF_CONFIG.roundSeconds * 1000;
 
 describe('真人試玩房間', () => {
   it('MC2、MC3 固定種子重賽重現起始優先權並可完成 v4 匯出', () => {
-    const manager = new RoomManager({ ctfConfig: { ...CTF_CONFIG, regularMaxRounds: 1, overtimeMaxRounds: 1 } });
+    const manager = new RoomManager({ researchRules: true, ctfConfig: { ...CTF_CONFIG, regularMaxRounds: 1, overtimeMaxRounds: 1 } });
     for (const rules of ['MC2', 'MC3'] as const) {
       const a = fakeClient(manager), b = fakeClient(manager);
       a.send({ type: 'createRoom', nickname: '甲', opponent: { kind: 'friend' }, rules, seed: 671001 });
@@ -46,7 +48,7 @@ describe('真人試玩房間', () => {
   });
 
   it('五個固定局面恢復原開局前狀態與 AI 歷史，玩家接管紅方', () => {
-    const manager = new RoomManager();
+    const manager = new RoomManager({ researchRules: true });
     for (const [scenario, meta] of Object.entries(SCENARIOS)) {
       const replayLines = readFileSync(new URL(`../../research/phase3/replays/${meta.rules}-${meta.seed}-${meta.a}-${meta.b}.jsonl`, import.meta.url), 'utf8').trimEnd().split('\n');
       const state = JSON.parse(replayLines[meta.round - 1]!).state;
@@ -72,7 +74,7 @@ describe('真人試玩房間', () => {
   it('拆牆只修改自己的 W 房，原版及另一個同種子 W 房保有原牆', () => {
     const wall = { x: 2, y: 4 };
     const fixedMap = { ...CLASSIC_MAP_9X9, walls: [wall], breakable: [wall] };
-    const manager = new RoomManager({ fixedMap });
+    const manager = new RoomManager({ researchRules: true, fixedMap });
     const rooms = ['W', 'W', 'EP'].map(rules => {
       const a = fakeClient(manager), b = fakeClient(manager);
       a.send({ type: 'createRoom', nickname: '甲', opponent: { kind: 'friend' }, rules, seed: 42 });
@@ -95,7 +97,7 @@ describe('真人試玩房間', () => {
   });
 
   it('指定種子共用地形，三種房間分開驗證射擊及移動方向', () => {
-    const manager = new RoomManager();
+    const manager = new RoomManager({ researchRules: true });
     const clients = (['A', 'CP', 'EP'] as const).map(rules => {
       const a = fakeClient(manager), b = fakeClient(manager);
       a.send({ type: 'createRoom', nickname: '甲', opponent: { kind: 'friend' }, rules, seed: 42 });
@@ -122,6 +124,7 @@ describe('真人試玩房間', () => {
   it('結束後才提供紀錄，指定種子重賽並各自存檔', () => {
     const archived: MatchReplay[] = [];
     const manager = new RoomManager({
+      researchRules: true,
       ctfConfig: { ...CTF_CONFIG, regularMaxRounds: 1, overtimeMaxRounds: 1 },
       saveReplay: r => archived.push(structuredClone(r)),
     });
@@ -159,7 +162,7 @@ describe('真人試玩房間', () => {
     const fixedMap: GameMap = { ...CLASSIC_MAP_9X9, walls: Array.from({ length: 81 }, (_, i) => ({
       x: i % 9, y: Math.floor(i / 9),
     })).filter(p => p.y !== 4) };
-    const manager = new RoomManager({ fixedMap });
+    const manager = new RoomManager({ researchRules: true, fixedMap });
     const a = fakeClient(manager);
     for (const rules of ['CP', 'EP', 'A']) {
       a.send({ type: 'createRoom', nickname: '甲', opponent: { kind: 'friend' }, rules, seed: 42 });
@@ -182,7 +185,7 @@ const GRACE_MS = SERVER_CONFIG.disconnectGraceSeconds * 1000;
 const SPAWNS_SIDE_BY_SIDE: GameMap = { ...CLASSIC_MAP_9X9, spawnPoints: { A: { x: 3, y: 0 }, B: { x: 4, y: 0 } } };
 
 function classicManager(options: RoomManagerOptions = {}): RoomManager {
-  return new RoomManager({ fixedMap: CLASSIC_MAP_9X9, ...options });
+  return new RoomManager({ researchRules: true, fixedMap: CLASSIC_MAP_9X9, ...options });
 }
 
 let connectionCounter = 0;
@@ -218,7 +221,7 @@ type FakeClient = ReturnType<typeof fakeClient>;
 /** 開一間「等朋友」的房，再讓另一人加入，回傳兩個人 */
 function startFriendMatch(manager: RoomManager): { a: FakeClient; b: FakeClient; code: string } {
   const a = fakeClient(manager);
-  a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'friend' } });
+  a.send({ type: 'createRoom', rules: 'A', nickname: '小明', opponent: { kind: 'friend' } });
   const code = a.lastRoom().roomCode;
   const b = fakeClient(manager);
   b.send({ type: 'joinRoom', nickname: '小華', roomCode: code });
@@ -252,7 +255,7 @@ describe('第 3 節：開房與加入', () => {
   it('開房：拿到 4 碼房號（大寫、沒有 I 和 O），開房的人是 A 隊，等待朋友', () => {
     const manager = classicManager();
     const a = fakeClient(manager);
-    a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'friend' } });
+    a.send({ type: 'createRoom', rules: 'A', nickname: '小明', opponent: { kind: 'friend' } });
 
     const joined = a.lastOfType('joined');
     expect(joined?.team).toBe('A');
@@ -271,7 +274,7 @@ describe('第 3 節：開房與加入', () => {
   it('房號小寫也能加入', () => {
     const manager = classicManager();
     const a = fakeClient(manager);
-    a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'friend' } });
+    a.send({ type: 'createRoom', rules: 'A', nickname: '小明', opponent: { kind: 'friend' } });
     const b = fakeClient(manager);
     b.send({ type: 'joinRoom', nickname: '小華', roomCode: a.lastRoom().roomCode.toLowerCase() });
     expect(b.lastOfType('joined')?.team).toBe('B');
@@ -297,7 +300,7 @@ describe('第 3 節：開房與加入', () => {
   it('AI 房間不能再加入（AI 已經佔了 B 隊）', () => {
     const manager = classicManager();
     const a = fakeClient(manager);
-    a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'ai', botId: 'runner' } });
+    a.send({ type: 'createRoom', rules: 'A', nickname: '小明', opponent: { kind: 'ai', botId: 'runner' } });
     const c = fakeClient(manager);
     c.send({ type: 'joinRoom', nickname: '小美', roomCode: a.lastRoom().roomCode });
     expect(c.lastOfType('error')?.message).toContain('滿');
@@ -306,22 +309,22 @@ describe('第 3 節：開房與加入', () => {
   it('暱稱要 1 到 12 個字', () => {
     const manager = classicManager();
     const a = fakeClient(manager);
-    a.send({ type: 'createRoom', nickname: '   ', opponent: { kind: 'friend' } });
+    a.send({ type: 'createRoom', rules: 'A', nickname: '   ', opponent: { kind: 'friend' } });
     expect(a.lastOfType('error')?.message).toContain('暱稱');
-    a.send({ type: 'createRoom', nickname: '一二三四五六七八九十一二三', opponent: { kind: 'friend' } });
+    a.send({ type: 'createRoom', rules: 'A', nickname: '一二三四五六七八九十一二三', opponent: { kind: 'friend' } });
     expect(a.lastOfType('error')?.message).toContain('暱稱');
-    a.send({ type: 'createRoom', nickname: '一二三四五六七八九十一二', opponent: { kind: 'friend' } });
+    a.send({ type: 'createRoom', rules: 'A', nickname: '一二三四五六七八九十一二', opponent: { kind: 'friend' } });
     expect(a.lastOfType('joined')).toBeDefined();
   });
 
   it('同時房間數上限 50', () => {
     const manager = classicManager();
     for (let index = 0; index < SERVER_CONFIG.maxRooms; index++) {
-      fakeClient(manager).send({ type: 'createRoom', nickname: `玩家${index}`, opponent: { kind: 'friend' } });
+      fakeClient(manager).send({ type: 'createRoom', rules: 'A', nickname: `玩家${index}`, opponent: { kind: 'friend' } });
     }
     expect(manager.roomCount).toBe(50);
     const late = fakeClient(manager);
-    late.send({ type: 'createRoom', nickname: '晚到', opponent: { kind: 'friend' } });
+    late.send({ type: 'createRoom', rules: 'A', nickname: '晚到', opponent: { kind: 'friend' } });
     expect(late.lastOfType('error')).toBeDefined();
     expect(manager.roomCount).toBe(50);
   });
@@ -331,7 +334,7 @@ describe('第 4 節：房間流程', () => {
   it('兩邊到齊才開始：只有開房的人時一直等待', () => {
     const manager = classicManager();
     const a = fakeClient(manager);
-    a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'friend' } });
+    a.send({ type: 'createRoom', rules: 'A', nickname: '小明', opponent: { kind: 'friend' } });
     vi.advanceTimersByTime(60_000);
     expect(a.lastRoom().phase).toBe('waiting');
   });
@@ -350,7 +353,7 @@ describe('第 4 節：房間流程', () => {
   it('對 AI 直接開始：跳過等待，AI 是 B 隊', () => {
     const manager = classicManager();
     const a = fakeClient(manager);
-    a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'ai', botId: 'random' } });
+    a.send({ type: 'createRoom', rules: 'A', nickname: '小明', opponent: { kind: 'ai', botId: 'random' } });
     const room = a.lastRoom();
     expect(room.phase).toBe('countdown');
     expect(room.seats.B).toMatchObject({ isAi: true });
@@ -361,7 +364,7 @@ describe('第 4 節：房間流程', () => {
   it('開房可以選「AI：攻擊」', () => {
     const manager = classicManager();
     const a = fakeClient(manager);
-    a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'ai', botId: 'attacker' } });
+    a.send({ type: 'createRoom', rules: 'A', nickname: '小明', opponent: { kind: 'ai', botId: 'attacker' } });
     expect(a.lastRoom().seats.B).toMatchObject({ nickname: 'AI：攻擊', isAi: true });
     vi.advanceTimersByTime(COUNTDOWN_MS);
     actionFor(a, { type: 'stay' });
@@ -374,7 +377,7 @@ describe('第 4 節：房間流程', () => {
     const ctfConfig: CtfConfig = { ...CTF_CONFIG, bots: { ...CTF_CONFIG.bots, flagRunnerStayChance: 0 } };
     const manager = classicManager({ ctfConfig, generateSeed: () => 1 });
     const a = fakeClient(manager);
-    a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'ai', botId: 'runner' } });
+    a.send({ type: 'createRoom', rules: 'A', nickname: '小明', opponent: { kind: 'ai', botId: 'runner' } });
     vi.advanceTimersByTime(COUNTDOWN_MS);
     actionFor(a, { type: 'stay' }); // 唯一的真人送出 → 立刻結算
     const room = a.lastRoom();
@@ -386,7 +389,7 @@ describe('第 4 節：房間流程', () => {
   it('等待中按「取消」：房間刪除', () => {
     const manager = classicManager();
     const a = fakeClient(manager);
-    a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'friend' } });
+    a.send({ type: 'createRoom', rules: 'A', nickname: '小明', opponent: { kind: 'friend' } });
     a.send({ type: 'leaveRoom' });
     expect(manager.roomCount).toBe(0);
     expect(a.lastOfType('leftRoom')).toBeDefined();
@@ -518,7 +521,7 @@ describe('第 5 節：比賽中的回合', () => {
     it('對 AI、真人倒地中：等滿 1.5 秒才結算，不會立刻結算', () => {
       const manager = classicManager({ ctfConfig: quickKnockConfig, fixedMap: SPAWNS_SIDE_BY_SIDE });
       const a = fakeClient(manager);
-      a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'ai', botId: 'attacker' } });
+      a.send({ type: 'createRoom', rules: 'A', nickname: '小明', opponent: { kind: 'ai', botId: 'attacker' } });
       vi.advanceTimersByTime(COUNTDOWN_MS);
       actionFor(a, { type: 'stay' }); // 攻擊 AI 就在旁邊，會開槍打倒 A
       expect(a.lastRoom().game!.characters[0]!.position).toBeNull();
@@ -686,7 +689,7 @@ describe('第 7 節：斷線', () => {
   it('對 AI 時斷線超過 30 秒：房間刪除', () => {
     const manager = classicManager();
     const a = fakeClient(manager);
-    a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'ai', botId: 'runner' } });
+    a.send({ type: 'createRoom', rules: 'A', nickname: '小明', opponent: { kind: 'ai', botId: 'runner' } });
     vi.advanceTimersByTime(COUNTDOWN_MS);
     a.disconnect();
     vi.advanceTimersByTime(GRACE_MS);
@@ -749,7 +752,7 @@ describe('第 4 節：結束後', () => {
   it('再來一場：對 AI 按了就重新開始', () => {
     const manager = classicManager({ ctfConfig: shortConfig });
     const a = fakeClient(manager);
-    a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'ai', botId: 'random' } });
+    a.send({ type: 'createRoom', rules: 'A', nickname: '小明', opponent: { kind: 'ai', botId: 'random' } });
     vi.advanceTimersByTime(COUNTDOWN_MS + ROUND_MS * 2);
     expect(a.lastRoom().phase).toBe('finished');
     a.send({ type: 'rematch' });
@@ -826,7 +829,7 @@ describe('第 4、5 節：每一場比賽的種子（v0.5）', () => {
 
   it('指定種子開賽時，旗子的預告位置和核心算出來的一致', () => {
     const SEED = 555;
-    const manager = new RoomManager({ generateSeed: () => SEED });
+    const manager = new RoomManager({ researchRules: true, generateSeed: () => SEED });
     const { a } = startPlaying(manager);
     vi.advanceTimersByTime(ROUND_MS * 2); // 第 2 回合結算完進入預告
 
@@ -860,7 +863,7 @@ describe('第 4、5 節：每一場比賽的種子（v0.5）', () => {
       log: (text) => logs.push(text),
     });
     const a = fakeClient(manager);
-    a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'ai', botId: 'attacker' } });
+    a.send({ type: 'createRoom', rules: 'A', nickname: '小明', opponent: { kind: 'ai', botId: 'attacker' } });
     const code = a.lastRoom().roomCode;
     vi.advanceTimersByTime(COUNTDOWN_MS + ROUND_MS * 2);
     expect(a.lastRoom()).toMatchObject({ phase: 'finished', seed: 111 });
@@ -911,7 +914,7 @@ describe('第 4、6 節：每一場的地圖（v0.6）', () => {
     generateMap(seed, CTF_CONFIG.boardWidth, CTF_CONFIG.boardHeight, CTF_CONFIG.map).map;
 
   it('送給瀏覽器的場面裡有地圖；指定種子開賽時，地圖和核心用同一個種子生成的一致', () => {
-    const manager = new RoomManager({ generateSeed: () => 42 });
+    const manager = new RoomManager({ researchRules: true, generateSeed: () => 42 });
     const { a, b } = startPlaying(manager);
     for (const client of [a, b]) {
       const game = client.lastRoom().game!;
@@ -921,24 +924,38 @@ describe('第 4、6 節：每一場的地圖（v0.6）', () => {
     }
   });
 
-  it('同一個房間連打兩場（指定兩個不同的種子），兩場的地圖不同', () => {
+  it('GS AI 只收到公開視野，重賽使用新種子的 GS 地圖', () => {
     const seeds = [1, 2];
-    const manager = new RoomManager({ ctfConfig: shortConfig, generateSeed: () => seeds.shift()! });
+    const gs = engineFor('GS');
+    const config = roomConfig('GS', shortConfig);
+    const decide = vi.fn(gs.createBot('runner', 1, 'B1', config));
+    const manager = new RoomManager({
+      ctfConfig: shortConfig,
+      generateSeed: () => seeds.shift()!,
+      createBot: () => decide,
+    });
     const a = fakeClient(manager);
     a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'ai', botId: 'runner' } });
-    const firstMap = a.lastRoom().game!.map;
-    vi.advanceTimersByTime(COUNTDOWN_MS + ROUND_MS * 2);
+    expect(a.lastRoom().rules).toBe('GS');
+    const opening = a.lastRoom().game!;
+    expect(opening).not.toHaveProperty('seed');
+    expect(opening).not.toHaveProperty('rngState');
+    vi.advanceTimersByTime(COUNTDOWN_MS);
+    a.send({ type: 'action', round: 1, action: { type: 'move', direction: 'right' } });
+    expect(decide).toHaveBeenNthCalledWith(1, { selfId: 'B1', state: opening });
+    vi.advanceTimersByTime(ROUND_MS * 2);
     expect(a.lastRoom().phase).toBe('finished');
 
     a.send({ type: 'rematch' });
     const secondMap = a.lastRoom().game!.map;
-    expect(firstMap).toEqual(mapOf(1));
-    expect(secondMap).toEqual(mapOf(2));
-    expect(secondMap).not.toEqual(firstMap);
+    expect(a.lastRoom().rules).toBe('GS');
+    expect(opening.map).toEqual(gs.createInitialState(config, 1).map);
+    expect(secondMap).toEqual(gs.createInitialState(config, 2).map);
+    expect(secondMap).not.toEqual(opening.map);
   });
 
   it('倒數開始時送給兩邊的資料裡已經有這一場的地圖', () => {
-    const manager = new RoomManager({ generateSeed: () => 7 });
+    const manager = new RoomManager({ researchRules: true, generateSeed: () => 7 });
     const { a, b } = startFriendMatch(manager); // 還在倒數，沒有等倒數結束
     for (const client of [a, b]) {
       const room = client.lastRoom();
@@ -978,7 +995,7 @@ describe('第 3 節：開房的對手選單來自 AI 登記表', () => {
       const a = fakeClient(manager);
       expect(a.lastOfType('botList')?.bots.at(-1)).toEqual({ id: 'servertest', name: '伺服器測試' });
 
-      a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'ai', botId: 'servertest' } });
+      a.send({ type: 'createRoom', rules: 'A', nickname: '小明', opponent: { kind: 'ai', botId: 'servertest' } });
       expect(a.lastOfType('error')).toBeUndefined();
       expect(a.lastRoom()).toMatchObject({
         phase: 'countdown',
@@ -996,7 +1013,7 @@ describe('第 3 節：開房的對手選單來自 AI 登記表', () => {
   it('沒登記的 AI 代號：開房失敗，顯示白話的錯誤訊息，留在大廳', () => {
     const manager = classicManager();
     const a = fakeClient(manager);
-    a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'ai', botId: 'nobody' } });
+    a.send({ type: 'createRoom', rules: 'A', nickname: '小明', opponent: { kind: 'ai', botId: 'nobody' } });
     expect(a.lastOfType('error')?.message).toContain('找不到這個 AI 對手');
     expect(a.lastOfType('room')).toBeUndefined();
     expect(manager.roomCount).toBe(0);

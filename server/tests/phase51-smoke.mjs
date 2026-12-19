@@ -51,16 +51,43 @@ try {
     once(server, 'exit').then(([code]) => { throw new Error('伺服器提前結束 ' + code); }),
   ]);
   const page = await fetch(address);
-  assert(page.ok && (await page.text()).includes('collision-priority'));
+  assert(page.ok);
+  const html = await page.text();
+  assert(html.includes('移動射擊'));
+  assert(!/rules-input|rules-note|throw-button|collision-priority/.test(html));
+  const old = await connect();
+  old.send({type:'createRoom',nickname:'測試甲',opponent:{kind:'friend'},rules:'W'});
+  assert.match((await old.take('error')).message, /GS/);
+  old.send({type:'startScenario',nickname:'測試甲',scenario:'04-chase'});
+  assert.match((await old.take('error')).message, /GS/);
+  old.close();
   const a=await connect(),b=await connect();
-  a.send({type:'createRoom',nickname:'試玩甲',opponent:{kind:'friend'},rules:'GS',seed:750501});
+  a.send({type:'createRoom',nickname:'試玩甲',opponent:{kind:'friend'},seed:750501});
   const {roomCode}=await a.take('joined');
   b.send({type:'joinRoom',nickname:'試玩乙',roomCode});
-  await a.take(m=>playing(m,0));
+  const initial = (await a.take(m=>playing(m,0))).room;
+  assert.equal(initial.rules, 'GS');
+  assert.equal(initial.seed, null);
+  assert(!('rngState' in initial.game));
   a.send(action);
   b.send({...action,action:{type:'stay'}});
   assert((await a.take(m=>playing(m,1))).events.some(e=>e.type==='shot'&&e.moveShoot));
   a.close();b.close();
+  const aiClients = await Promise.all(['codex','attacker','runner','random'].map(async botId => {
+    const player = await connect();
+    assert((await player.take('botList')).bots.some(bot => bot.id === botId));
+    player.send({type:'createRoom',nickname:'測試甲',opponent:{kind:'ai',botId},seed:750501});
+    return player;
+  }));
+  await Promise.all(aiClients.map(async player => {
+    const start = (await player.take(m=>playing(m,0))).room;
+    assert.equal(start.rules, 'GS');
+    assert.deepEqual(start.game, initial.game);
+    player.send(action);
+    const after = await player.take(m=>playing(m,1));
+    assert(!after.events.some(e=>e.type==='invalidAction'));
+    player.close();
+  }));
   for(const scenario of ['steal-line','steal-chase','steal-risk']){
     const player=await connect();
     player.send({type:'startScenario',nickname:'測試甲',scenario});
@@ -81,7 +108,7 @@ try {
     }
     player.close();
   }
-  console.log('GS 真人配對、移射、固定局面、重賽及 v6 通過');
+  console.log('GS 預設、真人配對、四種 AI、移射、固定局面、重賽及 v6 通過');
 } finally {
   for (const client of clients) client.terminate();
   if (server.exitCode === null) {

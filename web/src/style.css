@@ -235,14 +235,6 @@ select {
   background: var(--wall);
 }
 
-.cell.breakable-wall {
-  background-color: #8a6248;
-  background-image:
-    linear-gradient(128deg, transparent 42%, #382e28 43% 47%, transparent 48%),
-    linear-gradient(37deg, transparent 45%, #382e28 46% 50%, transparent 51%),
-    linear-gradient(103deg, transparent 57%, #d0ab83 59% 63%, transparent 64%);
-}
-
 .cell.spawn-a {
   background: var(--team-a-light);
 }
@@ -307,46 +299,6 @@ select {
 .cell.can-shoot {
   cursor: crosshair;
   box-shadow: inset 0 0 0 3px #fcd34d;
-}
-
-.cell.breakable-wall.can-shoot {
-  box-shadow: inset 0 0 0 3px #facc15;
-}
-
-.cell.can-throw {
-  cursor: pointer;
-  box-shadow: inset 0 0 0 3px #7c3aed;
-  background-color: #ede9fe;
-}
-
-.throw-distance {
-  color: #5b21b6;
-  font-weight: 800;
-}
-
-.flying-flag {
-  font-size: .65px;
-}
-
-.flag-in-flight .cell > .flag,
-.flag-in-flight .carried-flag {
-  visibility: hidden;
-}
-
-.wall-burst circle {
-  fill: #9a603d;
-  stroke: #fee4c7;
-  stroke-width: .04;
-  animation: wall-burst .42s ease-out both;
-}
-
-@keyframes wall-burst {
-  from { opacity: 1; transform: scale(.2); }
-  to { opacity: 0; transform: scale(1.6); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wall-burst circle { animation: none; }
 }
 
 .cell.chosen {
@@ -589,7 +541,3 @@ select {
   outline: 3px solid #6d28d9;
   outline-offset: -3px;
 }
-
-.dual {position:absolute;top:2%;z-index:6;pointer-events:none;padding:0 3px;border-radius:5px;color:#171324;font:bold clamp(12px,2vmin,18px)/1.15 sans-serif}
-.dual.F1 {left:1%;background:#ffd663}
-.dual.F2 {right:1%;background:#d4afff}

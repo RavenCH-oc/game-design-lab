@@ -6,7 +6,7 @@ import WebSocket from 'ws';
 import { createMoveShootInput } from '../../web/src/moveShootInput.ts';
 
 const port = 31453;
-const server = spawn(process.execPath, ['server/main.ts'], {
+const server = spawn(process.execPath, ['server/main.ts', '--research-rules'], {
   env: { ...process.env, PORT: String(port) }, windowsHide: true, stdio: ['ignore', 'pipe', 'inherit'],
 });
 const clients = [];

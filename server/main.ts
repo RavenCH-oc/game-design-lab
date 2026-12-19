@@ -41,6 +41,7 @@ if (isDev) {
 
 const replayDir = new URL('../playtest-replays/', import.meta.url);
 const rooms = new RoomManager({
+  researchRules: process.argv.includes('--research-rules'),
   saveReplay: (replay) => {
     mkdirSync(replayDir, { recursive: true });
     const output = new URL(`${replay.id}.json`, replayDir);

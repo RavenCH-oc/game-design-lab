@@ -7,7 +7,7 @@ import WebSocket from 'ws';
 
 const port = 31455;
 const address = `http://127.0.0.1:${port}`;
-const server = spawn(process.execPath, ['server/main.ts'], { env: { ...process.env, PORT: String(port) },
+const server = spawn(process.execPath, ['server/main.ts', '--research-rules'], { env: { ...process.env, PORT: String(port) },
   stdio: ['ignore', 'pipe', 'inherit'], windowsHide: true });
 const clients = [];
 const files = [];
@@ -51,7 +51,7 @@ try {
     once(server, 'exit').then(([code]) => { throw new Error('伺服器提前結束 ' + code); }),
   ]);
   const page = await fetch(address);
-  assert(page.ok && (await page.text()).includes('collision-priority'));
+  assert(page.ok && (await page.text()).includes('真人試玩'));
   for (const [rules,scenario] of [['GF','five-trade'],['GMF','five-stack']]) {
     const a=await connect(), b=await connect();
     a.send({type:'createRoom',nickname:'試玩甲',opponent:{kind:'friend'},rules,seed:750501});
