@@ -1,6 +1,8 @@
 # CTF v1.0 RC.1 · Claude Code 交接
 
-使用者已完成人測，選定 **GS 單旗命中奪旗** 為 game-room 第一版唯一預設。機制研究結束，等正式玩家回饋。game-design-lab 仍以 W 開試玩房。未做平台整合，未發正式版。
+**Phase 6.1 分支補充**　下文安裝指令固定 RC.1。若要使用三檔正式 AI，請在 Phase 6.1 提交執行同一建置指令，用 `createBot('normal', 'B1')` 建立預設對手，另有 `easy` 與 `hard`。三檔的 botVersion 為 `phase61-1`，重連沿用實例，重賽重建。下文四個舊 ID 保留研究相容性。[評測與真人驗收](../../research/phase6.1/REPORT.md)
+
+使用者已完成人測，選定 **GS 單旗命中奪旗** 為 game-room 第一版唯一預設。機制研究結束，等正式玩家回饋。RC.1 當時以 W 開試玩房，Phase 6.0 起統一使用 GS。未做平台整合，未發正式版。
 
 - 研究來源 [d9601b4193479cc071d4bdbd074418a0f8d05e07](https://github.com/RavenCH-oc/game-design-lab/commit/d9601b4193479cc071d4bdbd074418a0f8d05e07)。交付以 annotated tag `ctf-v1.0-rc.1` 固定，使用 `git rev-parse 'ctf-v1.0-rc.1^{}'` 記錄實際交付提交。
 - [完整玩家規則](RULES.md) 是正式規格。GS 沿用 G 柱子、P 旗點、M 快捷移射及單旗計分，無碰撞優先權、拆牆、投旗或雙旗。權威設定取 getConfig()，不可用舊大廳預設。其 map 欄位為歷史通用參數，實際 G 地圖由內建 pillars 生成，勿依 map 自建地圖。

@@ -65,10 +65,23 @@ for (const kind of kinds) {
   console.log('| ' + columns.join(' | ') + ' |');
 }
 
+if (['tune', 'validation', 'trial', 'final'].includes(run.group)) {
+  console.log('\n## 命中奪旗後的結果（排除自戰）\n');
+  console.log('| 策略 | 奪旗 | 同次持有得分 | 下一回合被反搶 |');
+  console.log('| --- | ---: | ---: | ---: |');
+  for (const kind of kinds) {
+    const sides = rows.filter(r => r.stats.A.kind !== r.stats.B.kind)
+      .flatMap(r => Object.values(r.stats)).filter(side => side.kind === kind);
+    const counts = ['steals', 'converted', 'retaken'].map(key => sides.reduce((n, side) => n + side[key], 0));
+    console.log('| ' + [kind, ...counts].join(' | ') + ' |');
+  }
+}
+
 console.log('\n## 全場異常與長局\n');
 for (const [label, matches] of [
   ['至少 30 回連續無分', rows.filter(r => r.maxScoreless >= 30)],
   ['至少 30 回無得分、拾旗或傷害', rows.filter(r => r.maxQuiet >= 30)],
+  ...(rows[0].maxInert === undefined ? [] : [['至少 30 回雙方都未成功移動、開火、得分、拾旗或放旗', rows.filter(r => r.maxInert >= 30)]]),
   ['全場零發射', rows.filter(r => r.stats.A.shots + r.stats.B.shots === 0)],
   ['無人得分', rows.filter(r => r.scores.A + r.scores.B === 0)],
   ['進入延長', rows.filter(r => r.rounds > run.config.regularMaxRounds)],

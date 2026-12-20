@@ -1,3 +1,4 @@
+import { isDifficulty, productionBot } from '../phase61/production.ts';
 import * as original from '../core/index.ts';
 import * as straight from './dist/straight/core/index.ts';
 import * as eight from './dist/eight/core/index.ts';
@@ -36,7 +37,7 @@ const engines: Record<RulesId, PlaytestEngine> = {
   GS: {
     createInitialState: variant('GS').createInitialState,
     resolveRound: (s,a,c)=>variant('GS').resolveRound(s,a as ContestActions,c),
-    createBot: (kind,_,id,c)=>policy(kind,id,c),
+    createBot: (kind,_,id,c)=> isDifficulty(kind) ? productionBot(kind,id,c) : policy(kind,id,c),
   },
   GF: dual, GMF: dual,
   A: {

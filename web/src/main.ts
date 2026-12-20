@@ -205,12 +205,12 @@ $('create-button').addEventListener('click', () => {
 });
 
 /**
- * 開房的對手選單：「等朋友」之後，照 AI 登記表的順序列出伺服器送來的 AI（docs/web-v1.md 第 3 節）。
+ * 開房的對手選單：「等朋友」之後，依序列出伺服器送來的 AI。
  * 網頁不另外寫死 AI 清單。重新連線時會再收到一次，保留原本選的那一個。
  */
 function renderBotChoices(bots: BotListItem[]): void {
   const group = $('opponent-choices');
-  const previous = document.querySelector<HTMLInputElement>('input[name="opponent"]:checked')?.dataset.botId;
+  const previous = document.querySelector<HTMLInputElement>('input[name="opponent"]:checked')?.value ?? 'ai:normal';
   group.querySelectorAll('label[data-bot-choice]').forEach((label) => label.remove());
   for (const bot of bots) {
     const label = document.createElement('label');
@@ -220,7 +220,7 @@ function renderBotChoices(bots: BotListItem[]): void {
     input.name = 'opponent';
     input.value = `ai:${bot.id}`;
     input.dataset.botId = bot.id;
-    if (bot.id === previous) input.checked = true;
+    if (input.value === previous) input.checked = true;
     label.append(input, ` AI：${bot.name}`);
     group.appendChild(label);
   }

@@ -4,6 +4,7 @@
 // 規則結算一律交給 games/ctf/core/。
 
 import { randomBytes, randomUUID } from 'node:crypto';
+import { difficulties, isDifficulty } from '../games/ctf/phase61/production.ts';
 import { findBot, listBots } from '../games/ctf/bots/index.ts';
 import { engineFor } from '../games/ctf/playtest/engine.ts';
 import { DEFAULT_PLAYTEST_RULES, collisionRules, isMoveDirection, isRulesId, isShotDirection, phase3Rules, phase4Rules, roomConfig, shotDirections, supportsMoveShoot, supportsThrow, throwLanding,
@@ -162,12 +163,13 @@ export class RoomManager {
 
   addConnection(connection: ClientConnection): void {
     this.connections.set(connection.id, { connection, roomCode: null, team: null });
-    // 開房選單用的 AI 清單，來自 AI 登記表
+    // 由房間模式決定可用對手。
     connection.send({ type: 'botList', bots: this.botList() });
   }
 
-  /** 開房選單用的 AI 清單（照 AI 登記表的順序） */
+  /** 一般房只列正式難度。 */
   botList(): BotListItem[] {
+    if (!this.researchRules) return difficulties.map(entry => ({ ...entry }));
     return listBots().map((entry) => ({ id: entry.id, name: entry.name }));
   }
 
@@ -261,8 +263,9 @@ export class RoomManager {
     if (this.rooms.size >= this.config.maxRooms) {
       return this.sendError(record, '目前房間數已經滿了，請稍後再試。');
     }
-    // AI 對手一律到 AI 登記表查
-    const botEntry = opponent.kind === 'ai' ? findBot(opponent.botId) : undefined;
+    // 固定局面需沿用原本的腳本，才能重現既有驗收案例。
+    const botEntry = opponent.kind === 'friend' ? undefined :
+      scenario || this.researchRules ? findBot(opponent.botId) : difficulties.find(d => d.id === opponent.botId);
     if (opponent.kind === 'ai' && !botEntry) {
       return this.sendError(record, '找不到這個 AI 對手，請重新整理網頁再試一次。');
     }
@@ -456,7 +459,9 @@ export class RoomManager {
     room.game = opening;
     const players = (team: Team) => {
       const seat = room.seats[team]!;
-      const version = this.createBot && !room.scenario ? 'injected' : room.rules==='GS' ? 'phase51-1' : opening.second ? 'phase5-1'
+      const version = this.createBot && !room.scenario ? 'injected'
+        : seat.botKind && isDifficulty(seat.botKind) ? 'phase61-1'
+        : room.rules === 'GS' ? 'phase51-1' : opening.second ? 'phase5-1'
         : supportsMoveShoot(room.rules) && (seat.botKind === 'codex' || seat.botKind === 'attacker')
           ? collisionRules(room.rules) ? 'phase41-search-1' : 'phase4-search-2'
         : phase3Rules(room.rules) ? '0690163' : room.rules === 'A' ? '0381b62' : '04613d7';

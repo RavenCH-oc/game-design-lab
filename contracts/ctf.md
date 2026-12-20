@@ -1,6 +1,8 @@
 # CTF 核心整合契約
 
-正式試玩使用 GS 與 v6 回放。獨立核心的取得、公開視野、送件和驗證見 [CTF v1.0 RC.1 交接](../releases/ctf-v1.0/HANDOFF.md)。以下各節也保存歷史引擎與回放契約。
+正式試玩使用 GS 與 v6 回放。Phase 6.1 的發布模組以 `createBot(kind, id)` 建立 `easy`、`normal`（預設）或 `hard`，回放記錄 `phase61-1`。每局每座建立一次，重連沿用，重賽重建。舊腳本供研究與歷史回放使用。[實作及驗收](../research/phase6.1/REPORT.md)
+
+獨立核心的取得、公開視野、送件和驗證見 [CTF v1.0 RC.1 交接](../releases/ctf-v1.0/HANDOFF.md)。以下各節也保存歷史引擎與回放契約。
 
 原版 A 與 CP、EP、T、W、TW 相容於 `ctf-phase3-baseline`。第四輪分支新增 G、M、GM。固定種子只在相同版本、規則、AI 與動作序列下重現整場。
 

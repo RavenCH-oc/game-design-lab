@@ -6,12 +6,11 @@ import type { MatchReplay, ReplaySummary } from './replay.ts';
 import type { ScenarioId } from '../games/ctf/playtest/scenarioList.ts';
 
 /**
- * 開房時選的對手：等朋友，或 AI 登記表（games/ctf/bots/index.ts）裡的某個 AI（用代號指定）。
- * 伺服器和網頁都不另外寫死 AI 清單（docs/web-v1.md 第 3 節）。
+ * 一般房提供三檔正式 AI，歷史測試房使用原登記表。
  */
 export type OpponentChoice = { kind: 'friend' } | { kind: 'ai'; botId: string };
 
-/** 網頁開房選單用的 AI 清單（照登記表的順序） */
+/** 網頁開房選單用的 AI 清單（依顯示順序） */
 export interface BotListItem {
   /** 代號，開房時送回伺服器 */
   id: string;
@@ -90,7 +89,7 @@ export interface RoomView {
 export type ServerMessage =
   | { type: 'error'; message: string }
   | { type: 'replay'; replay: MatchReplay }
-  /** 連線一建立就送一次：開房選單用的 AI 清單（來自 AI 登記表） */
+  /** 連線一建立就送一次：開房選單用的 AI 清單 */
   | { type: 'botList'; bots: BotListItem[] }
   /** 進入房間（開房、加入、重連成功）時送一次，裡面的通行碼請存起來 */
   | { type: 'joined'; token: string; roomCode: string; team: Team }

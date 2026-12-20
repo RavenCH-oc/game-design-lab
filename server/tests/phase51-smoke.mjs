@@ -60,6 +60,8 @@ try {
   assert.match((await old.take('error')).message, /GS/);
   old.send({type:'startScenario',nickname:'測試甲',scenario:'04-chase'});
   assert.match((await old.take('error')).message, /GS/);
+  old.send({type:'createRoom',nickname:'測試甲',opponent:{kind:'ai',botId:'codex'}});
+  await old.take('error');
   old.close();
   const a=await connect(),b=await connect();
   a.send({type:'createRoom',nickname:'試玩甲',opponent:{kind:'friend'},seed:750501});
@@ -73,9 +75,9 @@ try {
   b.send({...action,action:{type:'stay'}});
   assert((await a.take(m=>playing(m,1))).events.some(e=>e.type==='shot'&&e.moveShoot));
   a.close();b.close();
-  const aiClients = await Promise.all(['codex','attacker','runner','random'].map(async botId => {
+  const aiClients = await Promise.all(['easy','normal','hard'].map(async botId => {
     const player = await connect();
-    assert((await player.take('botList')).bots.some(bot => bot.id === botId));
+    assert.deepEqual((await player.take('botList')).bots.map(bot => bot.id), ['easy','normal','hard']);
     player.send({type:'createRoom',nickname:'測試甲',opponent:{kind:'ai',botId},seed:750501});
     return player;
   }));
@@ -108,7 +110,7 @@ try {
     }
     player.close();
   }
-  console.log('GS 預設、真人配對、四種 AI、移射、固定局面、重賽及 v6 通過');
+  console.log('GS 預設、真人配對、三檔 AI、移射、固定局面、重賽及 v6 通過');
 } finally {
   for (const client of clients) client.terminate();
   if (server.exitCode === null) {

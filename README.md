@@ -12,7 +12,7 @@ npm.cmd run build
 npm.cmd start
 ```
 
-試玩房一律使用 **GS 單旗命中奪旗**。選 AI 即可單人試玩，或用房號邀請同網路的朋友。種子留空會抽圖，填入 851109 可指定地圖並用相同地圖重賽。大廳另有三個 GS 固定局面，適合檢查預射奪旗、同回合失旗與計分優先。按 Ctrl+C 結束，開發時用 `npm.cmd run dev`。[本機大廳](http://localhost:3001/) · [操作與真人驗收](docs/ctf-human-playtest-phase5.1.md) · [正式玩家規則](releases/ctf-v1.0/RULES.md)
+試玩房一律使用 **GS 單旗命中奪旗**。預設對手為普通 AI，可改選簡單或困難，或用房號邀請同網路的朋友。種子留空會抽圖，填入 851109 可指定地圖並用相同地圖重賽。大廳另有三個 GS 固定局面，適合檢查預射奪旗、同回合失旗與計分優先。按 Ctrl+C 結束，開發時用 `npm.cmd run dev`。[本機大廳](http://localhost:3001/) · [操作與真人驗收](docs/ctf-human-playtest-phase5.1.md) · [正式玩家規則](releases/ctf-v1.0/RULES.md)
 
 正式核心建置用 `npm.cmd run ctf:release`，輸出在 `dist/ctf-v1.0/`。[RC.1 交接與 API](releases/ctf-v1.0/HANDOFF.md)
 
@@ -36,7 +36,7 @@ node research/phase3/game.mjs TW 571012 attacker codex
 
 真人試玩的下載檔格式為 JSON。以 `npm.cmd run playtest:replay -- <檔名> [回合]` 核對回放，支援歷史 v1–v5 與 GS v6。建置後執行 `node server/tests/phase51-smoke.mjs` 驗證 GS 網頁、WebSocket 與回放。歷史 WebSocket 測試會自行帶上 `--research-rules`，研究批次仍可直接呼叫各自的引擎。[研究索引](research/ctf/STATUS.md)
 
-GS AI 評測收錄七種策略、16 個正式種子、784 場對戰。重現指令、逐場資料及四檔 AI 建議見[評測報告](research/phase6.0/REPORT.md)。
+三檔正式 AI 的 48 張新圖驗證、重現方式與真人驗收見 [Phase 6.1](research/phase6.1/REPORT.md)。Phase 6.0 基準收錄七種歷史策略、16 個正式種子、784 場對戰。重現指令、逐場資料及四檔 AI 建議見[評測報告](research/phase6.0/REPORT.md)。
 
 ## 目錄與版本
 

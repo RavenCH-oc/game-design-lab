@@ -928,27 +928,35 @@ describe('第 4、6 節：每一場的地圖（v0.6）', () => {
     const seeds = [1, 2];
     const gs = engineFor('GS');
     const config = roomConfig('GS', shortConfig);
-    const decide = vi.fn(gs.createBot('runner', 1, 'B1', config));
+    const create = vi.fn((kind: string, seed: number, id: string) => vi.fn(gs.createBot(kind, seed, id, config)));
     const manager = new RoomManager({
       ctfConfig: shortConfig,
       generateSeed: () => seeds.shift()!,
-      createBot: () => decide,
+      createBot: create,
     });
     const a = fakeClient(manager);
-    a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'ai', botId: 'runner' } });
+    a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'ai', botId: 'normal' } });
     expect(a.lastRoom().rules).toBe('GS');
     const opening = a.lastRoom().game!;
     expect(opening).not.toHaveProperty('seed');
     expect(opening).not.toHaveProperty('rngState');
     vi.advanceTimersByTime(COUNTDOWN_MS);
     a.send({ type: 'action', round: 1, action: { type: 'move', direction: 'right' } });
+    const decide = create.mock.results[0]!.value;
     expect(decide).toHaveBeenNthCalledWith(1, { selfId: 'B1', state: opening });
+    const token = a.lastOfType('joined')!.token;
+    a.disconnect();
+    const again = fakeClient(manager);
+    again.send({ type: 'resume', token, sameTab: true });
     vi.advanceTimersByTime(ROUND_MS * 2);
-    expect(a.lastRoom().phase).toBe('finished');
-
-    a.send({ type: 'rematch' });
-    const secondMap = a.lastRoom().game!.map;
-    expect(a.lastRoom().rules).toBe('GS');
+    expect(again.lastRoom().phase).toBe('finished');
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(decide).toHaveBeenCalledTimes(2);
+    again.send({ type: 'rematch' });
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(create.mock.results[1]!.value).not.toBe(decide);
+    const secondMap = again.lastRoom().game!.map;
+    expect(again.lastRoom().rules).toBe('GS');
     expect(opening.map).toEqual(gs.createInitialState(config, 1).map);
     expect(secondMap).toEqual(gs.createInitialState(config, 2).map);
     expect(secondMap).not.toEqual(opening.map);

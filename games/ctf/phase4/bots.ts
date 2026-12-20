@@ -43,7 +43,7 @@ function positionChoices(who: Character, geo: Geometry): Position[] {
 }
 
 // 保留有機會打中的射擊。無人可能到達射線的複合動作可由同向純移動涵蓋。
-function prune(actions: Action[], state: PublicGameState, who: Character, rival: Character, geo: Geometry, config: CtfConfig) {
+export function prune(actions: Action[], state: PublicGameState, who: Character, rival: Character, geo: Geometry, config: CtfConfig) {
   const positions = rival.invulnerableRoundsLeft ? [] : positionChoices(rival, geo);
   const origin = who.position;
   return actions.filter(action => {
@@ -62,7 +62,7 @@ function prune(actions: Action[], state: PublicGameState, who: Character, rival:
   });
 }
 
-function safeEscape(
+export function safeEscape(
   from: Position, to: Position, carrier: Character, guard: Character, state: PublicGameState,
   geo: Geometry, config: CtfConfig,
 ): boolean {

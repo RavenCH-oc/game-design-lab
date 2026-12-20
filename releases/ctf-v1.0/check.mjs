@@ -37,7 +37,7 @@ const s=scenarioOpening('steal-chase'), shot={type:'shoot',direction:'right'};
 const view=rc.getCharacterView(s,'B1');
 assert(!('seed' in view.state || 'rngState' in view.state));
 assert(!rc.legalActions(view.state,'B1').some(a=>['shoot','moveShoot'].includes(a.type)));
-for(const kind of ['codex','attacker','runner','random']){
+for(const kind of ['easy','normal','hard','codex','attacker','runner','random']){
   const a=rc.createBot(kind,'B1')(view);
   assert.deepEqual(a,engine.createBot(kind,s.seed,'B1',config)(view));
   assert(rc.legalActions(view.state,'B1').some(x=>JSON.stringify(x)===JSON.stringify(a)));
@@ -53,4 +53,4 @@ for(let i=0;i<2;i++)down=compare(down,{}).state;
 assert.equal(down.characters[1].invulnerableRoundsLeft,2);
 s.characters[1].invulnerableRoundsLeft=1;
 assert.equal(compare(s,{A1:shot}).state.flag.carrierId,'B1');
-console.log('GS RC 正式入口、四種 AI、284 回合與固定局面驗證通過');
+console.log('GS RC 正式入口、三檔 AI 與歷史策略、284 回合與固定局面驗證通過');
