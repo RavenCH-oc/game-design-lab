@@ -71,3 +71,17 @@ node research/phase6.2/league.mjs dist/c3.gz 862077 32 7 profit,secure,sharp:har
 - C1 1,056 場，learn 的預測搭配兩層與矩陣對手，mini 一層對 Normal 只贏 18/32，learn 32/32。small 的 4 單元對 duel 較好、對 cut 較差。keen 只信預測，16 場自戰 8 場長冷場。crux 在模型與最壞情境間分配權重求混合解，sharp 用 learn 外加預射風險項。
 - C2 880 場，同圖加上得分估值。worth 以 84% 學習估值混合手工估值，blend 用 42%，point 一層，profit 附加預射風險，secure 求加權矩陣混合解。profit 對 duel 從 sharp 的 18/32 到 28/32，但自戰 15/16 場至少 10 回完全空轉，雙方常在旗外兩格一同等待。
 - C3 另 1,216 場。profit / secure / sharp 對 Hard 贏 63 / 63 / 64，對 Normal 贏 64 / 61 / 64，對 duel 贏 49 / 48 / 36，對 two 贏 44 / 46 / 32，對 cut 贏 49 / 50 / 35，各 64 場。secure 對 profit 42/64，自戰 3/32 長冷場，profit 17/32。暫以 secure 為最強參照，繼續檢驗選擇性深搜、循環修正、運算效率與不同的對手。
+## C4–C5，搜尋預算
+
+C4 1,056 場，C5 在新 48 圖 3,072 場，精簡逐場資料在 screen-c45.json.gz。共同用數字快取相同局面的結果，並在公開位置未變時提高對手會留步的機率。fiber 完整兩回合，sieve 只對機率最高四個回應再推演，dash 兩個，shield 在 sieve 加預射避險，press 對長持旗加追近誘因，tree 在轉手且距離兩格內再看兩種回應。
+
+- C4 dash 對 secure 有 22/32。C5 擴樣後 dash / press / sieve / tree 對 secure 只有 40 / 34 / 39 / 37 勝（各 96），對 Hard 96 / 94 / 94 / 95 勝，對 Normal 95 / 96 / 94 / 96 勝。tree 與 press 直接比為 47 勝 1 平 48 敗，並行 P95 約 5 ms 對 2 ms，沒有必要一律多展開。dash 自戰 6/48 場長冷場，完全停滯十回以上 0 場。
+- 862109 press 對 two 的 R62 起，雙方移射搶同格，反覆撞停。雙方位置沒變仍可能正在移動，單純提高留步機率會持續做錯決定。下一輪從上一個己方落點與公開結果區分這個情況，並再取強對局重訓。
+
+```powershell
+node research/phase6.2/league.mjs dist/c4.gz 862109 16 7 fiber,sieve,shield,tree,press,dash:hard,normal,duel,two,secure fiber:fiber sieve:sieve shield:shield tree:tree press:press dash:dash
+node research/phase6.2/league.mjs dist/c5.gz 862301 48 7 dash,press,sieve,tree:hard,normal,two,duel,secure,profit dash:press,sieve,tree press:sieve,tree sieve:tree dash:dash sieve:sieve press:press tree:tree
+$env:CTF_SAMPLES='1'
+node research/phase6.2/league.mjs dist/strong.gz 862401 48 6 sieve,dash,press:hard,normal,duel,two,secure,profit,cut,learn dash:sieve,press,dash,safe sieve:sieve,press,small,orbit press:press,sharp,hedge,bold secure:duel,two,cut,profit,secure
+Remove-Item Env:CTF_SAMPLES
+```
