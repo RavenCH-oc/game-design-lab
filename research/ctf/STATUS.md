@@ -15,6 +15,7 @@
 | Phase 5.1 | 真人確認雙旗能轉點，也有全程不射擊的分流競速。三輪研究 240 場，只加入 GS 單旗命中奪旗。保留組純跑 0/8 勝，GS 首分 23/32 勝，仍有 131 回合無分。 | [報告](../phase5.1/ctf-phase5.1-report.md) · [決策與真人回饋](../phase5.1/plan.md) · [操作](../../docs/ctf-human-playtest-phase5.1.md) |
 | Phase 6.0 | 試玩房收斂為 GS。固定 RC.1 核心，七種策略在 16 個種子配對共 784 場。Codex 對 Attacker 22 勝 10 負，專項 Counter 對 Codex 19 勝 13 負。 | [報告與後續 AI 建議](../phase6.0/REPORT.md) · [交叉對戰](../phase6.0/tables.md) |
 | Phase 6.1 | 三檔 GS 正式 AI。在 48 個未調校種子上，普通對簡單 75/96 勝，困難對普通 66/96 勝。 | [評測與回放](../phase6.1/REPORT.md) · [交叉對戰](../phase6.1/tables.md) |
+| Phase 6.2 | GS 大師。256 張新圖共 4,608 場，大師對困難 499/512 勝、普通 500/512 勝，決策 P99 為 1.515 ms。對強候選 expert 為 118/256 勝。 | [選拔、弱點與回放](../phase6.2/REPORT.md) · [完整統計](../phase6.2/tables.md) · [實驗紀錄](../phase6.2/PLAN.md) |
 
 **真人仍需回答的問題。** 用種子 42 比較 E+P 和 W，換邊後觀察雙方能否預判拆牆的利益。用 T 的領先局面檢查對手是否有可理解的反制；用 TW 571012 第 14 回合體驗投擲佔用整回合的取捨。[試玩方式與五個固定局面](../../docs/ctf-human-playtest-phase3.md)
 

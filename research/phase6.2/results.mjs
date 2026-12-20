@@ -94,6 +94,8 @@ const selected = {
   quiet:most(pairs.get('master/master'),x=>x.r.maxQuiet),
   drop:most(all.filter(x=>x.me.droppedOnHit && x.win),x=>x.me.droppedOnHit),
   chase:most(all,x=>x.foe.maxChase),
+  route:most(all,x=>x.me.maxChase),
+  expert:most(pairs.get('master/expert').filter(x=>!x.win && !x.draw),x=>-x.diff),
 };
 const counts = row => JSON.parse(JSON.stringify(row,(k,v)=>k==='decisionUs'?undefined:v));
 for (const [name, game] of Object.entries(selected)) {

@@ -8,9 +8,9 @@ import { play } from './match.mjs';
 
 const output = process.argv[2];
 assert(output && !existsSync(output), '請指定新目錄');
-const seeds = JSON.parse(readFileSync(new URL('d2/seeds.json',import.meta.url)));
-const d1 = new Set(JSON.parse(readFileSync(new URL('d1/seeds.json',import.meta.url))));
-assert(seeds.every(seed=>seed>=1000000 && !d1.has(seed)));
+const seeds = JSON.parse(readFileSync(new URL('seeds.json',import.meta.url)));
+const used = new Set(['d1','d2'].flatMap(dir=>JSON.parse(readFileSync(new URL(dir+'/seeds.json',import.meta.url)))));
+assert(seeds.every(seed=>seed>=1000000 && !used.has(seed)));
 assert.equal(new Set(seeds).size,256);
 const maps = new Set(seeds.map(seed => JSON.stringify(createInitialState(seed).map.walls.map(p=>p.y*11+p.x).sort((a,b)=>a-b))));
 const counts = { hard:256, normal:256, easy:96, master:128, codex:96, counter:96, attacker:96,
@@ -28,7 +28,7 @@ for (const [kind, n] of Object.entries(counts)) {
 }
 writeFileSync(join(output,'matches.jsonl.gz'),gzipSync(rows.map(r=>JSON.stringify(r)).join('\n')+'\n',{level:9}));
 writeFileSync(join(output,'run.json'),JSON.stringify({
-  rules:'GS', strategy:'ebe44595798d9f45ef265f2cf29d8caef956eb6b', botVersion:'phase62-1', strategySeed:0,
+  rules:'GS', strategy:'14558c648c0ed180b99ca27f511a643ea093d5f7', botVersion:'phase62-1', strategySeed:0,
   reference:'824aec86b5b8c5336b0ff2da232748b422de2d09', later:'a8b063ba02d526d365c88d4e647b6aed4f97c2c6',
   node:process.version, platform:process.platform,
   cpu:cpus()[0].model.trim(), workers:1, counts, wallLayouts:maps.size, games:rows.length, elapsedMs:Math.round(performance.now()-start),
