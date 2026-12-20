@@ -6,13 +6,28 @@ import { pilot, pilots } from './pilot.ts';
 import { search, trials } from './dist/search.ts';
 import { master, rivals } from './dist/master.ts';
 import { lure } from './lure.ts';
+import { trial, variants } from './trials.ts';
 
 const config = gs.getConfig();
 const teams = ['A', 'B'];
 const version = k => k === 'master' ? 'phase62-1' : ['easy', 'normal', 'hard'].includes(k) ? 'phase61-1' :
-  pilots.includes(k) || trials.includes(k) || rivals.includes(k) || k === 'lure' ? 'research-824aec8' : 'phase51-1';
+  pilots.includes(k) || trials.includes(k) || rivals.includes(k) || k === 'lure' ? 'research-824aec8' :
+  variants.includes(k) || k === 'switch' ? 'research-c20' : 'phase51-1';
 
 function make(kind, id) {
+  // 保留組的新組合，每次計分後換一種接戰習慣。每段只收到自己的公開視野。
+  if (kind === 'switch') {
+    let point = -1, current;
+    return view => {
+      const n = view.state.scores.A + view.state.scores.B;
+      if (n !== point) {
+        current = make(['duel','secure','tempo'][n % 3],id);
+        point = n;
+      }
+      return current(view);
+    };
+  }
+  if (variants.includes(kind)) return trial(kind,id,config);
   if (kind.startsWith('master@')) return gs.createBot('master',id,Number(kind.split('@')[1]));
   if (kind === 'lure') return lure(id, config);
   if (rivals.includes(kind)) return master(kind, id, config);
@@ -31,7 +46,7 @@ export function play(seed, a, b, capture = false, training = false) {
   const rounds = [];
   const stats = Object.fromEntries([a, b].map((kind, i) => [teams[i], {
     kind, pickups: 0, steals: 0, converted: 0, retaken: 0, ground: 0, ambushed: 0,
-    drops: 0, shots: 0, moveShots: 0, blocked: 0, revisits: 0, decisionUs: [],
+    drops: 0, droppedOnHit: 0, shots: 0, moveShots: 0, blocked: 0, revisits: 0, maxChase: 0, decisionUs: [],
   }]));
   const bots = state.characters.map(c => make(stats[c.team].kind, c.id));
   const side = id => stats[initial.characters.find(c => c.id === id).team];
@@ -61,6 +76,7 @@ export function play(seed, a, b, capture = false, training = false) {
       if (e.type === 'flagDropped') {
         if (e.reason === 'dropped') {
           side(e.characterId).drops++;
+          if (events.some(d => d.type === 'damaged' && d.characterId === e.characterId)) side(e.characterId).droppedOnHit++;
           transfer = undefined;
         } else {
           if (transfer && next.round === transfer.round + 1) side(transfer.id).retaken++;
@@ -93,6 +109,8 @@ export function play(seed, a, b, capture = false, training = false) {
     if (!quiet || next.flag.status !== 'carried') path.clear();
     if (next.flag.status === 'carried') {
       const carrier = next.flag.carrierId;
+      // 取得旗幟會重置 quiet。持旗期間無傷害、拾旗或計分的最長連續回合。
+      side(carrier).maxChase = Math.max(side(carrier).maxChase,quiet);
       const p = next.characters.find(c => c.id === carrier).position;
       const key = p.y * next.map.width + p.x;
       if (path.has(key) && events.some(e => e.type === 'moved' && e.characterId === carrier)) side(carrier).revisits++;

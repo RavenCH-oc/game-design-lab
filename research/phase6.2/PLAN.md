@@ -138,3 +138,78 @@ node research/phase6.2/watch.mjs 3440766327-hard-hybrid 18 42
 node research/phase6.2/league.mjs dist/c12.gz 862801 384 6 master:master master@67:master@193
 node research/phase6.2/league.mjs dist/c13base.gz 863301 160 6 hybrid:hard,duel,secure,lure,tempo,hybrid
 ```
+## C13–C15 追逐的出口與開火
+
+C12–C15 含控制組共 13,312 場，見 screen-chase.json.gz。c13base 前 80 張對應 C13、C14，後 80 張對應 C15。只在對手持旗多回合後調整決策，沒有更換對手或戰鬥規則。
+
+```powershell
+node research/phase6.2/league.mjs dist/c13.gz 863301 80 7 recall,trap,net,guess,pressing:hard,duel,secure,lure
+node research/phase6.2/league.mjs dist/c14.gz 863301 80 6 drive,pin,stalk,contact,boldly:hard,duel,secure,lure
+node research/phase6.2/league.mjs dist/c15.gz 863381 80 6 drive,pin,raid,corner,charge:hard,duel,secure,lure,tempo
+node research/phase6.2/pack.mjs research/phase6.2/screen-chase.json.gz c12 c13base c13 c14 c15
+```
+
+- C13 記憶相同落點的走法 recall、壓縮對手安全出口 trap、合併兩者 net，對 Hard 的長冷場各 17、18、16 場，控制組 16 場。增加預射 guess 為 12 場，直接壓近 pressing 為 5 場。
+- C14 檢驗同時壓近與出槍 drive、壓近與命中獎勵 pin、附加出口限制 stalk、保持射線 contact、只獎勵命中 boldly。drive 對 Hard 的長冷場 2 場，對 lure 2 場，Hard 勝場從 153 降至 149。只看命中的 boldly 仍有 10 場長冷場，最長 147 回合。
+- C15 在射擊真正命中時也給予同等開火價值。corner 從持旗超過 6 回合開始加壓，charge 更鼓勵命中，raid 延到超過 10 回合。控制與 raid 對 Hard 均贏 149/160，長冷場從 11 場降至 4 場，最長從 137 回合降至 35。對 lure 由 148 勝降至 146 勝，長冷場 21 降至 5，最長 201 降至 45 回合。corner 對 Hard 冷場更少（1 場），對 lure 最長 122 回合。後續以較晚加壓的 raid 作新控制組。
+
+## C16 新對局分布與線上修正
+
+```powershell
+$env:CTF_SAMPLES='1'
+node research/phase6.2/league.mjs dist/expert.gz 864001 64 5 hybrid,tempo,open:secure,play,press,duel,peak,dash,hard,normal,lure hybrid:hybrid,tempo,open tempo:tempo,open open:open
+Remove-Item Env:CTF_SAMPLES
+node research/phase6.2/examples.mjs dist/expert.gz dist/expertmoves.f32 moves
+node research/phase6.2/examples.mjs dist/expert.gz dist/expertvalue.f32 value
+node research/phase6.2/fit.mjs dist/expertmoves.f32 dist/expertmoves12.json 864053 12 12
+node research/phase6.2/fit.mjs dist/expertvalue.f32 dist/expertvalue12.json 864053 12 12
+node research/phase6.2/export.mjs dist/check-expert.ts expertPolicy=dist/expertmoves12.json expertValue=dist/expertvalue12.json
+node research/phase6.2/league.mjs dist/c16.gz 864101 32 6 grip,study,field,expert,solo,readjust,listen:hard,normal,lure,duel,secure,hybrid,tempo grip:grip study:study field:field expert:expert solo:solo readjust:readjust listen:listen
+```
+
+新一批 4,032 場，前 52 張學習，後 12 張驗證。動作驗證集 102,516 筆，選第 12 輪，準確率 55.16%，等機率為 16.48%。估值驗證集 56,611 筆，選第 8 輪，準確率 86.92%。這些分類指標只適合衡量各自的資料集。此批包含 lure，若採用其產物，不能把對 lure 的結果當作新打法泛化。
+控制 grip 與 raid 同決策，study 換動作、field 換估值、expert 兩者都換，solo 不使用混合對局預測，readjust 在 grip 上加線上修正，listen 在 expert 上加線上修正。修正依旗權分組，把上一輪所有吻合公開結果的動作視作可能答案，按條件機率與原預測的特徵差，調整後續動作分數，每次保留舊量的 94%。不取對手未結算資訊。
+
+C16 共 3,360 場。grip 對 hybrid 和 tempo 各贏 32、34 場，study 30、37，field 30、39，expert 40、42，solo 36、40，readjust 29、30，listen 41、40，各 64 場。新估值與新預測同時使用較值得擴樣。
+
+## C17 擴樣
+
+```powershell
+node research/phase6.2/league.mjs dist/c17.gz 864151 128 7 grip,expert,listen:hard,normal,duel,secure,hybrid,tempo grip:expert,listen expert:listen grip:grip expert:expert listen:listen
+```
+
+128 張新圖共 5,760 場。grip / expert / listen 對 Hard 為 244 / 249 / 249 勝，Normal 244 / 245 / 248，duel 166 / 175 / 183，secure 158 / 155 / 163，hybrid 127 / 135 / 141，tempo 138 / 161 / 140，各 256 場。expert 直接對 listen 136 勝 120 敗。線上修正在少數對手有收益，直接互打與對 tempo 都不占優。暫以 expert 為對照，保留 listen。
+## C18 旗格與反制
+
+```powershell
+node research/phase6.2/league.mjs dist/c18.gz 864151 32 7 claim,guarding,probe,mirror,rational,surround:hard,normal,duel,secure,hybrid,tempo,expert,listen claim:claim guarding:guarding probe:probe mirror:mirror rational:rational surround:surround
+```
+
+取 C17 前 32 圖，另跑 3,264 場。claim 檢查踏旗後是否有保證安全的完整路線，guarding 看誰能用射線封旗，probe 加強爭奪停滯旗點，surround 在血量不差時施壓。mirror 與 rational 用第一張矩陣再估一次對方會如何回應，分別假設自己採用第一輪混合解或預測分布。六者直接對 expert 依序贏 33、28、31、30、24、27 場，各 64。claim 對 Hard 64 勝，但對 secure 33 勝，原版 63、37。mirror 對 secure 45 勝，對 Hard 卻只贏 57 場，直接互打也較差。沒有一致增益。
+
+## C19 搜尋寬度與計算成本
+
+```powershell
+node research/phase6.2/league.mjs dist/c19.gz 864301 32 7 expert,lean,broad,mass,critical,danger,fast:hard,normal,secure,hybrid,tempo,duel,listen lean,broad,mass,critical,danger,fast:expert lean:lean broad:broad mass:mass critical:critical danger:danger fast:fast expert:expert
+```
+
+另 32 張圖 3,744 場。expert 展開最可能的三種回應，lean 兩種，broad 五種，mass 按累計 83% 機率選最多五種。critical 和 danger 先用即時估值求一次近似對策，把原先預測排序與對手反制排序按六四融合後展開三種或五種。fast 在 lean 上折半求解次數。七個共同對手各 64 場，共 448 場的勝場依序 311、307、319、307、323、317、294；平行決策 P95 依序 1.20、0.82、1.54、1.20、1.10、1.56、0.76 ms。critical 直接對 expert 卻只贏 24/64。選 expert、lean、broad、critical 在更多新圖複核。
+## C20 擴樣
+
+```powershell
+node research/phase6.2/league.mjs dist/c20.gz 864401 96 7 expert,lean,broad,critical:hard,normal,duel,secure,hybrid,tempo,listen expert:lean,broad,critical lean:broad,critical broad:critical expert:expert lean:lean broad:broad critical:critical
+node research/phase6.2/pack.mjs research/phase6.2/screen-expert.json.gz c16 c17 c18 c19 c20
+```
+
+另 96 張開發地圖，共 6,912 場。共同對手 Hard、Normal、duel、secure、hybrid、tempo、listen 各換邊。在相同 1,344 場，expert 933 勝 9 平，lean 923 勝 7 平，broad 967 勝 5 平，critical 978 勝 7 平。決策 P95 約 1.14、0.82、1.54、1.11 ms。critical 對 expert 105 勝 1 平 86 敗，對 broad 100 勝 1 平 91 敗。沒有證據說直接對戰必然分出高下。
+
+合併 C19、C20 的七個共同對手，每圖先算各自的 14 場勝率再取差，critical 相較 expert 多 3.2 個百分點（128 個圖差的平均值加減 1.96 倍標準誤約 +0.8 至 +5.5）。開發資料有反覆比較與篩選，這是描述性估計。進一步檢驗這個做法下的寬度與成本，C16 至 C20 逐場資料見 screen-expert.json.gz。
+## C21 反制分布選擇
+
+```powershell
+node research/phase6.2/league.mjs dist/c21.gz 864501 40 7 critical,focus,inspect,scholar,distinct,selective:hard,normal,secure,tempo,duel,expert,listen,broad focus,inspect,scholar,distinct,selective:critical critical:critical focus:focus inspect:inspect scholar:scholar distinct:distinct selective:selective
+```
+
+40 張新圖 4,480 場。critical 用三種回應，focus 兩種，inspect 四種，scholar 再加線上修正，distinct 減少相同當下結果的射向，selective 依排序後累計 75% 的機率展開，最多五種。八個共同對手各 80 場，六者依序 437、411、408、431、434、439 勝。selective 對 critical 贏 48/80，平均決策 322 對 405 µs。後兩項是小樣本及多執行緒觀察，需要複驗。
+
+C22 預先選拔方式：在 160 張新圖複驗 critical 與 selective，保留上述八個對手與直接對戰。若八種對手的勝率落差不超過 1.5 個百分點、直接對戰未顯著落後，選平均工作量較低的版本。若共同對手整體有更大差距，優先考量強度，再看集中弱點及冷場。C22 後凍結，D2 只做保留組。首輪及其後開發資料均不再作最終驗證。

@@ -49,10 +49,12 @@ function stats(games, self) {
   const us = games.flatMap(x=>self ? x.me.decisionUs.concat(x.foe.decisionUs) : x.me.decisionUs).sort((a,b)=>a-b);
   const side = role => {
     const totals = {};
-    for (const k of ['ground','ambushed','steals','converted','retaken','drops','shots','moveShots','blocked','revisits']) {
+    for (const k of ['ground','ambushed','steals','converted','retaken','drops','droppedOnHit','shots','moveShots','blocked','revisits']) {
       totals[k] = count(x=>x[role][k]);
     }
     totals.repeatedGames = count(x=>x[role].revisits >= 3);
+    totals.longChases = count(x=>x[role].maxChase >= 30);
+    totals.maxChase = max(x=>x[role].maxChase);
     return totals;
   };
   return {
@@ -90,6 +92,8 @@ const selected = {
   loss:most(hard.filter(x=>!x.win && !x.draw), x=>-x.diff),
   exchange:most(all,x=>x.r.maxExchanges),
   quiet:most(pairs.get('master/master'),x=>x.r.maxQuiet),
+  drop:most(all.filter(x=>x.me.droppedOnHit && x.win),x=>x.me.droppedOnHit),
+  chase:most(all,x=>x.foe.maxChase),
 };
 const counts = row => JSON.parse(JSON.stringify(row,(k,v)=>k==='decisionUs'?undefined:v));
 for (const [name, game] of Object.entries(selected)) {
