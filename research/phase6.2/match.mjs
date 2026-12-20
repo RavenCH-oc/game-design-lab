@@ -13,6 +13,7 @@ const version = k => k === 'master' ? 'phase62-1' : ['easy', 'normal', 'hard'].i
   pilots.includes(k) || trials.includes(k) || rivals.includes(k) || k === 'lure' ? 'research-824aec8' : 'phase51-1';
 
 function make(kind, id) {
+  if (kind.startsWith('master@')) return gs.createBot('master',id,Number(kind.split('@')[1]));
   if (kind === 'lure') return lure(id, config);
   if (rivals.includes(kind)) return master(kind, id, config);
   if (trials.includes(kind)) return search(kind, id, config);

@@ -17,7 +17,7 @@
 - 人類試玩感受與跨策略勝率分開判讀。候選與正式版本都不能辨識對手名稱、推測環境亂數或記憶測試地圖答案。
 ## A 與第一輪 B
 
-`npm.cmd run ctf:release` 後，在 repo 根目錄執行下列命令。生成檔放 dist，保留組尚未啟用。
+從含完整提交歷史的此分支，先在 repo 根目錄執行 `npm.cmd run ctf:release`、`node research/phase6.2/prepare.mjs`。後者從 824aec8 固定研究對手，僅研究需要。生成檔放 dist，前期實驗尚未啟用保留組。
 
 ```powershell
 node research/phase6.2/baseline.mjs
@@ -49,7 +49,7 @@ B1 探索 350 場。除 guard 外四者各自 10 場自戰全平，常在旗兩�
 
 ```powershell
 $env:CTF_SAMPLES='1'
-node research/phase6.2/league.mjs dist/lessons.gz 862201 48 7 undefined
+node research/phase6.2/league.mjs dist/lessons.gz 862201 48 7 hard,normal,attacker,counter,codex,runner:cut,duel,safe hard:normal,attacker,counter,hard duel,two,guard,safe:cut,read,line,light hedge,orbit:normal,hard,two,duel,guard,steady
 Remove-Item Env:CTF_SAMPLES
 ```
 ## C1–C3，離線預測與局面價值
@@ -94,7 +94,7 @@ node research/phase6.2/examples.mjs dist/strong.gz dist/strongshots.f32
 node research/phase6.2/examples.mjs dist/strong.gz dist/strongpositions.f32 value
 node research/phase6.2/fit.mjs dist/strongshots.f32 dist/strongshots12.json 862441 12 10
 node research/phase6.2/fit.mjs dist/strongpositions.f32 dist/strongpositions12.json 862441 12 10
-node research/phase6.2/export.mjs games/ctf/phase62/advanced.ts tactics=dist/strongshots12.json finishing=dist/strongpositions12.json
+node research/phase6.2/export.mjs dist/check-weights.ts mixed=dist/fit12.json strong=dist/strongshots12.json finishValue=dist/strongpositions12.json
 node research/phase6.2/league.mjs dist/c6.gz 862501 24 7 sense,aware,judge,twice,fuse,bayes:hard,normal,duel,secure,dash,profit sense:sense aware:aware judge:judge twice:twice fuse:fuse bayes:bayes
 node research/phase6.2/league.mjs dist/c7.gz 862501 24 7 pivot,hybrid,tempo,peak,open,range:hard,normal,duel,secure,dash,profit pivot:pivot hybrid:hybrid tempo:tempo peak:peak open:open range:range
 node research/phase6.2/league.mjs dist/c8.gz 862551 52 7 pivot,hybrid,tempo,open:hard,normal,lure,secure,dash,two,duel pivot:hybrid,tempo,open hybrid:tempo,open tempo:open pivot:pivot hybrid:hybrid tempo:tempo open:open
@@ -127,3 +127,14 @@ C4–C10 有 815 場至少到 R190。按批次與列順序每圖取第一場，�
 824aec8 固定研究候選。正式保留組另在實作凍結後，從 1,000,000 以上的 32 位元整數獨立抽出 256 個不重複種子，存為固定清單。Hard、Normal 各 256 張，最接近的簡化版本 tempo、上一代最佳 secure 與自戰各 128 張，其餘對手各取前 96 張，非自戰均換邊。只測正式發布入口，單一 Node 行程依序執行，保留每次計時。
 
 同圖兩場的勝率等於「至少贏一場」和「兩場都贏」兩個圖級比例的平均。各比例做 97.5% Clopper–Pearson 二項區間，兩個下界與兩個上界分別取平均，聯合漏蓋風險至多 5%，不需假設圖內獨立。自戰每圖只有一場，直接給 A 方 95% 二項區間。這個區間計算包含零勝及全勝情況。平局保留在分母。
+## D1 首批保留組轉列開發，C12 換邊檢查
+
+a6104e1 凍結的 hybrid 在 256 張未見圖、3,200 場中，對 Hard 486 勝 2 平 24 敗，對 Normal 482 勝 30 敗，對 tempo 131 勝 2 平 123 敗。逐場與摘要見 [d1](d1/)。它達成強度目標，但我決定重開研究。Hard 持旗時，47/512 場至少 30 回合沒有傷害、拾旗或得分，最久達 242 回合。3440766327-hard-hybrid 第 8 回 A 拿旗，後面一直移動、閃避，至延長結束仍是 0 比 0。雙方只要有移動就不算完全空轉，掩蓋了此類問題。D1 轉列開發資料，下一次定版另抽全新地圖，不能沿用本批。
+
+D1 自戰 A 勝 78/128，C12 另 384 圖 A 勝 170、平 1、負 213。平行檢查獨立策略種子 67 與 193 換邊共 768 場，A 勝 366 平 5。沒有重現一致的 A 方優勢。策略種子是固定參數，與地圖種子無關。下步只從公開持旗歷史學習截擊與逃脫格，檢查對全體對手的代價，另看更強對手的戰術反應。
+
+```powershell
+node research/phase6.2/watch.mjs 3440766327-hard-hybrid 18 42
+node research/phase6.2/league.mjs dist/c12.gz 862801 384 6 master:master master@67:master@193
+node research/phase6.2/league.mjs dist/c13base.gz 863301 160 6 hybrid:hard,duel,secure,lure,tempo,hybrid
+```
