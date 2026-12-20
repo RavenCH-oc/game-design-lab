@@ -112,3 +112,13 @@ node research/phase6.2/league.mjs dist/c10.gz 862651 32 7 arc,lock,play,brisk,ed
 ```
 
 C6–C10 統計收在 screen-c6.json.gz。C10 為 32 張新圖 3,552 場。arc 在對手能踏旗前避免開槍進冷卻，lock 提高直接預射風險，play 同時使用，brisk 將兩項套到 tempo，edge 再獎勵射線。play 對 Hard、Normal 均 64/64，但對 secure 39 勝 2 平 23 敗，對 hybrid 30/64。hybrid 對上述三個基準各 61 / 63 / 50 勝。各分支沒有整體優於 hybrid，停止微調權重。接著以自然進入終盤的開發對局檢驗時間壓力。
+## C11 終盤
+
+```powershell
+node research/phase6.2/endings.mjs dist/endings.gz
+node research/phase6.2/endings.mjs dist/endings.gz dist/end-1.gz hybrid clock survive sprint
+```
+
+C4–C10 有 815 場至少到 R190。按批次與列順序每圖取第一場，共 146 張，重播前 189 回合，雙方各用全新實例從相同公開局面接手。每張圖換邊對 hybrid 和 Hard，四個候選共 2,336 段，詳 endings.json.gz。比分與地圖狀態均來自原始對局。這是局面條件檢查，不能當新開局勝率。
+
+對 Hard 的勝／平／負，hybrid 191/3/98，clock 加入路程與剩餘時間估值 186/4/102，survive 提高擊倒權重 190/2/100，sprint 再鼓勵直走 176/5/111。對 hybrid 依序為 143/6/143、142/5/145、147/9/136、140/7/145。沒有足夠證據支持新增末局系統。選 hybrid 作正式實作，保留終局精確勝負、接近時間上限優先計分與平分時看擊倒。

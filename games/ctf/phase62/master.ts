@@ -10,7 +10,8 @@ import { finish } from './route.ts';
 
 const lateGroup = ['surge', 'catch', 'wake', 'prize', 'dart'];
 const test = ['arc','lock','play','edge','brisk'];
-const pool = ['pivot', 'hybrid', 'tempo', 'peak', 'open', 'range', ...lateGroup, ...test];
+const endings = ['clock','survive','sprint'];
+const pool = ['pivot', 'hybrid', 'tempo', 'peak', 'open', 'range', ...lateGroup, ...test, ...endings];
 const extra = ['sense', 'aware', 'judge', 'twice', 'fuse', 'bayes', ...pool];
 export const rivals = ['fiber', 'sieve', 'shield', 'tree', 'press', 'dash', ...extra];
 
@@ -37,7 +38,7 @@ export function master(kind: string, id: string, config: CtfConfig): Bot {
   const improve = pool.includes(kind);
   const better = kind !== 'sense' && kind !== 'judge' && kind !== 'tempo' && kind !== 'brisk' && current;
   const updated = kind !== 'sense' && kind !== 'aware' && current;
-  const both = ['fuse','bayes','pivot','hybrid','open','range', ...lateGroup, ...test].includes(kind) && kind !== 'brisk';
+  const both = ['fuse','bayes','pivot','hybrid','open','range', ...lateGroup, ...test, ...endings].includes(kind) && kind !== 'brisk';
   let share = 0.5;
   let seen: { turn: number; keys: string[]; base: number[]; advanced: number[] } | undefined;
   let attempted = -1;
@@ -132,10 +133,31 @@ export function master(kind: string, id: string, config: CtfConfig): Bot {
         const xFeatures = positionFeatures(g,n,true,ours), yFeatures = positionFeatures(g,n,false,theirs);
         const goal = updated ? finishing : goal12;
         let z = predict(xFeatures, goal) - predict(yFeatures, goal);
-        if (both && kind !== 'hybrid' && !lateGroup.includes(kind) && !test.includes(kind)) z = share*z + (1-share)*(predict(xFeatures, goal12) - predict(yFeatures, goal12));
+        if (both && kind !== 'hybrid' && !lateGroup.includes(kind) && !test.includes(kind) && !endings.includes(kind)) z = share*z + (1-share)*(predict(xFeatures, goal12) - predict(yFeatures, goal12));
         v = 0.16 * v + 84 * Math.tanh(0.5 * z);
       }
-      if (late < 10 && root.score === root.against) v += 1.25 * lifeDiff + 35 * (n.kos - root.kos);
+      if (endings.includes(kind) && late < 14) {
+        const left = config.regularMaxRounds - n.round;
+        if (left <= 0) {
+          v = 0.75 * v + 1.6 * lifeDiff;
+        } else {
+          const ours = us.path[x.pos]!, other = them.path[y.pos]!;
+          const lead = n.score - n.against;
+          const eta = n.owner > 0 ? ours.home : n.owner < 0 ? other.home :
+            Math.min(ours.dist[n.flag]! || 2,other.dist[n.flag]! || 2) + us.path[n.flag]!.home;
+          if (kind !== 'survive' && !lead && eta > left && Math.min(ours.home,other.home) > left) v *= 0.12;
+          if (!lead) {
+            v += 1.3 * lifeDiff + 95 * Math.sign(n.kos);
+            if (n.kos <= 0 && left <= 6 && eta > left) v -= Math.min(5,dist(n)) * 4;
+          }
+          if (kind !== 'survive' && n.owner) {
+            v += n.owner * Math.min(40, Math.max(-60, (left - eta + 1) * 10));
+            if (lead && lead * n.owner < 0 && eta > left) v += Math.sign(lead) * 70;
+          }
+          if (kind === 'sprint' && lead <= 0 && n.owner === 1) v -= Math.min(75, ours.home * 9);
+        }
+        v = Math.max(-175,Math.min(175,v));
+      } else if (late < 10 && root.score === root.against) v += 1.25 * lifeDiff + 35 * (n.kos - root.kos);
       cache.set(k,v);
       return v;
     }
