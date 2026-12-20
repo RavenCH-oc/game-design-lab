@@ -1,18 +1,20 @@
 import assert from 'node:assert/strict';
 import * as gs from '../../dist/ctf-v1.0/index.mjs';
 import { master } from './dist/master.ts';
+import { trial } from './dist/trials.ts';
 import { createGeometry } from '../../games/ctf/playtest/dist/eight/bots/codex/geometry.ts';
 import { legalActions } from '../../games/ctf/phase4/bots.ts';
 
 const config = gs.getConfig();
 let games = 0, decisions = 0;
-for (let seed = 862701; seed < 862717; seed++) for (const kind of ['hard','tempo']) for (const seat of [0,1]) {
+for (let seed = 862701; seed < 862717; seed++) for (const kind of ['hard','tempo','listen']) for (const seat of [0,1]) {
   let s = gs.createInitialState(seed);
   const id = s.characters[seat].id;
   const opponent = s.characters[1-seat].id;
-  const reference = master('hybrid',id,config);
+  const reference = trial('selective',id,config);
   const candidate = gs.createBot('master',id);
-  const rival = kind === 'hard' ? gs.createBot(kind,opponent) : master(kind,opponent,config);
+  const rival = kind === 'hard' ? gs.createBot(kind,opponent) :
+    kind === 'listen' ? trial(kind,opponent,config) : master(kind,opponent,config);
   const geo = createGeometry(s.map, config.shootRange);
   while (!s.result) {
     const actions = {};

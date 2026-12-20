@@ -213,3 +213,19 @@ node research/phase6.2/league.mjs dist/c21.gz 864501 40 7 critical,focus,inspect
 40 張新圖 4,480 場。critical 用三種回應，focus 兩種，inspect 四種，scholar 再加線上修正，distinct 減少相同當下結果的射向，selective 依排序後累計 75% 的機率展開，最多五種。八個共同對手各 80 場，六者依序 437、411、408、431、434、439 勝。selective 對 critical 贏 48/80，平均決策 322 對 405 µs。後兩項是小樣本及多執行緒觀察，需要複驗。
 
 C22 預先選拔方式：在 160 張新圖複驗 critical 與 selective，保留上述八個對手與直接對戰。若八種對手的勝率落差不超過 1.5 個百分點、直接對戰未顯著落後，選平均工作量較低的版本。若共同對手整體有更大差距，優先考量強度，再看集中弱點及冷場。C22 後凍結，D2 只做保留組。首輪及其後開發資料均不再作最終驗證。
+## C22 定版選擇
+
+```powershell
+node research/phase6.2/league.mjs dist/c22.gz 864601 160 7 critical,selective:hard,normal,secure,tempo,duel,expert,listen,broad critical:selective critical:critical selective:selective
+node research/phase6.2/pack.mjs research/phase6.2/screen-budget.json.gz c21 c22
+node research/phase6.2/export.mjs dist/production-weights.ts mixed=dist/fit12.json strong=dist/expertmoves12.json finishValue=dist/expertvalue12.json
+```
+
+5,760 場。八種共同對手的 2,560 場，critical 1,685 勝，selective 1,679 勝，相差 0.23 個百分點。地圖平均差的近似 95% 區間為 −2.4 至 +2.0 個百分點。直接對戰 selective 162 勝 158 敗。決策平均 338 與 390 µs，P95 為 1,156 與 1,145 µs。長冷場 141 與 130 場。selective 對 listen 只贏 141/320，需要在最後保留組如實呈現。依前述方式採用計算均值較低的 selective。候選強度接近，進一步展開或加入線上權重未帶來可靠淨收益。本階段不再增加策略分支。
+
+C21、C22 逐場記錄見 screen-budget.json.gz。候選固定在 a8b063b。正式版移除所有實驗選項，重用第一次求解的公開子局面與分數；與研究版在 96 場共 9,177 次決策逐一比對一致。正式策略只帶三個必要的權重陣列。研究工具的 prepare.mjs 同時還原 824aec8 及 a8b063b。C12 的 master 指首版，重現首版與 D1 時請在 79f4a63 執行建置與研究準備。
+
+## D2 預先指定
+
+重新凍結發布策略後，獨立抽出 256 個未使用的 uint32 種子（大於等於一百萬，排除 D1）。Hard、Normal 全跑；自戰、最強候選 critical、expert、listen、broad、tempo 及首版 hybrid 取前 128 張；其他對手取前 96 張。新增 switch 作為未訓練的對戰組合，每次計分後依序換用 duel、secure、tempo，循環至終局。非自戰一律換邊。統計區間、決策計時及四份代表回放依最初預定，另外取獲勝時主動放旗當回合中彈次數最多，以及對手持旗無傷最久的各一份。後兩項以實際事件判斷，不能假設對手改動後仍會命中。D2 伺服器模組、決策權重與亂數參數固定，無依序調參。
+在抽 D2 前執行 `node research/phase6.2/chase.mjs dist/recheck.jsonl.gz`，同圖對照見 d1/recheck.jsonl.gz。D1 對 Hard 的長冷場由 47/512 降至 17/512，最長 242 降至 53，勝場由 486 降至 479。對 lure 為 21/192 降至 5/192，最長 197 降至 54，均 183 勝。這是整體換版的回歸檢查，含其他估值與推演變化。獨立的追逐比較見 C13–C15。

@@ -6,7 +6,7 @@ import { pilot, pilots } from './pilot.ts';
 import { search, trials } from './dist/search.ts';
 import { master, rivals } from './dist/master.ts';
 import { lure } from './lure.ts';
-import { trial, variants } from './trials.ts';
+import { trial, variants } from './dist/trials.ts';
 
 const config = gs.getConfig();
 const teams = ['A', 'B'];

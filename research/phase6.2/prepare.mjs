@@ -9,3 +9,12 @@ for (const file of ['arena','features','position','route','tactics','master','se
   const source = execFileSync('git', ['show', checkpoint + ':games/ctf/phase62/' + file + '.ts'], { encoding: 'utf8' });
   writeFileSync(new URL(file + '.ts', dir), source.replaceAll("from '../", "from '../../../games/ctf/"));
 }
+// 第二次篩選使用 D1 權重。把它和新的研究模型都放在忽略的目錄，避免發布時帶入舊權重。
+const later = 'a8b063ba02d526d365c88d4e647b6aed4f97c2c6';
+for (const file of ['trials','expert','original']) {
+  const path = file === 'original' ? 'games/ctf/phase62/weights.ts' : 'research/phase6.2/'+file+'.ts';
+  const source = execFileSync('git', ['show', later + ':' + path], {encoding:'utf8'});
+  writeFileSync(new URL(file + '.ts', dir), source
+    .replace("from '../../games/ctf/phase62/weights.ts'", "from './original.ts'")
+    .replaceAll("from '../../games/ctf/", "from '../../../games/ctf/"));
+}

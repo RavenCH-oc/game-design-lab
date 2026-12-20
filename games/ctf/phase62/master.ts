@@ -24,7 +24,7 @@ function mix(pay: number[][], q: number[], iterations: number) {
   });
   const eq = matrix(joint, iterations);
   const value = joint.reduce((s, row, i) => s + eq.p[i]! * row.reduce((v, x, j) => v + eq.q[j]! * x, 0), 0);
-  return { value, p: eq.p };
+  return { value, p: eq.p, q: eq.q };
 }
 
 // 公開狀態足以比對移動、傷害、射擊冷卻和旗權，不猜測未命中的射向。
@@ -143,14 +143,26 @@ export function masterBot(id: string, config: CtfConfig, strategySeed = 0): Bot 
         const count = focus.reduce((a, v) => a + v, 0);
         if (count) for (let i = 0; i < base.length; i++) base[i] = (1 - stale) * base[i]! + focus[i]! * stale / count;
       }
-      // 近身才看第二回合，對機率最高的三種回應續算。其餘保留當下估值。
-      const expand = near && !ply;
-      const rank = expand ? base.map((_, i) => i).sort((i, j) => base[j]! - base[i]!).slice(0, 3) : [];
-      const pay = moves.map(a => replies.map((b, j) => {
-        const child = g.resolve(n, a, b);
-        let v = value(child);
+      // 近身先用當回合結果估計反制，再把第二回合預算分給預測與反制機率
+      // 合計達 75% 的回應，最多五種。其餘仍保留在最後的完整矩陣中。
+      const expand: number[] = [];
+      const children = near && !ply ? moves.map(a => replies.map(b => g.resolve(n, a, b))) : undefined;
+      const immediate = children?.map(row => row.map(value));
+      if (immediate) {
+        const { q } = mix(immediate, base, 12);
+        const priority = q.map((x, i) => 0.4 * x + 0.6 * base[i]!);
+        let mass = 0;
+        for (const j of Array.from(priority.keys()).sort((i, j) => priority[j]! - priority[i]!)) {
+          expand.push(j);
+          mass += priority[j]!;
+          if (mass >= 0.75 || expand.length === 5) break;
+        }
+      }
+      const pay = moves.map((a, i) => replies.map((b, j) => {
+        const child = children ? children[i]![j]! : g.resolve(n, a, b);
+        let v = immediate ? immediate[i]![j]! : value(child);
         if (child.winner !== null || child.score !== n.score || child.against !== n.against) return v;
-        if (expand && rank.includes(j)) {
+        if (expand.includes(j)) {
           const k = key(child);
           let future = solved.get(k);
           if (future === undefined) {
@@ -168,8 +180,13 @@ export function masterBot(id: string, config: CtfConfig, strategySeed = 0): Bot 
           if (contested >= 0 && a.to === contested) v -= still * 18;
           if (!n.delay && n.flag >= 0 && a.to === n.flag && a.walk >= 0 &&
             !n.me.shield && !n.foe.cold && !n.foe.down && g.rays(n.foe)[n.flag]! >= 0) v -= 17;
-          if (root.owner < 0 && root.idle > 9 && child.owner < 0) {
-            v -= Math.min(15, root.idle - 9) * Math.min(4, dist(child));
+          // 持旗過久的對手可能一直繞開射線。逐步靠近並提高實際出槍的意願。
+          if (root.owner < 0 && root.idle > 9) {
+            const gap = Math.min(4, dist(child));
+            if (child.owner < 0) v -= Math.min(15, root.idle - 9) * gap;
+            const pressure = Math.min(42, (root.idle - 10) * 3);
+            if (a.shot >= 0) v += pressure * 0.8;
+            if (child.owner < 0) v -= pressure * gap;
           }
         }
         return v;
