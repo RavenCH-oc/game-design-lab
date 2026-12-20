@@ -3,8 +3,13 @@ import type { Bot, CtfConfig } from '../playtest/rules.ts';
 import { arena, actionOf, type Arena, type Choice, type Player, type Node } from './arena.ts';
 import { normalise, softmax, matrix, plans } from './tactics.ts';
 import { finish } from './route.ts';
+import { forecast, predict } from './features.ts';
+import { positionFeatures } from './position.ts';
+import { fit4, fit12, goal12 } from './weights.ts';
 
-export const trials = ['steady', 'adapt', 'hedge', 'read', 'light', 'line', 'orbit', 'cut', 'cool', 'rush'] as const;
+const scored = ['point', 'worth', 'blend', 'profit', 'secure'];
+const learned = ['learn', 'crux', 'mini', 'small', 'keen', 'sharp', ...scored];
+export const trials = ['steady', 'adapt', 'hedge', 'read', 'light', 'line', 'orbit', 'cut', 'cool', 'rush', ...learned] as const;
 type Trial = typeof trials[number];
 
 // 從兩次公開狀態之間的差異取得證據。撞牆、未命中等有歧義時，把所有相符候選的機率相加。
@@ -62,7 +67,9 @@ export function search(kind: Trial, id: string, config: CtfConfig): Bot {
   const visits = new Map<number, number>();
   const route = new Map<number, number>();
   const memory = adapt();
-  const running = ['line', 'orbit', 'cut', 'cool', 'rush'].includes(kind);
+  const train = learned.includes(kind);
+  const net = scored.includes(kind);
+  const running = train || ['line', 'orbit', 'cut', 'cool', 'rush'].includes(kind);
   let lastOwner = 0;
   return ({ state: s }) => {
     const me = s.characters.find(c => c.id === id)!;
@@ -96,6 +103,7 @@ export function search(kind: Trial, id: string, config: CtfConfig): Bot {
     const life = (p: Player) => p.down ? -12 * p.down : 8 * p.hp + 3 * p.shield -
       Number(p.cold) * 5 - (p.shots ? 2 : 0);
 
+    const cache = new Map<string, number>();
     function value(n: Node) {
       if (n.winner !== null) return n.winner * 220;
       const x = n.me, y = n.foe;
@@ -115,7 +123,15 @@ export function search(kind: Trial, id: string, config: CtfConfig): Bot {
         if (d1 === 1 && !n.delay && (y.cold || x.shield || d2 > 2)) v += 28;
         if (d2 === 1 && !n.delay && (x.cold || y.shield || d1 > 2)) v -= 28;
       } else v += (score ? 1.3 : 5) * pos;
-      return v;
+      if (!net || !near || !n.owner && n.flag < 0) return v;
+      const key = [n.me.pos,n.foe.pos,n.me.hp,n.foe.hp,n.me.shots,n.foe.shots,+n.me.cold,+n.foe.cold,n.owner,n.flag,n.idle,n.round].join('.');
+      const found = cache.get(key);
+      if (found !== undefined) return found;
+      const z = predict(positionFeatures(g,n,true,ours), goal12) - predict(positionFeatures(g,n,false,theirs), goal12);
+      const scale = kind === 'blend' ? 0.42 : 0.84;
+      const result = (1 - scale) * v + scale * 100 * Math.tanh(0.5 * z);
+      cache.set(key, result);
+      return result;
     }
 
     function decide(n: Node, depth: number, top: boolean) {
@@ -135,7 +151,7 @@ export function search(kind: Trial, id: string, config: CtfConfig): Bot {
           v -= Math.min(count * 4, 36);
           if (child.owner > 0) v -= Math.min(32, 4 * (route.get(child.me.pos) ?? 0));
         }
-        if (running && top && !child.winner && !n.delay && n.flag >= 0 && a.to === n.flag && a.walk >= 0) {
+        if (running && (!train || kind === 'sharp' || kind === 'profit') && top && !child.winner && !n.delay && n.flag >= 0 && a.to === n.flag && a.walk >= 0) {
           if (!n.me.shield && !n.foe.cold && !n.foe.down && g.rays(n.foe)[n.flag]! >= 0 &&
             kind !== 'line' && kind !== 'rush') v -= kind === 'cool' ? 45 : 22;
         }
@@ -144,10 +160,11 @@ export function search(kind: Trial, id: string, config: CtfConfig): Bot {
       const passive = normalise(replies.map(c => c.shot < 0 && c.walk < 0 && !c.drop ? 30 : 0.3));
       const models = [prior(g, n, false, replies, false), softmax(enemy, 3.5), prior(g, n, false, replies, true), passive];
       const w = memory.weights[n.owner + 1]!;
-      const base = replies.map((_, i) => models.reduce((s, m, j) => s + m[i]! * w[j]!, 0));
+      const base = train ? forecast(g, n, replies, kind === 'small' ? fit4 : fit12) :
+        replies.map((_, i) => models.reduce((s, m, j) => s + m[i]! * w[j]!, 0));
       const expected = pay.map(row => row.reduce((v, r, i) => v + base[i]! * r, 0));
-      const robust = kind === 'hedge' || kind === 'light' || kind === 'cut';
-      const risk = kind === 'read' ? 0.15 : 0.5;
+      const robust = kind === 'hedge' || kind === 'light' || kind === 'cut' || kind === 'crux' || kind === 'secure';
+      const risk = train ? robust ? 0.4 : kind === 'keen' ? 0 : 0.18 : kind === 'read' ? 0.15 : 0.5;
       const eq = matrix(robust ? pay.map((row, i) => row.map(v => risk * v + (1 - risk) * expected[i]!)) : pay, top ? 32 : 8);
       const ev = pay.map((row, i) => (1 - risk) * expected[i]! + risk * row.reduce((v, r, j) => v + eq.q[j]! * r, 0));
       let index = ev.indexOf(Math.max(...ev));
@@ -161,6 +178,6 @@ export function search(kind: Trial, id: string, config: CtfConfig): Bot {
       return { v, move: moves[index]! };
     }
     const near = !root.foe.down && us.path[root.me.pos]!.dist[root.foe.pos]! <= 4;
-    return actionOf(decide(root, (kind !== 'light' && near) ? 2 : 1, true).move);
+    return actionOf(decide(root, (kind !== 'light' && kind !== 'mini' && kind !== 'point' && near) ? 2 : 1, true).move);
   };
 }

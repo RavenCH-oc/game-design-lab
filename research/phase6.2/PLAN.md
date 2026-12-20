@@ -52,3 +52,22 @@ $env:CTF_SAMPLES='1'
 node research/phase6.2/league.mjs dist/lessons.gz 862201 48 7 undefined
 Remove-Item Env:CTF_SAMPLES
 ```
+## C1–C3，離線預測與局面價值
+
+第二輪 B 及局面庫均可在 7d5e81b 重建。b3–b5 的 screen-b.json.gz 及以下 screen-c.json.gz 以批次為索引，rows 為逐場統計，timing 為各配對首方決策微秒的 P50/P95/P99/最大。由 pack.mjs 壓縮，省略中間批次每次決策的計時。保留組不採用此簡化。
+
+```powershell
+node research/phase6.2/examples.mjs dist/lessons.gz dist/shots.f32
+node research/phase6.2/examples.mjs dist/lessons.gz dist/positions.f32 value
+node research/phase6.2/fit.mjs dist/shots.f32 dist/fit4.json 862241 4 10
+node research/phase6.2/fit.mjs dist/shots.f32 dist/fit12.json 862241 12 10
+node research/phase6.2/fit.mjs dist/positions.f32 dist/value12.json 862241 12 12
+node research/phase6.2/league.mjs dist/c1.gz 862061 16 7 learn,crux,mini,small,keen,sharp:hard,normal,duel,two,cut learn:learn crux:crux mini:mini small:small keen:keen sharp:sharp
+node research/phase6.2/league.mjs dist/c2.gz 862061 16 7 point,worth,blend,profit,secure:hard,normal,duel,two,cut point:point worth:worth blend:blend profit:profit secure:secure
+node research/phase6.2/league.mjs dist/c3.gz 862077 32 7 profit,secure,sharp:hard,normal,duel,two,cut profit:secure,sharp secure:sharp profit:profit secure:secure
+```
+
+- 4,752 場 397,249 回，前 40 張訓練、最後 8 張開發驗證，依交叉熵選輪。動作模型為每個候選的 42 項相對幾何及戰況特徵、單層 4 或 12 單元打分，對同一局面的合法候選做 softmax。387,588 訓練、77,566 驗證，均勻猜測期望 16.68%，4 / 12 單元各 59.25% / 62.55%。不含策略名稱與絕對座標，記錄已結算的選擇作離線標記。另一個模型用雙方 36 項局面特徵的共享打分差估下一分。只用可見且最後有送回的旗，263,785 訓練、53,601 驗證，12 單元第 11 輪達 85.29%。近距離比這個全局數字難。兩者只輸出固定的小陣列，fit.mjs 確定性初始化、排序與訓練，無第三方依賴。
+- C1 1,056 場，learn 的預測搭配兩層與矩陣對手，mini 一層對 Normal 只贏 18/32，learn 32/32。small 的 4 單元對 duel 較好、對 cut 較差。keen 只信預測，16 場自戰 8 場長冷場。crux 在模型與最壞情境間分配權重求混合解，sharp 用 learn 外加預射風險項。
+- C2 880 場，同圖加上得分估值。worth 以 84% 學習估值混合手工估值，blend 用 42%，point 一層，profit 附加預射風險，secure 求加權矩陣混合解。profit 對 duel 從 sharp 的 18/32 到 28/32，但自戰 15/16 場至少 10 回完全空轉，雙方常在旗外兩格一同等待。
+- C3 另 1,216 場。profit / secure / sharp 對 Hard 贏 63 / 63 / 64，對 Normal 贏 64 / 61 / 64，對 duel 贏 49 / 48 / 36，對 two 贏 44 / 46 / 32，對 cut 贏 49 / 50 / 35，各 64 場。secure 對 profit 42/64，自戰 3/32 長冷場，profit 17/32。暫以 secure 為最強參照，繼續檢驗選擇性深搜、循環修正、運算效率與不同的對手。
