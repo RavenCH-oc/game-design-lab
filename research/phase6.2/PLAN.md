@@ -85,3 +85,30 @@ $env:CTF_SAMPLES='1'
 node research/phase6.2/league.mjs dist/strong.gz 862401 48 6 sieve,dash,press:hard,normal,duel,two,secure,profit,cut,learn dash:sieve,press,dash,safe sieve:sieve,press,small,orbit press:press,sharp,hedge,bold secure:duel,two,cut,profit,secure
 Remove-Item Env:CTF_SAMPLES
 ```
+## C6–C9，強對局重訓與回放反例
+
+從 74e5e2e 的 3,744 場強對局取樣，規則與篩選同 C1–C2。動作訓練 411,516、檢查 81,636，最佳輪 10，57.55%。局面訓練 223,306、檢查 45,789，最佳輪 8，86.06%。兩次訓練的驗證圖和對手分布不同，正確率不能直接比較。所有候選只依角色可得的局面運算。持有強對局與混合對局兩個模型時，用上一回合自己的已選動作和公開變化相符的所有回應之機率和，更新下一步的權重。未決動作永遠不進入模型。
+
+```powershell
+node research/phase6.2/examples.mjs dist/strong.gz dist/strongshots.f32
+node research/phase6.2/examples.mjs dist/strong.gz dist/strongpositions.f32 value
+node research/phase6.2/fit.mjs dist/strongshots.f32 dist/strongshots12.json 862441 12 10
+node research/phase6.2/fit.mjs dist/strongpositions.f32 dist/strongpositions12.json 862441 12 10
+node research/phase6.2/export.mjs games/ctf/phase62/advanced.ts tactics=dist/strongshots12.json finishing=dist/strongpositions12.json
+node research/phase6.2/league.mjs dist/c6.gz 862501 24 7 sense,aware,judge,twice,fuse,bayes:hard,normal,duel,secure,dash,profit sense:sense aware:aware judge:judge twice:twice fuse:fuse bayes:bayes
+node research/phase6.2/league.mjs dist/c7.gz 862501 24 7 pivot,hybrid,tempo,peak,open,range:hard,normal,duel,secure,dash,profit pivot:pivot hybrid:hybrid tempo:tempo peak:peak open:open range:range
+node research/phase6.2/league.mjs dist/c8.gz 862551 52 7 pivot,hybrid,tempo,open:hard,normal,lure,secure,dash,two,duel pivot:hybrid,tempo,open hybrid:tempo,open tempo:open pivot:pivot hybrid:hybrid tempo:tempo open:open
+node research/phase6.2/league.mjs dist/c9.gz 862551 36 7 surge,catch,wake,prize,dart:hard,normal,lure,secure,duel,hybrid,tempo surge:surge catch:catch wake:wake prize:prize dart:dart
+```
+
+- C6 每個候選向下展開三個回應，根節點保留全部。以自己想踏入空格卻被擋住的情況推斷同格碰撞，重複時提高走同格的機率估計。1,872 場最長完全空轉 4 回。sense 沿用舊模型，aware 只換動作，judge 只換價值，twice 全換，fuse 平均，bayes 依對局調整兩模型占比。對 Normal 的勝場為 48 / 32 / 47 / 39 / 45 / 47（各 48）。過度相信強對局容易忽略直接預射，aware 對 Normal 踏旗當回合失旗 34/110。
+- C7 同圖測試公開預射風險與主動追近，1,872 場。pivot 在 bayes 加上這兩項，hybrid 固定強對局價值，tempo 再固定混合對局動作預測。peak 只用強對局，open 依信心改變防守比例，range 提早對齊旗列。pivot 對 secure 34/48，對 duel 41/48。
+- C8 新增不參與訓練的 lure，在 Hard 上混入兩格外埋伏及更換射角。52 張額外地圖共 3,744 場，hybrid 對 Hard / Normal / lure / secure / dash / two / duel 為 103 / 101 / 100 / 71 / 67 / 69 / 79 勝，tempo 為 103 / 100 / 101 / 68 / 64 / 73 / 71（各 104）。hybrid 對 tempo 贏 59/104，對 open 贏 49/104。這個差距仍有不確定性，保留較省算力的 tempo。
+- C9 重用其中 36 圖共 2,700 場。surge 長期沒進展就主動靠旗、catch 增加移射預搶風險、wake 疊加、prize 依血量調整、dart 提前施壓。五者對 Hard 都 71/72、Normal 69/72；對 hybrid 各 35–36/72。862520 的移射反例沒有轉化為普遍效益。下一步檢查射完進冷卻的代價，避免陷入大量微調。
+## C10 冷卻與射擊保留
+
+```powershell
+node research/phase6.2/league.mjs dist/c10.gz 862651 32 7 arc,lock,play,brisk,edge,hybrid,tempo:hard,normal,lure,secure,dash,two arc,lock,play,brisk,edge:hybrid,tempo arc:arc lock:lock play:play brisk:brisk edge:edge hybrid:hybrid tempo:tempo
+```
+
+C6–C10 統計收在 screen-c6.json.gz。C10 為 32 張新圖 3,552 場。arc 在對手能踏旗前避免開槍進冷卻，lock 提高直接預射風險，play 同時使用，brisk 將兩項套到 tempo，edge 再獎勵射線。play 對 Hard、Normal 均 64/64，但對 secure 39 勝 2 平 23 敗，對 hybrid 30/64。hybrid 對上述三個基準各 61 / 63 / 50 勝。各分支沒有整體優於 hybrid，停止微調權重。接著以自然進入終盤的開發對局檢驗時間壓力。

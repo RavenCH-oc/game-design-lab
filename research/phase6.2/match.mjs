@@ -5,12 +5,14 @@ import { STEAL_REPLAY_VERSION } from '../../server/replay.ts';
 import { pilot, pilots } from './pilot.ts';
 import { search, trials } from '../../games/ctf/phase62/search.ts';
 import { master, rivals } from '../../games/ctf/phase62/master.ts';
+import { lure } from './lure.ts';
 
 const config = gs.getConfig();
 const teams = ['A', 'B'];
 const version = k => k === 'master' ? 'phase62-1' : ['easy', 'normal', 'hard'].includes(k) ? 'phase61-1' : 'phase51-1';
 
 function make(kind, id) {
+  if (kind === 'lure') return lure(id, config);
   if (rivals.includes(kind)) return master(kind, id, config);
   if (trials.includes(kind)) return search(kind, id, config);
   if (pilots.includes(kind)) return pilot(kind, id, config);
