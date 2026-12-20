@@ -3,7 +3,7 @@ import { writeFileSync, readFileSync } from 'node:fs';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import * as gs from '../../dist/ctf-v1.0/index.mjs';
 import { play } from './match.mjs';
-import { master } from '../../games/ctf/phase62/master.ts';
+import { master } from './dist/master.ts';
 
 const [input, out, ...kinds] = process.argv.slice(2);
 const load = file => JSON.parse(gunzipSync(readFileSync(file)));

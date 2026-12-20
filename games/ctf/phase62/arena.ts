@@ -37,7 +37,11 @@ export function arena(map: GameMap, config: CtfConfig, team: Team) {
   const side = (team: Team) => {
     const spawn = key(map.spawnPoints[team]);
     const home = cells.filter(p => p.x === map.spawnPoints[team].x);
-    const distances = cells.map(p => cells.map(q => geo.distance(p, q, team)));
+    const distances = cells.map(p => {
+      const row = new Int16Array(cells.length);
+      for (let i = 0; i < cells.length; i++) row[i] = geo.distance(p, cells[i]!, team);
+      return row;
+    });
     const path = cells.map((p, i) => ({
       home: Math.min(...home.map(q => distances[i]![key(q)]!)),
       moves: next[i]!.flatMap((to, walk) => geo.canMove(p, walk, team) ? [{ to, walk, shot: -1, drop: false }] : []),

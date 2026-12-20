@@ -19,8 +19,8 @@ export function legalActions(state,id) {
   if(!c || !c.position || state.result) return [];
   return enumerate(state,c,config,createGeometry(state.map,config.shootRange));
 }
-export function createBot(kind,id) {
-  if (isDifficulty(kind)) return productionBot(kind,id,config);
+export function createBot(kind,id,strategySeed=0) {
+  if (isDifficulty(kind)) return productionBot(kind,id,config,strategySeed);
   if(!['codex','attacker','runner','random'].includes(kind)) throw Error('未知 GS AI');
   return policy(kind,id,config);
 }

@@ -460,6 +460,7 @@ export class RoomManager {
     const players = (team: Team) => {
       const seat = room.seats[team]!;
       const version = this.createBot && !room.scenario ? 'injected'
+        : seat.botKind === 'master' ? 'phase62-1'
         : seat.botKind && isDifficulty(seat.botKind) ? 'phase61-1'
         : room.rules === 'GS' ? 'phase51-1' : opening.second ? 'phase5-1'
         : supportsMoveShoot(room.rules) && (seat.botKind === 'codex' || seat.botKind === 'attacker')

@@ -924,7 +924,7 @@ describe('第 4、6 節：每一場的地圖（v0.6）', () => {
     }
   });
 
-  it('GS AI 只收到公開視野，重賽使用新種子的 GS 地圖', () => {
+  it.each(['normal', 'master'])('GS %s 只收到公開視野，重連沿用策略，重賽重建策略與地圖', botId => {
     const seeds = [1, 2];
     const gs = engineFor('GS');
     const config = roomConfig('GS', shortConfig);
@@ -935,7 +935,7 @@ describe('第 4、6 節：每一場的地圖（v0.6）', () => {
       createBot: create,
     });
     const a = fakeClient(manager);
-    a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'ai', botId: 'normal' } });
+    a.send({ type: 'createRoom', nickname: '小明', opponent: { kind: 'ai', botId } });
     expect(a.lastRoom().rules).toBe('GS');
     const opening = a.lastRoom().game!;
     expect(opening).not.toHaveProperty('seed');
@@ -960,6 +960,29 @@ describe('第 4、6 節：每一場的地圖（v0.6）', () => {
     expect(opening.map).toEqual(gs.createInitialState(config, 1).map);
     expect(secondMap).toEqual(gs.createInitialState(config, 2).map);
     expect(secondMap).not.toEqual(opening.map);
+  });
+
+  it('大師同圖重賽會重現決策，回放保留 GS v6 及獨立 AI 版本', () => {
+    const manager = new RoomManager({ ctfConfig: { ...CTF_CONFIG, regularMaxRounds: 9, overtimeMaxRounds: 1 } });
+    const client = fakeClient(manager);
+    client.send({ type: 'createRoom', nickname: '甲', opponent: { kind: 'ai', botId: 'master' }, seed: 861703 });
+    function complete() {
+      vi.advanceTimersByTime(COUNTDOWN_MS);
+      for (let i = 0; i < 10 && client.lastRoom().phase === 'playing'; i++) {
+        actionFor(client, { type: 'move', direction: 'right' });
+      }
+      vi.advanceTimersByTime(ROUND_MS * 10);
+      client.send({ type: 'exportReplay' });
+      const replay = client.lastOfType('replay')!.replay;
+      expect(replay).toMatchObject({ version: 'ctf-v0.8-playtest-6', rules: 'GS',
+        players: { B: { botId: 'master', botVersion: 'phase62-1' } } });
+      return replay;
+    }
+    const first = complete();
+    client.send({ type: 'rematch' });
+    const second = complete();
+    expect(second.id).not.toBe(first.id);
+    expect(second.rounds).toEqual(first.rounds);
   });
 
   it('倒數開始時送給兩邊的資料裡已經有這一場的地圖', () => {

@@ -3,12 +3,14 @@ import { legalActions, prune, safeEscape } from '../phase4/bots.ts';
 import { canShoot, fnv1a, samePosition, scoringCells, shootRangeOf, SHOT_DIRECTIONS, step,
   type Action, type Character, type Position } from '../phase4/engine.ts';
 import { policy, variant } from '../phase51/variants.ts';
+import { masterBot } from '../phase62/master.ts';
 import type { Bot, CtfConfig } from '../playtest/rules.ts';
 
 export const difficulties = [
   { id: 'easy', name: '簡單' },
   { id: 'normal', name: '普通' },
   { id: 'hard', name: '困難' },
+  { id: 'master', name: '大師' },
 ] as const;
 type Difficulty = typeof difficulties[number]['id'];
 export const isDifficulty = (kind: string): kind is Difficulty => difficulties.some(d => d.id === kind);
@@ -20,7 +22,8 @@ function landing(action: Action, origin: Position) {
   return origin;
 }
 
-export function productionBot(level: Difficulty, id: string, config: CtfConfig): Bot {
+export function productionBot(level: Difficulty, id: string, config: CtfConfig, strategySeed = 0): Bot {
+  if (level === 'master') return masterBot(id, config, strategySeed);
   const base = policy(level === 'easy' ? 'runner' : 'codex', id, config);
   let geo: Geometry;
   let lastShot = -1;

@@ -1,17 +1,13 @@
 import type { Arena, Choice, Node } from './arena.ts';
-import { softmax } from './tactics.ts';
 
-export function forecast(g: Arena, n: Node, choices: Choice[], model: { h: number; d: number; weights: number[] }) {
-  return softmax(actionFeatures(g, n, false, choices).map(features => predict(features, model)), 1);
-}
-
+// 兩個動作模型和送回模型共用這個單隱藏層打分函式。訓練時固定的負半軸斜率為 0.05。
 export function predict(features: number[], model: { h: number; d: number; weights: number[] }) {
   const { h, d, weights: w } = model;
   let z = 0;
   for (let j = 0; j < h; j++) {
     let a = 0;
-    for (let l = 0; l < d; l++) a += w[j*d+l]! * features[l]!;
-    z += w[h*d+j]! * (a > 0 ? a : 0.05*a);
+    for (let l = 0; l < d; l++) a += w[j * d + l]! * features[l]!;
+    z += w[h * d + j]! * (a > 0 ? a : 0.05 * a);
   }
   return z;
 }

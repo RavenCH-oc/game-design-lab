@@ -75,9 +75,12 @@ try {
   b.send({...action,action:{type:'stay'}});
   assert((await a.take(m=>playing(m,1))).events.some(e=>e.type==='shot'&&e.moveShoot));
   a.close();b.close();
-  const aiClients = await Promise.all(['easy','normal','hard'].map(async botId => {
+  const levels = ['easy','normal','hard','master'];
+  const aiClients = await Promise.all(levels.map(async botId => {
     const player = await connect();
-    assert.deepEqual((await player.take('botList')).bots.map(bot => bot.id), ['easy','normal','hard']);
+    const list = (await player.take('botList')).bots;
+    assert.deepEqual(list.map(bot => bot.id), levels);
+    assert.deepEqual(list.map(bot => bot.name), ['簡單','普通','困難','大師']);
     player.send({type:'createRoom',nickname:'測試甲',opponent:{kind:'ai',botId},seed:750501});
     return player;
   }));
@@ -110,7 +113,7 @@ try {
     }
     player.close();
   }
-  console.log('GS 預設、真人配對、三檔 AI、移射、固定局面、重賽及 v6 通過');
+  console.log('GS 預設、真人配對、四檔 AI、移射、固定局面、重賽及 v6 通過');
 } finally {
   for (const client of clients) client.terminate();
   if (server.exitCode === null) {

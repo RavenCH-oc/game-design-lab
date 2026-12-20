@@ -3,13 +3,14 @@ import * as gs from '../../dist/ctf-v1.0/index.mjs';
 import { policy, counter } from '../../games/ctf/phase51/variants.ts';
 import { STEAL_REPLAY_VERSION } from '../../server/replay.ts';
 import { pilot, pilots } from './pilot.ts';
-import { search, trials } from '../../games/ctf/phase62/search.ts';
-import { master, rivals } from '../../games/ctf/phase62/master.ts';
+import { search, trials } from './dist/search.ts';
+import { master, rivals } from './dist/master.ts';
 import { lure } from './lure.ts';
 
 const config = gs.getConfig();
 const teams = ['A', 'B'];
-const version = k => k === 'master' ? 'phase62-1' : ['easy', 'normal', 'hard'].includes(k) ? 'phase61-1' : 'phase51-1';
+const version = k => k === 'master' ? 'phase62-1' : ['easy', 'normal', 'hard'].includes(k) ? 'phase61-1' :
+  pilots.includes(k) || trials.includes(k) || rivals.includes(k) || k === 'lure' ? 'research-824aec8' : 'phase51-1';
 
 function make(kind, id) {
   if (kind === 'lure') return lure(id, config);

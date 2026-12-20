@@ -37,10 +37,24 @@ const s=scenarioOpening('steal-chase'), shot={type:'shoot',direction:'right'};
 const view=rc.getCharacterView(s,'B1');
 assert(!('seed' in view.state || 'rngState' in view.state));
 assert(!rc.legalActions(view.state,'B1').some(a=>['shoot','moveShoot'].includes(a.type)));
-for(const kind of ['easy','normal','hard','codex','attacker','runner','random']){
+for(const kind of ['easy','normal','hard','master','codex','attacker','runner','random']){
   const a=rc.createBot(kind,'B1')(view);
   assert.deepEqual(a,engine.createBot(kind,s.seed,'B1',config)(view));
   assert(rc.legalActions(view.state,'B1').some(x=>JSON.stringify(x)===JSON.stringify(a)));
+}
+const masterA=rc.createBot('master','A1',157), masterB=rc.createBot('master','A1',157);
+let duel=rc.createInitialState(861703);
+const opponent=rc.createBot('normal','B1');
+while(!duel.result){
+  const actions={};
+  if(duel.characters[0].position){
+    actions.A1=masterA(rc.getCharacterView(duel,'A1'));
+    assert.deepEqual(actions.A1,masterB(rc.getCharacterView(duel,'A1')));
+  }
+  if(duel.characters[1].position)actions.B1=opponent(rc.getCharacterView(duel,'B1'));
+  const result=compare(duel,actions);
+  assert(!result.events.some(e=>e.type==='invalidAction'));
+  duel=result.state;
 }
 for(const a of [shot,{type:'moveShoot',moveDirection:'right',shootDirection:'right'}])
   assert(compare(s,{B1:a}).events.some(x=>x.type==='invalidAction'));
@@ -53,4 +67,4 @@ for(let i=0;i<2;i++)down=compare(down,{}).state;
 assert.equal(down.characters[1].invulnerableRoundsLeft,2);
 s.characters[1].invulnerableRoundsLeft=1;
 assert.equal(compare(s,{A1:shot}).state.flag.carrierId,'B1');
-console.log('GS RC 正式入口、三檔 AI 與歷史策略、284 回合與固定局面驗證通過');
+console.log('GS RC 正式入口、四檔 AI 與歷史策略、284 回合與固定局面驗證通過');

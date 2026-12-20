@@ -6,7 +6,7 @@ import type { MatchReplay, ReplaySummary } from './replay.ts';
 import type { ScenarioId } from '../games/ctf/playtest/scenarioList.ts';
 
 /**
- * 一般房提供三檔正式 AI，歷史測試房使用原登記表。
+ * 一般房提供四檔正式 AI，歷史測試房使用原登記表。
  */
 export type OpponentChoice = { kind: 'friend' } | { kind: 'ai'; botId: string };
 

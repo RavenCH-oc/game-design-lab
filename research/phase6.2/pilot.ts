@@ -1,8 +1,8 @@
-import { actionOf, arena, type Arena, type Choice, type Node, type Player } from '../../games/ctf/phase62/arena.ts';
+import { actionOf, arena, type Arena, type Choice, type Node, type Player } from './dist/arena.ts';
 import { fnv1a } from '../../games/ctf/phase4/engine.ts';
 import type { Bot, CtfConfig } from '../../games/ctf/playtest/rules.ts';
 
-import { normalise, softmax, matrix, plans } from '../../games/ctf/phase62/tactics.ts';
+import { normalise, softmax, matrix, plans } from './dist/tactics.ts';
 
 // 研究候選：同一批合法落點，分別比較追逐、預測、矩陣保障和續局。
 export const pilots = ['prior', 'reply', 'guard', 'two', 'duel', 'lane', 'mix', 'bold', 'short', 'safe'] as const;

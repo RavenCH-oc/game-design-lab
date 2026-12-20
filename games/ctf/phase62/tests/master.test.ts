@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { scenarioOpening } from '../../../../server/scenarios.ts';
+import { engineFor } from '../../playtest/engine.ts';
+import { roomConfig } from '../../playtest/rules.ts';
+import { getCharacterView, toPublicState } from '../../phase5/flags.ts';
+import { arena, actionOf } from '../arena.ts';
+
+const gs = engineFor('GS');
+const config = roomConfig('GS');
+
+describe('GS 大師', () => {
+  it('公開歷史相同時，房間種子和私有亂數不影響決策，也不修改視野', () => {
+    const first = gs.createBot('master', 1, 'B1', config);
+    const second = gs.createBot('master', 42, 'B1', config);
+    let s = gs.createInitialState(config, 861707);
+    const attacker = gs.createBot('hard', 1, 'A1', config);
+    for (let i = 0; i < 35 && !s.result; i++) {
+      const a = getCharacterView(s,'B1');
+      const b = getCharacterView({ ...s, seed: 2, rngState: 3, secondRng: 4 },'B1');
+      expect(a.state).not.toHaveProperty('seed');
+      expect(a.state).not.toHaveProperty('rngState');
+      expect(b.state).not.toHaveProperty('secondRng');
+      const before = structuredClone(a);
+      const B1 = s.characters[1]!.position ? first(a) : undefined;
+      expect(a).toEqual(before);
+      expect(s.characters[1]!.position ? second(b) : undefined).toEqual(B1);
+      const A1 = s.characters[0]!.position ? attacker(getCharacterView(s,'A1')) : undefined;
+      const result = gs.resolveRound(s, { A1, B1 }, config);
+      expect(result.events.some(e => e.type === 'invalidAction')).toBe(false);
+      s = result.state;
+    }
+  });
+
+  it('賽點踏入得分排優先於躲避射擊', () => {
+    const s = scenarioOpening('steal-line');
+    const B1 = gs.createBot('master', 1, 'B1', config)(getCharacterView(s,'B1'));
+    const out = gs.resolveRound(s, { B1, A1: {type:'shoot',direction:'right'} }, config);
+    expect(out.state.result?.winner).toBe('B');
+  });
+
+  it.each(['steal-risk', 'steal-line', 'steal-chase'] as const)('%s 的同步推演與 GS 一致', scenario => {
+    const s = scenarioOpening(scenario);
+    const g = arena(s.map, config, 'B');
+    const n = g.read(toPublicState(s));
+    for (const a of g.choices(n,true)) for (const b of g.choices(n,false)) {
+      const out = gs.resolveRound(s, { A1: actionOf(b), B1: actionOf(a) }, config);
+      expect(g.resolve(n,a,b)).toEqual(g.read(toPublicState(out.state)));
+    }
+  });
+});

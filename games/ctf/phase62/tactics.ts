@@ -4,18 +4,27 @@ export function normalise(values: number[]) {
   const sum = values.reduce((a, b) => a + b, 0);
   return values.map(x => x / sum);
 }
-export function softmax(values: number[], heat: number) {
+export function softmax(values: number[]) {
   const best = Math.max(...values);
-  return normalise(values.map(v => Math.exp((v - best) / heat)));
+  return normalise(values.map(v => Math.exp(v - best)));
 }
 
+// 雙方同時選擇。以正遺憾匹配求近似混合策略，越後面的迭代權重越高。
+// 一次矩陣共用機率和收益暫存，避免在每次迭代配置新陣列。
 export function matrix(pay: number[][], rounds: number) {
-  const x = pay.map(() => 0), y = pay[0]!.map(() => 0);
+  const x = new Array<number>(pay.length).fill(0), y = new Array<number>(pay[0]!.length).fill(0);
   const xSum = x.slice(), ySum = y.slice();
+  const p = x.slice(), q = y.slice(), u = x.slice(), v = y.slice();
+  function strategy(regret: number[], prob: number[]) {
+    let total = 0;
+    for (const r of regret) total += r;
+    for (let i = 0; i < regret.length; i++) prob[i] = total ? regret[i]! / total : 1 / regret.length;
+  }
   for (let k = 1; k <= rounds; k++) {
-    const p = normalise(x.some(Boolean) ? x : x.map(() => 1));
-    const q = normalise(y.some(Boolean) ? y : y.map(() => 1));
-    const u = x.map(() => 0), v = y.map(() => 0);
+    strategy(x, p);
+    strategy(y, q);
+    u.fill(0);
+    v.fill(0);
     let avg = 0;
     for (let i = 0; i < p.length; i++) {
       const row = pay[i]!;
@@ -78,5 +87,5 @@ export function plans(g: Arena, a: Side, b: Side) {
     if (best === 1) return 35 - 2 * home;
     return 21 - 2 * home;
   }
-  return { staging, escape, exits };
+  return { staging, escape };
 }
