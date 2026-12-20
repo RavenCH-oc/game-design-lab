@@ -18,3 +18,6 @@ for (const file of ['trials','expert','original']) {
     .replace("from '../../games/ctf/phase62/weights.ts'", "from './original.ts'")
     .replaceAll("from '../../games/ctf/", "from '../../../games/ctf/"));
 }
+const corner = execFileSync('git', ['show', 'ac733aa9352b5c442a28de438e681b4932033f16:games/ctf/phase62/master.ts'], {encoding:'utf8'});
+writeFileSync(new URL('corner.ts', dir), corner.replaceAll("from '../", "from '../../../games/ctf/")
+  .replaceAll("from './", "from '../../../games/ctf/phase62/"));

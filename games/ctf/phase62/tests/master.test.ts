@@ -38,6 +38,25 @@ describe('GS 大師', () => {
     expect(out.state.result?.winner).toBe('B');
   });
 
+  it('持旗被封在底線角落時，能換路脫離反覆碰撞', () => {
+    let s = gs.createInitialState(config, 862810);
+    s.round = 66;
+    s.scores = { A:2, B:1 };
+    s.flag = { status:'carried', carrierId:'A1' };
+    s.lastFlagSpawn = s.map.safeFlagCells![0]!;
+    s.flagIdleRounds = 1;
+    Object.assign(s.characters[0]!, { position:{ x:1,y:10 }, hp:2 });
+    Object.assign(s.characters[1]!, { position:{ x:0,y:9 }, hp:2, stationaryShots:1 });
+    const carrier = gs.createBot('master', 0, 'A1', config);
+    const guard = gs.createBot('hard', 0, 'B1', config);
+    for (let i=0; i<50 && !s.result; i++) {
+      const A1 = s.characters[0]!.position ? carrier(getCharacterView(s,'A1')) : undefined;
+      const B1 = s.characters[1]!.position ? guard(getCharacterView(s,'B1')) : undefined;
+      s = gs.resolveRound(s, { A1, B1 }, config).state;
+    }
+    expect(s.result?.winner).toBe('A');
+  });
+
   it.each(['steal-risk', 'steal-line', 'steal-chase'] as const)('%s 的同步推演與 GS 一致', scenario => {
     const s = scenarioOpening(scenario);
     const g = arena(s.map, config, 'B');

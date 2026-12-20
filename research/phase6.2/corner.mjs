@@ -1,7 +1,7 @@
 // 只檢查終點旁的局部困境。沿用開發圖原有的牆，雙方從同一組公開站位接手。
 import * as gs from '../../dist/ctf-v1.0/index.mjs';
 import { writeFileSync } from 'node:fs';
-import { masterBot } from '../../games/ctf/phase62/master.ts';
+import { masterBot } from './dist/corner.ts';
 const cases = [];
 const seeds = { open:[], blocked:[] };
 const mode = process.argv[3] || '';
@@ -32,7 +32,8 @@ for (const lead of [0,1]) for (const kind of ['hard','normal','master']) {
   state.flag = {status:'carried',carrierId:runner.id};
   state.flagIdleRounds = 1;
   state.lastFlagSpawn = state.map.safeFlagCells[0];
-  const bot = masterBot(runner.id,gs.getConfig(),0,mode), other = gs.createBot(kind,guard.id);
+  const bot = mode === 'release' ? gs.createBot('master',runner.id) : masterBot(runner.id,gs.getConfig(),0,mode);
+  const other = kind === 'master' ? masterBot(guard.id,gs.getConfig()) : gs.createBot(kind,guard.id);
   let result = 'unresolved', collisions = 0, turns = 50, goal = 'none';
   for (let i=0; i<80 && !state.result; i++) {
     const actions = {};

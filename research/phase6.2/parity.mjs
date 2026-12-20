@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import * as gs from '../../dist/ctf-v1.0/index.mjs';
 import { master } from './dist/master.ts';
 import { trial } from './dist/trials.ts';
+import { masterBot } from './dist/corner.ts';
 import { createGeometry } from '../../games/ctf/playtest/dist/eight/bots/codex/geometry.ts';
 import { legalActions } from '../../games/ctf/phase4/bots.ts';
 
@@ -11,7 +12,7 @@ for (let seed = 862701; seed < 862717; seed++) for (const kind of ['hard','tempo
   let s = gs.createInitialState(seed);
   const id = s.characters[seat].id;
   const opponent = s.characters[1-seat].id;
-  const reference = trial('selective',id,config);
+  const reference = masterBot(id,config,0,'late');
   const candidate = gs.createBot('master',id);
   const rival = kind === 'hard' ? gs.createBot(kind,opponent) :
     kind === 'listen' ? trial(kind,opponent,config) : master(kind,opponent,config);

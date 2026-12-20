@@ -32,7 +32,7 @@ function observation(n: Node) {
   return [n.me.pos, n.me.hp, n.foe.pos, n.foe.hp, n.foe.shots, n.foe.cold, n.owner].join('/');
 }
 
-export function masterBot(id: string, config: CtfConfig, strategySeed = 0, experiment = ''): Bot {
+export function masterBot(id: string, config: CtfConfig, strategySeed = 0): Bot {
   // 策略擲骰與旗點亂數分開。零是固定預設，重賽會重建下列全部記憶。
   const stream = strategySeed ? strategySeed + ':' + id : id;
   let share = 0.5;
@@ -91,7 +91,7 @@ export function masterBot(id: string, config: CtfConfig, strategySeed = 0, exper
       return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
     };
     const near = !root.foe.down && dist(root) <= 4;
-    const trapped = root.owner > 0 && root.idle >= 10 && visits.get(now)! >= 2;
+    const trapped = root.owner > 0 && root.idle >= 16 && visits.get(now)! >= 2;
     const life = (p: Player) => p.down ? -12 * p.down : 8 * p.hp + 3 * p.shield -
       Number(p.cold) * 5 - (p.shots ? 2 : 0);
     const estimates = [new Map<number, number>(), new Map<number, number>()];
@@ -144,11 +144,6 @@ export function masterBot(id: string, config: CtfConfig, strategySeed = 0, exper
         const count = focus.reduce((a, v) => a + v, 0);
         if (count) for (let i = 0; i < base.length; i++) base[i] = (1 - stale) * base[i]! + focus[i]! * stale / count;
       }
-      if (!ply && trapped && experiment === 'readBlock') {
-        const block = replies.map(r=>Number(!us.path[r.to]!.home && us.path[n.me.pos]!.moves.some(a=>a.to===r.to)));
-        const total = block.reduce((sum,x)=>sum+x,0);
-        if (total) for (let j=0;j<base.length;j++) base[j]=base[j]!*0.1+0.9*block[j]!/total;
-      }
       // 近身先用當回合結果估計反制，再把第二回合預算分給預測與反制機率
       // 合計達 75% 的回應，最多五種。其餘仍保留在最後的完整矩陣中。
       const expand: number[] = [];
@@ -184,17 +179,8 @@ export function masterBot(id: string, config: CtfConfig, strategySeed = 0, exper
             if (still && mark(child) === now) v -= Math.min(100, 12 * still);
           }
           if (contested >= 0 && a.to === contested) v -= still * 18;
-          if (trapped && child.owner > 0) {
-            const counts=route.get(child.me.pos)??0;
-            if (experiment === 'repeat') v -= Math.min(200, 25*counts);
-            if (experiment === 'reset' && !counts && children?.[i]!.every(t=>t.owner>0 && t.me.pos===a.to)) v += 185;
-            if (experiment === 'late' && root.idle>=16 && !counts && children?.[i]!.every(t=>t.owner>0 && t.me.pos===a.to)) v += 185;
-            if (experiment === 'route' && route.get(root.me.pos)!>=6 && !counts && children?.[i]!.every(t=>t.owner>0 && t.me.pos===a.to)) v += 185;
-            if (experiment === 'break' && contested>=0 && a.to===contested) v -= 145;
-            if (experiment === 'exit' && !counts && contested>=0 && children?.[i]!.every(t=>t.owner>0 && t.me.pos===a.to)) v += 220;
-            if (experiment === 'adjust' && !counts && children?.[i]!.every(t=>t.owner>0 && t.me.pos===a.to)) v=Math.min(150,v+120);
-            if (experiment === 'sidestep' && !counts && contested>=0 && children?.[i]!.every(t=>t.owner>0 && t.me.pos===a.to)) v=Math.min(150,v+120);
-          }
+          // 持旗後長時間在相同站位被封線。只有所有回應都能安全到達新格，才改走另一條路。
+          if (trapped && !route.has(a.to) && children?.[i]!.every(t => t.owner > 0 && t.me.pos === a.to)) v += 185;
           if (!n.delay && n.flag >= 0 && a.to === n.flag && a.walk >= 0 &&
             !n.me.shield && !n.foe.cold && !n.foe.down && g.rays(n.foe)[n.flag]! >= 0) v -= 17;
           // 持旗過久的對手可能一直繞開射線。逐步靠近並提高實際出槍的意願。
