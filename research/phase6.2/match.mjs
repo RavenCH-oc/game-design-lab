@@ -2,13 +2,15 @@ import assert from 'node:assert/strict';
 import * as gs from '../../dist/ctf-v1.0/index.mjs';
 import { policy, counter } from '../../games/ctf/phase51/variants.ts';
 import { STEAL_REPLAY_VERSION } from '../../server/replay.ts';
-import { pilot, pilots } from '../../games/ctf/phase62/pilot.ts';
+import { pilot, pilots } from './pilot.ts';
+import { search, trials } from '../../games/ctf/phase62/search.ts';
 
 const config = gs.getConfig();
 const teams = ['A', 'B'];
 const version = k => k === 'master' ? 'phase62-1' : ['easy', 'normal', 'hard'].includes(k) ? 'phase61-1' : 'phase51-1';
 
 function make(kind, id) {
+  if (trials.includes(kind)) return search(kind, id, config);
   if (pilots.includes(kind)) return pilot(kind, id, config);
   if (kind === 'counter') return counter('GS', id, config);
   if (kind === 'trade' || kind === 'race') return policy(kind, id, config);
@@ -16,7 +18,7 @@ function make(kind, id) {
 }
 
 // 比照 Phase 6.0/6.1。環境才持有種子，計時範圍僅涵蓋決策呼叫。
-export function play(seed, a, b, capture = false) {
+export function play(seed, a, b, capture = false, training = false) {
   const id = [seed, a, b].join('-');
   let state = gs.createInitialState(seed);
   const initial = gs.toPublicState(state);
@@ -91,10 +93,12 @@ export function play(seed, a, b, capture = false) {
       path.add(key);
     }
     if (capture) rounds.push({ round: next.round, actions, events, state: gs.toPublicState(next) });
+    if (training) rounds.push(actions);
     state = next;
   }
   const { scores, knockdowns, result } = state;
   const row = { id, seed, stats, scores, knockdowns, result, rounds: state.round, maxScoreless, maxQuiet, maxInert, maxExchanges, multi };
+  if (training) return { id, seed, actions: rounds };
   if (!capture) return row;
   const replay = {
     id, version: STEAL_REPLAY_VERSION, rules: 'GS', config, seed, map: initial.map, initial, rounds,

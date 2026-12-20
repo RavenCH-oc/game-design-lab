@@ -28,5 +28,5 @@ if (isMainThread) {
   writeFileSync(out, gzipSync(rows.map(r => JSON.stringify(r)).join('\n') + '\n'));
   console.log(rows.length, '場', Math.round((performance.now() - t) / 100) / 10, '秒');
 } else {
-  for (const [seed, a, b] of workerData) parentPort.postMessage(play(seed, a, b));
+  for (const [seed, a, b] of workerData) parentPort.postMessage(play(seed, a, b, false, process.env.CTF_SAMPLES === '1'));
 }

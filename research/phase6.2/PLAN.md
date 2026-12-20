@@ -37,3 +37,18 @@ A 三份完整回放逐項相同，624 場有 Hard 的舊對局比分、擊倒�
 B 共同以路徑上的追兵接近餘裕、旗點可達時間、冷卻與下一旗平均站位估值。prior 用跑旗／守旗先驗，reply 再用對手面對先驗的回應分布，guard 用線性加權正遺憾匹配近似同步混合解，two 推演兩回合，duel 另納入矩陣對手。以 6,850 個聯合候選和獨立核心對照公開結果。
 
 B1 探索 350 場。除 guard 外四者各自 10 場自戰全平，常在旗兩側同時開槍、過熱前等待。B2 加測 1,280 場，對 Hard 的勝場依上述順序為 56、60、42、61、64（各 64 場）。duel 對 two 卻 23 勝 5 平 36 敗。reply 對 Hard 有 26 場長冷場。現階段保留 duel 和 two 作敵手，未選冠軍。下一步調整持旗前進誘因、混合取樣與循環記憶，另測對手模型、估值與選擇性推演。
+## 第二輪 B，定路線、混合、歷史資訊
+
+三批各 810 場，均為 862043 起 18 圖與 7 個工作執行緒。下列為 league.mjs 最後一段參數；每個名稱另加一次該名稱與自己的配對。首批使用 cc36473 的舊候選為對手，程式移至 pilot.ts，算法不變。
+
+- b3 `lane,mix,bold,safe,short:hard,normal,two,duel`。lane 限制下一旗站位權重、增加聯合位置與持旗重訪成本。mix 按期望值做溫度 2.4 的 softmax 抽樣，bold 不納入矩陣，safe 降溫至 1，short 只展一層。lane 對 Hard 35/36 且持旗重訪 0，但自戰仍 18 場全平。mix 自戰 0 平，對 Normal 24/36；safe 分別 0 平、34/36。混合應集中在真正有猜測的接戰處。
+- b4 `steady,adapt,hedge,read,light:hard,normal,two,duel`。steady 只在附近抽樣。adapt 按三種旗權身份從連續兩個公開狀態調整跑旗、最佳回應、預射與等待分布的權重。read 降低矩陣比重。hedge 在模型預期與最壞回應的加權收益上求混合解，light 只展一層。對 two / duel，steady 10 / 11 勝，adapt 3 / 6 勝，read 8 / 5 勝，hedge 22 / 12 勝。read 對 Hard 與 Normal 都 36/36。短局的歷史更新容易把偶發等待看作長期習慣，不能只看單一對手。
+- b5 `rush,line,orbit,cut,cool:hard,normal,two,duel`。以 steady 為底，rush 優先最短保證送回路線，line 有餘裕時按送回後兩步的平均路程選得分格，orbit / cool 另對有預射直線的拾旗扣 22 / 45，cut 在 orbit 使用加權矩陣。對 Hard / Normal，rush 平均分差 +1.69 / +1.89，line +2 / +2，orbit +2.28 / +2.14。orbit 兩組 118 次踏旗都未當回合失旗，對 duel 卻只有 10/36，32 次奪旗只送回 9 次。cut 對 two 23/36、duel 13/36。保留路線改良。下一步對混合打法學習預測和續局價值，測試是否能兼顧既有策略與強候選。
+
+研究用局面庫的產生方式如下，僅取已結算的動作作標記。正式決策不讀局面庫。此批獨立於篩選與最後保留組。
+
+```powershell
+$env:CTF_SAMPLES='1'
+node research/phase6.2/league.mjs dist/lessons.gz 862201 48 7 undefined
+Remove-Item Env:CTF_SAMPLES
+```

@@ -1,96 +1,20 @@
-import { actionOf, arena, type Arena, type Choice, type Node, type Player, type Side } from './arena.ts';
-import { fnv1a } from '../phase4/engine.ts';
-import type { Bot, CtfConfig } from '../playtest/rules.ts';
+import { actionOf, arena, type Arena, type Choice, type Node, type Player } from '../../games/ctf/phase62/arena.ts';
+import { fnv1a } from '../../games/ctf/phase4/engine.ts';
+import type { Bot, CtfConfig } from '../../games/ctf/playtest/rules.ts';
+
+import { normalise, softmax, matrix, plans } from '../../games/ctf/phase62/tactics.ts';
 
 // 研究候選：同一批合法落點，分別比較追逐、預測、矩陣保障和續局。
-export const pilots = ['prior', 'reply', 'guard', 'two', 'duel'] as const;
+export const pilots = ['prior', 'reply', 'guard', 'two', 'duel', 'lane', 'mix', 'bold', 'short', 'safe'] as const;
 type Pilot = typeof pilots[number];
-
-function normalise(values: number[]) {
-  const sum = values.reduce((a, b) => a + b, 0);
-  return values.map(x => x / sum);
-}
-function softmax(values: number[], heat: number) {
-  const best = Math.max(...values);
-  return normalise(values.map(v => Math.exp((v - best) / heat)));
-}
-
-function matrix(pay: number[][], rounds: number) {
-  const x = pay.map(() => 0), y = pay[0]!.map(() => 0);
-  const xSum = x.slice(), ySum = y.slice();
-  for (let k = 1; k <= rounds; k++) {
-    const p = normalise(x.some(Boolean) ? x : x.map(() => 1));
-    const q = normalise(y.some(Boolean) ? y : y.map(() => 1));
-    const u = x.map(() => 0), v = y.map(() => 0);
-    let avg = 0;
-    for (let i = 0; i < p.length; i++) {
-      const row = pay[i]!;
-      for (let j = 0; j < q.length; j++) {
-        u[i]! += row[j]! * q[j]!;
-        v[j]! += row[j]! * p[i]!;
-      }
-      avg += u[i]! * p[i]!;
-    }
-    for (let i = 0; i < p.length; i++) {
-      x[i] = Math.max(0, x[i]! + u[i]! - avg);
-      xSum[i]! += k * p[i]!;
-    }
-    for (let j = 0; j < q.length; j++) {
-      y[j] = Math.max(0, y[j]! + avg - v[j]!);
-      ySum[j]! += k * q[j]!;
-    }
-  }
-  return { p: normalise(xSum), q: normalise(ySum) };
-}
-
-function plans(g: Arena, a: Side, b: Side) {
-  const stages = new Map<number, number[]>();
-  // 估計搶不到本旗時的佔位，只使用公開可出的格子。
-  function staging(last: number) {
-    let costs = stages.get(last);
-    if (!costs) {
-      const possible = g.flags.filter(f => f !== last);
-      costs = a.path.map(p => possible.reduce((s, f) => s + p.dist[f]!, 0) / possible.length);
-      stages.set(last, costs);
-    }
-    return costs;
-  }
-  const exits = a.path.map(p => p.moves.filter(m => a.path[m.to]!.home < p.home));
-  const gaps = b.path.map(() => new Int16Array(a.path.length).fill(-999));
-  // 在各條最短路線中，選追兵最晚能接觸的一條。抵達底線當下已先計分。
-  function margin(i: number, j: number): number {
-    const row = gaps[j]!;
-    if (row[i] !== -999) return row[i]!;
-    if (!a.path[i]!.home) return 30;
-    let best = -30;
-    for (const m of exits[i]!) best = Math.max(best, margin(m.to, j) - 1);
-    return row[i] = Math.min(best, b.path[j]!.dist[i]!);
-  }
-  function escape(p: Player, q: Player) {
-    const i = p.pos, j = q.pos;
-    const home = a.path[i]!.home;
-    if (!home) return 99;
-    let best = -30;
-    for (const m of exits[i]!) {
-      if (m.to === j && !q.down) continue;
-      if (home === 1) return 99;
-      let gap = margin(m.to, j) + q.down;
-      if (gap <= 2 && (q.cold || p.shield)) gap = 2.4;
-      best = Math.max(best, gap);
-    }
-    if (best > 2.5) return 96 - 1.2 * home;
-    if (best > 2) return 68 - 2 * home;
-    if (best === 2) return 56 - 2 * home;
-    if (best === 1) return 35 - 2 * home;
-    return 21 - 2 * home;
-  }
-  return { staging, escape, exits };
-}
 
 export function pilot(kind: Pilot, id: string, config: CtfConfig): Bot {
   let g: Arena, ours: ReturnType<typeof plans>, theirs: ReturnType<typeof plans>;
   const visits = new Map<number, number>();
   let lastOwner = 0;
+  const mobile = !['prior', 'reply', 'guard', 'two', 'duel'].includes(kind);
+  const mixed = mobile && kind !== 'lane';
+  const route = new Map<number, number>();
 
   return ({ state: s }) => {
     const me = s.characters.find(c => c.id === id)!;
@@ -104,11 +28,15 @@ export function pilot(kind: Pilot, id: string, config: CtfConfig): Bot {
     const { us, them } = g;
     const last = root.flag >= 0 ? root.flag : s.lastFlagSpawn ? g.key(s.lastFlagSpawn) : -1;
     const stage = ours.staging(last), otherStage = theirs.staging(last);
-    if (lastOwner !== root.owner || !root.idle) visits.clear();
+    if (lastOwner !== root.owner || !root.idle) {
+      visits.clear();
+      route.clear();
+    }
     lastOwner = root.owner;
     const mark = (n: Node) => n.me.pos * g.cells.length + n.foe.pos;
     const now = mark(root);
     visits.set(now, (visits.get(now) ?? 0) + 1);
+    route.set(root.me.pos, (route.get(root.me.pos) ?? 0) + 1);
     const random = fnv1a(id + ':' + s.round + ':' + now) / 2 ** 32;
     const late = config.regularMaxRounds - root.round;
     const overtime = late <= 0;
@@ -125,7 +53,11 @@ export function pilot(kind: Pilot, id: string, config: CtfConfig): Bot {
         const safe = n.owner > 0 ? ours.escape(x, y) : theirs.escape(y, x);
         v += n.owner * safe;
         // 旗已離開射程時，比較下一旗的起跑點。
-        if (safe > 75) v += pos * 2.1;
+        if (safe > 75) v += mobile ? pos * 0.8 : pos * 2.1;
+        if (mobile) {
+          const carrier = n.owner > 0 ? us.path[x.pos]! : them.path[y.pos]!;
+          v -= n.owner * 2.4 * carrier.home;
+        }
       } else if (n.flag >= 0) {
         const d1 = us.path[x.pos]!.dist[n.flag]! || 2;
         const d2 = them.path[y.pos]!.dist[n.flag]! || 2;
@@ -133,7 +65,7 @@ export function pilot(kind: Pilot, id: string, config: CtfConfig): Bot {
         v += 7 * diff + 11 * Math.max(-2, Math.min(2, diff));
         if (d1 === 1 && !n.delay && (y.cold || x.shield || d2 > 2)) v += 28;
         if (d2 === 1 && !n.delay && (x.cold || y.shield || d1 > 2)) v -= 28;
-      } else v += 5 * pos;
+      } else v += (mobile && score ? 1 : 5) * pos;
       return v;
     }
 
@@ -175,11 +107,15 @@ export function pilot(kind: Pilot, id: string, config: CtfConfig): Bot {
         if (depth > 1 && child.winner === null && child.score === n.score && child.against === n.against) {
           v = 0.25 * estimate + 0.75 * decide(child, depth - 1, false).v;
         }
-        if (top && child.owner === root.owner) v -= Math.min(20, (visits.get(mark(child)) ?? 0) * 3);
+        if (top && child.owner === root.owner) {
+          const count = visits.get(mark(child)) ?? 0;
+          v -= mobile ? Math.min(count * 7, 120) : Math.min(20, count * 3);
+          if (mobile && child.owner > 0) v -= Math.min(80, 6 * (route.get(child.me.pos) ?? 0));
+        }
         return v;
       }));
       const predict = softmax(enemy, 3.5);
-      const robust = kind === 'guard' || kind === 'duel';
+      const robust = kind === 'guard' || kind === 'duel' || (mobile && kind !== 'bold');
       const eq = robust ? matrix(pay, top ? 32 : 10) : null;
       const prob = q.map((base, i) => kind === 'prior' ? base : kind === 'guard' ? eq!.q[i]! :
         (0.3 * base + 0.7 * predict[i]!) * (eq ? 0.5 : 1) + (eq ? 0.5 * eq.q[i]! : 0));
@@ -191,10 +127,17 @@ export function pilot(kind: Pilot, id: string, config: CtfConfig): Bot {
         let draw = random;
         for (let i = 0; i < moves.length; i++) if ((draw -= eq.p[i]!) < 0) { index = i; break; }
       }
+      if (top && mixed) {
+        const cycle = Math.min(6, (visits.get(now) ?? 1) - 1);
+        const heat = (kind === 'safe' ? 1 : 2.4) + cycle * 1.8;
+        const weights = softmax(ev, heat);
+        let draw = random;
+        for (let i = 0; i < moves.length; i++) if ((draw -= weights[i]!) < 0) { index = i; break; }
+      }
       return { v, move: moves[index]! };
     }
     const d = us.path[root.me.pos]!.dist[root.foe.pos]!;
-    const depth = (kind === 'two' || kind === 'duel') && d <= 4 ? 2 : 1;
+    const depth = (kind === 'two' || kind === 'duel' || mobile && kind !== 'short') && d <= 4 ? 2 : 1;
     return actionOf(decide(root, depth, true).move);
   };
 }
