@@ -2,7 +2,7 @@ import type { Arena, Node } from './arena.ts';
 
 // 把尚未揭示的下一旗視為公開候選的均勻分布。考慮得分後兩步能走到的最佳起點。
 // 如果現在有足夠空間，就在對手最快也碰不到的路徑中選一個有利的得分格。
-export function finish(g: Arena, n: Node, stage: number[], extra: number) {
+export function finish(g: Arena, n: Node, stage: number[], extra: number, elapsed = 0) {
   const { us, cells } = g;
   const p = n.me.pos, q = cells[n.foe.pos]!;
   const shortest = us.path[p]!.home;
@@ -19,7 +19,7 @@ export function finish(g: Arena, n: Node, stage: number[], extra: number) {
       if (seen.has(m.to) || path.home + t > threshold) continue;
       const dest = cells[m.to]!;
       const gap = Math.abs(dest.x - q.x) + Math.abs(dest.y - q.y);
-      if (gap <= t - n.foe.down + Number(path.home > 0)) continue;
+      if (gap <= t + elapsed - n.foe.down + Number(path.home > 0)) continue;
       seen.add(m.to);
       const first = state.t ? state.first : m.walk;
       if (path.home) queue.push({ pos: m.to, t, first });

@@ -28,6 +28,10 @@
           <span>地圖種子（留空為隨機）</span>
           <input id="seed-input" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="0 到 4294967295" />
         </label>
+        <label class="field">
+          <span>每回合時間（有人倒地時減半）</span>
+          <select id="round-seconds"></select>
+        </label>
         <button id="create-button" class="primary">開房間</button>
       </section>
 
@@ -70,7 +74,7 @@
         </div>
         <div class="round-info">
           <div id="round-label"></div>
-          <div id="room-label" class="muted"></div>
+          <div class="muted"><span id="room-label"></span><span id="timer-left"></span></div>
           <div id="rules-label" class="muted"></div>
         </div>
         <div class="team team-b">

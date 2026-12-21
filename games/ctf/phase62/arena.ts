@@ -30,8 +30,7 @@ export function actionOf(a: Choice): Action {
     { type: 'moveShoot', moveDirection: direction, shootDirection: DIRECTIONS[a.shot]! };
 }
 
-export function arena(map: GameMap, config: CtfConfig, team: Team) {
-  const geo = createGeometry(map, config.shootRange);
+export function arena(map: GameMap, config: CtfConfig, team: Team, geo = createGeometry(map, config.shootRange)) {
   const { cells, key, next } = geo;
   const flags = map.safeFlagCells!.map(key);
   const side = (team: Team) => {

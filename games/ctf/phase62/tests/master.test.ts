@@ -31,6 +31,17 @@ describe('GS 大師', () => {
     }
   });
 
+  it('對手遠在重生點且有安全最短路，直接踏入旗格', () => {
+    const s = gs.createInitialState(config, 890001);
+    s.round = 21;
+    s.flag = { status: 'onGround', position: { x: 6, y: 2 } };
+    s.flagIdleRounds = 4;
+    s.characters[0]!.invulnerableRoundsLeft = 2;
+    s.characters[1]!.position = { x: 6, y: 1 };
+    const B1 = gs.createBot('master', 0, 'B1', config)(getCharacterView(s, 'B1'));
+    expect(B1).toEqual({ type: 'move', direction: 'down' });
+  });
+
   it('賽點踏入得分排優先於躲避射擊', () => {
     const s = scenarioOpening('steal-line');
     const B1 = gs.createBot('master', 1, 'B1', config)(getCharacterView(s,'B1'));

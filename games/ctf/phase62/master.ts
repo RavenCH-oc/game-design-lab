@@ -91,6 +91,12 @@ export function masterBot(id: string, config: CtfConfig, strategySeed = 0): Bot 
       return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
     };
     const near = !root.foe.down && dist(root) <= 4;
+    // 遠離交戰區時，旗旁的距離優勢可能高於實際持旗。連取旗這一步也算進
+    // 對手的最大移動範圍，只有沿最短路全程碰不到、射不到才直接取旗。
+    if (!root.delay && root.flag >= 0 && dist(root) > 4) {
+      const take = us.path[root.me.pos]!.moves.find(m => m.to === root.flag);
+      if (take && finish(g, { ...root, me: { ...root.me, pos: take.to } }, stage, 0, 1)) return actionOf(take);
+    }
     const trapped = root.owner > 0 && root.idle >= 16 && visits.get(now)! >= 2;
     const life = (p: Player) => p.down ? -12 * p.down : 8 * p.hp + 3 * p.shield -
       Number(p.cold) * 5 - (p.shots ? 2 : 0);

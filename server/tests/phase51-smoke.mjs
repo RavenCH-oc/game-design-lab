@@ -64,11 +64,12 @@ try {
   await old.take('error');
   old.close();
   const a=await connect(),b=await connect();
-  a.send({type:'createRoom',nickname:'試玩甲',opponent:{kind:'friend'},seed:750501});
+  a.send({type:'createRoom',nickname:'試玩甲',opponent:{kind:'friend'},roundSeconds:7,seed:750501});
   const {roomCode}=await a.take('joined');
   b.send({type:'joinRoom',nickname:'試玩乙',roomCode});
   const initial = (await a.take(m=>playing(m,0))).room;
   assert.equal(initial.rules, 'GS');
+  assert.equal(initial.roundTotalMs, 7000);
   assert.equal(initial.seed, null);
   assert(!('rngState' in initial.game));
   a.send(action);
@@ -87,6 +88,7 @@ try {
   await Promise.all(aiClients.map(async player => {
     const start = (await player.take(m=>playing(m,0))).room;
     assert.equal(start.rules, 'GS');
+    assert.equal(start.roundTotalMs, 4000);
     assert.deepEqual(start.game, initial.game);
     player.send(action);
     const after = await player.take(m=>playing(m,1));

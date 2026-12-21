@@ -6,7 +6,7 @@ import { DEFAULT_PLAYTEST_RULES, PLAYTEST_RULES, rangeInDirection,
 import { STEAL_SCENARIOS, isStealScenario } from '../../games/ctf/playtest/scenarioList.ts';
 import type { MatchReplay } from '../../server/replay.ts';
 import { aimDirection } from './aim.ts';
-import type { BotListItem, OpponentChoice, RoomView, ServerMessage } from '../../server/protocol.ts';
+import { ROUND_SECONDS, type BotListItem, type OpponentChoice, type RoomView, type ServerMessage } from '../../server/protocol.ts';
 import { createBoard, directionTowards } from './board.ts';
 import { flagRerollRoundsLeft } from './flagReroll.ts';
 import { connect } from './connection.ts';
@@ -32,6 +32,11 @@ const screens = {
 const nicknameInput = $('nickname-input') as HTMLInputElement;
 const roomCodeInput = $('room-code-input') as HTMLInputElement;
 const seedInput = $('seed-input') as HTMLInputElement;
+const roundSeconds = $('round-seconds') as HTMLSelectElement;
+for (let i: number = ROUND_SECONDS.min; i <= ROUND_SECONDS.max; i++) {
+  roundSeconds.add(new Option(i + ' 秒', String(i), false, i === ROUND_SECONDS.default));
+}
+const timerLeft = $('timer-left');
 const scenarioInput = $('scenario-input') as HTMLSelectElement;
 for (const [id, scenario] of Object.entries(STEAL_SCENARIOS)) {
   scenarioInput.add(new Option(scenario.label, id));
@@ -201,7 +206,7 @@ $('create-button').addEventListener('click', () => {
   if (seed !== null && (!/^\d+$/.test(seedText) || !isValidSeed(seed))) {
     return showLobbyError('地圖種子須為 0 到 4294967295 的整數。');
   }
-  connection.send({ type: 'createRoom', nickname, opponent, seed });
+  connection.send({ type: 'createRoom', nickname, opponent, seed, roundSeconds: Number(roundSeconds.value) });
 });
 
 /**
@@ -414,7 +419,7 @@ function render(): void {
   if (room.phase === 'waiting') {
     showScreen('waiting');
     $('waiting-room-code').textContent = room.roomCode;
-    $('waiting-rules').textContent = `${PLAYTEST_RULES[DEFAULT_PLAYTEST_RULES].label} · ${room.fixedSeed ? '指定種子' : '隨機種子'}`;
+    $('waiting-rules').textContent = `${PLAYTEST_RULES[DEFAULT_PLAYTEST_RULES].label} · 每回合 ${room.roundSeconds} 秒 · ${room.fixedSeed ? '指定種子' : '隨機種子'}`;
     return;
   }
   showScreen('game');
@@ -553,11 +558,14 @@ function roundTimeLeft(): number {
 /** 倒數條：每一格畫面更新一次 */
 function animateTimer(): void {
   let ratio = 0;
+  let label = '';
   if (room?.phase === 'playing' && room.roundRemainingMs !== null && room.roundTotalMs) {
     // 倒數條照伺服器告訴我們的「這回合實際總秒數」畫（有人倒地時比較短）
     const left = roundTimeLeft();
+    label = ' · ' + (Math.max(0, Math.ceil(left / 100)) / 10).toFixed(1) + ' 秒';
     ratio = Math.max(0, Math.min(1, left / room.roundTotalMs));
   }
+  if (timerLeft.textContent !== label) timerLeft.textContent = label;
   timerFill.style.width = `${ratio * 100}%`;
   if (room?.phase === 'countdown' && room.countdownRemainingMs !== null) {
     const left = room.countdownRemainingMs - (performance.now() - roomReceivedAt);

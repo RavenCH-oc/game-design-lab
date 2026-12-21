@@ -39,7 +39,7 @@ function make(kind, id) {
 }
 
 // 比照 Phase 6.0/6.1。環境才持有種子，計時範圍僅涵蓋決策呼叫。
-export function play(seed, a, b, capture = false, training = false) {
+export function play(seed, a, b, capture = false, training = false, factory = make, botVersion = version) {
   const id = [seed, a, b].join('-');
   let state = gs.createInitialState(seed);
   const initial = gs.toPublicState(state);
@@ -48,7 +48,7 @@ export function play(seed, a, b, capture = false, training = false) {
     kind, pickups: 0, steals: 0, converted: 0, retaken: 0, ground: 0, ambushed: 0,
     drops: 0, droppedOnHit: 0, shots: 0, moveShots: 0, blocked: 0, revisits: 0, maxChase: 0, decisionUs: [],
   }]));
-  const bots = state.characters.map(c => make(stats[c.team].kind, c.id));
+  const bots = state.characters.map(c => factory(stats[c.team].kind, c.id));
   const side = id => stats[initial.characters.find(c => c.id === id).team];
   let transfer, exchanges = 0, maxExchanges = 0, multi = 0;
   let scoreless = 0, quiet = 0, inert = 0, maxScoreless = 0, maxQuiet = 0, maxInert = 0;
@@ -127,7 +127,7 @@ export function play(seed, a, b, capture = false, training = false) {
   const replay = {
     id, version: STEAL_REPLAY_VERSION, rules: 'GS', config, seed, map: initial.map, initial, rounds,
     players: Object.fromEntries(teams.map(team => [team, {
-      nickname: stats[team].kind, botId: stats[team].kind, botVersion: version(stats[team].kind),
+      nickname: stats[team].kind, botId: stats[team].kind, botVersion: botVersion(stats[team].kind),
     }])),
     roundCount: state.round, status: 'finished', scores, knockdowns, result,
   };

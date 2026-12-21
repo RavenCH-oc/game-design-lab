@@ -22,7 +22,7 @@ import { SCENARIOS } from '../../games/ctf/playtest/scenarioList.ts';
 import { engineFor } from '../../games/ctf/playtest/engine.ts';
 import { roomConfig } from '../../games/ctf/playtest/rules.ts';
 
-const ROUND_MS = CTF_CONFIG.roundSeconds * 1000;
+const ROUND_MS = 4000;
 
 describe('真人試玩房間', () => {
   it('MC2、MC3 固定種子重賽重現起始優先權並可完成 v4 匯出', () => {
@@ -412,6 +412,46 @@ describe('第 5 節：比賽中的回合', () => {
     expect(b.lastOfType('room')?.events).toBeDefined();
   });
 
+  it('GS 只有開房可設定 2 到 10 整秒，加入與重連沿用同一截止時間', () => {
+    const manager = new RoomManager();
+    const a = fakeClient(manager);
+    const create = { type: 'createRoom', nickname: '甲', opponent: { kind: 'friend' } };
+    for (const roundSeconds of [null, 1, 11, 2.5, '4', false]) {
+      a.send({ ...create, roundSeconds });
+      expect(manager.roomCount).toBe(0);
+    }
+    a.send({ ...create, roundSeconds: 10 });
+    expect(a.lastRoom().roundSeconds).toBe(10);
+    const b = fakeClient(manager);
+    b.send({ type: 'joinRoom', nickname: '乙', roomCode: a.lastRoom().roomCode, roundSeconds: 2 });
+    expect(b.lastRoom().countdownRemainingMs).toBe(3000);
+    vi.advanceTimersByTime(3000);
+    expect(b.lastRoom().roundTotalMs).toBe(10000);
+    const token = a.lastOfType('joined')!.token;
+    a.disconnect();
+    vi.advanceTimersByTime(2500);
+    const again = fakeClient(manager);
+    again.send({ type: 'resume', token, sameTab: true });
+    expect(again.lastRoom().roundRemainingMs).toBe(7500);
+    actionFor(again, { type: 'stay' });
+    actionFor(b, { type: 'stay' });
+    expect(again.lastRoom().game!.round).toBe(1);
+    expect(again.lastRoom().roundRemainingMs).toBe(10000);
+    vi.advanceTimersByTime(9999);
+    expect(b.lastRoom().game!.round).toBe(1);
+    vi.advanceTimersByTime(1);
+    expect(b.lastRoom().game!.round).toBe(2);
+  });
+
+  it('截止時間已到，即使計時回呼還在排隊也拒絕補送', () => {
+    const { a, b } = startPlaying(classicManager());
+    actionFor(b, { type: 'stay' });
+    vi.setSystemTime(Date.now() + ROUND_MS);
+    actionFor(a, { type: 'move', direction: 'right' });
+    expect(a.lastRoom().game!.round).toBe(0);
+    expect(a.lastRoom().yourAction).toBeNull();
+  });
+
   it('只有一邊送出：要等到時間到才結算', () => {
     const manager = classicManager();
     const { a } = startPlaying(manager);
@@ -469,7 +509,7 @@ describe('第 5 節：比賽中的回合', () => {
   });
 
   describe('有人倒地時回合變短（第 5 節）', () => {
-    const SHORT_MS = SERVER_CONFIG.roundSecondsWhenSomeoneDown * 1000;
+    const SHORT_MS = ROUND_MS / 2;
     // 兩個重生點靠在一起、生命值 1：一槍就能做出「有人倒地」的場面
     const quickKnockConfig: CtfConfig = {
       ...CTF_CONFIG,
@@ -478,7 +518,22 @@ describe('第 5 節：比賽中的回合', () => {
       bots: { ...CTF_CONFIG.bots, attackerAimAtCurrentChance: 1, attackerSkipShootingChance: 0 },
     };
 
-    it('有人倒地離場中的回合是 1.5 秒；所有人都在場的回合是 3 秒；重生後的下一回合回到 3 秒', () => {
+    it('奇數秒倒地保留半秒精度', () => {
+      const manager = classicManager({ ctfConfig: quickKnockConfig, fixedMap: SPAWNS_SIDE_BY_SIDE });
+      const a = fakeClient(manager), b = fakeClient(manager);
+      a.send({ type: 'createRoom', nickname: '甲', opponent: { kind: 'friend' }, rules: 'A', roundSeconds: 5 });
+      b.send({ type: 'joinRoom', nickname: '乙', roomCode: a.lastRoom().roomCode });
+      vi.advanceTimersByTime(COUNTDOWN_MS);
+      actionFor(a, { type: 'shoot', direction: 'right' });
+      actionFor(b, { type: 'stay' });
+      expect(b.lastRoom().roundTotalMs).toBe(2500);
+      vi.advanceTimersByTime(4999);
+      expect(a.lastRoom().game!.round).toBe(2);
+      vi.advanceTimersByTime(1);
+      expect(a.lastRoom().roundRemainingMs).toBe(5000);
+    });
+
+    it('有人倒地離場中的回合是 2 秒；重生後恢復 4 秒', () => {
       const manager = classicManager({ ctfConfig: quickKnockConfig, fixedMap: SPAWNS_SIDE_BY_SIDE });
       const { a, b } = startPlaying(manager);
       expect(a.lastRoom().roundTotalMs).toBe(ROUND_MS); // 第 1 回合：兩人都在場
@@ -487,20 +542,20 @@ describe('第 5 節：比賽中的回合', () => {
       actionFor(b, { type: 'stay' });
       expect(a.lastRoom().game!.characters[1]!.position).toBeNull(); // B 在第 1 回合倒地
 
-      // 第 2 回合：B 倒地中 → 1.5 秒
+      // 第 2 回合：B 倒地中 → 2 秒
       expect(a.lastRoom().roundTotalMs).toBe(SHORT_MS);
       vi.advanceTimersByTime(SHORT_MS - 1);
       expect(a.lastRoom().game!.round).toBe(1);
       vi.advanceTimersByTime(1);
       expect(a.lastRoom().game!.round).toBe(2);
 
-      // 第 3 回合：B 還在倒地中 → 1.5 秒；這回合結束時 B 重生
+      // 第 3 回合：B 還在倒地中 → 2 秒；這回合結束時 B 重生
       expect(a.lastRoom().roundTotalMs).toBe(SHORT_MS);
       vi.advanceTimersByTime(SHORT_MS);
       expect(a.lastRoom().game!.round).toBe(3);
       expect(a.lastRoom().game!.characters[1]!.position).not.toBeNull();
 
-      // 第 4 回合：B 重生了，大家都在場 → 回到 3 秒
+      // 第 4 回合：B 重生了，大家都在場 → 回到 4 秒
       expect(a.lastRoom().roundTotalMs).toBe(ROUND_MS);
       vi.advanceTimersByTime(ROUND_MS - 1);
       expect(a.lastRoom().game!.round).toBe(3);
@@ -508,7 +563,7 @@ describe('第 5 節：比賽中的回合', () => {
       expect(a.lastRoom().game!.round).toBe(4);
     });
 
-    it('1.5 秒的回合裡，在場真人都送出還是立刻結算', () => {
+    it('2 秒的回合裡，在場真人都送出還是立刻結算', () => {
       const manager = classicManager({ ctfConfig: quickKnockConfig, fixedMap: SPAWNS_SIDE_BY_SIDE });
       const { a, b } = startPlaying(manager);
       actionFor(a, { type: 'shoot', direction: 'right' });
@@ -518,7 +573,7 @@ describe('第 5 節：比賽中的回合', () => {
       expect(a.lastRoom().game!.round).toBe(2);
     });
 
-    it('對 AI、真人倒地中：等滿 1.5 秒才結算，不會立刻結算', () => {
+    it('對 AI、真人倒地中：等滿 2 秒才結算，不會立刻結算', () => {
       const manager = classicManager({ ctfConfig: quickKnockConfig, fixedMap: SPAWNS_SIDE_BY_SIDE });
       const a = fakeClient(manager);
       a.send({ type: 'createRoom', rules: 'A', nickname: '小明', opponent: { kind: 'ai', botId: 'attacker' } });
@@ -526,7 +581,7 @@ describe('第 5 節：比賽中的回合', () => {
       actionFor(a, { type: 'stay' }); // 攻擊 AI 就在旁邊，會開槍打倒 A
       expect(a.lastRoom().game!.characters[0]!.position).toBeNull();
 
-      // 場上沒有要操作的真人：不會立刻結算，等滿 1.5 秒
+      // 場上沒有要操作的真人：不會立刻結算，等滿 2 秒
       expect(a.lastRoom().roundTotalMs).toBe(SHORT_MS);
       vi.advanceTimersByTime(SHORT_MS - 1);
       expect(a.lastRoom().game!.round).toBe(1);
@@ -965,9 +1020,10 @@ describe('第 4、6 節：每一場的地圖（v0.6）', () => {
   it('大師同圖重賽會重現決策，回放保留 GS v6 及獨立 AI 版本', () => {
     const manager = new RoomManager({ ctfConfig: { ...CTF_CONFIG, regularMaxRounds: 9, overtimeMaxRounds: 1 } });
     const client = fakeClient(manager);
-    client.send({ type: 'createRoom', nickname: '甲', opponent: { kind: 'ai', botId: 'master' }, seed: 861703 });
+    client.send({ type: 'createRoom', nickname: '甲', opponent: { kind: 'ai', botId: 'master' }, roundSeconds: 2, seed: 861703 });
     function complete() {
       vi.advanceTimersByTime(COUNTDOWN_MS);
+      expect(client.lastRoom().roundTotalMs).toBe(2000);
       for (let i = 0; i < 10 && client.lastRoom().phase === 'playing'; i++) {
         actionFor(client, { type: 'move', direction: 'right' });
       }
@@ -975,7 +1031,7 @@ describe('第 4、6 節：每一場的地圖（v0.6）', () => {
       client.send({ type: 'exportReplay' });
       const replay = client.lastOfType('replay')!.replay;
       expect(replay).toMatchObject({ version: 'ctf-v0.8-playtest-6', rules: 'GS',
-        players: { B: { botId: 'master', botVersion: 'phase62-1' } } });
+        players: { B: { botId: 'master', botVersion: 'phase63-1' } } });
       return replay;
     }
     const first = complete();

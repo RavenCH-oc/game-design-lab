@@ -32,3 +32,16 @@ it('三檔 GS 每檔各打 50 場，動作合法且重建後可重現', () => {
     }
   }
 }, 30000);
+
+it('普通會切入持旗者的返家路線，移射預判繞柱的下一格', () => {
+  const s = engine.createInitialState(config, 890001);
+  s.round = 32;
+  s.flag = { status: 'carried', carrierId: 'B1' };
+  s.characters[0]!.position = { x: 3, y: 6 };
+  s.characters[1]!.position = { x: 5, y: 7 };
+  s.characters[1]!.hp = 1;
+  const A1 = engine.createBot('normal', 0, 'A1', config)(getCharacterView(s, 'A1'));
+  expect(A1).toEqual({ type: 'moveShoot', moveDirection: 'right', shootDirection: 'right' });
+  const out = engine.resolveRound(s, { A1, B1: { type: 'move', direction: 'up' } }, config);
+  expect(out.state.flag).toEqual({ status: 'carried', carrierId: 'A1' });
+});

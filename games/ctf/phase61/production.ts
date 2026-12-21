@@ -3,6 +3,10 @@ import { legalActions, prune, safeEscape } from '../phase4/bots.ts';
 import { canShoot, fnv1a, samePosition, scoringCells, shootRangeOf, SHOT_DIRECTIONS, step,
   type Action, type Character, type Position } from '../phase4/engine.ts';
 import { policy, variant } from '../phase51/variants.ts';
+import { intercept } from './intercept.ts';
+import { arena, actionOf, type Arena } from '../phase62/arena.ts';
+import { plans } from '../phase62/tactics.ts';
+import { finish } from '../phase62/route.ts';
 import { masterBot } from '../phase62/master.ts';
 import type { Bot, CtfConfig } from '../playtest/rules.ts';
 
@@ -26,6 +30,7 @@ export function productionBot(level: Difficulty, id: string, config: CtfConfig, 
   if (level === 'master') return masterBot(id, config, strategySeed);
   const base = policy(level === 'easy' ? 'runner' : 'codex', id, config);
   let geo: Geometry;
+  let board: Arena, routes: ReturnType<typeof plans>;
   let lastShot = -1;
   let previous = '';
   let repeats = 0;
@@ -72,7 +77,18 @@ export function productionBot(level: Difficulty, id: string, config: CtfConfig, 
       // 對手無法還火時把握空檔。仍可能因同格碰撞而失敗。
       if (contest && (!canShoot(s, foe) || me.invulnerableRoundsLeft)) return fallback;
       const aim = contest && (repeats || urgent || tie < 0.8) ? shotAt(flag.position) : undefined;
-      const plan = aim ?? fallback;
+      // 有餘裕才選下一旗較易接應的得分格。決勝分、時間緊迫或受威脅時不額外繞路。
+      if (mine && Math.abs(from.x - s.map.spawnPoints[me.team].x) > 1 &&
+          s.flagIdleRounds < 5 && s.scores[me.team] < config.winningScore - 1 &&
+          s.round < config.regularMaxRounds - 12) {
+        board ??= arena(s.map, config, me.team, geo);
+        routes ??= plans(board, board.us, board.them);
+        const last = s.lastFlagSpawn ? board.key(s.lastFlagSpawn) : -1;
+        const go = finish(board, board.read(s), routes.staging(last), 5 - s.flagIdleRounds);
+        if (go) return actionOf(go);
+      }
+      const chase = theirs && repeats < 2 ? intercept(s, me, foe, geo, config) : undefined;
+      const plan = aim ?? chase ?? fallback;
       if (plan.type === 'shoot' || plan.type === 'moveShoot') lastShot = s.round;
       // 剛截到旗，直走仍在原持旗者的直射線內時，先側移一格。
       if (mine && lastShot === s.round - 1 && plan.type === 'move' && canShoot(s, foe) && !me.invulnerableRoundsLeft) {
