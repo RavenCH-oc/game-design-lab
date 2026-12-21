@@ -1,20 +1,20 @@
-# CTF v1.0 GS · Phase 6.2 交接
+# CTF v1.0 GS · Phase 6.3 交接
 
-**四檔 AI 的建置提交為 `14558c6`。** 正式選單依序為簡單 `easy`、普通 `normal`（預設）、困難 `hard`、大師 `master`。前三檔的 botVersion 是 `phase61-1`，大師為 `phase62-1`。GS 結算與回放格式仍沿用 RC.1。[Master 評測、部署與真人驗收](../../research/phase6.2/REPORT.md) · [前三檔](../../research/phase6.1/REPORT.md)
+**四檔 AI 的建置提交為 `4a6b45f`。** 正式選單依序為簡單 `easy`、普通 `normal`（預設）、困難 `hard`、大師 `master`。簡單、困難的 botVersion 仍是 `phase61-1`，普通、大師改為 `phase63-1`。GS 結算與回放格式仍沿用 RC.1。[本輪校準、回放與真人驗收](../../research/phase6.3/REPORT.md) · [Master 原版評測](../../research/phase6.2/REPORT.md) · [前三檔](../../research/phase6.1/REPORT.md)
 
 使用者已完成人測，選定 **GS 單旗命中奪旗** 為 game-room 第一版唯一預設。機制研究結束，等正式玩家回饋。RC.1 當時以 W 開試玩房，Phase 6.0 起統一使用 GS。未做平台整合，未發正式版。
 
 - [研究來源](https://github.com/RavenCH-oc/game-design-lab/commit/d9601b4193479cc071d4bdbd074418a0f8d05e07)。`ctf-v1.0-rc.1` 固定規則基準 `320be89`，只含當時的歷史 AI。四檔 AI 請使用下方指定的提交。
-- [完整玩家規則](RULES.md) 是正式規格。GS 沿用 G 柱子、P 旗點、M 快捷移射及單旗計分，無碰撞優先權、拆牆、投旗或雙旗。權威設定取 getConfig()，不可用舊大廳預設。其 map 欄位為歷史通用參數，實際 G 地圖由內建 pillars 生成，勿依 map 自建地圖。
+- [完整玩家規則](RULES.md) 是正式規格。GS 沿用 G 柱子、P 旗點、M 快捷移射及單旗計分，無碰撞優先權、拆牆、投旗或雙旗。核心規則設定取 getConfig()，房間計時另見下方契約，不可用舊大廳預設。其 map 欄位為歷史通用參數，實際 G 地圖由內建 pillars 生成，勿依 map 自建地圖。
 
 ## 取得與安裝
 
 在獨立來源目錄執行，使用 Git、Node 24.19.0 與 npm，保留開發依賴。
 
 ```powershell
-git clone --branch feat/ctf-phase6.2-master-research --single-branch https://github.com/RavenCH-oc/game-design-lab.git ctf-rc
+git clone --branch feat/ctf-phase6.3-human-feedback --single-branch https://github.com/RavenCH-oc/game-design-lab.git ctf-rc
 Set-Location ctf-rc
-git switch --detach 14558c648c0ed180b99ca27f511a643ea093d5f7
+git switch --detach 4a6b45fdabdd10b1c2f66d37f11cb33bfde37521
 npm.cmd ci
 npm.cmd run ctf:release
 Get-FileHash dist/ctf-v1.0/*
@@ -59,7 +59,13 @@ gs.verifyReplay(replay);
 - 每場每座建立一個策略實例。只對在場角色每回合呼叫一次，傳入 `getCharacterView` 的公開視野。重連沿用實例，重賽重建。歷史 ID codex、attacker、runner、random 仍可供研究使用，版本 `phase51-1`。
 - `gs.createBot('master', 'B1')` 使用可重現的固定策略亂數流。可用第三參數指定獨立數字種子以變換猜招，需重建決策時另記該值，勿傳入地圖種子或旗點 RNG。一般回放以實際結算的動作驗證，不需重新跑 AI。
 - 大師在 CPU 同步執行，權重內嵌於模組。大量房間同時就緒時分批排程並量測事件迴圈延遲，策略運算期間仍應保留同一回合起始的公開快照。無需部署研究資料或模型服務。
-- 房間以伺服器截止時間為準，正常三秒，開局倒數三秒。試玩伺服器另有回合開始有人倒地時縮至 1.5 秒、斷線寬限 30 秒的房間設定，非核心計時；正式平台依三秒需求處理並驗收差異。所有在場真人送齊即提早結算，之前可替換。截止缺件用 stay，每回合只結算一次。重連同步同局狀態、本人待送動作與剩餘時間，不重設時鐘。重賽換局 ID，清空動作、計時器、事件、輸入、AI 與回放。參考 [roomManager](../../server/roomManager.ts)。
+
+## game-room 房間計時契約
+
+- 由平台的房間伺服器管理。好友房由房主、AI 房由玩家在開房時設定 `roundSeconds`，僅接受數字型整數 2～10，省略預設 4。加入、送招、重連、重賽都不能覆寫。開局倒數固定 3 秒。試玩固定局面另用預設 4 秒。
+- 每回合開始時只要有角色倒地離場，就用設定秒數的一半，5 秒房精確計 2500 ms。所有人回場後恢復原值。以伺服器開始時間加本回合長度為截止，逾時動作無效。至少一名在場真人且在場真人全都送齊時提前結算，之前可以改選。無在場真人則等到截止。缺件用 stay，每回合只結算一次。
+- 試玩房的 `RoomView` 提供房間 `roundSeconds`、本回合 `roundTotalMs` 與快照當下的 `roundRemainingMs`，客戶端依本地單調時鐘扣去收到後的耗時。平台可用等效的同步截止時間。重連同步同局、本人待送動作與剩餘時間，重賽換局 ID 並重建計時器、AI、輸入、事件與回放，保留房間秒數。
+- `getConfig().roundSeconds` 的歷史值 3 保留給核心設定與回放相容性。請勿據此啟動房間計時，也不要把房間秒數寫回核心或舊回放。試玩斷線寬限仍是 30 秒。[試玩伺服器](../../server/roomManager.ts) · [協定](../../server/protocol.ts)
 
 ## 操作與移交提示
 

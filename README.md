@@ -12,9 +12,9 @@ npm.cmd run build
 npm.cmd start
 ```
 
-試玩房一律使用 **GS 單旗命中奪旗**。大廳提供簡單、普通（預設）、困難、大師，也能用房號邀請同網路的朋友。種子留空會抽圖，填入 851109 可指定地圖並用相同地圖重賽。大廳另有三個 GS 固定局面，適合檢查預射奪旗、同回合失旗與計分優先。按 Ctrl+C 結束，開發時用 `npm.cmd run dev`。[本機大廳](http://localhost:3001/) · [操作與真人驗收](docs/ctf-human-playtest-phase5.1.md) · [正式玩家規則](releases/ctf-v1.0/RULES.md)
+試玩房一律使用 **GS 單旗命中奪旗**。大廳提供簡單、普通（預設）、困難、大師，也能用房號邀請同網路的朋友。開房可選每回合 2～10 秒，預設 4 秒，倒地減半、重賽沿用。種子留空會抽圖，填入 851109 可指定地圖並用相同地圖重賽。大廳另有三個 GS 固定局面，適合檢查預射奪旗、同回合失旗與計分優先。按 Ctrl+C 結束，開發時用 `npm.cmd run dev`。[本機大廳](http://localhost:3001/) · [操作與真人驗收](docs/ctf-human-playtest-phase5.1.md) · [正式玩家規則](releases/ctf-v1.0/RULES.md)
 
-正式核心建置用 `npm.cmd run ctf:release`，輸出在 `dist/ctf-v1.0/`。[四檔 AI 交接與 API](releases/ctf-v1.0/HANDOFF.md) · [Phase 6.2 大師研究、保留圖驗證與回放](research/phase6.2/REPORT.md)
+正式核心建置用 `npm.cmd run ctf:release`，輸出在 `dist/ctf-v1.0/`。[四檔 AI 交接與 API](releases/ctf-v1.0/HANDOFF.md) · [Phase 6.3 難度校準、計時及真人驗收](research/phase6.3/REPORT.md) · [Phase 6.2 大師研究、保留圖驗證與回放](research/phase6.2/REPORT.md)
 
 ## 測試與模擬
 
