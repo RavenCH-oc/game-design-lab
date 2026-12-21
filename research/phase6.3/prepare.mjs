@@ -13,3 +13,7 @@ save('production',read('phase61/production.ts').replace('../../../games/ctf/phas
 save('zero',master.replace('v += 28','v += 0').replace('v -= 28','v -= 0'));
 save('trace', 'export let trace;\n' + master.replace('return { value: v, p, moves',
   'if (!ply) trace = { n, near, moves, replies, base, model, other, immediate, pay, p, expand, stage, otherStage, share };\n      return { value: v, p, moves'));
+
+// 第一輪校準版保留兩格往返的反例。
+const preview = execFileSync('git',['show','241559ac57f247a638a2cda0ca9f39e1de618ca2:games/ctf/phase61/production.ts'],{encoding:'utf8'});
+save('preview',preview.replaceAll("from '../","from '../../../games/ctf/").replace("from './intercept","from '../../../games/ctf/phase61/intercept"));

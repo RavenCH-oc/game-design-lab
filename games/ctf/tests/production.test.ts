@@ -45,3 +45,9 @@ it('普通會切入持旗者的返家路線，移射預判繞柱的下一格', (
   const out = engine.resolveRound(s, { A1, B1: { type: 'move', direction: 'up' } }, config);
   expect(out.state.flag).toEqual({ status: 'carried', carrierId: 'A1' });
 });
+
+it('普通持旗被簡單封住出口時能繞出角落，不在兩格間閃到時間結束', () => {
+  const game = match(891072, 'normal', 'easy');
+  expect(game.log.length).toBeLessThan(120);
+  expect(game.result?.winner).toBe('A');
+});

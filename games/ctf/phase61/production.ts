@@ -31,6 +31,7 @@ export function productionBot(level: Difficulty, id: string, config: CtfConfig, 
   const base = policy(level === 'easy' ? 'runner' : 'codex', id, config);
   let geo: Geometry;
   let board: Arena, routes: ReturnType<typeof plans>;
+  const visits = new Map<number, number>();
   let lastShot = -1;
   let previous = '';
   let repeats = 0;
@@ -77,6 +78,19 @@ export function productionBot(level: Difficulty, id: string, config: CtfConfig, 
       // 對手無法還火時把握空檔。仍可能因同格碰撞而失敗。
       if (contest && (!canShoot(s, foe) || me.invulnerableRoundsLeft)) return fallback;
       const aim = contest && (repeats || urgent || tie < 0.8) ? shotAt(flag.position) : undefined;
+      // 持旗者可能在兩格來回躲子彈，雙方都有動作卻永遠無法推進。
+      // 只在同一次持旗反覆回到原格時，從安全出口中選走得最少的方向。
+      if (!mine || !s.flagIdleRounds) visits.clear();
+      if (mine) {
+        const count = (p: Position) => visits.get(geo.key(p)) ?? 0;
+        visits.set(geo.key(from), count(from) + 1);
+        if (s.flagIdleRounds >= 10 && count(from) >= 3 && Math.abs(from.x - s.map.spawnPoints[me.team].x) > 1) {
+          const exits = legalActions(s, me, config, geo).filter(a => a.type === 'move' &&
+            safeEscape(from, landing(a, from), me, foe, s, geo, config));
+          exits.sort((a, b) => count(landing(a, from)) - count(landing(b, from)));
+          if (exits.length) return exits[0]!;
+        }
+      }
       // 有餘裕才選下一旗較易接應的得分格。決勝分、時間緊迫或受威脅時不額外繞路。
       if (mine && Math.abs(from.x - s.map.spawnPoints[me.team].x) > 1 &&
           s.flagIdleRounds < 5 && s.scores[me.team] < config.winningScore - 1 &&

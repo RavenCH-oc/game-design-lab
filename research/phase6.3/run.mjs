@@ -4,6 +4,7 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import * as gs from '../../dist/ctf-v1.0/index.mjs';
 import { play } from '../phase6.2/match.mjs';
 import { trial } from '../phase6.2/dist/trials.ts';
+import { productionBot as preview } from './dist/preview.ts';
 import { productionBot } from './dist/production.ts';
 import { masterBot } from './dist/zero.ts';
 import { arena, actionOf } from '../../games/ctf/phase62/arena.ts';
@@ -16,6 +17,7 @@ import { player } from './players.mjs';
 const config = gs.getConfig();
 export function make(kind,id) {
   if (['cover','direct','armed','flank'].includes(kind)) return player(kind,id,config);
+  if (kind === 'preview') return preview('normal',id,config);
   if (kind === 'old') return productionBot('normal',id,config);
   if (kind === 'original') return productionBot('master',id,config);
   if (kind === 'zero') return masterBot(id,config);
@@ -66,7 +68,7 @@ function version(kind) {
 
 function match(seed,a,b,save) {
   const {row,replay} = play(seed,a,b,true,false,make,version);
-  if (save) writeFileSync(new URL(replay.id+'.json',import.meta.url),JSON.stringify(replay)+'\n');
+  if (save) writeFileSync(new URL('replays/'+replay.id+'.json',import.meta.url),JSON.stringify(replay)+'\n');
   let last, hurt = false;
   row.clean = {A:0,B:0};
   row.alternate = 0;

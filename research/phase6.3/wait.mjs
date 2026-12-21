@@ -50,9 +50,10 @@ function follow(begin,i,first,kind) {
 }
 
 const rows = [];
+const start = Number(process.argv[6] ?? 890001);
 let examples = 0;
 const [out='wait.json',bot='original',count='32'] = process.argv.slice(2);
-for (const kind of ['direct','cover','armed','hard']) for (let seed=890001;seed<890001+Number(count);seed++) for (const i of [0,1]) {
+for (const kind of ['direct','cover','armed','hard']) for (let seed=start;seed<start+Number(count);seed++) for (const i of [0,1]) {
   let s=gs.createInitialState(seed);
   const mine = s.characters[i];
   const g=arena(s.map,config,mine.team);
