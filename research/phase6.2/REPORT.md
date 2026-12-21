@@ -130,14 +130,14 @@ npm.cmd start
 
 ### 檢查與重現
 
-發布只需 `npm.cmd run ctf:release` 產生的兩個檔案。重現研究時使用包含提交歷史的本分支最新版本，勿只切到發布提交。從倉庫根目錄執行，將 `dist/recheck62` 換成尚不存在的目錄。
+當時的研究模組使用 `npm.cmd run ctf:research:release` 產生的兩個檔案。重現研究時使用包含提交歷史的本分支最新版本，勿只切到發布提交。從倉庫根目錄執行，將 `dist/recheck62` 換成尚不存在的目錄。
 
 ```powershell
 npm.cmd test
 npm.cmd run typecheck
 npm.cmd run build
 node server/tests/phase51-smoke.mjs
-npm.cmd run ctf:release
+npm.cmd run ctf:research:release
 npm.cmd run playtest:replay -- research/phase6.2/final/win.json
 
 node research/phase6.2/prepare.mjs

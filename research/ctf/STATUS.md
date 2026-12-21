@@ -4,7 +4,7 @@
 
 | 階段 | 問題與已觀察結果 | 報告與資料 |
 | --- | --- | --- |
-| 原始設計 | 1v1 同步回合。從早期規則演進到 v0.8 的整排得分、種子地圖、旗子週期及過熱。早期 Codex 研究數據使用當時版本。 | [v0.8](../../docs/ctf-rules.md) · [歷史快照](../../docs/rules-history/) · [Codex AI 研究](../../docs/reports/ctf-codex-report.md) |
+| 原始設計 | 1v1 同步回合。從早期規則演進到 v0.8 的整排得分、種子地圖、旗子週期及過熱。早期 Codex 研究數據使用當時版本。 | [v0.8](../../docs/rules-history/ctf-v0.8.md) · [歷史快照](../../docs/rules-history/) · [Codex AI 研究](../../docs/reports/ctf-codex-report.md) |
 | Phase 1 | 比較原版 A、八向射擊 B、短射程 C、八向移動 D。128 個保留種子中，Codex 自我打到 200 回合從 A 的 53 場降為 C 的 10 場；C 仍有長冷場。D 出現反覆碰撞。 | [報告與重現指令](../ctf-v08-directions.md) · [統計與回放](../results/) |
 | Phase 2 | P 要求旗點具備合格替代路線。C+P 與 E+P 共用 P，E+P 另有一格斜射。相較 C+P，E+P 的 Codex 自我長冷場較少，持旗未前進較多。保留原版／修正版過熱威脅模型的比較。 | [報告](../phase2/ctf-phase2-report.md) · [統計](../phase2/tables.md) · [種子與重現](../phase2/reproduce.md) |
 | Phase 3 | W 的部分拆牆確實改變回家路線，也可能幫到對手。T 有投後還擊，也出現領先方重複投旗回收；保留組 T 自我對戰到 200 回合為 19/128，E+P 為 8/128。TW 有投旗、拆牆、重拾送回的實例。 | [報告](../phase3/ctf-phase3-report.md) · [統計](../phase3/tables.md) · [案例](../phase3/case-index.md) · [重現](../phase3/reproduce.md) |
@@ -17,7 +17,6 @@
 | Phase 6.1 | 三檔 GS 正式 AI。在 48 個未調校種子上，普通對簡單 75/96 勝，困難對普通 66/96 勝。 | [評測與回放](../phase6.1/REPORT.md) · [交叉對戰](../phase6.1/tables.md) |
 | Phase 6.2 | GS 大師。256 張新圖共 4,608 場，大師對困難 499/512 勝、普通 500/512 勝，決策 P99 為 1.515 ms。對強候選 expert 為 118/256 勝。 | [選拔、弱點與回放](../phase6.2/REPORT.md) · [完整統計](../phase6.2/tables.md) · [實驗紀錄](../phase6.2/PLAN.md) |
 | Phase 6.3 | 真人回饋校準。普通對安全繞路的全場無傷局從 120/256 降至 79/256。大師在 942 個安全遠距機會立即取旗。試玩房每回合預設 4 秒，可選 2～10 秒。 | [校準、對照回放與真人驗收](../phase6.3/REPORT.md) · [房間契約](../../releases/ctf-v1.0/HANDOFF.md) |
+| Phase 6.4 | 真人已驗收 GS、四檔 AI 與回合計時。正式 TypeScript 獨立交付，1,024 場新舊對照零差異。待整合審查。 | [驗證紀錄](../phase6.4/REPORT.md) · [交接](../../releases/ctf-v1.0/HANDOFF.md) |
 
-**真人仍需回答的問題。** 用種子 42 比較 E+P 和 W，換邊後觀察雙方能否預判拆牆的利益。用 T 的領先局面檢查對手是否有可理解的反制；用 TW 571012 第 14 回合體驗投擲佔用整回合的取捨。[試玩方式與五個固定局面](../../docs/ctf-human-playtest-phase3.md)
-
-GS 已由使用者完成人測並選定。收斂版複驗可觀察先撿旗的風險、被截後的回搶機會及互等僵局。[本地驗收](../../docs/ctf-human-playtest-phase5.1.md)
+正式維護以 [GS 原始碼](../../games/ctf/official/) 與[正式規則](../../docs/ctf-rules.md)為準。歷史實驗指令與結論限各版本。

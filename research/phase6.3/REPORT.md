@@ -131,7 +131,7 @@
 npm.cmd test
 npm.cmd run typecheck
 npm.cmd run build
-npm.cmd run ctf:release
+npm.cmd run ctf:research:release
 node server/tests/phase51-smoke.mjs
 node server/replayCli.ts research/phase6.3/replays/890001-direct-master.json 21
 Set-Location research/phase6.3

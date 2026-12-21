@@ -18,7 +18,7 @@
 
 ## A 與第一輪 B
 
-從含完整提交歷史的此分支，先在 repo 根目錄執行 `npm.cmd run ctf:release`、`node research/phase6.2/prepare.mjs`。後者從 824aec8 固定研究對手，僅研究需要。生成檔放 dist，前期實驗尚未啟用保留組。
+從含完整提交歷史的此分支，先在 repo 根目錄執行 `npm.cmd run ctf:research:release`、`node research/phase6.2/prepare.mjs`。後者從 824aec8 固定研究對手，僅研究需要。生成檔放 dist，前期實驗尚未啟用保留組。
 
 ```powershell
 node research/phase6.2/baseline.mjs
@@ -274,7 +274,7 @@ node research/phase6.2/corner.mjs dist/late-extra-bottom.jsonl late bottom extra
 抽樣程式 `fresh.mjs` 只在正式策略凍結後使用，從 Node 獨立亂數抽取大於等於一百萬的 uint32，排除 3,837 個既有種子與它們的柱子配置。實際抽到兩張重複牆面，均在對戰前排除。D3 的 256 張圖彼此也不重複。重跑時一律沿用 [seeds.json](seeds.json)，不用再抽。除自戰只跑一場外，依同一份清單取前 96、128 或 256 個種子，雙方交換出生點。分別統計每類對手，不把共用地圖的配對當作獨立樣本。
 
 ```powershell
-npm.cmd run ctf:release
+npm.cmd run ctf:research:release
 node research/phase6.2/prepare.mjs
 node research/phase6.2/corner.mjs dist/release-top.jsonl release top extra
 node research/phase6.2/final.mjs dist/recheck62

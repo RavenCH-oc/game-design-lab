@@ -1,5 +1,6 @@
 // 瀏覽器和伺服器之間傳的訊息格式。房間時間選項由雙方共用。
 
+import { gameInfo } from '../games/ctf/official/metadata.ts';
 import type { GameResult, Team } from '../games/ctf/core/index.ts';
 import type { Action, GameEvent, PublicGameState, RulesId } from '../games/ctf/playtest/rules.ts';
 import type { MatchReplay, ReplaySummary } from './replay.ts';
@@ -18,7 +19,7 @@ export interface BotListItem {
   name: string;
 }
 
-export const ROUND_SECONDS = { min: 2, max: 10, default: 4 } as const;
+export const ROUND_SECONDS = gameInfo.roundSeconds;
 
 /** 瀏覽器 → 伺服器 */
 export type ClientMessage =

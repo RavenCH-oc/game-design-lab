@@ -2,7 +2,7 @@
 
 CTF v1.0 的真人與 AI 試玩使用 GS，包含普通開房、重賽和三個 GS 固定局面。伺服器預設也會拒絕歷史玩法與歷史固定局面。歷史引擎、研究資料和回放保留，既有 WebSocket 研究測試以 `--research-rules` 啟動。大廳移除了選規則、投旗、拆牆、雙旗與碰撞優先權的專用呈現。
 
-以 `ctf-v1.0-rc.1` 解析出的 `320be89ce530bfdaa6dcae1b058588682edbfa58` 為對照。變更前後的 `ctf:release` 產物雜湊一致，RC 與試玩入口設定相等，三份歷史 GS 回放的 284 回合與固定局面通過核對。正式評測亦使用相同發布核心。[玩家規則](../../releases/ctf-v1.0/RULES.md) · [發布驗證](../../releases/ctf-v1.0/check.mjs)
+以 `ctf-v1.0-rc.1` 解析出的 `320be89ce530bfdaa6dcae1b058588682edbfa58` 為對照。變更前後的 `ctf:release` 產物雜湊一致，RC 與試玩入口設定相等，三份歷史 GS 回放的 284 回合與固定局面通過核對。正式評測亦使用相同發布核心。[玩家規則](../../releases/ctf-v1.0/RULES.md) · [發布驗證](../phase6.4/check.mjs)
 
 ## 策略盤點
 
@@ -50,7 +50,7 @@ Counter 對 Codex 19 勝 13 負，對 Attacker 23 勝 9 負。Codex 對 Attacker
 
 ```powershell
 npm.cmd ci
-npm.cmd run ctf:release
+npm.cmd run ctf:research:release
 node research/phase6.0/benchmark.mjs official dist/ctf-gs-official
 node research/phase6.0/tables.mjs dist/ctf-gs-official
 node research/phase6.0/benchmark.mjs dev dist/ctf-gs-dev

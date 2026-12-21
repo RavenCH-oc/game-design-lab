@@ -1,10 +1,10 @@
 // 房間邏輯（docs/web-v1.md 第 3、4、5、7 節）。
 // 這裡不碰網路：誰連進來、收到什麼訊息、要送什麼出去，都透過參數和 send 函式。
 // 這樣測試時不用開瀏覽器，也可以用假的計時器跳過等待時間。
-// 規則結算一律交給 games/ctf/core/。
+// GS 結算經 engineFor 交給 games/ctf/official/。
 
 import { randomBytes, randomUUID } from 'node:crypto';
-import { difficulties, isDifficulty } from '../games/ctf/phase61/production.ts';
+import { difficulties } from '../games/ctf/official/metadata.ts';
 import { findBot, listBots } from '../games/ctf/bots/index.ts';
 import { engineFor } from '../games/ctf/playtest/engine.ts';
 import { DEFAULT_PLAYTEST_RULES, collisionRules, isMoveDirection, isRulesId, isShotDirection, phase3Rules, phase4Rules, roomConfig, shotDirections, supportsMoveShoot, supportsThrow, throwLanding,
@@ -171,7 +171,7 @@ export class RoomManager {
 
   /** 一般房只列正式難度。 */
   botList(): BotListItem[] {
-    if (!this.researchRules) return difficulties.map(entry => ({ ...entry }));
+    if (!this.researchRules) return difficulties.map(({ id, name }) => ({ id, name }));
     return listBots().map((entry) => ({ id: entry.id, name: entry.name }));
   }
 
@@ -466,9 +466,9 @@ export class RoomManager {
     room.game = opening;
     const players = (team: Team) => {
       const seat = room.seats[team]!;
+      const official = difficulties.find(bot => bot.id === seat.botKind);
       const version = this.createBot && !room.scenario ? 'injected'
-        : seat.botKind === 'master' || seat.botKind === 'normal' ? 'phase63-1'
-        : seat.botKind && isDifficulty(seat.botKind) ? 'phase61-1'
+        : official ? official.version
         : room.rules === 'GS' ? 'phase51-1' : opening.second ? 'phase5-1'
         : supportsMoveShoot(room.rules) && (seat.botKind === 'codex' || seat.botKind === 'attacker')
           ? collisionRules(room.rules) ? 'phase41-search-1' : 'phase4-search-2'

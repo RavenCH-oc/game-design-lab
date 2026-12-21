@@ -1,6 +1,6 @@
 # Phase 6.1 · GS 正式 AI
 
-一般房提供簡單、普通（預設）、困難。三檔均由發布模組的 `createBot(kind, id)` 建立，版本 `phase61-1`。試玩與發布共用策略，沿用 RC.1 的地圖、合法動作與結算。三個戰術局面保留原有對手，便於重現指定動作。[策略](../../games/ctf/phase61/production.ts) · [介面](../../releases/ctf-v1.0/api.d.mts)
+一般房提供簡單、普通（預設）、困難。三檔均由發布模組的 `createBot(kind, id)` 建立，版本 `phase61-1`。試玩與發布共用策略，沿用 RC.1 的地圖、合法動作與結算。三個戰術局面保留原有對手，便於重現指定動作。[策略](../../games/ctf/phase61/production.ts) · [介面](../../research/phase6.4/api.d.mts)
 
 ## 最終結果
 
@@ -49,7 +49,7 @@
 
 ```powershell
 npm.cmd ci
-npm.cmd run ctf:release
+npm.cmd run ctf:research:release
 node research/phase6.0/benchmark.mjs tune dist/gs61-dev
 node research/phase6.0/benchmark.mjs final dist/gs61-final
 node research/phase6.0/tables.mjs dist/gs61-final
