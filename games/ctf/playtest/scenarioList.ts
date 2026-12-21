@@ -34,7 +34,8 @@ export const STEAL_SCENARIOS = {
   'steal-risk': {rules:'GS',seed:750501,label:'GS · 先撿先丟？'},
   'steal-line': {rules:'GS',seed:750501,label:'GS · 差一步來不及'},
 } as const;
-export const isStealScenario=(id:ScenarioId):id is keyof typeof STEAL_SCENARIOS=>Object.hasOwn(STEAL_SCENARIOS,id);
+export const isStealScenario = (id: unknown): id is keyof typeof STEAL_SCENARIOS =>
+  typeof id === 'string' && Object.hasOwn(STEAL_SCENARIOS, id);
 export const PLAYTEST_SCENARIOS = { ...STEAL_SCENARIOS, ...DUAL_SCENARIOS, ...SCENARIOS, ...PHASE4_SCENARIOS, ...CONTEST_SCENARIOS };
 export type ScenarioId = keyof typeof PLAYTEST_SCENARIOS;
 export const isPhase4Scenario = (id: ScenarioId): id is keyof typeof PHASE4_SCENARIOS =>

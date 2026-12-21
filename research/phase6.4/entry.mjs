@@ -1,3 +1,4 @@
+import { isDifficulty, productionBot } from '../../games/ctf/phase61/production.ts';
 import { isDeepStrictEqual as equal } from 'node:util';
 import { variant, policy } from '../../games/ctf/phase51/variants.ts';
 import { phase4Config, shootRangeOf } from '../../games/ctf/phase4/engine.ts';
@@ -18,7 +19,8 @@ export function legalActions(state,id) {
   if(!c || !c.position || state.result) return [];
   return enumerate(state,c,config,createGeometry(state.map,config.shootRange));
 }
-export function createBot(kind,id) {
+export function createBot(kind,id,strategySeed=0) {
+  if (isDifficulty(kind)) return productionBot(kind,id,config,strategySeed);
   if(!['codex','attacker','runner','random'].includes(kind)) throw Error('未知 GS AI');
   return policy(kind,id,config);
 }

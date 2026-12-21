@@ -18,7 +18,7 @@
 | 生成引擎與網頁 | 來源忽略的 330 個檔案包括試玩引擎 38、Phase 1 副本 54、Phase 2 副本 216、Phase 3 副本 19、網頁產物 3。在獨立目錄由 prepare、三輪研究 prepare 及 build 重建，330/330 與來源逐檔 SHA-256 一致。 |
 | npm 依賴 | 依原 lockfile 安裝；調整根套件名稱與說明。node_modules 不隨庫發布。其他遊戲、登入、正式 Discord、平台部署不在交付內。 |
 
-原始研究資料與產物保存在來源原處。遷移額外從 Git 物件匯出 v0.1 至 v0.7 的 9 份規則修訂，v0.8 仍在 docs/ctf-rules.md。[規則歷史](rules-history/README.md)
+原始研究資料與產物保存在來源原處。遷移額外從 Git 物件匯出 v0.1 至 v0.7 的 9 份規則修訂，v0.8 後移至 docs/rules-history/ctf-v0.8.md。[規則歷史](rules-history/README.md)
 
 ## 結構與必要改動
 

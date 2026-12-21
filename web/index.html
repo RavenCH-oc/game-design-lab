@@ -20,20 +20,18 @@
 
       <section class="card">
         <h2>開房間</h2>
-        <!-- AI 的選項由伺服器送來的 AI 清單產生（來自 AI 登記表），這裡不寫死 -->
+        <!-- AI 的選項由伺服器送來的 AI 清單產生，這裡不寫死 -->
         <div id="opponent-choices" class="choices" role="radiogroup" aria-label="對手">
-          <label><input type="radio" name="opponent" value="friend" checked /> 等朋友</label>
+          <label><input type="radio" name="opponent" value="friend" /> 等朋友</label>
         </div>
-        <label class="field">
-          <span>規則</span>
-          <select id="rules-input"></select>
-        </label>
         <label class="field">
           <span>地圖種子（留空為隨機）</span>
           <input id="seed-input" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="0 到 4294967295" />
         </label>
-        <p id="rules-note" class="muted hint" hidden></p>
-        <p id="bot-note" class="muted hint" hidden></p>
+        <label class="field">
+          <span>每回合時間（有人倒地時減半）</span>
+          <select id="round-seconds"></select>
+        </label>
         <button id="create-button" class="primary">開房間</button>
       </section>
 
@@ -76,7 +74,7 @@
         </div>
         <div class="round-info">
           <div id="round-label"></div>
-          <div id="room-label" class="muted"></div>
+          <div class="muted"><span id="room-label"></span><span id="timer-left"></span></div>
           <div id="rules-label" class="muted"></div>
         </div>
         <div class="team team-b">
@@ -98,19 +96,17 @@
       </div>
 
       <p id="status-line" class="status"></p>
-      <p id="collision-priority" class="muted" aria-live="polite" hidden></p>
 
       <div class="controls">
         <button id="shoot-button">射擊</button>
-        <button id="move-shoot-button" aria-pressed="false" hidden>移動射擊</button>
+        <button id="move-shoot-button" aria-pressed="false">移動射擊</button>
         <button id="drop-button">放下旗子</button>
-        <button id="throw-button" aria-pressed="false" hidden>投擲旗子</button>
         <button id="stay-button">不動</button>
         <button id="stop-scenario-button" hidden>結束局面並下載紀錄</button>
       </div>
       <p id="control-hint" class="muted hint" aria-live="polite"></p>
       <p class="muted hint">鍵盤：W A S D 移動 · 方向鍵 射擊 · F 放下旗子 · 空白鍵 不動</p>
-      <p id="move-shoot-keys" class="muted hint" hidden>移動射擊：Shift＋WASD 或右鍵選落腳格 · 方向鍵或左鍵射擊 · X 開啟模式 · Esc 取消</p>
+      <p class="muted hint">移動射擊：Shift＋WASD 或右鍵選落腳格 · 方向鍵或左鍵射擊 · X 開啟模式 · Esc 取消</p>
 
       <section class="log-card">
         <h2>最近發生的事</h2>

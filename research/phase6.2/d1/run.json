@@ -1,0 +1,29 @@
+{
+  "rules": "GS",
+  "strategy": "a6104e18e1a4e9ed1b74104de20295c96009a979",
+  "botVersion": "phase62-1",
+  "strategySeed": 0,
+  "reference": "824aec86b5b8c5336b0ff2da232748b422de2d09",
+  "node": "v24.19.0",
+  "platform": "win32",
+  "cpu": "AMD Ryzen 7 9850X3D 8-Core Processor",
+  "workers": 1,
+  "counts": {
+    "hard": 256,
+    "normal": 256,
+    "easy": 96,
+    "master": 128,
+    "codex": 96,
+    "counter": 96,
+    "attacker": 96,
+    "runner": 96,
+    "trade": 96,
+    "lure": 96,
+    "duel": 96,
+    "secure": 128,
+    "tempo": 128
+  },
+  "wallLayouts": 256,
+  "games": 3200,
+  "elapsedMs": 169662
+}

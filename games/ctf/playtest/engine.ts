@@ -1,3 +1,8 @@
+import { isDifficulty } from '../official/metadata.ts';
+import { productionBot } from '../official/bots/index.ts';
+import { initialState } from '../official/core/state.ts';
+import { settle } from '../official/core/resolve.ts';
+import type { ActionMap as GsActions } from '../official/core/types.ts';
 import * as original from '../core/index.ts';
 import * as straight from './dist/straight/core/index.ts';
 import * as eight from './dist/eight/core/index.ts';
@@ -18,7 +23,7 @@ import { supportsWalls, type Action, type Bot, type CtfConfig, type GameEvent, t
 import { initialDual, resolveDual } from '../phase5/engine.ts';
 import { strategic } from '../phase5/bot.ts';
 
-import {variant,policy} from '../phase51/variants.ts';
+import { policy } from '../phase51/variants.ts';
 
 const dual: PlaytestEngine = {
   createInitialState: initialDual,
@@ -34,9 +39,9 @@ interface PlaytestEngine {
 
 const engines: Record<RulesId, PlaytestEngine> = {
   GS: {
-    createInitialState: variant('GS').createInitialState,
-    resolveRound: (s,a,c)=>variant('GS').resolveRound(s,a as ContestActions,c),
-    createBot: (kind,_,id,c)=>policy(kind,id,c),
+    createInitialState: (_, seed, map) => initialState(undefined, seed, map),
+    resolveRound: (s, actions, config) => settle(s, actions as GsActions, config),
+    createBot: (kind, _, id, c) => isDifficulty(kind) ? productionBot(kind, id, c) : policy(kind, id, c),
   },
   GF: dual, GMF: dual,
   A: {

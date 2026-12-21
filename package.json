@@ -5,7 +5,9 @@
   "type": "module",
   "description": "獨立遊戲機制、AI 對戰與真人試玩研究",
   "scripts": {
-    "ctf:release": "npm run ctf:phase5:prepare && node releases/ctf-v1.0/build.mjs && node releases/ctf-v1.0/check.mjs",
+    "ctf:release": "node releases/ctf-v1.0/check.mjs",
+    "ctf:parity": "node releases/ctf-v1.0/tests/parity.mjs",
+    "ctf:research:release": "npm run ctf:phase5:prepare && node research/phase6.4/build.mjs && node research/phase6.4/check.mjs",
     "playtest:prepare": "node games/ctf/playtest/prepare.mjs",
     "ctf:phase4:prepare": "node games/ctf/phase4/build.mjs",
     "ctf:phase5:prepare": "node games/ctf/phase5/build.mjs",

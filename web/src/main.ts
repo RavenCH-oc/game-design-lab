@@ -1,16 +1,16 @@
 // 網頁的主程式：大廳、等待、比賽、結束畫面的切換與操作。
 
 import { CTF_CONFIG, DIRECTIONS, isInsideBoard, isValidSeed, shootRangeOf, step, type Position } from '../../games/ctf/core/index.ts';
-import { DEFAULT_PLAYTEST_RULES, PLAYTEST_RULES, isRulesId, phase3Rules, rangeInDirection,
-  supportsMoveShoot, supportsThrow, type Action, type GameEvent, type PublicGameState } from '../../games/ctf/playtest/rules.ts';
-import { PLAYTEST_SCENARIOS, isScenarioId } from '../../games/ctf/playtest/scenarioList.ts';
+import { DEFAULT_PLAYTEST_RULES, PLAYTEST_RULES, rangeInDirection,
+  type Action, type GameEvent, type PublicGameState } from '../../games/ctf/playtest/rules.ts';
+import { STEAL_SCENARIOS, isStealScenario } from '../../games/ctf/playtest/scenarioList.ts';
 import type { MatchReplay } from '../../server/replay.ts';
-import { aimDirection, throwChoices } from './aim.ts';
-import type { BotListItem, OpponentChoice, RoomView, ServerMessage } from '../../server/protocol.ts';
+import { aimDirection } from './aim.ts';
+import { ROUND_SECONDS, type BotListItem, type OpponentChoice, type RoomView, type ServerMessage } from '../../server/protocol.ts';
 import { createBoard, directionTowards } from './board.ts';
 import { flagRerollRoundsLeft } from './flagReroll.ts';
 import { connect } from './connection.ts';
-import { DIRECTION_TEXT, describeAction, describeEvent, describeResult } from './describe.ts';
+import { describeAction, describeEvent, describeResult } from './describe.ts';
 import { clearTabToken, loadNickname, loadToken, saveNickname, saveToken } from './storage.ts';
 import { createMoveShootInput, KEY_MOVES, KEY_SHOTS } from './moveShootInput.ts';
 
@@ -31,19 +31,20 @@ const screens = {
 
 const nicknameInput = $('nickname-input') as HTMLInputElement;
 const roomCodeInput = $('room-code-input') as HTMLInputElement;
-const rulesInput = $('rules-input') as HTMLSelectElement;
 const seedInput = $('seed-input') as HTMLInputElement;
-for (const [id, rule] of Object.entries(PLAYTEST_RULES)) rulesInput.add(new Option(rule.label, id));
-rulesInput.value = DEFAULT_PLAYTEST_RULES;
+const roundSeconds = $('round-seconds') as HTMLSelectElement;
+for (let i: number = ROUND_SECONDS.min; i <= ROUND_SECONDS.max; i++) {
+  roundSeconds.add(new Option(i + ' 秒', String(i), false, i === ROUND_SECONDS.default));
+}
+const timerLeft = $('timer-left');
 const scenarioInput = $('scenario-input') as HTMLSelectElement;
-for (const [id, scenario] of Object.entries(PLAYTEST_SCENARIOS)) {
-  scenarioInput.add(new Option('round' in scenario ? `${scenario.label} · 紅方 · 第 ${scenario.round} 回合` : `${scenario.label} · 藍方`, id));
+for (const [id, scenario] of Object.entries(STEAL_SCENARIOS)) {
+  scenarioInput.add(new Option(scenario.label, id));
 }
 const lobbyError = $('lobby-error');
 const shootButton = $('shoot-button') as HTMLButtonElement;
 const moveShootButton = $('move-shoot-button') as HTMLButtonElement;
 const dropButton = $('drop-button') as HTMLButtonElement;
-const throwButton = $('throw-button') as HTMLButtonElement;
 const stayButton = $('stay-button') as HTMLButtonElement;
 const rematchButton = $('rematch-button') as HTMLButtonElement;
 const timerFill = $('timer-fill');
@@ -56,7 +57,6 @@ let roomReceivedAt = 0;
 /** 上一次畫面上的場面，用來畫射擊線 */
 let previousGame: PublicGameState | null = null;
 let shootMode = false;
-let throwMode = false;
 let flashIds = new Set<string>();
 let logLines: string[] = [];
 let connected = false;
@@ -144,17 +144,15 @@ function onRoomUpdate(next: RoomView, events: GameEvent[] | undefined): void {
     board.clearShots();
     $('finished-error').hidden = true;
     shootMode = false;
-    throwMode = false;
     setHint('');
   }
 
   if (events && before && next.game) {
     const myId = next.yourCharacterId;
     const lines = events.map(event => {
-      if(next.rules==='GS' && event.type==='flagPickedUp' && events.some(e=>e.type==='flagDropped' && e.reason!=='dropped' && e.characterId!==event.characterId))
+      if(event.type==='flagPickedUp' && events.some(e=>e.type==='flagDropped' && e.reason!=='dropped' && e.characterId!==event.characterId))
         return (event.characterId===myId?'你':'對手')+'命中奪旗！';
-      const line=describeEvent(event,myId);
-      return line && event.flagId ? (event.flagId==='F1'?'α ':'β ')+line : line;
+      return describeEvent(event,myId);
     }).filter((line): line is string => line !== null);
     if (lines.length > 0) {
       logLines.unshift(...lines.reverse().map((line) => `第 ${next.game!.round} 回合：${line}`));
@@ -168,7 +166,6 @@ function onRoomUpdate(next: RoomView, events: GameEvent[] | undefined): void {
     }, 500);
     // 新的一回合：取消上一回合的瞄準
     shootMode = false;
-    throwMode = false;
     setHint('');
   }
   previousGame = next.game;
@@ -178,26 +175,13 @@ function onRoomUpdate(next: RoomView, events: GameEvent[] | undefined): void {
 // ───────── 大廳 ─────────
 
 nicknameInput.value = loadNickname();
-function updateLobbyNotes(): void {
-  const rules = rulesInput.value;
-  if (!isRulesId(rules)) return;
-  const note = $('rules-note');
-  note.hidden = !supportsThrow(rules);
-  note.textContent = '實驗性投擲可能出現反覆投旗、撿回與拖延對局。';
-  const botNote = $('bot-note');
-  const bot = document.querySelector<HTMLInputElement>('input[name="opponent"]:checked')?.dataset.botId;
-  botNote.hidden = !phase3Rules(rules) || (bot !== 'runner' && bot !== 'random');
-  botNote.textContent = '此 AI 仍可遊玩，沿用原行為，沒有投擲或專門破牆的策略。';
-}
-rulesInput.addEventListener('change', updateLobbyNotes);
-$('opponent-choices').addEventListener('change', updateLobbyNotes);
 $('scenario-button').addEventListener('click', () => {
   const nickname = readNickname();
   if (!nickname) return;
   if (!connected) return showLobbyError('還沒連上伺服器，請稍等。');
-  if (isScenarioId(scenarioInput.value)) connection.send({ type: 'startScenario', nickname, scenario: scenarioInput.value });
+  const scenario = scenarioInput.value;
+  if (isStealScenario(scenario)) connection.send({ type: 'startScenario', nickname, scenario });
 });
-updateLobbyNotes();
 
 function readNickname(): string | null {
   const nickname = nicknameInput.value.trim();
@@ -217,23 +201,21 @@ $('create-button').addEventListener('click', () => {
   const selected = document.querySelector<HTMLInputElement>('input[name="opponent"]:checked');
   const botId = selected?.dataset.botId;
   const opponent: OpponentChoice = botId ? { kind: 'ai', botId } : { kind: 'friend' };
-  const rules = rulesInput.value;
-  if (!isRulesId(rules)) return showLobbyError('請選擇試玩規則。');
   const seedText = seedInput.value.trim();
   const seed = seedText ? Number(seedText) : null;
   if (seed !== null && (!/^\d+$/.test(seedText) || !isValidSeed(seed))) {
     return showLobbyError('地圖種子須為 0 到 4294967295 的整數。');
   }
-  connection.send({ type: 'createRoom', nickname, opponent, rules, seed });
+  connection.send({ type: 'createRoom', nickname, opponent, seed, roundSeconds: Number(roundSeconds.value) });
 });
 
 /**
- * 開房的對手選單：「等朋友」之後，照 AI 登記表的順序列出伺服器送來的 AI（docs/web-v1.md 第 3 節）。
+ * 開房的對手選單：「等朋友」之後，依序列出伺服器送來的 AI。
  * 網頁不另外寫死 AI 清單。重新連線時會再收到一次，保留原本選的那一個。
  */
 function renderBotChoices(bots: BotListItem[]): void {
   const group = $('opponent-choices');
-  const previous = document.querySelector<HTMLInputElement>('input[name="opponent"]:checked')?.dataset.botId;
+  const previous = document.querySelector<HTMLInputElement>('input[name="opponent"]:checked')?.value ?? 'ai:normal';
   group.querySelectorAll('label[data-bot-choice]').forEach((label) => label.remove());
   for (const bot of bots) {
     const label = document.createElement('label');
@@ -243,13 +225,12 @@ function renderBotChoices(bots: BotListItem[]): void {
     input.name = 'opponent';
     input.value = `ai:${bot.id}`;
     input.dataset.botId = bot.id;
-    if (bot.id === previous) input.checked = true;
+    if (input.value === previous) input.checked = true;
     label.append(input, ` AI：${bot.name}`);
     group.appendChild(label);
   }
   const friend = document.querySelector<HTMLInputElement>('input[name="opponent"][value="friend"]');
   if (friend && !document.querySelector('input[name="opponent"]:checked')) friend.checked = true;
-  updateLobbyNotes();
 }
 
 $('join-button').addEventListener('click', joinRoom);
@@ -280,14 +261,11 @@ $('cancel-waiting-button').addEventListener('click', () => connection.send({ typ
 
 const moveShoot = createMoveShootInput(() => {
   const me = myCharacter();
-  if (!room?.game || !supportsMoveShoot(room.rules) || !canAct() || !me?.position) return null;
+  if (!room?.game || !canAct() || !me?.position) return null;
   return { position: me.position, team: me.team, map: room.game.map, blocked: shootBlockReason(),
     expired: roundTimeLeft() <= 0 };
 }, reason => {
-  if (moveShoot.active) {
-    shootMode = false;
-    throwMode = false;
-  }
+  if (moveShoot.active) shootMode = false;
   setHint(reason ? `${reason}。` : '');
   render();
 }, sendAction);
@@ -299,7 +277,8 @@ function myCharacter() {
 }
 
 function amCarrier(): boolean {
-  return [room?.game?.flag,room?.game?.second?.flag].some(f=>f?.status==='carried' && f.carrierId===room?.yourCharacterId);
+  const flag = room?.game?.flag;
+  return flag?.status === 'carried' && flag.carrierId === room?.yourCharacterId;
 }
 
 /** 現在不能射擊的原因（拿著旗子、v0.7：過熱）；可以射擊時回傳 null */
@@ -319,7 +298,6 @@ function sendAction(action: Action): void {
   if (!room?.game || !canAct()) return;
   connection.send({ type: 'action', round: room.game.round + 1, action });
   shootMode = false;
-  throwMode = false;
   moveShoot.clear();
   setHint('');
   render();
@@ -329,13 +307,8 @@ function onCellClick(position: Position): void {
   const me = myCharacter();
   if (!room?.game || !canAct() || !me?.position) return;
   if (moveShoot.click(position)) return;
-  if (throwMode) {
-    const landing = throwChoices(room.game, me.position).find(({ cell }) => cell.x === position.x && cell.y === position.y);
-    if (landing && amCarrier()) sendAction({ type: 'throwFlag', direction: landing.direction });
-    return;
-  }
   if (shootMode) {
-    const direction = aimDirection(me.position, position, room.rules);
+    const direction = aimDirection(me.position, position, DEFAULT_PLAYTEST_RULES);
     if (direction && !shootBlockReason()) sendAction({ type: 'shoot', direction });
     return;
   }
@@ -355,14 +328,6 @@ shootButton.addEventListener('click', () => {
   render();
 });
 
-throwButton.addEventListener('click', () => {
-  if (throwButton.disabled || !canAct()) return;
-  throwMode = !throwMode;
-  shootMode = false;
-  moveShoot.clear();
-  setHint('');
-  render();
-});
 $('stop-scenario-button').addEventListener('click', () => connection.send({ type: 'stopScenario' }));
 
 dropButton.addEventListener('click', () => {
@@ -383,8 +348,7 @@ document.addEventListener('keydown', (event) => {
   }
   if (moveShoot.key(key, event.shiftKey)) { event.preventDefault(); return; }
 
-  if (key === 'Escape' && (throwMode || shootMode)) {
-    throwMode = false;
+  if (key === 'Escape' && shootMode) {
     shootMode = false;
     setHint('');
     render();
@@ -455,7 +419,7 @@ function render(): void {
   if (room.phase === 'waiting') {
     showScreen('waiting');
     $('waiting-room-code').textContent = room.roomCode;
-    $('waiting-rules').textContent = `${PLAYTEST_RULES[room.rules].label} · ${room.fixedSeed ? '指定種子' : '隨機種子'}`;
+    $('waiting-rules').textContent = `${PLAYTEST_RULES[DEFAULT_PLAYTEST_RULES].label} · 每回合 ${room.roundSeconds} 秒 · ${room.fixedSeed ? '指定種子' : '隨機種子'}`;
     return;
   }
   showScreen('game');
@@ -474,7 +438,8 @@ function render(): void {
   const nextRound = room.phase === 'finished' ? game.round : game.round + 1;
   $('round-label').textContent = game.phase === 'overtime' ? `延長賽 · 第 ${nextRound} 回合` : `第 ${nextRound} / ${CTF_CONFIG.regularMaxRounds} 回合`;
   $('room-label').textContent = `房號 ${room.roomCode}`;
-  $('rules-label').textContent = room.scenario ? PLAYTEST_SCENARIOS[room.scenario].label : PLAYTEST_RULES[room.rules].label;
+  $('rules-label').textContent = isStealScenario(room.scenario)
+    ? STEAL_SCENARIOS[room.scenario].label : PLAYTEST_RULES[DEFAULT_PLAYTEST_RULES].label;
   $('stop-scenario-button').hidden = !room.scenario || room.phase === 'finished';
 
   // 場地
@@ -482,32 +447,24 @@ function render(): void {
   board.render({
     game,
     myId: room.yourCharacterId,
-    highlight: canAct() && !landing ? (throwMode ? 'throw' : shootMode ? 'shoot' : 'move') : null,
+    highlight: canAct() && !landing ? (shootMode ? 'shoot' : 'move') : null,
     ...(landing ? { compound: {
       from: landing,
       targets: DIRECTIONS.map(direction => step(landing, direction)).filter(p => isInsideBoard(p, game.map)),
     } } : {}),
-    rules: room.rules,
     shootRange: room.range,
     flashIds,
   });
 
   // v0.5：旗子隱藏、預告中的提示（在場地上方）
   const flagStatus = $('flag-status');
-  const flagText = game.second ? [game,game.second].map(({flag:f,flagId,flagIdleRounds})=>{
-    const name = flagId==='F1'?'α':'β';
-    return name+' '+(f.status==='hidden'?f.roundsLeft+' 回後預告':
-      f.status==='announced'?f.roundsLeft+' 回後出現 ('+f.nextPosition.x+','+f.nextPosition.y+')':
-      f.status==='carried'?(f.carrierId===room?.yourCharacterId?'你':'對手')+'持旗':
-      '地面 ('+f.position.x+','+f.position.y+') · '+(20-flagIdleRounds)+' 回重抽');
-  }).join(' ｜ ') :
-    game.flag.status === 'hidden'
+  const flagText = game.flag.status === 'hidden'
       ? `旗子還沒出現，${game.flag.roundsLeft} 回合後公布位置`
       : game.flag.status === 'announced'
         ? `旗子 ${game.flag.roundsLeft} 回合後出現`
         : flagRerollText(game);
-  flagStatus.textContent = room.rules==='GS' ? '命中持旗者即奪旗，先得分再判命中。 '+flagText : flagText;
-  flagStatus.hidden = !flagStatus.textContent || room.phase === 'finished';
+  flagStatus.textContent = '命中持旗者即奪旗，先得分再判命中。 ' + flagText;
+  flagStatus.hidden = room.phase === 'finished';
 
   // 倒數
   const countdown = $('countdown-overlay');
@@ -535,13 +492,6 @@ function render(): void {
     status = mine + theirs + overheated + (me?.moveShootCooling ? ' · 你的槍正在冷卻' : '');
   }
   $('status-line').textContent = status;
-  const priority = $('collision-priority');
-  priority.hidden = game.collisionPriority === undefined;
-  if (game.collisionPriority) {
-    const holder = game.collisionPriority === 'A' ? '藍方' : '紅方';
-    const scope = room.rules === 'MC3' ? '只適用於雙方同時進入地面旗所在的空格' : '適用於雙方同時進入同一空格';
-    priority.textContent = `碰撞優先權：${holder}。${scope}。`;
-  }
 
   // 按鈕
   const acting = canAct();
@@ -549,8 +499,6 @@ function render(): void {
   // 拿著旗子、v0.7：過熱時，射擊按鈕停用並顯示原因
   const blocked = shootBlockReason();
   if (blocked) shootMode = false;
-  moveShootButton.hidden = !supportsMoveShoot(room.rules);
-  $('move-shoot-keys').hidden = moveShootButton.hidden;
   moveShootButton.disabled = !acting || blocked !== null;
   moveShootButton.setAttribute('aria-pressed', String(moveShoot.active));
   moveShootButton.textContent = moveShoot.active ? '取消移動射擊' : blocked ? `移動射擊（${blocked}）` : '移動射擊';
@@ -563,16 +511,8 @@ function render(): void {
   shootButton.classList.toggle('active', shootMode);
   if (shootMode && me) {
     const range = shootRangeOf(me, { ...CTF_CONFIG, shootRange: room.range });
-    const diagonal = PLAYTEST_RULES[room.rules].diagonal ? `、斜射 ${rangeInDirection('upLeft', range)} 格` : '';
-    setHint(`直射 ${range} 格${diagonal}。點格子選方向，亮格標出射程。再按一次「射擊」取消。`);
+    setHint(`直射 ${range} 格、斜射 ${rangeInDirection('upLeft', range)} 格。點格子選方向，亮格標出射程。再按一次「射擊」取消。`);
   }
-  const landings = acting && carrier && me?.position && supportsThrow(room.rules) ? throwChoices(game, me.position) : [];
-  throwButton.hidden = !supportsThrow(room.rules);
-  throwButton.disabled = landings.length === 0;
-  throwButton.setAttribute('aria-pressed', String(throwMode));
-  throwButton.classList.toggle('active', throwMode);
-  throwButton.textContent = throwMode ? '取消投擲' : '投擲旗子';
-  if (throwMode) setHint(`點亮格投旗（${landings.map(t => DIRECTION_TEXT[t.direction] + ' ' + t.distance + ' 格').join('、')}）。Esc 取消。`);
   dropButton.disabled = !acting || !carrier;
   stayButton.disabled = !acting;
 
@@ -597,7 +537,7 @@ function render(): void {
     $('finished-seed').textContent = room.seed === null ? '' : `這一場的種子：${room.seed}`;
     const summary = room.summary;
     $('finished-summary').textContent = summary
-      ? `投旗 ${summary.throws}、放旗 ${summary.drops}、同一面旗最多投 ${summary.maxThrowsPerFlag} 次 · 裂牆拆除 ${summary.destroyed}/${summary.breakable} · 射擊 ${summary.shots}、命中 ${summary.hits}、擊倒 ${summary.knockdowns}` : '';
+      ? `放旗 ${summary.drops}、射擊 ${summary.shots}、命中 ${summary.hits}、擊倒 ${summary.knockdowns}` : '';
     const mySeat = room.seats[room.yourTeam];
     let rematchText = '';
     if (opponentSeat?.left) rematchText = '對手已經離開房間。';
@@ -618,11 +558,14 @@ function roundTimeLeft(): number {
 /** 倒數條：每一格畫面更新一次 */
 function animateTimer(): void {
   let ratio = 0;
+  let label = '';
   if (room?.phase === 'playing' && room.roundRemainingMs !== null && room.roundTotalMs) {
     // 倒數條照伺服器告訴我們的「這回合實際總秒數」畫（有人倒地時比較短）
     const left = roundTimeLeft();
+    label = ' · ' + (Math.max(0, Math.ceil(left / 100)) / 10).toFixed(1) + ' 秒';
     ratio = Math.max(0, Math.min(1, left / room.roundTotalMs));
   }
+  if (timerLeft.textContent !== label) timerLeft.textContent = label;
   timerFill.style.width = `${ratio * 100}%`;
   if (room?.phase === 'countdown' && room.countdownRemainingMs !== null) {
     const left = room.countdownRemainingMs - (performance.now() - roomReceivedAt);

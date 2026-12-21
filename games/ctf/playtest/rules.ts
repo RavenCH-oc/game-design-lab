@@ -43,7 +43,7 @@ export type Bot = (view: { state: PublicGameState; selfId: string }) => Action;
 export type { GameMap } from '../../../research/phase3/dist/core/index.ts';
 export { step as shotStep } from '../../../research/phase3/dist/core/index.ts';
 
-export const DEFAULT_PLAYTEST_RULES = 'W';
+export const DEFAULT_PLAYTEST_RULES = 'GS';
 export const supportsThrow = (rules: RulesId): boolean => rules === 'T' || rules === 'TW';
 export const supportsWalls = (rules: RulesId): boolean => rules === 'W' || rules === 'TW';
 export const phase3Rules = (rules: RulesId): boolean => supportsWalls(rules) || supportsThrow(rules);

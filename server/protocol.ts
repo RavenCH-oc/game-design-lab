@@ -1,17 +1,17 @@
-// 瀏覽器和伺服器之間傳的訊息格式。網頁那邊只引用這裡的型別。
+// 瀏覽器和伺服器之間傳的訊息格式。房間時間選項由雙方共用。
 
+import { gameInfo } from '../games/ctf/official/metadata.ts';
 import type { GameResult, Team } from '../games/ctf/core/index.ts';
 import type { Action, GameEvent, PublicGameState, RulesId } from '../games/ctf/playtest/rules.ts';
 import type { MatchReplay, ReplaySummary } from './replay.ts';
 import type { ScenarioId } from '../games/ctf/playtest/scenarioList.ts';
 
 /**
- * 開房時選的對手：等朋友，或 AI 登記表（games/ctf/bots/index.ts）裡的某個 AI（用代號指定）。
- * 伺服器和網頁都不另外寫死 AI 清單（docs/web-v1.md 第 3 節）。
+ * 一般房提供四檔正式 AI，歷史測試房使用原登記表。
  */
 export type OpponentChoice = { kind: 'friend' } | { kind: 'ai'; botId: string };
 
-/** 網頁開房選單用的 AI 清單（照登記表的順序） */
+/** 網頁開房選單用的 AI 清單（依顯示順序） */
 export interface BotListItem {
   /** 代號，開房時送回伺服器 */
   id: string;
@@ -19,9 +19,11 @@ export interface BotListItem {
   name: string;
 }
 
+export const ROUND_SECONDS = gameInfo.roundSeconds;
+
 /** 瀏覽器 → 伺服器 */
 export type ClientMessage =
-  | { type: 'createRoom'; nickname: string; opponent: OpponentChoice; rules?: RulesId; seed?: number | null }
+  | { type: 'createRoom'; nickname: string; opponent: OpponentChoice; roundSeconds?: number; rules?: RulesId; seed?: number | null }
   | { type: 'joinRoom'; nickname: string; roomCode: string }
   | { type: 'startScenario'; nickname: string; scenario: ScenarioId }
   | { type: 'stopScenario' }
@@ -62,6 +64,7 @@ export interface RoomView {
   rules: RulesId;
   range: number;
   fixedSeed: boolean;
+  roundSeconds: number;
   scenario?: ScenarioId;
   summary?: ReplaySummary;
   phase: RoomPhase;
@@ -73,7 +76,7 @@ export interface RoomView {
   countdownRemainingMs: number | null;
   /** 這回合還剩幾毫秒（比賽中才有） */
   roundRemainingMs: number | null;
-  /** 這回合實際的總長度（毫秒）：平常 3000，有人倒地時 1500。倒數條照它畫（比賽中才有） */
+  /** 這回合實際的總長度（毫秒）：有人倒地時是房間設定的一半。倒數條照它畫（比賽中才有） */
   roundTotalMs: number | null;
   /** 遊戲場面（倒數、比賽中、結束後才有）。v0.5：不含種子和亂數狀態 */
   game: PublicGameState | null;
@@ -90,7 +93,7 @@ export interface RoomView {
 export type ServerMessage =
   | { type: 'error'; message: string }
   | { type: 'replay'; replay: MatchReplay }
-  /** 連線一建立就送一次：開房選單用的 AI 清單（來自 AI 登記表） */
+  /** 連線一建立就送一次：開房選單用的 AI 清單 */
   | { type: 'botList'; bots: BotListItem[] }
   /** 進入房間（開房、加入、重連成功）時送一次，裡面的通行碼請存起來 */
   | { type: 'joined'; token: string; roomCode: string; team: Team }

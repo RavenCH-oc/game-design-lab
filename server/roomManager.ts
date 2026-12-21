@@ -1,12 +1,13 @@
 // 房間邏輯（docs/web-v1.md 第 3、4、5、7 節）。
 // 這裡不碰網路：誰連進來、收到什麼訊息、要送什麼出去，都透過參數和 send 函式。
 // 這樣測試時不用開瀏覽器，也可以用假的計時器跳過等待時間。
-// 規則結算一律交給 games/ctf/core/。
+// GS 結算經 engineFor 交給 games/ctf/official/。
 
 import { randomBytes, randomUUID } from 'node:crypto';
+import { difficulties } from '../games/ctf/official/metadata.ts';
 import { findBot, listBots } from '../games/ctf/bots/index.ts';
 import { engineFor } from '../games/ctf/playtest/engine.ts';
-import { collisionRules, isMoveDirection, isRulesId, isShotDirection, phase3Rules, phase4Rules, roomConfig, shotDirections, supportsMoveShoot, supportsThrow, throwLanding,
+import { DEFAULT_PLAYTEST_RULES, collisionRules, isMoveDirection, isRulesId, isShotDirection, phase3Rules, phase4Rules, roomConfig, shotDirections, supportsMoveShoot, supportsThrow, throwLanding,
   type Action, type Bot, type CtfConfig, type GameEvent, type GameMap, type GameState, type RulesId } from '../games/ctf/playtest/rules.ts';
 import { PLAYTEST_SCENARIOS, SCENARIOS, isScenarioId, type ScenarioId } from '../games/ctf/playtest/scenarioList.ts';
 import { scenarioHistory, scenarioOpening, scenarioOpponent } from './scenarios.ts';
@@ -24,6 +25,7 @@ import {
   type Team,
 } from '../games/ctf/core/index.ts';
 import { ROOM_CODE_LENGTH, ROOM_CODE_LETTERS, SERVER_CONFIG, type ServerConfig } from './config.ts';
+import { ROUND_SECONDS } from './protocol.ts';
 import type {
   ClientMessage,
   MatchResult,
@@ -64,6 +66,7 @@ interface Room {
   opponent: OpponentChoice;
   rules: RulesId;
   ctfConfig: CtfConfig;
+  readonly roundSeconds: number;
   requestedSeed: number | null;
   scenario: ScenarioId | null;
   opening: GameState | null;
@@ -92,6 +95,8 @@ interface ConnectionRecord {
 }
 
 export interface RoomManagerOptions {
+  /** 歷史 WebSocket 回歸可明確選擇其他規則。 */
+  researchRules?: boolean;
   config?: ServerConfig;
   ctfConfig?: CtfConfig;
   /** 產生房號用的亂數（測試可以換掉） */
@@ -118,6 +123,7 @@ function randomSeed(): number {
 const TEAMS: readonly Team[] = ['A', 'B'];
 
 export class RoomManager {
+  private readonly researchRules: boolean;
   private readonly config: ServerConfig;
   private readonly ctfConfig: CtfConfig;
   private readonly random: () => number;
@@ -132,6 +138,7 @@ export class RoomManager {
   private readonly tokens = new Map<string, { roomCode: string; team: Team }>();
 
   constructor(options: RoomManagerOptions = {}) {
+    this.researchRules = options.researchRules ?? false;
     this.config = options.config ?? SERVER_CONFIG;
     this.ctfConfig = options.ctfConfig ?? CTF_CONFIG;
     this.random = options.random ?? Math.random;
@@ -158,12 +165,13 @@ export class RoomManager {
 
   addConnection(connection: ClientConnection): void {
     this.connections.set(connection.id, { connection, roomCode: null, team: null });
-    // 開房選單用的 AI 清單，來自 AI 登記表
+    // 由房間模式決定可用對手。
     connection.send({ type: 'botList', bots: this.botList() });
   }
 
-  /** 開房選單用的 AI 清單（照 AI 登記表的順序） */
+  /** 一般房只列正式難度。 */
   botList(): BotListItem[] {
+    if (!this.researchRules) return difficulties.map(({ id, name }) => ({ id, name }));
     return listBots().map((entry) => ({ id: entry.id, name: entry.name }));
   }
 
@@ -210,11 +218,12 @@ export class RoomManager {
   private dispatch(record: ConnectionRecord, message: ClientMessage): void {
     switch (message.type) {
       case 'createRoom':
-        return this.createRoom(record, message.nickname, message.opponent, message.rules ?? 'A', message.seed ?? null);
+        return this.createRoom(record, message.nickname, message.opponent,
+          message.rules ?? DEFAULT_PLAYTEST_RULES, message.seed ?? null, message.roundSeconds);
       case 'startScenario': {
         const scenario = PLAYTEST_SCENARIOS[message.scenario];
         return this.createRoom(record, message.nickname, { kind: 'ai', botId: 'a' in scenario ? scenario.a : 'codex' },
-          scenario.rules, scenario.seed, message.scenario);
+          scenario.rules, scenario.seed, ROUND_SECONDS.default, message.scenario);
       }
       case 'stopScenario': {
         const room = this.roomOf(record);
@@ -247,15 +256,20 @@ export class RoomManager {
 
   // ───────── 大廳：開房、加入、重連 ─────────
 
-  private createRoom(record: ConnectionRecord, nickname: string, opponent: OpponentChoice, rules: RulesId, seed: number | null, scenario: ScenarioId | null = null): void {
+  private createRoom(record: ConnectionRecord, nickname: string, opponent: OpponentChoice, rules: RulesId,
+    seed: number | null, roundSeconds: number = ROUND_SECONDS.default, scenario: ScenarioId | null = null): void {
     if (record.roomCode) return;
+    if (!this.researchRules && rules !== DEFAULT_PLAYTEST_RULES) {
+      return this.sendError(record, '試玩房只支援 GS。');
+    }
     const nicknameError = this.checkNickname(nickname);
     if (nicknameError) return this.sendError(record, nicknameError);
     if (this.rooms.size >= this.config.maxRooms) {
       return this.sendError(record, '目前房間數已經滿了，請稍後再試。');
     }
-    // AI 對手一律到 AI 登記表查
-    const botEntry = opponent.kind === 'ai' ? findBot(opponent.botId) : undefined;
+    // 固定局面需沿用原本的腳本，才能重現既有驗收案例。
+    const botEntry = opponent.kind === 'friend' ? undefined :
+      scenario || this.researchRules ? findBot(opponent.botId) : difficulties.find(d => d.id === opponent.botId);
     if (opponent.kind === 'ai' && !botEntry) {
       return this.sendError(record, '找不到這個 AI 對手，請重新整理網頁再試一次。');
     }
@@ -271,6 +285,7 @@ export class RoomManager {
       opponent,
       rules,
       ctfConfig,
+      roundSeconds,
       requestedSeed: seed,
       scenario,
       opening,
@@ -367,6 +382,8 @@ export class RoomManager {
     if (!room || !record.team || room.phase !== 'playing' || !room.game) return;
     if (round !== room.game.round + 1) return; // 不是這一回合的動作
 
+    // 事件迴圈繁忙、逾時回呼尚未執行時，也不能補送過期動作。
+    if (room.roundEndsAt !== null && Date.now() >= room.roundEndsAt) return;
     const characterId = this.characterIdOf(room, record.team);
     const character = room.game.characters.find((candidate) => candidate.id === characterId);
     if (!characterId || !character?.position) return; // 倒地離場中不用送
@@ -449,7 +466,10 @@ export class RoomManager {
     room.game = opening;
     const players = (team: Team) => {
       const seat = room.seats[team]!;
-      const version = this.createBot && !room.scenario ? 'injected' : room.rules==='GS' ? 'phase51-1' : opening.second ? 'phase5-1'
+      const official = difficulties.find(bot => bot.id === seat.botKind);
+      const version = this.createBot && !room.scenario ? 'injected'
+        : official ? official.version
+        : room.rules === 'GS' ? 'phase51-1' : opening.second ? 'phase5-1'
         : supportsMoveShoot(room.rules) && (seat.botKind === 'codex' || seat.botKind === 'attacker')
           ? collisionRules(room.rules) ? 'phase41-search-1' : 'phase4-search-2'
         : phase3Rules(room.rules) ? '0690163' : room.rules === 'A' ? '0381b62' : '04613d7';
@@ -511,8 +531,7 @@ export class RoomManager {
    */
   private roundDurationMs(room: Room): number {
     const someoneDown = room.game?.characters.some((character) => character.position === null) ?? false;
-    const seconds = someoneDown ? this.config.roundSecondsWhenSomeoneDown : room.ctfConfig.roundSeconds;
-    return seconds * 1000;
+    return room.roundSeconds * (someoneDown ? 500 : 1000);
   }
 
   private resolveCurrentRound(room: Room): void {
@@ -792,6 +811,7 @@ export class RoomManager {
       roomCode: room.code,
       rules: room.rules,
       range: room.ctfConfig.shootRange,
+      roundSeconds: room.roundSeconds,
       fixedSeed: room.requestedSeed !== null,
       ...(room.scenario ? { scenario: room.scenario } : {}),
       ...(room.phase === 'finished' && room.replay?.summary ? { summary: room.replay.summary } : {}),
@@ -870,7 +890,10 @@ export function parseClientMessage(raw: unknown): ClientMessage | null {
         if (!opponent) return null;
         if (data.rules !== undefined && !isRulesId(data.rules)) return null;
         if (data.seed !== undefined && data.seed !== null && (typeof data.seed !== 'number' || !isValidSeed(data.seed))) return null;
-        return { type: 'createRoom', nickname: data.nickname, opponent, rules: data.rules, seed: data.seed };
+        const { roundSeconds } = data;
+        if (roundSeconds !== undefined && (typeof roundSeconds !== 'number' || !Number.isInteger(roundSeconds) ||
+          roundSeconds < ROUND_SECONDS.min || roundSeconds > ROUND_SECONDS.max)) return null;
+        return { type: 'createRoom', nickname: data.nickname, opponent, rules: data.rules, seed: data.seed, roundSeconds };
       }
     case 'joinRoom':
       if (typeof data.nickname !== 'string' || typeof data.roomCode !== 'string') return null;
