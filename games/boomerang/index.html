@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>迴旋鏢亂鬥 · 浮島練習場</title>
+  <link rel="stylesheet" href="./ui/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1><img src="./assets/mark.svg" alt="">迴旋鏢亂鬥</h1>
+    <span class="location">浮島練習場</span>
+    <div class="tools">
+      <select id="start" aria-label="選擇起點">
+        <option value="duel">單人對戰</option><option value="throw">投擲練習</option>
+        <option value="block">格擋練習</option><option value="dash">衝刺練習</option>
+      </select>
+      <button id="reset" title="重置本局" aria-label="重置本局">↻</button>
+      <button id="pause" title="暫停或繼續" aria-label="暫停或繼續">Ⅱ</button>
+      <button id="menu" aria-label="操作與設定" title="操作與設定">☰</button>
+    </div>
+  </header>
+  <section id="hud">
+    <div class="side cyan"><b>玩家</b><span id="aState"></span><i><em id="aCd"></em></i></div>
+    <div class="clock"><strong id="time">45</strong><small id="stage">準備</small></div>
+    <div class="side red"><b>陪練</b><span id="bState"></span><i><em id="bCd"></em></i></div>
+  </section>
+  <section id="arena">
+    <canvas aria-label="浮島練習場，青色是你，紅色是對手"></canvas>
+    <div id="banner" role="status" hidden><strong></strong><span></span></div>
+  </section>
+  <div id="docks">
+    <div id="stick" aria-label="滑動移動"><i></i></div>
+    <div id="skills">
+      <button id="dash">衝刺</button><button id="melee">揮砍</button><button id="throw">投擲</button>
+    </div>
+  </div>
+  <footer>
+    <div class="hints"><strong id="tip"></strong><span id="hint"></span></div>
+    <button id="advance" hidden>逐步</button>
+    <button id="go">開始對戰</button>
+  </footer>
+  <aside id="panel" hidden>
+    <div class="heading"><h2>操作與設定</h2><button id="close" aria-label="關閉設定">✕</button></div>
+    <p>擊中或推落對手即獲勝。去程、回程都致命。迎向來鏢揮砍可格擋，空手踢人。鏢撞柱會掉落，走近拾回或站定召回。</p>
+    <p>滑鼠移動瞄準。衝刺依移動方向，按住指定鍵用滑鼠選方向，放開施放。取消鍵可清除待發動作。</p>
+    <p>觸控用左搖桿移動。右側輕點瞄準對手，衝刺優先依移動方向。拖曳指定方向，放開施放，拉遠到顯示取消再放手。</p>
+    <p class="legend">○ 安全　<span>◇ 修正</span>　<b>× 墜落</b>　橫條顯示衝刺冷卻</p>
+    <label>對手<select id="mode"><option value="sparring">陪練</option><option value="still">靜止</option><option value="fixed">固定投擲</option></select></label>
+    <div id="debug">
+      <button id="slow">慢放 ×¼</button><button id="step">逐步</button>
+      <button id="hitbox">碰撞</button><button id="trails">軌跡</button>
+    </div>
+    <h3>按鍵配置</h3>
+    <p>點選後按新鍵或滑鼠鍵，Esc 放棄重綁。配置只保留到關閉頁面。</p>
+    <div id="bindings"></div>
+  </aside>
+</main>
+<script type="module" src="./ui/main.ts"></script>
+</body>
+</html>
