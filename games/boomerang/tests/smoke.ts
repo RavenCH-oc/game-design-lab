@@ -140,21 +140,15 @@ async function portraitTests(floor: DOMRect) {
   check(!get('panel').hidden && ['start', 'reset', 'close', 'resume'].every(target) &&
     text('lesson').includes('左手'), '從暫停選單切起點、重看提示')
   check(['brake', 'sensitivity', 'meleeMode', 'dashMode'].every(target) &&
-    ['B90', 'standard', 'press', 'drag'].every((v, i) =>
+    ['C150', 'standard', 'press', 'drag'].every((v, i) =>
       (get(['brake', 'sensitivity', 'meleeMode', 'dashMode'][i]!) as HTMLSelectElement).value === v),
-    '局前四項設定可見，預設 B90、標準、按斬、拖衝')
-  choose('A48', 'brake')
-  choose('low', 'sensitivity')
-  choose('C150', 'brake')
-  choose('high', 'sensitivity')
+    '局前四項設定可見，預設 C150、標準、按斬、拖衝')
   await begin('throw')
   get('pause').click()
   choose('A48', 'brake')
   check((get('preferences') as HTMLFieldSetElement).disabled && (get('brake') as HTMLSelectElement).value === 'C150',
     '開始後四項設定鎖定，不能改變本局物理')
   get('reset').click()
-  choose('B90', 'brake')
-  choose('standard', 'sensitivity')
   await begin('throw')
   const origin = center('moveZone', 16, -8)
   touch('moveZone', 'pointerdown', 1, origin)
@@ -200,7 +194,7 @@ async function portraitTests(floor: DOMRect) {
   check(text('banner').includes('勝利') && text('banner').includes('去程') && text('go') === '立即再戰', '直式完整一局與死因')
   get('pause').click()
   get('stats').querySelector('summary')!.click()
-  check(text('gameCount') === '1 場' && text('selectedGroup').includes('投擲練習／靜止 · 觸控 · B90') &&
+  check(text('gameCount') === '1 場' && text('selectedGroup').includes('投擲練習／靜止 · 觸控 · C150') &&
     text('numbers').includes('投擲命中100.0% (1/1)') && text('numbers').includes('投擲延遲'), '統計列出練習分組、命中率與延遲')
   get('stats').querySelector('summary')!.click()
   get('resume').click()
@@ -231,8 +225,11 @@ async function portraitTests(floor: DOMRect) {
 }
 
 async function landscapeTests(camera: Camera) {
+  choose('A48', 'brake')
+  choose('low', 'sensitivity')
   choose('drag', 'meleeMode')
   await begin('duel', true)
+  check((get('brake') as HTMLSelectElement).value === 'A48', '局前明選 A48 後開局保留')
   touch('throw', 'pointerdown', 9)
   await painted()
   const wall = pixels()(screenPoint(camera, { x: c.pillars[0].x - c.pillar - c.blade, y: 0 }))
@@ -248,6 +245,8 @@ async function landscapeTests(camera: Camera) {
   await painted()
   check(text('melee') === '踢擊', '舊揮砍放手不會自動換成踢擊')
   check(get('throw').dataset.state === 'down', '可召回藍色脈衝')
+  const ring = pixels()(screenPoint(camera, { x: c.pillars[0].x - c.pillar - c.blade, y: 0.85 }))
+  check(ring.g > 205 && ring.b > 175 && ring.r < 110, '落鏢拾取光圈位於 0.85 m')
   touch('moveZone', 'pointerdown', 20)
   touch('moveZone', 'pointermove', 20, center('moveZone', 6))
   touch('throw', 'pointerdown', 11)
@@ -392,6 +391,7 @@ async function movingSkills(camera: Camera) {
     check(p.r < 100 && p.g > 210, mode + '衝刺方向與實際落點一致')
   }
   get('reset').click()
+  choose('B90', 'brake')
   choose('high', 'sensitivity')
   await begin('throw')
   touch('moveZone', 'pointerdown', 62)

@@ -187,8 +187,8 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement) {
   }
   function dropped(p: Fighter, o: Options, tick: number) {
     const end = p.blade.pos, color = colors[p.id], bounce = o.bounces[p.id]
-    circle(ctx, end, c.pickup, '#072e5399')
-    circle(ctx, end, c.pickup, color, 0.065)
+    circle(ctx, end, c.groundPickup, '#072e5399')
+    circle(ctx, end, c.groundPickup, color, 0.065)
     circle(ctx, end, 0.47 + 0.07 * Math.sin(tick / 6), '#e4ffffb8', 0.055)
     if (p.id === 'A' && dist(p.pos, end) > 1.25) {
       const dir = unit(sub(end, p.pos)), side = { x: -dir.y, y: dir.x }

@@ -1,6 +1,6 @@
-# 迴旋鏢亂鬥 · 試玩契約 island-2
+# 迴旋鏢亂鬥 · 試玩契約 island-3
 
-[規則與邊界](../docs/boomerang-rules.md) · [遊戲入口](../games/boomerang/index.ts) · [資料型別](../games/boomerang/core/types.ts) · [可執行範例](../games/boomerang/example.ts) · [新版對照](../games/boomerang/trials/island-2/README.md) · [舊版研究](../games/boomerang/results/README.md)
+[規則與邊界](../docs/boomerang-rules.md) · [遊戲入口](../games/boomerang/index.ts) · [資料型別](../games/boomerang/core/types.ts) · [可執行範例](../games/boomerang/example.ts) · [island-2 歷史對照](../games/boomerang/trials/island-2/README.md) · [舊版研究](../games/boomerang/results/README.md)
 
 ## 登記與試用
 
@@ -24,7 +24,7 @@ node games/boomerang/play.mjs --lan
 
 - 點「開始對戰」才推進。桌機從右上選起點或開啟設定，手機點右上暫停。切換對手或起點會重置。投擲與衝刺練習預設靜止，格擋練習預設固定投擲。可重開、繼續或在結算後立即再戰。慢放、逐步、碰撞圓與最近 60 刻軌跡預設關閉。
 - 手機畫布隨可用視窗或 iframe 調整，保留安全區，無須系統全螢幕。直式把青方出生點轉到下方，螢幕向上對應世界 +x，向右對應 +y。文字保持正立。首次開局短暫顯示提示，暫停選單可重看。
-- 局前從手機暫停或桌機設定選擇共用煞車、搖桿靈敏度、近戰和衝刺模式。開始後鎖定至重開或終局。再戰保留選項。預設 B90、標準、近戰按下朝敵、衝刺拖放。不同輸入裝置共用同一局物理。
+- 局前從手機暫停或桌機設定選擇共用煞車、搖桿靈敏度、近戰和衝刺模式。開始後鎖定至重開或終局。再戰保留選項。預設 C150 急停、標準、近戰按下朝敵、衝刺拖放指定。不同輸入裝置共用同一局物理。
 - 左下盤以起觸點為中立，按下不移動，放開立即停止送移動。盤徑通常 130～150 CSS px，行程 R 取 54 px 和盤徑 40.5% 的較小值。位移 d 到 10 px 起步，退到 7 px 回中。移動量為 `clamp((d-7)/(R-7), 0, 1)` 的 1.9、1.45、1.1 次方，依序對應低、標準、高。
 - 右手按下鎖定當時的招式。近戰按下朝對手，或切換手動拖放。衝刺拖放，或切換按下快衝。點衝先取有效移動，再看 160 ms 內的方向，最後沿角色朝向。投擲與手動模式以放手相對起點 10 px 為指定方向門檻。左上遠拖仍會施放，紅圈連續停留 180 ms 且圈內放開才取消，離圈重算。失去招式資格立即清除手勢，按下已施放的招式放開不重送。
 - 預覽從預估出手點畫出第一處撞柱或折返，超出可視區時以箭頭及距離提示。點投取此點至敵人當下位置的方向，超出最大接觸距離提示「敵超射程」。手動方向不補正。衝刺圓圈、菱形、叉號分別代表安全、修正與墜落。
@@ -55,7 +55,7 @@ node games/boomerang/play.mjs --lan
 | 匯出 | 使用方式 |
 | --- | --- |
 | `gameInfo`、`settings`、`brakes`、`defaultBrake` | 遊戲資料及固定版本參數，視為唯讀。版本、設定、起點、種子與正規化操作一致才能比對回放 |
-| `createState(seed, start = 'duel', brake = 'B90')` | 種子 0～4294967295 整數，起點 duel、throw、block、dash。全局煞車 A48、B90 或 C150，實際減速度取 `brakes[state.brake]`。錯誤拋例外。初始 tick 0，A、B 分屬隊伍 1、2。地形固定，核心不抽亂數 |
+| `createState(seed, start = 'duel', brake = 'C150')` | 種子 0～4294967295 整數，起點 duel、throw、block、dash。全局煞車 A48、B90 或 C150，實際減速度取 `brakes[state.brake]`。錯誤拋例外。初始 tick 0，A、B 分屬隊伍 1、2。地形固定，核心不抽亂數 |
 | `snapshot(state)`、`view(state, self)` | 獨立複本。快照只有 tick、brake、players、result。視野為 self、world。不可下發完整狀態、種子、緩衝、回溯路徑、AI 記憶與回放 |
 | `player(world, id)`、`other(id)` | 依受信席位 A 或 B 取角色或另一席。禁止外部指定任意席位 |
 | `canStart(fighter, kind)` | 檢查下一刻能否立即出招。動作期間可傳緩衝請求，仍由核心判斷。移動時召回無效 |
@@ -67,13 +67,21 @@ node games/boomerang/play.mjs --lan
 | `recordReplay(state, frames)` | 呼叫端提供從第 1 刻起按序保存的正規化輸入，每刻一份，長度需等於 tick。產生帶版本、種子、起點及對應設定的回放 |
 | `replay(record)` | 從回放重算完整 state 與逐刻 events。版本或檔位錯、超長、終局後多餘動作拋例外。接受局中紀錄，重算不證明輸入來源 |
 
-新版回放格式為 `{ version: 'island-2', brake, seed, start, frames }`。必須寫出檔位，即使選用預設也不能省略。舊版 `{ version: 'island-1', seed, start, frames }` 禁止附加 brake，固定 A48 並保留舊版落鏢、拾取及事件語意。新版 A48 仍套用岸邊修正。顯示和手勢設定不進回放，核心只讀正規化後的動作。
+原 `settings.pickup` 拆為兩項。剛落地與縮圈時先按 `settings.shoreReach`（0.64 m）檢查最近可站點，超距仍沿原路徑彈回，下一刻起才可拾。地面光圈與主人自動拾取改用 `settings.groundPickup`（0.85 m，含等號）。中心連線受實柱遮斷時不可拾，坑與外緣不擋。兩項距離比較容差均為 10⁻⁹ m。衝刺途中仍可拾取，飛行接鏢及召回條件不變。
+
+回放按 `version` 分派，保留原版本寫回。顯示和手勢設定不進回放，核心只讀正規化後的動作。
+
+| 版本 | 紀錄 | 地面拾取與落點 |
+| --- | --- | --- |
+| `island-3` | `{ version, brake, seed, start, frames }`，預設 C150 也必填檔位 | 0.85 m，檢查實柱，岸距 0.64 m |
+| `island-2` | 同欄位，必填原檔位 | 0.64 m，含原容差與岸邊修正 |
+| `island-1` | `{ version, seed, start, frames }`，禁止附加 brake，固定 A48 | 直接比較 0.64 m，不補岸，沿用原事件 |
 
 每席送 `{ move?, aim?, action?: { kind, dir }, cancel? }`，向量是有限數字 `{x,y}`，移動長度上限 1，方向不得為零。忽略無效欄位、過大向量（長度超過一百萬）、未知席位與非有限值。省略者停止主動移動，不新增操作。招式為 throw、recall、slash、kick、dash。每次按下只送一次，cancel 優先。待發招至多保留 7 刻。畫面時間只用於決定補跑多少個 60 Hz 固定步，單幀最多累計 250 ms，慢裝置可能慢於實時。
 
 按事件順序呈現。warning、shrink 提示場地，action、launch、land 表示出招、離手和落地，parry 的 id 為防守者，push 為踢擊者，wall、catch、pickup、recalled、interrupt 為武器主人。death 含死因，end 給終局。多個同刻事件以最後快照校正，完整次序見規則。
 
-新版補充以下公開事件與欄位。
+自 `island-2` 起沿用以下公開事件與欄位。
 
 - `shore` 給鏢主 id 與 path，從原落點沿折線到可站岸點。狀態已在終點，試玩畫面沿路徑播放 12 刻短彈回，後續拾回以最新狀態為準。
 - `recallRejected` 帶 moving、occupied、unavailable、expired 或 canceled 原因。`interrupt` 帶 move、cancel、body、kick 或 pickup。介面佇列已占用而未進核心的召回，由試玩頁就地回報。

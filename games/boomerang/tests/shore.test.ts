@@ -51,6 +51,9 @@ it('同一組 seed 43 操作保留舊落點，新版補岸、換座與陣列順�
     expect(recordReplay(old.state, frames)).not.toHaveProperty('brake')
     for (const brake of ['A48', 'B90', 'C150'] as const) {
       const run = replay({ ...record, version: gameInfo.version, brake })
+      const previous = replay({ ...record, version: 'island-2', brake })
+      expect(previous.events).toEqual(run.events)
+      expect(player(previous.state, id).blade).toEqual(player(run.state, id).blade)
       const blade = player(run.state, id).blade
       expect(blade).toMatchObject({ phase: 'down', pos: { x: sign * 1.05, y: 3 } })
       const shore = run.events[16]?.[1]
@@ -65,7 +68,7 @@ it('同一組 seed 43 操作保留舊落點，新版補岸、換座與陣列順�
       for (const frame of frames) s = step(s, frame).state
       expect(player(s, id)).toEqual(player(run.state, id))
       // 對手仍在岸邊，能守鏢。陪練取得公開落點，無路直走時按正常規則引導。
-      expect(dist(player(s, id === 'A' ? 'B' : 'A').pos, blade.pos)).toBeLessThan(c.pickup)
+      expect(dist(player(s, id === 'A' ? 'B' : 'A').pos, blade.pos)).toBeLessThan(c.groundPickup)
       expect(step(s).events).toEqual([])
       const bot = createBot(43, 'fixed')
       for (let i = 0; i < c.recall; i++) s = step(s, { [id]: bot(view(s, id)) }).state
@@ -76,10 +79,10 @@ it('同一組 seed 43 操作保留舊落點，新版補岸、換座與陣列順�
 
 it('回放不可偷用預設、混用版本或插入未知煞車', () => {
   const s = createState(1)
-  expect(s.brake).toBe('B90')
+  expect(s.brake).toBe('C150')
   const r = recordReplay(s, [])
-  expect(r).toMatchObject({ version: 'island-2', brake: 'B90' })
-  for (const extra of [{ version: 'island-3' }, { version: legacyVersion }, { brake: undefined },
+  expect(r).toMatchObject({ version: 'island-3', brake: 'C150' })
+  for (const extra of [{ version: 'island-4' }, { version: 'island-2', brake: undefined }, { version: legacyVersion }, { brake: undefined },
     { brake: 90 }, { brake: 'constructor' }]) {
     expect(() => replay({ ...r, ...extra } as Replay)).toThrow()
   }
@@ -134,11 +137,11 @@ it('所有場地分期取樣，僅步行不可及時修正，沿途避柱', () =
     if (c.pillars.some(p => dist(pos, p) < c.pillar + c.blade)) continue
     const path = recoveryPath(pos, size)
     if (!path) {
-      expect(dist(pos, nearestStand(pos, size))).toBeLessThanOrEqual(c.pickup + 1e-9)
+      expect(dist(pos, nearestStand(pos, size))).toBeLessThanOrEqual(c.shoreReach + 1e-9)
       continue
     }
     expect(canStand(path.at(-1)!, size)).toBe(true)
-    expect(dist(pos, path.at(-1)!)).toBeGreaterThan(c.pickup)
+    expect(dist(pos, path.at(-1)!)).toBeGreaterThan(c.shoreReach)
     for (let k = 1; k < path.length; k++) {
       const a = path[k - 1]!, d = sub(path[k]!, a)
       expect(wall(a, d, c.blade).time).toBe(Infinity)
@@ -199,8 +202,8 @@ it('緩衝中的召回只啟動一次，額外輸入、過期與主動撤回都�
   expect(step(waiting).events).toEqual([{ type: 'action', kind: 'recall', id: 'A' }])
 })
 
-it('引導期間保留 42 刻及中斷原因，無效召回有拒絕原因', () => {
-  const s = createState(1, 'block')
+it.each(['island-2', 'island-3'] as const)('%s 引導期間保留 42 刻及中斷原因，無效召回有拒絕原因', version => {
+  const { state: s } = replay({ version, seed: 1, start: 'block', brake: 'B90', frames: [] })
   const recall = action('recall')
   expect(step(s, { A: recall }).events).toContainEqual({ type: 'recallRejected', id: 'A', reason: 'unavailable' })
   Object.assign(s.players[0].blade, { phase: 'down', pos: { x: -5, y: 3 } })

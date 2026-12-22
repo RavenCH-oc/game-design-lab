@@ -1,6 +1,6 @@
-import { settings as c } from './config.ts'
-import { add, dist, dot, ground, length, sub, unit } from './geometry.ts'
-import type { Vec } from './types.ts'
+import { settings as c, legacyPickup, legacyVersion, island2Version } from './config.ts'
+import { add, dist, dot, ground, length, sub, unit, wall } from './geometry.ts'
+import type { State, Vec } from './types.ts'
 
 const eps = 1e-9
 const body = c.pillar + c.radius
@@ -43,15 +43,19 @@ export function nearestStand(pos: Vec, size: Vec): Vec {
   return best
 }
 
-export function inReach(a: Vec, b: Vec) {
-  return dist(a, b) <= c.pickup + eps
+export function canPickUp(owner: Vec, pos: Vec, version: State['version']) {
+  const distance = dist(owner, pos)
+  // 前兩版保留各自的邊界容差。新版只檢查實柱，坑和場地外緣不遮斷拾取。
+  if (version === legacyVersion) return distance <= legacyPickup
+  if (version === island2Version) return distance <= legacyPickup + eps
+  return distance <= c.groundPickup + eps && wall(owner, sub(pos, owner)).time === Infinity
 }
 
 // 縮圈可能把最近岸線移到柱的另一側。以短側外切折線繞過實柱，供畫面逐段播放。
 // 本圖兩柱分處場心兩側，落點至最近岸邊最多只會遇到同側的一柱。
 export function recoveryPath(from: Vec, size: Vec): Vec[] | null {
   const to = nearestStand(from, size)
-  if (inReach(from, to)) return null
+  if (dist(from, to) <= c.shoreReach + eps) return null
   const delta = sub(to, from)
   for (const center of c.pillars) {
     const t = Math.max(0, Math.min(1, dot(sub(center, from), delta) / dot(delta, delta)))

@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { expect, it } from 'vitest'
-import { gameInfo, legacyVersion, replay, type Frame, type Replay, type Result } from '../index.ts'
+import { island2Version, legacyVersion, replay, type Frame, type Replay, type Result } from '../index.ts'
 
 type Compressed = Omit<Replay, 'frames'> & { ticks: number, changes: [number, Frame][], result: Result }
 function restore(url: URL) {
@@ -17,7 +17,7 @@ function restore(url: URL) {
 
 for (const [version, dirs, count] of [
   [legacyVersion, ['results/base', 'results/trial1', 'results/holdout'], 15],
-  [gameInfo.version, ['trials/island-2/explore', 'trials/island-2/validation'], 5],
+  [island2Version, ['trials/island-2/explore', 'trials/island-2/validation'], 5],
 ] as const) {
   it(version + ' 已保存代表回放逐一核對終局、刻數與設定', () => {
     let n = 0

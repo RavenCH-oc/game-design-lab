@@ -1,11 +1,13 @@
 // 只用固定種子及公開視野，不接觸瀏覽器。重跑輸出寫入 dist，不覆蓋任何已存資料。
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'
-import { baseline, brakes, canStart, createBot, createState, defaultBrake, gameInfo, legacyVersion, limit,
+import { baseline, brakes, canStart, createBot, gameInfo, island2Version, legacyPickup, legacyVersion, limit,
   player, recordReplay, replay, settings, step, view } from './index.ts'
 
 const group = process.argv[2]
 const prior = ['base', 'trial1', 'holdout'].includes(group)
+// 此腳本只重現已保存的兩代研究，不隨試玩預設更新。
+const defaultBrake = prior ? 'A48' : 'B90'
 if (!prior && !['explore', 'validation'].includes(group)) throw Error('請指定研究組別')
 const hold = group === 'holdout'
 const seeds = prior ? Array.from({ length: hold ? 50 : 12 }, (_, i) => (hold ? 800003 : 17021) + 7919 * i)
@@ -25,7 +27,7 @@ function play(seed, swap, opponent, rule) {
   const modes = ['sparring', opponent]
   if (swap) { strategies.reverse(); modes.reverse() }
   let state = rule === legacyVersion ? replay({ version: legacyVersion, seed, start: 'duel', frames: [] }).state
-    : createState(seed, 'duel', rule)
+    : replay({ version: island2Version, brake: rule, seed, start: 'duel', frames: [] }).state
   const bots = { A: createBot(strategies[0], modes[0], brakeCheck), B: createBot(strategies[1], modes[1], brakeCheck) }
   const frames = [], events = [], counts = {}
   let illegal = 0
@@ -90,8 +92,12 @@ function summarize(matches) {
 const summary = summarize(rows)
 const conditions = prior ? [] : rules.flatMap(rule => opponents.map(opponent => ({ rule, opponent,
   ...summarize(rows.filter(r => r.rule === rule && r.opponent === opponent)) })))
-const config = prior ? { gameInfo: { ...gameInfo, version: legacyVersion }, settings: { ...settings, brake: brakes.A48 } }
-  : { gameInfo, settings, brakes, defaultBrake, seeds, conditions }
+const { groundPickup, shoreReach, ...shared } = settings
+const config = {
+  gameInfo: { ...gameInfo, version: prior ? legacyVersion : island2Version },
+  settings: { ...shared, brake: brakes[defaultBrake], pickup: legacyPickup },
+  ...(prior ? {} : { brakes, defaultBrake, seeds, conditions }),
+}
 save('summary.json', { ...config, baseline: { ...baseline, brakeCheck }, summary })
 writeFileSync(new URL('matches.jsonl', dir), rows.map(r => JSON.stringify(r)).join('\n') + '\n')
 console.log(summary, '耗時（秒）', (performance.now() - start) / 1000)

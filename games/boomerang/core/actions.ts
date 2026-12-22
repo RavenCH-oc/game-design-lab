@@ -1,4 +1,4 @@
-import { buffer, gameInfo, settings as c } from './config.ts'
+import { buffer, legacyVersion, settings as c } from './config.ts'
 import { length, unit, walkVelocity, zero } from './geometry.ts'
 import type { Command, Event, Fighter, Frame, Input, Move, RecallReject, RecallStop, State, Vec } from './types.ts'
 
@@ -49,7 +49,7 @@ export function canStart(p: Fighter, kind: Move) {
 export function interrupt(s: State, p: Fighter, events: Event[], reason: RecallStop) {
   if (p.stance?.kind === 'recall') {
     p.stance = null
-    events.push(s.version === gameInfo.version ? { type: 'interrupt', id: p.id, reason } : { type: 'interrupt', id: p.id })
+    events.push(s.version !== legacyVersion ? { type: 'interrupt', id: p.id, reason } : { type: 'interrupt', id: p.id })
   }
 }
 
@@ -58,7 +58,7 @@ export function prepare(s: State, p: Fighter, input: Input, events: Event[]) {
   if (input.aim) p.face = input.aim
   if (input.move || input.cancel) interrupt(s, p, events, input.cancel ? 'cancel' : 'move')
   function reject(reason: RecallReject) {
-    if (s.version === gameInfo.version) events.push({ type: 'recallRejected', id, reason })
+    if (s.version !== legacyVersion) events.push({ type: 'recallRejected', id, reason })
   }
   let entry = s.pending[id]
   if (entry && (input.cancel || entry.until < s.tick || !matches(p, entry.command.kind))) {

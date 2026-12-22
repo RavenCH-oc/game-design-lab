@@ -1,8 +1,8 @@
-import { settings as c, defaultBrake, gameInfo, isBrake, legacyVersion, limit, type Brake, type Start } from './config.ts'
+import { settings as c, defaultBrake, gameInfo, island2Version, isBrake, legacyVersion, limit, type Brake, type Start } from './config.ts'
 import { bounds, crossesVoid, dashStep, dist, ground, inside, length, scale, slide, sub, unit, zero } from './geometry.ts'
 import { finish, hold, interrupt, normalizeFrame, prepare } from './actions.ts'
 import { fly, strikes } from './combat.ts'
-import { inReach, recoveryPath } from './recovery.ts'
+import { canPickUp, recoveryPath } from './recovery.ts'
 import type { Cause, Death, Event, FallKind, Fighter, Frame, Replay, Seat, Snapshot, State, Vec, View } from './types.ts'
 
 export function createState(seed: number, start: Start = 'duel', brake: Brake = defaultBrake): State {
@@ -127,7 +127,7 @@ export function step(previous: State, input?: unknown): { state: State, events: 
         // 彈回當刻不直接交給主人，後續仍要依正常拾取或召回規則。
         p.blade.pos = { ...path.at(-1)! }
         events.push({ type: 'shore', id: p.id, path })
-      } else if (old ? dist(p.pos, p.blade.pos) <= c.pickup : inReach(p.pos, p.blade.pos)) {
+      } else if (canPickUp(p.pos, p.blade.pos, s.version)) {
         interrupt(s, p, events, 'pickup')
         hold(p)
         events.push({ type: 'pickup', id: p.id })
@@ -141,7 +141,7 @@ export function step(previous: State, input?: unknown): { state: State, events: 
     const cause = causes[id]
     if (cause) {
       deaths.push({ id, cause })
-      const fallKind = cause === 'fall' && s.version === gameInfo.version ? falls.get(id) : undefined
+      const fallKind = cause === 'fall' && s.version !== legacyVersion ? falls.get(id) : undefined
       events.push(fallKind ? { type: 'death', id, cause, fallKind } : { type: 'death', id, cause })
     }
   }
@@ -163,7 +163,7 @@ export function recordReplay(state: State, frames: Frame[]): Replay {
 export function replay(record: Replay) {
   const { version, brake, frames } = record
   const valid = version === legacyVersion ? !Object.hasOwn(record, 'brake') :
-    version === gameInfo.version && isBrake(brake)
+    (version === gameInfo.version || version === island2Version) && isBrake(brake)
   if (!valid || !Array.isArray(frames) || frames.length > limit || !Object.hasOwn(c.starts, record.start)) {
     throw Error('回放版本、煞車、起點或長度錯誤')
   }

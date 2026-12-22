@@ -1,4 +1,4 @@
-import type { Brake, gameInfo, legacyVersion, Start } from './config.ts'
+import type { Brake, gameInfo, island2Version, legacyVersion, Start } from './config.ts'
 
 export type Vec = { x: number, y: number }
 export type Seat = 'A' | 'B'
@@ -40,11 +40,11 @@ export type Snapshot = { tick: number, brake: Brake, players: [Fighter, Fighter]
 export type View = { self: Seat, world: Snapshot }
 export type Pending = { command: Command, until: number }
 export type State = Snapshot & {
-  seed: number, start: Start, version: typeof gameInfo.version | typeof legacyVersion
+  seed: number, start: Start, version: typeof gameInfo.version | typeof island2Version | typeof legacyVersion
   pending: Partial<Record<Seat, Pending>>
   paths: Record<Seat, Vec[]>
 }
 export type Replay = { seed: number, start: Start, frames: Frame[] } & (
-  { version: typeof gameInfo.version, brake: Brake } | { version: typeof legacyVersion, brake?: never }
+  { version: typeof gameInfo.version | typeof island2Version, brake: Brake } | { version: typeof legacyVersion, brake?: never }
 )
 export type Bot = (view: View) => Input
