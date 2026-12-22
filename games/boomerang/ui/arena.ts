@@ -1,13 +1,15 @@
 import { bounds, player, preview, settings as c, warning } from '../index.ts'
-import type { Fighter, Move, Snapshot, Vec } from '../index.ts'
-import { add, sub } from '../core/geometry.ts'
-import { fit, onScreen, project, screenPoint, shotPreview, unproject, worldPoint, type Camera } from './projection.ts'
+import type { Fighter, Move, Seat, Snapshot, Vec } from '../index.ts'
+import { add, dist, sub, unit } from '../core/geometry.ts'
+import { bouncePoint, fit, onScreen, project, screenPoint, shotPreview, unproject, worldPoint, type Camera } from './projection.ts'
 
 const ink = '#102539', gold = '#ffda60'
 const colors = { A: '#39ffe0', B: '#ff7266' }
 const tau = Math.PI * 2
 export type Options = {
   hitbox: boolean, trails: boolean, direction: Vec, dash: Vec, active?: Move, canceled: boolean
+  launch?: { pos: Vec, fall: boolean }
+  bounces: Partial<Record<Seat, { tick: number, path: Vec[] }>>
 }
 
 export function arena(canvas: HTMLCanvasElement, field: HTMLElement) {
@@ -183,6 +185,24 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement) {
     line(ctx, shape, ink, 0.24); line(ctx, shape, color, 0.135)
     ctx.restore()
   }
+  function dropped(p: Fighter, o: Options, tick: number) {
+    const end = p.blade.pos, color = colors[p.id], bounce = o.bounces[p.id]
+    circle(ctx, end, c.pickup, '#072e5399')
+    circle(ctx, end, c.pickup, color, 0.065)
+    circle(ctx, end, 0.47 + 0.07 * Math.sin(tick / 6), '#e4ffffb8', 0.055)
+    if (p.id === 'A' && dist(p.pos, end) > 1.25) {
+      const dir = unit(sub(end, p.pos)), side = { x: -dir.y, y: dir.x }
+      const base = add(p.pos, dir, 0.72)
+      const arrow = [add(base, side, 0.18), add(base, dir, 0.24), add(base, side, -0.18)]
+      line(ctx, arrow, ink, 0.2)
+      line(ctx, arrow, '#96f7ff', 0.1)
+    }
+    if (!bounce) return end
+    const t = Math.min(1, (tick - bounce.tick) / 12)
+    const ground = bouncePoint(bounce.path, t)
+    circle(ctx, ground, 0.23, '#152a40b0')
+    return add(ground, offset(0, -0.53 * Math.sin(Math.PI * t)))
+  }
   function fighter(p: Fighter, o: Options, tick: number) {
     const color = colors[p.id], pos = p.pos, stance = p.stance
     const dir = stance?.dir ?? p.dash?.dir ?? (p.id === 'A' ? o.direction : p.face)
@@ -214,7 +234,8 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement) {
         line(ctx, [add(b.pos, b.dir, -0.7), b.pos], color, 0.17)
         circle(ctx, b.pos, 0.44, back ? '#fff' : ink, 0.06)
       }
-      boomerang(b.pos, b.phase === 'down' ? -1 : tick * (back ? -0.58 : 0.58), color)
+      const at = b.phase === 'down' ? dropped(p, o, tick) : b.pos
+      boomerang(at, b.phase === 'down' ? -1 : tick * (back ? -0.58 : 0.58), color)
       label(({ out: '去', hover: '停', back: '回', down: '拾' })[b.phase], b.pos, color, 0.56)
       if (o.hitbox) circle(ctx, b.pos, c.blade, '#ff006e', 0.04)
     }
@@ -235,7 +256,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement) {
       const arrow = [add(base, side, 0.24), pos, add(base, side, -0.24)]
       line(ctx, arrow, ink, 0.23)
       line(ctx, arrow, color, 0.11)
-      label('折返 ' + shot.distance.toFixed(1) + ' m', pos, color, 0.65)
+      label((shot.blocked ? '撞柱 ' : '折返 ') + shot.distance.toFixed(1) + ' m', pos, color, 0.65)
       return
     }
     circle(ctx, pos, detailed ? 0.34 : 0.21, ink)
@@ -281,9 +302,14 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement) {
       } else if (o.active === 'dash' || (!touch && !o.active)) {
         if (!a.dash && a.cooldown <= 1) dashGuide(a.pos, o.dash, s.tick)
       }
-      if (a.blade.phase === 'held' && (o.active === 'throw' || a.stance?.kind === 'throw' || (!touch && !o.active))) {
+      if (o.launch && (o.active === 'throw' || a.stance?.kind === 'throw' || (!touch && !o.active))) {
         const dir = a.stance?.kind === 'throw' ? a.stance.dir : o.direction
-        throwGuide(a.pos, dir, o.active === 'throw' || a.stance?.kind === 'throw')
+        const start = o.launch.pos
+        if (dist(start, a.pos) > 0.08) {
+          line(ctx, [a.pos, start], ink, 0.14)
+          circle(ctx, start, 0.2, o.launch.fall ? '#ff4542' : gold, 0.08)
+        }
+        if (!o.launch.fall) throwGuide(start, dir, o.active === 'throw' || a.stance?.kind === 'throw')
       }
     }
     for (const p of s.players) fighter(p, o, s.tick)

@@ -45,7 +45,7 @@
         <span>投擲</span><small></small>
       </button>
       <div id="wheel"><i></i><span></span></div>
-      <div id="cancelZone"><b>×</b><span>取消</span></div>
+      <div id="cancelZone"><b>×</b><span id="cancelLabel">停留</span></div>
     </div>
   </div>
   <footer>
@@ -63,11 +63,40 @@
       <button id="slow">慢放 ×¼</button><button id="step">逐步</button>
       <button id="hitbox">碰撞</button><button id="trails">軌跡</button>
     </div>
+    <fieldset id="preferences">
+      <legend>局前設定</legend>
+      <label>共用煞車<select id="brake">
+        <option value="A48">A48 · 控制</option><option value="B90" selected>B90 · 標準</option>
+        <option value="C150">C150 · 急停</option>
+      </select></label>
+      <label>搖桿靈敏度<select id="sensitivity">
+        <option value="low">低</option><option value="standard" selected>標準</option><option value="high">高</option>
+      </select></label>
+      <label>近戰<select id="meleeMode">
+        <option value="press">按下朝敵</option><option value="drag">手動拖放</option>
+      </select></label>
+      <label>衝刺<select id="dashMode">
+        <option value="drag">拖放指定</option><option value="press">按下快衝</option>
+      </select></label>
+    </fieldset>
+    <p id="preferenceNote"></p>
+    <details id="stats">
+      <summary>本頁試玩統計 <span id="gameCount">0 場</span></summary>
+      <p id="emptyStats">樣本不足，完成一局後顯示。</p>
+      <select id="group" aria-label="統計分組" hidden></select>
+      <p id="selectedGroup"></p>
+      <dl id="numbers"></dl>
+      <button id="clearStats">清除本頁統計</button>
+      <p>只計完局，重開會保留累計，重載即清空。依起點、對手、輸入、煞車及操作設定分組。清除時進行中的一局略過。</p>
+      <p>勝率、各死因和平均存活按完局數計，含平手。鬆手指移動歸零起 8 刻內的步行墜落。投中與撞柱按出手數，格擋按揮砍數。取消按完整瞄準手勢計，無法推斷是否誤觸。</p>
+      <p>拒絕按已開始或明確被拒的召回次數，中斷按開始次數。延遲從按下到送入引擎，含瞄準等待。未送出不計。</p>
+    </details>
     <h3>怎麼玩</h3>
     <p id="lesson"></p>
     <p>擊中或推落對手即獲勝。去程、回程都致命。迎向來鏢揮砍可格擋，空手改為踢擊。鏢撞柱會掉落，走近拾回或站定召回。</p>
-    <p>左下按住滑動。右側點按朝向對手，衝刺優先沿移動方向。按住招式，往任意方向拖，放手施放。移到紅圈內放手才取消，移出可繼續瞄準。</p>
-    <p>投擲虛線的圓點是折返處，叉號是首個撞柱處。箭頭和距離代表折返點超出可視區。預覽不預測對手動作。</p>
+    <p>左手按住滑動，放手煞車。近戰預設按下朝敵出招。點衝沿移動方向、剛才的方向或最後朝向。投擲或手動模式可點按或往任意方向拖放，紅圈內停留 0.18 秒再放手才取消。</p>
+    <p>金色持鏢，灰色飛行，藍色可召回。按下後站定 0.7 秒，紫圈轉滿時收回。左手可回中再推或明確轉向退出，也能再按取消。受踢和互推會打斷。</p>
+    <p>點投依移動估算出手點，瞄準對手現在的位置。投擲虛線的圓點是折返處，叉號是首個撞柱處。箭頭和距離代表折返點超出可視區。預覽不預測對手動作。</p>
     <p class="legend">○ 安全　<span>◇ 修正</span>　<b>× 墜落</b>　橫條滿時可衝刺</p>
     <div class="heading"><h3>按鍵配置</h3><button id="restore">恢復預設</button></div>
     <p>滑鼠移動瞄準。預設左 Shift 沿移動方向衝刺，靜止時朝滑鼠。按住 Q 指向，放開衝刺。取消鍵清除待發動作。</p>

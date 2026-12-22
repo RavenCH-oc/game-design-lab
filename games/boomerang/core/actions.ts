@@ -1,6 +1,6 @@
 import { buffer, gameInfo, settings as c } from './config.ts'
-import { approach, length, scale, unit, zero } from './geometry.ts'
-import type { Command, Event, Fighter, Frame, Input, Move, State, Vec } from './types.ts'
+import { length, unit, walkVelocity, zero } from './geometry.ts'
+import type { Command, Event, Fighter, Frame, Input, Move, RecallReject, RecallStop, State, Vec } from './types.ts'
 
 function record(v: unknown): v is Record<string, unknown> {
   return v !== null && typeof v === 'object' && !Array.isArray(v)
@@ -46,23 +46,32 @@ export function canStart(p: Fighter, kind: Move) {
   return !p.dash
 }
 
-export function interrupt(p: Fighter, events: Event[]) {
+export function interrupt(s: State, p: Fighter, events: Event[], reason: RecallStop) {
   if (p.stance?.kind === 'recall') {
     p.stance = null
-    events.push({ type: 'interrupt', id: p.id })
+    events.push(s.version === gameInfo.version ? { type: 'interrupt', id: p.id, reason } : { type: 'interrupt', id: p.id })
   }
 }
 
 export function prepare(s: State, p: Fighter, input: Input, events: Event[]) {
   const { id } = p
   if (input.aim) p.face = input.aim
-  if (input.move || input.cancel) interrupt(p, events)
+  if (input.move || input.cancel) interrupt(s, p, events, input.cancel ? 'cancel' : 'move')
+  function reject(reason: RecallReject) {
+    if (s.version === gameInfo.version) events.push({ type: 'recallRejected', id, reason })
+  }
   let entry = s.pending[id]
-  if (entry && (entry.until < s.tick || !matches(p, entry.command.kind))) entry = undefined
-  if (input.cancel) entry = undefined
+  if (entry && (input.cancel || entry.until < s.tick || !matches(p, entry.command.kind))) {
+    if (entry.command.kind === 'recall') reject(input.cancel ? 'canceled' : entry.until < s.tick ? 'expired' : 'unavailable')
+    entry = undefined
+  }
   const cmd = input.action
   if (!entry && cmd && matches(p, cmd.kind)) entry = { command: cmd, until: s.tick + buffer }
-  if (entry?.command.kind === 'recall' && input.move) entry = undefined
+  else if (cmd?.kind === 'recall') reject(entry ? 'occupied' : 'unavailable')
+  if (entry?.command.kind === 'recall' && input.move) {
+    reject('moving')
+    entry = undefined
+  }
   const ready = entry && canStart(p, entry.command.kind)
   p.cooldown = Math.max(0, p.cooldown - 1)
   p.recovery = Math.max(0, p.recovery - 1)
@@ -72,9 +81,8 @@ export function prepare(s: State, p: Fighter, input: Input, events: Event[]) {
     if (p.dash?.left === c.duration) s.paths[id] = [p.pos]
   } else if (entry) s.pending[id] = entry
 
-  const target = scale(input.move ?? zero(), c.run)
   p.vel = p.dash || p.stance?.kind === 'recall' ? zero()
-    : approach(p.vel, target, (input.move ? c.acceleration : c.brake) / gameInfo.hz)
+    : walkVelocity(p.vel, input.move, s.brake)
 }
 
 function start(p: Fighter, { kind, dir }: Command, events: Event[]) {

@@ -1,9 +1,13 @@
 import { canStart, createBot, createState, gameInfo, limit, player, settings as c, snapshot, step, view, warning } from '../index.ts'
-import type { Cause, Fighter, Frame, Mode, Start, Vec } from '../index.ts'
+import type { Cause, FallKind, Fighter, Mode, RecallReject, Seat, Start, Vec } from '../index.ts'
 import { arena } from './arena.ts'
 import { controls, el } from './input.ts'
 import { keyName, type Slot } from './bindings.ts'
 import { skill } from './gesture.ts'
+import { preferences } from './panel.ts'
+import { rejectText, stopText } from './stats.ts'
+import { shotPreview } from './projection.ts'
+import { dist } from '../core/geometry.ts'
 
 const canvas = document.querySelector('canvas')!
 const compact = matchMedia('(pointer:coarse), (max-width:900px), (max-height:520px)')
@@ -38,13 +42,16 @@ const causes: Record<Cause, string> = {
 }
 let seed = 41, state = createState(seed), world = snapshot(state), bot = createBot(seed)
 let playing = false, slow = false, hitbox = false, trails = false, stepping = false
-let frames: Frame[] = [], traces: Vec[][] = []
+let traces: Vec[][] = []
+let bounces: Partial<Record<Seat, { tick: number, path: Vec[] }>> = {}
+let falls: Partial<Record<Seat, FallKind>> = {}
+let feedback: { tone: 'good' | 'bad', message: string, until: number } | undefined
 let last = 0, accumulated = 0
 let note = '', until = 0, tipUntil = 0
 const introduced = new Set<Start>()
 function lesson() {
   if (portrait && state.start === 'dash') return '朝上衝過缺口，落地前接揮砍'
-  if (touch && state.start === 'duel') return '左手滑動，右手點按輔瞄或拖曳'
+  if (touch && state.start === 'duel') return '左手滑動，右手點投或拖放'
   return tips[state.start]
 }
 function introduce() {
@@ -53,8 +60,25 @@ function introduce() {
   tipUntil = performance.now() + 4200
 }
 
-const input = controls(canvas, () => player(world, 'A'), () => player(world, 'B'),
-  display.invert, () => playing && !!panel.hidden)
+const prefs = preferences(() => world.tick > 0 && !world.result, () => {
+  if (!world.tick) {
+    state = createState(seed, state.start, prefs.brake)
+    world = snapshot(state)
+  }
+  input.clear()
+})
+const stats = prefs.stats
+function flash(message: string, tone: 'good' | 'bad' = 'bad') {
+  feedback = { tone, message, until: world.tick + (tone === 'good' ? 24 : 36) }
+}
+function rejected(why: RecallReject) {
+  flash('召回未啟動 · ' + rejectText[why])
+}
+const input = controls(canvas, () => world, display.invert, () => playing && !!panel.hidden, prefs.controls, {
+  use: stats.use, submit: stats.submit, gesture: stats.gesture,
+  rejected(why) { stats.rejected(why); rejected(why) },
+  busy() { note = '已有待發招式'; until = world.tick + 30 },
+})
 
 function show(id: string, text: string) {
   const node = el(id)
@@ -67,10 +91,13 @@ function pause() {
 }
 function reset(run: boolean) {
   pause()
-  state = createState(++seed, start.value as Start)
+  state = createState(++seed, start.value as Start, prefs.brake)
   world = snapshot(state)
   bot = createBot(Math.imul(seed, 2654435761), mode.value as Mode)
-  frames = []
+  stats.begin()
+  feedback = undefined
+  bounces = {}
+  falls = {}
   stepping = false
   traces = [[], [], [], []]
   until = 0
@@ -96,11 +123,17 @@ function toggle() {
 function tick() {
   if (state.result) return
   const next = step(state, { A: input.consume(), B: bot(view(state, 'B')) })
-  frames.push(next.frame)
+  stats.tick({ ...prefs.controls, start: state.start, mode: mode.value as Mode, brake: state.brake },
+    next.state.tick, next.frame.A, next.events)
   state = next.state
   world = snapshot(state)
-  input.sync()
+  input.sync(state.pending.A?.command.kind)
   for (const e of next.events) {
+    if (e.type === 'shore') bounces[e.id] = { tick: state.tick, path: e.path }
+    if (e.type === 'death' && e.fallKind) falls[e.id] = e.fallKind
+    if (e.type === 'recallRejected' && e.id === 'A') rejected(e.reason)
+    if (e.type === 'interrupt' && e.id === 'A') flash('召回中斷 · ' + (e.reason ? stopText[e.reason] : '中止'))
+    if (e.type === 'recalled' && e.id === 'A') flash('已召回', 'good')
     if (e.type === 'parry' || e.type === 'wall' || e.type === 'interrupt' || e.type === 'push') {
       note = (e.id === 'A' ? '你' : '對手') + { parry: '擋下來鏢', wall: '的鏢撞柱落地', interrupt: '的召回中斷', push: '踢中對方' }[e.type]
       until = state.tick + 48
@@ -110,6 +143,9 @@ function tick() {
     }
   }
   world.players.forEach((p, i) => {
+    const bounce = bounces[p.id]
+    if (bounce && (p.blade.phase !== 'down' || state.tick - bounce.tick >= 12)) delete bounces[p.id]
+    if (!trails) return
     for (const j of [0, 1]) {
       const line = traces[i * 2 + j]!
       if (j && p.blade.phase === 'held') line.length = 0
@@ -129,21 +165,32 @@ function button(id: Slot, p: Fighter) {
   const wait = id === 'dash' ? p.cooldown : id === 'melee' ? p.recovery :
     p.stance?.kind === 'recall' ? p.stance.left : 0
   const total = id === 'dash' ? c.cooldown : id === 'melee' ? c.recovery : c.recall
-  const title = kind ? { throw: '投擲', recall: '召回', kick: '踢擊', slash: '揮砍', dash: '衝刺' }[kind] : '飛行中'
+  const channel = id === 'throw' && p.stance?.kind === 'recall'
+  const ready = kind === 'dash' && canStart(p, 'dash')
+  if (id === 'throw') {
+    const tone = channel ? 'channel' : !kind ? 'flying' : feedback?.tone ?? p.blade.phase
+    if (b.dataset.state !== tone) b.dataset.state = tone
+  }
+  b.classList.toggle('ready', ready)
+  const title = channel ? '取消召回' : kind ? { throw: '投擲', recall: '召回', kick: '踢擊', slash: '揮砍', dash: '衝刺' }[kind] : '飛行中'
   const label = b.querySelector('span')!, timer = b.querySelector('small')!
   const countdown = wait > 1 ? (Math.ceil(wait * 10 / gameInfo.hz) / 10).toFixed(1) : ''
+  const accessible = ready ? '衝刺就緒' : title + (countdown && !channel ? '，' + countdown + ' 秒' : '')
+  if (b.getAttribute('aria-label') !== accessible) b.setAttribute('aria-label', accessible)
   if (label.textContent !== title) label.textContent = title
   if (timer.textContent !== countdown) timer.textContent = countdown
   b.classList.toggle('alternate', kind === 'recall' || kind === 'kick')
   b.classList.toggle('cooling', wait > 1)
   // 暫時無法立刻施放時仍接受核心的緩衝請求。飛行中主鍵沒有可送出的招式。
-  b.classList.toggle('unavailable', !kind || !canStart(p, kind))
+  b.classList.toggle('unavailable', !channel && (!kind || !canStart(p, kind)))
   if (b.disabled !== !kind) b.disabled = !kind
   b.style.setProperty('--fill', !kind ? '0%' : wait > 1 ? (1 - wait / total) * 100 + '%' : '100%')
 }
 function paint() {
   const a = player(world, 'A'), b = player(world, 'B'), result = world.result
   const next = warning(world.tick)
+  if (feedback && feedback.until <= world.tick) feedback = undefined
+  input.refreshCancel()
   const ready = !world.tick && !playing
   show('aState', status(a)); show('bState', status(b))
   el('aCd').style.width = (1 - a.cooldown / c.cooldown) * 100 + '%'
@@ -160,7 +207,11 @@ function paint() {
   if (!banner.hidden) {
     banner.querySelector('strong')!.textContent = result ? result.winner === 'A' ? '勝利' : result.winner ? '落敗' : '平手' : '已暫停'
     banner.querySelector('span')!.textContent = result ?
-      result.deaths.map(d => (d.id === 'A' ? '你' : '對手') + causes[d.cause]).join('、') || '時間到，雙方存活'
+      result.deaths.map(d => {
+        const how = falls[d.id]
+        const prefix = how ? { walk: '步行時', dash: '衝刺時', body: '因互推' }[how] : ''
+        return (d.id === 'A' ? '你' : '對手') + prefix + causes[d.cause]
+      }).join('、') || '時間到，雙方存活'
       : '按繼續回到戰場'
   }
   show('resume', go.textContent!)
@@ -172,14 +223,25 @@ function paint() {
       keyName(k.direct) + ' 指定方向　' + keyName(k.cancel) + ' 取消'
     show('hint', hint)
   }
-  const active = input.active()
-  show('tip', touch && !playing ? '' : input.canceled() ? '放開取消' : result ? '重開會清除本局操作' :
-    stepping ? '第 ' + world.tick + ' 刻' : next ? '紅區即將塌陷，快往內移動' :
-    until > world.tick ? note : a.blade.phase === 'down' ? '走近拾鏢或站定召回' :
+  const active = input.active(), direction = input.direction()
+  const aiming = active === 'throw' || a.stance?.kind === 'throw'
+  const launch = a.blade.phase === 'held' && (aiming || !touch) ? input.launch() : undefined
+  const shot = launch && shotPreview(launch.pos, a.stance?.kind === 'throw' ? a.stance.dir : direction)
+  const far = launch && dist(launch.pos, b.pos) > c.range + c.radius + c.blade
+  const risk = launch?.fall ? '出手前會墜落' :
+    [shot?.blocked ? '首撞柱' : '', far ? '敵超射程' : ''].filter(Boolean).join(' · ')
+  const alert = feedback?.tone ?? ''
+  if (el('tip').dataset.alert !== alert) el('tip').dataset.alert = alert
+  show('tip', touch && !playing ? '' : input.canceled() ? '放開取消' : input.arming() ? '停留後放開取消' :
+    result ? '到設定查看本頁統計' : stepping ? '第 ' + world.tick + ' 刻' :
+    a.stance?.kind === 'recall' ? '召回中 · 回中再推可退出' :
+    feedback ? feedback.message : next ? '紅區即將塌陷，快往內移動' :
     active === 'dash' ? '○ 安全　◇ 修正　× 墜落' :
-    touch && active ? '放開施放，紅圈內放開取消' :
+    risk && (aiming || (!touch && !active)) ? risk :
+    touch && active ? '放開施放 · 紅圈停留取消' :
+    until > world.tick ? note : a.blade.phase === 'down' ? '沿箭頭拾鏢或按下召回' :
     touch && performance.now() > tipUntil ? '' : lesson())
-  display.draw(world, { direction: input.direction(), dash: input.dashAim(), active,
+  display.draw(world, { direction, dash: input.dashAim(), active, launch, bounces,
     canceled: input.canceled(), hitbox, trails }, traces)
 }
 function animate(now: number) {
@@ -198,6 +260,7 @@ function animate(now: number) {
 function menu() {
   pause()
   panel.hidden = false
+  prefs.refresh()
   panel.scrollTop = 0
 }
 go.onclick = el('resume').onclick = toggle
@@ -221,7 +284,10 @@ function flag(id: string, change: (value: boolean) => void) {
   }
 }
 flag('slow', v => { slow = v })
-flag('trails', v => { trails = v })
+flag('trails', v => {
+  trails = v
+  if (!v) traces = [[], [], [], []]
+})
 flag('hitbox', v => { hitbox = v })
 window.addEventListener('blur', pause)
 window.addEventListener('pagehide', pause)

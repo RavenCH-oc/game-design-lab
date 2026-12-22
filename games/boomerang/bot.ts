@@ -1,7 +1,7 @@
-import { gameInfo, settings as c } from './core/config.ts'
+import { gameInfo, settings as c, type Brake } from './core/config.ts'
 import { canStart } from './core/actions.ts'
 import { other, player } from './core/engine.ts'
-import { add, approach, bounds, crossesVoid, dist, ground, length, preview, scale, slide, sub, sweep, unit, wall, zero } from './core/geometry.ts'
+import { add, bounds, crossesVoid, dist, ground, length, preview, scale, slide, sub, sweep, unit, walkVelocity, wall, zero } from './core/geometry.ts'
 import type { Bot, Command, Fighter, Vec, View } from './core/types.ts'
 
 export type Mode = 'sparring' | 'still' | 'fixed'
@@ -36,15 +36,15 @@ function steer(p: Fighter, enemy: Fighter, goal: Vec, tick: number, side: number
   return best
 }
 
-function canStop(p: Fighter, move: Vec, tick: number) {
+function canStop(p: Fighter, move: Vec, tick: number, brake: Brake) {
   let pos = p.pos
-  let vel = approach(p.vel, scale(move, c.run), c.acceleration / gameInfo.hz)
+  let vel = walkVelocity(p.vel, move, brake)
   for (let dt = 1; length(vel) > 0; dt++) {
     for (const end of slide(pos, scale(vel, 1 / gameInfo.hz))) {
       if (crossesVoid(pos, end, bounds(tick + dt))) return false
       pos = end
     }
-    vel = approach(vel, zero(), c.brake / gameInfo.hz)
+    vel = walkVelocity(vel, undefined, brake)
   }
   return true
 }
@@ -104,7 +104,7 @@ export function createBot(seed = 0, mode: Mode = 'sparring', brakeCheck = baseli
       plan = undefined
     }
     if (crossesVoid(p.pos, add(p.pos, move, 0.45), bounds(tick))) move = zero()
-    if (brakeCheck && !p.dash && !canStop(p, move, tick)) move = zero()
+    if (brakeCheck && !p.dash && !canStop(p, move, tick, world.brake)) move = zero()
     if (action?.kind === 'dash') move = zero()
     return { move, aim: length(aim) ? aim : p.face, action }
   }

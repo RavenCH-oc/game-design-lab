@@ -1,4 +1,4 @@
-import { createBot, createState, gameInfo, replay, step, view } from './index.ts'
+import { createBot, createState, recordReplay, replay, step, view } from './index.ts'
 import type { Frame } from './index.ts'
 
 let state = createState(42, 'throw')
@@ -10,5 +10,5 @@ while (!state.result) {
   frames.push(next.frame)
   state = next.state
 }
-const verified = replay({ version: gameInfo.version, seed: 42, start: 'throw', frames })
+const verified = replay(recordReplay(state, frames))
 console.log(verified.state.tick, verified.state.result?.winner, verified.state.result?.reason)

@@ -58,6 +58,21 @@ footer{gap:12px;padding:0 6px}
 #panel button{padding:0 9px}
 #panel button[aria-pressed=true]{color:var(--a)}
 #bindings button{overflow-wrap:anywhere}
+#preferences{padding:6px 0 0;border:none;margin:0;min-width:0;display:grid;gap:0 12px;grid-template-columns:1fr 1fr}
+#preferences legend,#stats summary{font-weight:700;color:var(--a);padding:0}
+#panel #preferences label{display:grid;gap:4px;font-size:14px;min-width:0}
+#preferences select{width:100%;padding:0 6px}
+#preferences:disabled select{opacity:.7;cursor:default}
+#stats{background:#071a2e;padding:0 12px;margin:8px 0 16px;border:1px solid var(--edge);border-radius:12px}
+#stats summary{cursor:pointer;line-height:46px;min-height:46px}
+#gameCount{color:var(--gold);float:right}
+#group{width:100%;font-size:14px}
+#numbers{margin:8px 0 14px;display:grid;grid-template-columns:auto auto;gap:5px 2px;font-size:14px}
+#numbers:empty,#selectedGroup:empty,#emptyStats[hidden]{display:none}
+#numbers dd{margin:0;text-align:right;color:var(--gold);font-variant-numeric:tabular-nums}
+#panel #selectedGroup{color:var(--a)}
+#tip[data-alert=bad]{color:#ff9c93}
+#tip[data-alert=good]{color:#72ffe1}
 @media(max-width:1060px){.location{display:none}#setup h1{margin-right:auto}.hints span{font-size:13px}}
 
 /* 手機使用同一張滿版畫布。只有 #field 決定相機可用範圍。 */
@@ -67,6 +82,7 @@ footer{gap:12px;padding:0 6px}
   --bottom:calc(env(safe-area-inset-bottom,0px) + 6px);
   --left:calc(env(safe-area-inset-left,0px) + 6px);
   --pad:clamp(96px,14vw,126px);
+  --diameter:clamp(88px,min(39dvh,var(--pad) * 1.17),146px);
   --fan:clamp(124px,min(21vw,51dvh),174px);
   --dock:max(var(--fan),var(--pad) + 50px);
 }
@@ -121,6 +137,7 @@ footer{gap:12px;padding:0 6px}
   --pad:clamp(96px,min(33vw,18dvh),128px);
   --fan:clamp(132px,min(46vw,24dvh),174px);
 }
+.bottomControls{--diameter:clamp(106px,min(38vw,23dvh),146px)}
 .bottomControls #field{inset:calc(var(--top) + 48px) var(--right) calc(var(--bottom) + var(--dock)) var(--left)}
 .bottomControls #hud{flex-direction:row;right:calc(var(--right) + 49px);width:auto;height:44px}
 .bottomControls .clock{order:0;display:block;min-width:54px;line-height:1}
@@ -133,7 +150,9 @@ footer{gap:12px;padding:0 6px}
   bottom:calc(var(--bottom) + var(--pad) + 4px);justify-content:center;min-height:44px;align-items:center
 }
 .bottomControls #actions button{pointer-events:auto}
-.bottomControls .hints{right:calc(var(--right) + var(--fan) * 0.47)}
+.bottomControls .hints{right:calc(var(--right) + var(--fan) * 0.47);min-height:32px;bottom:calc(var(--bottom) + var(--diameter) + 3px)}
+.bottomControls:has(.aiming) .hints{right:calc(var(--right) + var(--fan) + 14px)}
+.bottomControls:has(.aiming) #tip{font-size:12px}
 @media(max-height:255px) and (orientation:landscape){
   .touch #hud{gap:1px}
   .touch .side{padding:2px 4px}
@@ -146,17 +165,22 @@ footer{gap:12px;padding:0 6px}
   position:absolute;bottom:var(--bottom);touch-action:none;-webkit-touch-callout:none
 }
 #moveZone{
-  left:var(--left);width:var(--pad);height:min(48%,var(--pad) + 38px);
-  display:grid;place-items:center;clip-path:inset(-20px -6px -6px -6px)
+  left:calc(var(--left) - 4px);width:min(34vw,var(--diameter) + 60px);
+  height:min(53%,var(--diameter) + 62px);display:grid;place-items:end start
 }
-.bottomControls #moveZone{width:min(43%,var(--pad) + 46px);height:var(--pad);clip-path:inset(-4px -6px -6px)}
+.bottomControls #moveZone{
+  left:var(--left);width:min(50vw,100vw - var(--left) - var(--right) - var(--fan) - 4px,var(--diameter) + 62px);
+  height:min(46%,var(--diameter) + 58px)
+}
 #stick,#stick i,#wheel,#wheel i,#skills button,#cancelZone{border-radius:50%}
 #stick,#wheel{
   display:grid;place-items:center;pointer-events:none;
   border:2px solid #b8efff75;outline:1px dashed #b8efff90;outline-offset:-9px;
   background:radial-gradient(#85bfda44 0 42%,#0c233c90 44% 67%,#071d33b0 68%)
 }
-#stick{width:var(--pad);aspect-ratio:1}
+#stick{width:var(--diameter);aspect-ratio:1}
+#stick.pressed{opacity:.78}
+#stick i{width:34%}
 #stick i,#wheel i{
   width:42%;aspect-ratio:1;border:2px solid #c8e9f9aa;
   background:linear-gradient(155deg,#7facbfdf,#2f526fdf);box-shadow:0 3px 0 #07182d99
@@ -187,8 +211,22 @@ footer{gap:12px;padding:0 6px}
 #skills .unavailable img{opacity:0.48;filter:grayscale(1)}
 #skills .pressed{border-color:#fff;box-shadow:0 0 12px #fff;opacity:0.88}
 #skills #throw{--tone:#fff5bc;left:68%;top:68%;width:55%;font-size:clamp(14px,calc(var(--fan) * 0.10),18px)}
-#skills #throw:not(.unavailable){background:#ffce50ed;color:#142639;border-color:var(--gold)}
-#skills #throw.unavailable img{filter:brightness(3)}
+#skills #throw[data-state=held]{background:#ffce50f5;color:#142639;border-color:var(--gold)}
+#skills #throw[data-state=held] img{opacity:1;filter:none}
+#skills #throw[data-state=flying]{--tone:#b9c5d4;background:#34495d;color:#e8f0f9}
+#skills #throw[data-state=flying] img{filter:brightness(0) invert(1);opacity:.7}
+#skills #throw[data-state=down]{--tone:#93e7ff;background:#135db0;color:white;animation:signal 1.25s ease-in-out infinite}
+#skills #throw[data-state=channel]{--tone:#efd7ff;background:#7846b6;color:white;border-color:#daaaff}
+#skills #throw[data-state=bad]{--tone:#ffd0c9;background:#be3b45;color:white}
+#skills #throw[data-state=good]{--tone:white;background:#8dffe0;color:#0a243c;box-shadow:0 0 24px var(--a)}
+#skills #throw[data-state=bad] img,#skills #throw[data-state=down] img{filter:brightness(0) invert(1);opacity:1}
+#skills #dash.ready{color:var(--a);border-color:var(--a)}
+#skills #dash.ready:after{
+  content:"✓";position:absolute;right:0;top:0;width:1.2em;height:1.2em;line-height:1.2;
+  background:var(--a);border-radius:50%;font-weight:900;color:#0b233a;box-shadow:0 1px 2px #041932
+}
+@keyframes signal{0%,100%{box-shadow:0 0 0 2px #97dcff70}50%{box-shadow:0 0 0 7px #6ac7ff44,0 0 18px #47b4ff}}
+@media(prefers-reduced-motion:reduce){#skills #throw[data-state=down]{animation:none;outline:2px solid #93e7ff}}
 #skills #melee{--tone:var(--coral);left:20%;top:77%}
 #dash{left:77%;top:20%}
 #wheel,#cancelZone{visibility:hidden;display:grid;place-items:center}
@@ -196,10 +234,12 @@ footer{gap:12px;padding:0 6px}
 #wheel i{width:30%}
 #wheel span{position:absolute;top:-23px;font-size:13px;font-weight:bold;background:#0c2039;padding:1px 7px;border-radius:10px}
 #cancelZone{
-  left:21%;top:21%;width:34%;min-width:44px;
+  left:19%;top:-13%;width:34%;min-width:44px;
   align-content:center;border:2px solid #ff9c94;background:#751d38f2;color:#fff;font-weight:bold;
   font-size:12px;line-height:1;box-shadow:0 3px 0 #05192b88
 }
+.bottomControls #cancelZone{left:7%;top:11%}
+#skills.arming #cancelZone{background:conic-gradient(#c13e4e var(--hold),#63172d 0)}
 #cancelZone b{font:700 22px/.95 system-ui}
 #skills.aiming button{opacity:.12}
 #skills.aiming .pressed{opacity:.55}

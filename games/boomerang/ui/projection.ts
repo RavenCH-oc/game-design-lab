@@ -1,6 +1,6 @@
 import { settings as c } from '../index.ts'
 import type { Vec } from '../index.ts'
-import { add, scale, sub, unit, wall } from '../core/geometry.ts'
+import { add, dist, scale, sub, unit, wall } from '../core/geometry.ts'
 
 export type Area = { x: number, y: number, width: number, height: number }
 type Axes = { portrait: boolean, tilt: number }
@@ -40,6 +40,19 @@ export function shotPreview(pos: Vec, dir: Vec) {
   const hit = wall(pos, delta, c.blade)
   const t = Math.min(1, hit.time)
   return { end: add(pos, delta, t), blocked: hit.time <= 1, distance: c.range * t }
+}
+
+// 依事件提供的折線弧長內插，不直接切過障礙物。
+export function bouncePoint(path: Vec[], progress: number) {
+  let total = 0
+  for (let i = 1; i < path.length; i++) total += dist(path[i - 1]!, path[i]!)
+  let left = progress * total
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1]!, b = path[i]!, n = dist(a, b)
+    if (n > 0 && left <= n) return add(a, sub(b, a), left / n)
+    left -= n
+  }
+  return path.at(-1)!
 }
 
 // 超出可視區時沿原方向找畫面邊緣，避免逐軸裁切改變畫面中的瞄準角度。

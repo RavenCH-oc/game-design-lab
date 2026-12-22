@@ -1,10 +1,18 @@
 export const gameInfo = {
-  id: 'boomerang', name: '迴旋鏢亂鬥', version: 'island-1', seats: 2,
+  id: 'boomerang', name: '迴旋鏢亂鬥', version: 'island-2', seats: 2,
   hz: 60, seconds: 45, bot: 'sparring',
 } as const
 
+export const legacyVersion = 'island-1'
+export const brakes = { A48: 48, B90: 90, C150: 150 } as const
+export type Brake = keyof typeof brakes
+export const defaultBrake: Brake = 'B90'
+export function isBrake(value: unknown): value is Brake {
+  return typeof value === 'string' && Object.hasOwn(brakes, value)
+}
+
 export const settings = {
-  radius: 0.36, run: 5, acceleration: 36, brake: 48,
+  radius: 0.36, run: 5, acceleration: 36, brake: brakes[defaultBrake],
   blade: 0.13, launch: 13.5, range: 7.2, outgoing: 48, windup: 9, hover: 9,
   returnBase: 4, returnAccel: 28, returnMax: 16, pickup: 0.64, recall: 42,
   dash: 3, duration: 12, cooldown: 150, grace: 0.10, chain: 4,

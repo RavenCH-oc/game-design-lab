@@ -1,0 +1,72 @@
+import { settings as c } from './config.ts'
+import { add, dist, dot, ground, length, sub, unit } from './geometry.ts'
+import type { Vec } from './types.ts'
+
+const eps = 1e-9
+const body = c.pillar + c.radius
+const blade = c.pillar + c.blade
+
+export function canStand(p: Vec, size: Vec) {
+  return ground(p, size) && c.pillars.every(center => dist(p, center) >= body - eps)
+}
+
+// 五階場地的地面均可經中央通道及柱側繞行。可行域的邊界只有水平、垂直線段和柱的擴張圓弧。
+// 距離極小值只會是原點、垂足、圓的徑向投影或端點。直接列舉，避免格點漏掉窄岸。
+export function nearestStand(pos: Vec, size: Vec): Vec {
+  if (canStand(pos, size)) return pos
+  const xs = [pos.x, -size.x, size.x, ...c.holes.flatMap(h => [h.left, h.right])]
+  const ys = [pos.y, -size.y, size.y, ...c.holes.flatMap(h => [h.top, h.bottom])]
+  let best: Vec | undefined, distance = Infinity
+  function consider(p: Vec) {
+    if (!canStand(p, size)) return
+    const d = dist(pos, p)
+    if (!best || d < distance - eps || (Math.abs(d - distance) <= eps &&
+      (p.x < best.x - eps || (Math.abs(p.x - best.x) <= eps && p.y < best.y)))) {
+      distance = d
+      best = p
+    }
+  }
+  for (const x of xs) for (const y of ys) consider({ x, y })
+  for (const center of c.pillars) {
+    const delta = sub(pos, center)
+    consider(add(center, length(delta) ? unit(delta) : { x: -1, y: 0 }, body))
+    for (const x of xs) {
+      const dy = body * body - (x - center.x) ** 2
+      if (dy >= 0) for (const sign of [-1, 1]) consider({ x, y: center.y + sign * Math.sqrt(dy) })
+    }
+    for (const y of ys) {
+      const dx = body * body - (y - center.y) ** 2
+      if (dx >= 0) for (const sign of [-1, 1]) consider({ x: center.x + sign * Math.sqrt(dx), y })
+    }
+  }
+  if (!best) throw Error('場地無可站立處')
+  return best
+}
+
+export function inReach(a: Vec, b: Vec) {
+  return dist(a, b) <= c.pickup + eps
+}
+
+// 縮圈可能把最近岸線移到柱的另一側。以短側外切折線繞過實柱，供畫面逐段播放。
+// 本圖兩柱分處場心兩側，落點至最近岸邊最多只會遇到同側的一柱。
+export function recoveryPath(from: Vec, size: Vec): Vec[] | null {
+  const to = nearestStand(from, size)
+  if (inReach(from, to)) return null
+  const delta = sub(to, from)
+  for (const center of c.pillars) {
+    const t = Math.max(0, Math.min(1, dot(sub(center, from), delta) / dot(delta, delta)))
+    if (dist(add(from, delta, t), center) >= blade - eps) continue
+    const a = sub(from, center), b = sub(to, center)
+    const angle = Math.atan2(a.y, a.x)
+    const turn = Math.atan2(a.x * b.y - a.y * b.x, dot(a, b))
+    const count = Math.max(1, Math.ceil(Math.abs(turn) / (Math.PI / 6)))
+    const step = turn / count, r = (blade + eps) / Math.cos(step / 2)
+    const path = [from]
+    for (let i = 0; i < count; i++) {
+      const theta = angle + (i + 0.5) * step
+      path.push(add(center, { x: Math.cos(theta), y: Math.sin(theta) }, r))
+    }
+    return [...path, to]
+  }
+  return [from, to]
+}

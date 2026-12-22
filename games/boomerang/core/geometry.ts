@@ -1,5 +1,5 @@
-import { settings as c } from './config.ts'
-import type { Landing, Vec } from './types.ts'
+import { brakes, gameInfo, settings as c, type Brake } from './config.ts'
+import type { Fighter, Landing, Vec } from './types.ts'
 
 const eps = 1e-9
 export const zero = (): Vec => ({ x: 0, y: 0 })
@@ -16,6 +16,38 @@ export function unit(a: Vec) {
 export function approach(a: Vec, b: Vec, step: number) {
   const d = sub(b, a)
   return length(d) <= step ? b : add(a, unit(d), step)
+}
+
+// 實際步行、出手點預覽和陪練的煞停檢查共用同一刻的速度變化。
+export function walkVelocity(vel: Vec, move: Vec | undefined, brake: Brake) {
+  const moving = move && length(move) > 0
+  return approach(vel, moving ? scale(move, c.run) : zero(),
+    (moving ? c.acceleration : brakes[brake]) / gameInfo.hz)
+}
+
+export function launchPreview(p: Fighter, move: Vec, tick: number, brake: Brake) {
+  let pos = p.pos, vel = p.vel
+  // 連招可能正在等待衝刺或近戰結束。只使用當前公開位置，不讀取對手或過去路徑。
+  const dash = p.dash, path = [pos]
+  const wait = Math.max(dash?.left ?? 0, p.stance?.left ?? 0)
+  const ticks = p.stance?.kind === 'throw' ? p.stance.left : wait + c.windup
+  for (let i = 1; i <= ticks; i++) {
+    const size = bounds(tick + i)
+    if (size.tick === tick + i && !inside(pos, size)) return { pos, fall: true }
+    if (dash && i <= dash.left) {
+      const next = dashStep(path, dash.dir, tick + i, i === dash.left)
+      if (next.how === 'fall') return { pos: next.pos, fall: true }
+      pos = next.pos
+      vel = zero()
+      continue
+    }
+    vel = walkVelocity(vel, move, brake)
+    for (const next of slide(pos, scale(vel, 1 / gameInfo.hz))) {
+      if (crossesVoid(pos, next, size)) return { pos: next, fall: true }
+      pos = next
+    }
+  }
+  return { pos, fall: false }
 }
 
 export function bounds(tick: number) {

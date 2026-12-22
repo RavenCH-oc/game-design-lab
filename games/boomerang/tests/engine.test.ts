@@ -50,7 +50,7 @@ describe('武器與同步', () => {
     expect(s.players[0].blade.phase).toBe('down')
     expect(s.result).toBeNull()
     const channel = step(s, { A: act('recall') }).state
-    expect(step(channel, { A: { move: down } }).events).toContainEqual({ type: 'interrupt', id: 'A' })
+    expect(step(channel, { A: { move: down } }).events).toContainEqual({ type: 'interrupt', id: 'A', reason: 'move' })
     expect(wait(channel, c.recall - 1).players[0].blade.phase).toBe('held')
     for (let i = 0; i < 26; i++) s = step(s, { A: { move: right } }).state
     expect(s.players[0].blade.phase).toBe('held')
@@ -74,7 +74,7 @@ describe('武器與同步', () => {
     expect(channel.state.players[0].stance?.kind).toBe('recall')
     b.pos.x = a.pos.x + 2 * c.radius
     const pushed = step(s, { A: act('recall'), B: { move: left } })
-    expect(pushed.events).toContainEqual({ type: 'interrupt', id: 'A' })
+    expect(pushed.events).toContainEqual({ type: 'interrupt', id: 'A', reason: 'body' })
     expect(pushed.state.players[0].stance).toBeNull()
   })
   it('衝刺無無敵，末段可以斬擊', () => {
@@ -152,7 +152,7 @@ describe('輸入、隔離與回放', () => {
     const initial = createState(123)
     const s = step(initial, { B: act('dash') }).state
     const publicState = view(s, 'A').world
-    expect(Object.keys(publicState).sort()).toEqual(['players', 'result', 'tick'])
+    expect(Object.keys(publicState).sort()).toEqual(['brake', 'players', 'result', 'tick'])
     publicState.players[0].pos.x = 999
     expect(snapshot(s).players[0].pos.x).toBe(-6.5)
     expect(createState(123)).toEqual(initial)
@@ -169,10 +169,10 @@ describe('輸入、隔離與回放', () => {
       events.push(next.events)
       s = next.state
     }
-    const rec = { version: gameInfo.version, start: s.start, seed: 42, frames }
+    const rec = { version: gameInfo.version, brake: s.brake, start: s.start, seed: 42, frames } as const
     expect(s.result?.winner).toBe('A')
     expect(replay(JSON.parse(JSON.stringify(rec)))).toEqual({ state: s, events })
-    expect(() => replay({ ...rec, version: 'bad' })).toThrow()
+    expect(() => replay(JSON.parse(JSON.stringify({ ...rec, version: 'bad' })))).toThrow()
     expect(() => replay({ ...rec, frames: [...frames, frames[0]!] })).toThrow()
   })
 })

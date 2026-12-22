@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest'
-import { createState, player, preview, settings as c, step, type Vec } from '../index.ts'
+import { createState, launchPreview, player, preview, settings as c, step, type Vec } from '../index.ts'
 import { add, dist, scale, sub, unit, zero } from '../core/geometry.ts'
 import { aim, stickVector, type Drag } from '../ui/gesture.ts'
-import { fit, onScreen, project, screenPoint, shotPreview, unproject, worldPoint } from '../ui/projection.ts'
+import { bouncePoint, fit, onScreen, project, screenPoint, shotPreview, unproject, worldPoint } from '../ui/projection.ts'
 
 function close(a: Vec, b: Vec) { expect(dist(a, b)).toBeLessThan(1e-8) }
 
@@ -30,9 +30,9 @@ for (const [label, touch, portrait, width, height] of [
   it(label + '八方向移動、瞄準、衝刺和投擲預覽符合螢幕與核心', () => {
     for (let n = 0; n < 8; n++) {
       const angle = n * Math.PI / 4, d = { x: Math.cos(angle), y: Math.sin(angle) }
-      const drag: Drag = { kind: 'throw', slot: 'throw', id: 2, origin: zero(), delta: scale(d, 240), canceled: false }
+      const drag: Drag = { kind: 'throw', slot: 'throw', id: 2, pressedAt: 0, origin: zero(), delta: scale(d, 240), canceled: false }
       const dir = aim(drag, invert, zero(), zero(), zero())
-      close(stickVector(drag.delta, 40, invert), dir)
+      close(stickVector(drag.delta, 54, invert, 'standard', false), dir)
       close(unit(project(dir, camera)), d)
 
       let shot = createState(0), dash = createState(0)
@@ -82,4 +82,31 @@ it('場外折返仍保留完整射程，邊緣箭頭在同一射線上', () => {
     if (portrait) expect(edge.y).toBeCloseTo(area.y + area.height - 12)
     else expect(edge.x).toBeCloseTo(area.x + 12)
   }
+})
+
+it('滿速橫移時從九刻後的出手點點投，手瞄仍沿指定方向', () => {
+  const up = { x: 0, y: -1 }, right = { x: 1, y: 0 }
+  for (const manual of [false, true]) {
+    let s = createState(41, 'throw')
+    const [p, enemy] = s.players
+    p.vel = scale(up, c.run)
+    const from = launchPreview(p, up, 0, s.brake)
+    close(from.pos, add(p.pos, up, 0.75))
+    const drag: Drag = { kind: 'throw', slot: 'throw', id: 2, pressedAt: 0,
+      origin: zero(), delta: manual ? scale(right, 95) : zero(), canceled: false }
+    const dir = aim(drag, v => v, up, sub(enemy.pos, from.pos), p.face)
+    close(dir, manual ? right : unit(sub(enemy.pos, from.pos)))
+    for (let i = 0; i < c.outgoing + c.windup && !s.result; i++) {
+      s = step(s, { A: { move: i < c.windup ? up : undefined, action: i ? undefined : { kind: 'throw', dir } } }).state
+    }
+    expect(s.result?.reason).toBe(manual ? undefined : 'out')
+  }
+})
+
+it('短彈回沿事件折線，長短不一的線段按實際距離播放', () => {
+  const points = [zero(), { x: 1, y: 0 }, { x: 1, y: 3 }]
+  close(bouncePoint(points, 0), zero())
+  close(bouncePoint(points, 0.25), points[1]!)
+  close(bouncePoint(points, 0.75), { x: 1, y: 2 })
+  close(bouncePoint(points, 1), points[2]!)
 })

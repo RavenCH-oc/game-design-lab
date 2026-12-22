@@ -1,10 +1,12 @@
-import { settings as c, gameInfo, limit, type Start } from './config.ts'
+import { settings as c, defaultBrake, gameInfo, isBrake, legacyVersion, limit, type Brake, type Start } from './config.ts'
 import { bounds, crossesVoid, dashStep, dist, ground, inside, length, scale, slide, sub, unit, zero } from './geometry.ts'
 import { finish, hold, interrupt, normalizeFrame, prepare } from './actions.ts'
 import { fly, strikes } from './combat.ts'
-import type { Cause, Death, Event, Fighter, Frame, Replay, Seat, Snapshot, State, Vec, View } from './types.ts'
+import { inReach, recoveryPath } from './recovery.ts'
+import type { Cause, Death, Event, FallKind, Fighter, Frame, Replay, Seat, Snapshot, State, Vec, View } from './types.ts'
 
-export function createState(seed: number, start: Start = 'duel'): State {
+export function createState(seed: number, start: Start = 'duel', brake: Brake = defaultBrake): State {
+  if (!isBrake(brake)) throw Error('煞車設定無效')
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff || !Object.hasOwn(c.starts, start)) {
     throw Error('種子或起點無效')
   }
@@ -14,12 +16,12 @@ export function createState(seed: number, start: Start = 'duel'): State {
     return { id, team: id === 'A' ? 1 : 2, pos, face, vel: zero(), dash: null, stance: null,
       cooldown: 0, recovery: 0, blade: { phase: 'held', pos, dir: face, age: 0 } }
   }
-  return { seed, start, players: [fighter('A', -1), fighter('B', 1)], tick: 0, result: null,
+  return { seed, start, version: gameInfo.version, brake, players: [fighter('A', -1), fighter('B', 1)], tick: 0, result: null,
     pending: {}, paths: { A: [], B: [] } }
 }
 
-export function snapshot({ tick, players, result }: Snapshot): Snapshot {
-  return structuredClone({ tick, players, result })
+export function snapshot({ tick, brake, players, result }: Snapshot): Snapshot {
+  return structuredClone({ tick, brake, players, result })
 }
 export function view(s: Snapshot, self: Seat): View {
   return { self, world: snapshot(s) }
@@ -39,13 +41,13 @@ function walk(p: Fighter, d: Vec, b: Vec) {
   return fell
 }
 
-function separate(a: Fighter, b: Fighter, size: Vec, s: State, events: Event[], kill: (id: Seat, why: Cause) => void) {
+function separate(a: Fighter, b: Fighter, size: Vec, s: State, events: Event[], pushedOff: (id: Seat) => void) {
   const push = (p: Fighter, delta: Vec) => {
     const from = p.pos
     const onLand = ground(p.pos, size)
     const fell = walk(p, delta, size)
-    if (dist(from, p.pos) > 1e-9) interrupt(p, events)
-    if (fell && (!p.dash || onLand)) kill(p.id, 'fall')
+    if (dist(from, p.pos) > 1e-9) interrupt(s, p, events, 'body')
+    if (fell && (!p.dash || onLand)) pushedOff(p.id)
     if (p.dash) s.paths[p.id] = [p.pos]
   }
   // 每次平分剩餘穿入量。靠牆一方推不動時另一方繼續移開。
@@ -68,7 +70,7 @@ export function step(previous: State, input?: unknown): { state: State, events: 
   const before = { A: a.pos, B: b.pos }
   const causes: Partial<Record<Seat, Cause>> = {}
   const kill = (id: Seat, why: Cause) => { causes[id] ??= why }
-  const falls = new Set<Seat>()
+  const falls = new Map<Seat, FallKind>()
   const shrinking = tick === size.tick
   if (c.stages.some(stage => stage.tick === tick + c.warning)) events.push({ type: 'warning', tick })
   if (shrinking) {
@@ -83,12 +85,12 @@ export function step(previous: State, input?: unknown): { state: State, events: 
       const landing = dashStep(s.paths[p.id], p.dash.dir, tick, last)
       p.pos = landing.pos
       if (last) {
-        if (landing.how === 'fall') falls.add(p.id)
+        if (landing.how === 'fall') falls.set(p.id, 'dash')
         events.push({ type: 'land', id: p.id, how: landing.how })
         p.dash = null
         s.paths[p.id] = []
       }
-    } else if (walk(p, scale(p.vel, 1 / gameInfo.hz), size)) falls.add(p.id)
+    } else if (walk(p, scale(p.vel, 1 / gameInfo.hz), size)) falls.set(p.id, 'walk')
   }
 
   const active = both.filter(p => causes[p.id] !== 'collapse')
@@ -105,20 +107,31 @@ export function step(previous: State, input?: unknown): { state: State, events: 
   }
   for (const { attacker, target, dir } of kicks) {
     attacker.stance = null
-    interrupt(target, events)
+    interrupt(s, target, events, 'kick')
     target.dash = null
     target.vel = zero()
     s.paths[target.id] = []
     events.push({ type: 'push', id: attacker.id })
     if (walk(target, scale(dir, c.force), size)) kill(target.id, 'kick')
   }
-  if (active.length === 2) separate(a, b, size, s, events, kill)
+  if (active.length === 2) separate(a, b, size, s, events, id => {
+    if (!falls.has(id)) falls.set(id, 'body')
+  })
   for (const p of active) {
     if (falls.has(p.id)) kill(p.id, 'fall')
-    if (p.blade.phase === 'down' && dist(p.pos, p.blade.pos) <= c.pickup) {
-      interrupt(p, events)
-      hold(p)
-      events.push({ type: 'pickup', id: p.id })
+    if (p.blade.phase === 'down') {
+      const old = s.version === legacyVersion
+      const check = !old && (shrinking || player(previous, p.id).blade.phase !== 'down')
+      const path = check ? recoveryPath(p.blade.pos, size) : null
+      if (path) {
+        // 彈回當刻不直接交給主人，後續仍要依正常拾取或召回規則。
+        p.blade.pos = { ...path.at(-1)! }
+        events.push({ type: 'shore', id: p.id, path })
+      } else if (old ? dist(p.pos, p.blade.pos) <= c.pickup : inReach(p.pos, p.blade.pos)) {
+        interrupt(s, p, events, 'pickup')
+        hold(p)
+        events.push({ type: 'pickup', id: p.id })
+      }
     }
     finish(p, events)
   }
@@ -126,7 +139,11 @@ export function step(previous: State, input?: unknown): { state: State, events: 
   const deaths: Death[] = []
   for (const { id } of both) {
     const cause = causes[id]
-    if (cause) { deaths.push({ id, cause }); events.push({ type: 'death', id, cause }) }
+    if (cause) {
+      deaths.push({ id, cause })
+      const fallKind = cause === 'fall' && s.version === gameInfo.version ? falls.get(id) : undefined
+      events.push(fallKind ? { type: 'death', id, cause, fallKind } : { type: 'death', id, cause })
+    }
   }
   if (deaths.length || tick === limit) {
     const single = deaths.length === 1 ? deaths[0] : null
@@ -137,9 +154,21 @@ export function step(previous: State, input?: unknown): { state: State, events: 
   return { state: s, events, frame }
 }
 
+export function recordReplay(state: State, frames: Frame[]): Replay {
+  if (frames.length !== state.tick) throw Error('操作數與刻數不符')
+  const { version, brake, seed, start } = state
+  return version === legacyVersion ? { version, seed, start, frames } : { version, brake, seed, start, frames }
+}
+
 export function replay(record: Replay) {
-  if (record.version !== gameInfo.version || record.frames.length > limit) throw Error('回放版本或長度錯誤')
-  let s = createState(record.seed, record.start)
+  const { version, brake, frames } = record
+  const valid = version === legacyVersion ? !Object.hasOwn(record, 'brake') :
+    version === gameInfo.version && isBrake(brake)
+  if (!valid || !Array.isArray(frames) || frames.length > limit || !Object.hasOwn(c.starts, record.start)) {
+    throw Error('回放版本、煞車、起點或長度錯誤')
+  }
+  let s = createState(record.seed, record.start, version === legacyVersion ? 'A48' : brake)
+  s.version = version
   const events: Event[][] = []
   for (const frame of record.frames) {
     if (s.result) throw Error('終局後有多餘動作')
