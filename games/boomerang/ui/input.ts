@@ -1,66 +1,108 @@
-import type { Command, Fighter, Input, Move, Vec } from '../index.ts'
-import { length, scale, sub, unit, zero } from '../core/geometry.ts'
+import type { Command, Fighter, Input, Vec } from '../index.ts'
+import { length, sub, unit, zero } from '../core/geometry.ts'
+import { assign, defaults, keyName, keys, labels, loadKeys, saveKeys } from './bindings.ts'
+import type { Key } from './bindings.ts'
+import { aim, knob, skill, slop, stickVector, updateDrag, type Drag } from './gesture.ts'
 
 export function el<T extends HTMLElement = HTMLElement>(id: string) {
   return document.getElementById(id) as T
 }
-type Slot = 'throw' | 'melee' | 'dash'
-type Key = 'up' | 'left' | 'down' | 'right' | Slot | 'direct' | 'cancel'
-const labels: Record<Key, string> = { up: '上', left: '左', down: '下', right: '右',
-  throw: '投擲', melee: '近戰', dash: '衝刺', direct: '指定衝刺', cancel: '取消' }
-const defaults: Record<Key, string> = { up: 'KeyW', left: 'KeyA', down: 'KeyS', right: 'KeyD',
-  throw: 'Mouse0', melee: 'Mouse2', dash: 'Space', direct: 'KeyQ', cancel: 'Escape' }
-const keys = Object.keys(defaults) as Key[]
 const point = (e: PointerEvent) => ({ x: e.clientX, y: e.clientY })
-function name(code: string) {
-  return code.replace('Key', '').replace('Mouse0', '左鍵').replace('Mouse2', '右鍵').replace('Mouse1', '中鍵')
+function center(rect: DOMRect) {
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+}
+function shift(element: HTMLElement, v: Vec) {
+  element.style.transform = 'translate(' + v.x + 'px,' + v.y + 'px)'
 }
 
-function moveType(slot: Slot, p: Fighter): Move {
-  if (slot === 'dash') return 'dash'
-  if (slot === 'throw') return p.blade.phase === 'held' ? 'throw' : 'recall'
-  return p.blade.phase === 'held' ? 'slash' : 'kick'
+function keyEditor() {
+  const bindings = loadKeys()
+  let active: Key | null = null
+  const message = el('keyNote')
+  const buttons = keys.map(key => {
+    const b = document.createElement('button')
+    b.onclick = () => {
+      active = key
+      message.textContent = '請按新鍵，或點空白處指定滑鼠鍵。Esc 放棄。'
+      render()
+    }
+    return b
+  })
+  el('bindings').replaceChildren(...buttons)
+  function render() {
+    keys.forEach((key, i) => {
+      const b = buttons[i]!
+      b.textContent = labels[key] + '　' + (key === active ? '請按鍵' : keyName(bindings[key]))
+      b.setAttribute('aria-pressed', String(active === key))
+    })
+  }
+  function finish(text = '') {
+    active = null
+    message.textContent = text
+    render()
+  }
+  function save() {
+    finish(saveKeys(bindings) ? '已更新按鍵配置' : '本次有效，瀏覽器無法儲存偏好。')
+  }
+  el('restore').onclick = () => {
+    Object.assign(bindings, defaults)
+    save()
+  }
+  render()
+  return {
+    bindings,
+    clear: () => { if (active) finish() },
+    bind(code: string) {
+      if (!active) return false
+      if (code === 'Escape') finish()
+      else if (assign(bindings, active, code)) save()
+      else message.textContent = '無法使用這個鍵，請換一個。Esc 放棄。'
+      return true
+    },
+  }
 }
 
 export function controls(canvas: HTMLCanvasElement, self: () => Fighter, foe: () => Fighter,
   invert: (v: Vec, delta: boolean) => Vec, enabled: () => boolean) {
-  const bindings = { ...defaults }, pressed = new Set<Key>()
-  let binding: Key | null = null, mouse: Vec | null = null
-  let stick: number | null = null, vector = zero(), queued: Command | undefined
-  let drag: { id: number, slot: Slot, kind: Move, start: Vec, delta: Vec, canceled: boolean } | null = null
-  let cancel = false
-  const pad = el('stick'), knob = pad.querySelector('i')!
+  const editor = keyEditor(), pressed = new Set<Key>()
+  const zone = el('moveZone'), pad = el('stick'), skills = el('skills')
+  const cancelZone = el('cancelZone'), wheel = el('wheel')
+  const thumb = pad.querySelector('i')!, dot = wheel.querySelector('i')!
+  let mouse: Vec | null = null, queued: Command | undefined, cancel = false
+  let stick: { id: number, origin: Vec, radius: number } | null = null
+  let vector = zero(), drag: Drag | null = null
+
   function movement() {
-    if (stick !== null) return vector
-    return unit({ x: +pressed.has('right') - +pressed.has('left'), y: +pressed.has('down') - +pressed.has('up') })
+    if (stick) return vector
+    const v = { x: +pressed.has('right') - +pressed.has('left'), y: +pressed.has('down') - +pressed.has('up') }
+    return unit(invert(v, true))
   }
   function aimed() {
     const delta = mouse ? sub(invert(mouse, false), self().pos) : zero()
     return length(delta) > 0.02 ? unit(delta) : self().face
   }
-  function auto(slot: Slot) {
-    const v = slot === 'dash' && length(movement()) ? movement() : sub(foe().pos, self().pos)
-    return length(v) ? unit(v) : self().face
-  }
   function direction() {
-    if (drag) return length(drag.delta) >= 10 ? unit(invert(drag.delta, true)) : auto(drag.slot)
-    return aimed()
+    return drag ? aim(drag, invert, movement(), sub(foe().pos, self().pos), self().face) : aimed()
   }
   function dashAim() {
     if (drag?.slot === 'dash' || pressed.has('direct')) return direction()
-    return length(movement()) ? unit(movement()) : aimed()
+    const move = movement()
+    return length(move) ? unit(move) : aimed()
   }
-  function enqueue(kind: Move, dir: Vec) {
-    if (!queued) queued = { kind, dir }
+  function enqueue(kind: Command['kind'] | null, dir: Vec) {
+    if (kind && !queued) queued = { kind, dir }
   }
   function drop() {
-    if (drag) el(drag.slot).classList.remove('dragging', 'cancel')
+    if (drag) el(drag.slot).classList.remove('pressed')
+    skills.classList.remove('aiming', 'canceling')
     drag = null
   }
   function release() {
     stick = null
     vector = zero()
-    knob.style.transform = ''
+    pad.classList.remove('pressed')
+    pad.style.transform = ''
+    thumb.style.transform = ''
   }
   function clear() {
     pressed.clear()
@@ -69,8 +111,7 @@ export function controls(canvas: HTMLCanvasElement, self: () => Fighter, foe: ()
     drop()
     release()
     cancel = true
-    binding = null
-    renderKeys()
+    editor.clear()
   }
   function consume(): Input {
     const input = { move: movement(), aim: direction(), action: cancel ? undefined : queued, cancel }
@@ -78,27 +119,8 @@ export function controls(canvas: HTMLCanvasElement, self: () => Fighter, foe: ()
     cancel = false
     return input
   }
-  function renderKeys() {
-    const buttons = keys.map(key => {
-      const b = document.createElement('button')
-      b.textContent = labels[key] + '　' + (key === binding ? '請按鍵' : name(bindings[key]))
-      b.onclick = () => { binding = key; renderKeys() }
-      return b
-    })
-    el('bindings').replaceChildren(...buttons)
-  }
-  renderKeys()
-  function bind(code: string) {
-    if (binding && code !== 'Escape') {
-      const other = keys.find(k => bindings[k] === code)
-      if (other) bindings[other] = bindings[binding]
-      bindings[binding] = code
-    }
-    binding = null
-    renderKeys()
-  }
   function handle(code: string, down: boolean) {
-    const key = keys.find(k => bindings[k] === code)
+    const key = keys.find(k => editor.bindings[k] === code)
     if (!key || !enabled()) return false
     if (!down) {
       if (pressed.delete(key) && key === 'direct') enqueue('dash', aimed())
@@ -112,22 +134,20 @@ export function controls(canvas: HTMLCanvasElement, self: () => Fighter, foe: ()
       pressed.delete('direct')
       drop()
     } else if (key === 'throw' || key === 'melee' || key === 'dash') {
-      enqueue(moveType(key, self()), key === 'dash' ? dashAim() : aimed())
+      enqueue(skill(key, self().blade.phase), key === 'dash' ? dashAim() : aimed())
     }
     return true
   }
   window.addEventListener('keydown', e => {
     if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return
-    if (binding && !e.repeat) { e.preventDefault(); bind(e.code); return }
+    if (editor.bind(e.code)) { e.preventDefault(); return }
     if (e.target instanceof HTMLSelectElement) return
     if (handle(e.code, true)) e.preventDefault()
   })
   window.addEventListener('keyup', e => handle(e.code, false))
   window.addEventListener('pointerdown', e => {
-    if (!binding || e.pointerType !== 'mouse') return
-    e.preventDefault()
-    e.stopPropagation()
-    bind('Mouse' + e.button)
+    if (e.pointerType !== 'mouse' || (e.target instanceof Element && e.target.closest('button,select'))) return
+    if (editor.bind('Mouse' + e.button)) { e.preventDefault(); e.stopPropagation() }
   }, true)
   document.addEventListener('contextmenu', e => e.preventDefault())
   canvas.addEventListener('pointermove', e => {
@@ -138,56 +158,70 @@ export function controls(canvas: HTMLCanvasElement, self: () => Fighter, foe: ()
     mouse = point(e)
     if (handle('Mouse' + e.button, true)) e.preventDefault()
   })
-  function joystick(e: PointerEvent) {
-    const r = pad.getBoundingClientRect()
-    const d = sub(point(e), { x: r.left + r.width / 2, y: r.top + r.height / 2 })
-    const k = Math.min(1, length(d) / (r.width * 0.32))
-    const shift = scale(unit(d), k * r.width * 0.26)
-    vector = k < 0.13 ? zero() : scale(unit(invert(d, true)), k)
-    knob.style.transform = 'translate(' + shift.x + 'px,' + shift.y + 'px)'
-  }
+
   function capture(e: PointerEvent) {
     if (e.isTrusted) (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
     e.preventDefault()
   }
-  pad.addEventListener('pointerdown', e => {
-    if (!enabled() || stick !== null || e.pointerId === drag?.id) return
+  zone.addEventListener('pointerdown', e => {
+    if (!enabled() || stick || e.pointerId === drag?.id) return
     capture(e)
-    stick = e.pointerId
-    joystick(e)
+    // 按下時不移動，之後的位移一律相對於本指起點。
+    const rect = pad.getBoundingClientRect()
+    stick = { id: e.pointerId, origin: point(e), radius: rect.width * 0.32 }
+    shift(pad, sub(stick.origin, center(rect)))
+    pad.classList.add('pressed')
   })
   for (const slot of ['throw', 'melee', 'dash'] as const) {
     el(slot).addEventListener('pointerdown', e => {
-      if (!enabled() || drag || stick === e.pointerId) return
+      if (!enabled() || drag || stick?.id === e.pointerId) return
+      const kind = skill(slot, self().blade.phase)
+      if (!kind) return
       capture(e)
-      drag = { id: e.pointerId, slot, start: point(e), kind: moveType(slot, self()), delta: zero(), canceled: false }
-      el(slot).classList.add('dragging')
+      drag = { id: e.pointerId, slot, origin: point(e), kind, delta: zero(), canceled: false }
+      skills.classList.add('aiming')
+      el(slot).classList.add('pressed')
+      wheel.querySelector('span')!.textContent = el(slot).querySelector('span')!.textContent
+      shift(dot, zero())
     })
   }
   function update(e: PointerEvent) {
-    if (e.pointerId === stick) joystick(e)
+    if (stick?.id === e.pointerId) {
+      const delta = sub(point(e), stick.origin)
+      vector = stickVector(delta, stick.radius, invert)
+      shift(thumb, knob(delta, stick.radius))
+    }
     if (!drag || drag.id !== e.pointerId) return
-    drag.delta = sub(point(e), drag.start)
-    drag.canceled = length(drag.delta) > 80
-    el(drag.slot).classList.toggle('cancel', drag.canceled)
+    const r = cancelZone.getBoundingClientRect()
+    updateDrag(drag, point(e), { center: center(r), radius: r.width / 2 })
+    skills.classList.toggle('canceling', drag.canceled)
+    shift(dot, length(drag.delta) < slop ? zero() : knob(drag.delta, wheel.offsetWidth * 0.38))
   }
   window.addEventListener('pointermove', update)
   window.addEventListener('pointerup', e => {
     if (e.pointerType === 'mouse') handle('Mouse' + e.button, false)
-    if (e.pointerId === stick) release()
+    if (e.pointerId === stick?.id) release()
     if (e.pointerId !== drag?.id) return
+    // 最後一段位移不一定有 pointermove。先以抬手座標重算方向和取消區。
     update(e)
-    if (!drag.canceled) enqueue(drag.kind, direction())
+    if (enabled() && !drag.canceled && drag.kind === skill(drag.slot, self().blade.phase)) {
+      enqueue(drag.kind, direction())
+    }
     drop()
   })
   function abort(e: PointerEvent) {
-    if (e.pointerId === stick) release()
-    if (e.pointerId === drag?.id) drop()
-    if (e.pointerType === 'mouse' && e.type === 'pointercancel') pressed.clear()
+    // 正常放手後瀏覽器也會回報失去捕捉。此時不能清掉另一指或已送出的招式。
+    if (e.pointerId === stick?.id || e.pointerId === drag?.id ||
+        (e.pointerType === 'mouse' && e.type === 'pointercancel')) clear()
   }
   window.addEventListener('pointercancel', abort)
   window.addEventListener('lostpointercapture', abort)
-  return { consume, clear, direction, dashAim, bindings, name,
-    manual: () => pressed.has('direct') || drag?.slot === 'dash',
-    canceled: () => !!drag?.canceled }
+  return {
+    consume, clear, direction, dashAim, bindings: editor.bindings,
+    sync() {
+      if (drag && drag.kind !== skill(drag.slot, self().blade.phase)) drop()
+    },
+    active: () => pressed.has('direct') ? 'dash' as const : drag?.kind,
+    canceled: () => !!drag?.canceled,
+  }
 }

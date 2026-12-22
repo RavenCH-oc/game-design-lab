@@ -1,0 +1,55 @@
+import { settings as c } from '../index.ts'
+import type { Vec } from '../index.ts'
+import { add, scale, sub, unit, wall } from '../core/geometry.ts'
+
+export type Area = { x: number, y: number, width: number, height: number }
+type Axes = { portrait: boolean, tilt: number }
+export type Camera = Axes & { origin: Vec, zoom: number, area: Area }
+
+export function fit(area: Area, touch: boolean, portrait: boolean): Camera {
+  const { x, y, width, height } = area
+  const long = portrait ? height : width, short = portrait ? width : height
+  const field = c.stages[0]
+  // 保留邊緣角色和側壁。只改相機俯角，世界座標及碰撞半徑都不變。
+  const span = field.x * 2 + 1.25, cross = field.y * 2 + (portrait ? 1.2 : 1.5)
+  const zoom = Math.max(1, touch ? Math.min(long / span, short / (cross * 0.70))
+    : Math.min(long / 19.8, short / 10.9))
+  const tilt = touch ? Math.max(0.70, Math.min(0.98, short / (cross * zoom))) : 0.74
+  const origin = { x: x + width / 2, y: y + height / 2 - (touch ? 0 : zoom * 0.18) }
+  return { origin, zoom, tilt, portrait, area }
+}
+
+// 直式把世界的 +x 轉到畫面上方，+y 轉向右。點和位移共用同一組基底。
+export function project(p: Vec, axes: Axes) {
+  const y = p.y * axes.tilt
+  return axes.portrait ? { x: y, y: -p.x } : { x: p.x, y }
+}
+export function unproject(p: Vec, axes: Axes) {
+  return axes.portrait ? { x: -p.y, y: p.x / axes.tilt } : { x: p.x, y: p.y / axes.tilt }
+}
+export function screenPoint(camera: Camera, position: Vec) {
+  return add(camera.origin, project(position, camera), camera.zoom)
+}
+export function worldPoint(camera: Camera, screen: Vec, delta = false) {
+  const v = delta ? screen : sub(screen, camera.origin)
+  return unproject(scale(v, 1 / camera.zoom), camera)
+}
+
+export function shotPreview(pos: Vec, dir: Vec) {
+  const delta = scale(unit(dir), c.range)
+  const hit = wall(pos, delta, c.blade)
+  const t = Math.min(1, hit.time)
+  return { end: add(pos, delta, t), blocked: hit.time <= 1, distance: c.range * t }
+}
+
+// 超出可視區時沿原方向找畫面邊緣，避免逐軸裁切改變畫面中的瞄準角度。
+export function onScreen(camera: Camera, start: Vec, end: Vec, margin: number) {
+  const a = screenPoint(camera, start), d = sub(screenPoint(camera, end), a)
+  const { x, y, width, height } = camera.area
+  function edge(pos: number, diff: number, lo: number, hi: number) {
+    if (diff === 0) return Infinity
+    return ((diff < 0 ? lo + margin : hi - margin) - pos) / diff
+  }
+  const t = Math.max(0, Math.min(1, edge(a.x, d.x, x, x + width), edge(a.y, d.y, y, y + height)))
+  return { pos: add(start, sub(end, start), t), clipped: t < 1 }
+}

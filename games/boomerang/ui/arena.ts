@@ -1,39 +1,54 @@
 import { bounds, player, preview, settings as c, warning } from '../index.ts'
-import type { Fighter, Snapshot, Vec } from '../index.ts'
-import { add, scale, sub, wall } from '../core/geometry.ts'
+import type { Fighter, Move, Snapshot, Vec } from '../index.ts'
+import { add, sub } from '../core/geometry.ts'
+import { fit, onScreen, project, screenPoint, shotPreview, unproject, worldPoint, type Camera } from './projection.ts'
 
-const tilt = 0.74, ink = '#102539', gold = '#ffda60'
+const ink = '#102539', gold = '#ffda60'
 const colors = { A: '#39ffe0', B: '#ff7266' }
 const tau = Math.PI * 2
-export const project = (p: Vec) => ({ x: p.x, y: p.y * tilt })
-export const unproject = (p: Vec) => ({ x: p.x, y: p.y / tilt })
-export type Options = { hitbox: boolean, trails: boolean, direction: Vec, dash: Vec, manual: boolean, canceled: boolean }
+export type Options = {
+  hitbox: boolean, trails: boolean, direction: Vec, dash: Vec, active?: Move, canceled: boolean
+}
 
-export function arena(canvas: HTMLCanvasElement) {
+export function arena(canvas: HTMLCanvasElement, field: HTMLElement) {
   const ctx = canvas.getContext('2d')!
   const background = document.createElement('canvas')
   const bg = background.getContext('2d')!
-  let w = 0, h = 0, zoom = 1, ratio = 1, cache = ''
+  let camera: Camera, zoom = 1, w = 0, h = 0, sx = 1, sy = 1, cache = ''
+  let touch = false
   function resize() {
-    w = canvas.clientWidth
-    h = canvas.clientHeight
-    zoom = Math.max(1, Math.min(w / 19.8, h / 10.9))
-    ratio = Math.min(2, window.devicePixelRatio || 1)
+    const r = canvas.getBoundingClientRect(), box = field.getBoundingClientRect()
+    w = Math.max(1, r.width)
+    h = Math.max(1, r.height)
+    touch = document.body.classList.contains('touch')
+    camera = fit({ x: box.left - r.left, y: box.top - r.top, width: box.width, height: box.height },
+      touch, document.body.classList.contains('portrait'))
+    zoom = camera.zoom
+    const ratio = Math.min(2, window.devicePixelRatio || 1)
     background.width = canvas.width = Math.round(w * ratio)
     background.height = canvas.height = Math.round(h * ratio)
+    sx = canvas.width / w
+    sy = canvas.height / h
     cache = ''
   }
   resize()
-  new ResizeObserver(resize).observe(canvas)
+  const observer = new ResizeObserver(resize)
+  observer.observe(canvas)
+  observer.observe(field)
   function invert(p: Vec, delta: boolean) {
+    if (delta) return worldPoint(camera, p, true)
     const r = canvas.getBoundingClientRect()
-    const v = delta ? p : sub(p, { x: r.left + w / 2, y: r.top + h / 2 - zoom * 0.18 })
-    return unproject(scale(v, 1 / zoom))
+    return worldPoint(camera, sub(p, { x: r.left, y: r.top }))
   }
   function transform(g: CanvasRenderingContext2D) {
-    g.setTransform(ratio * zoom, 0, 0, tilt * ratio * zoom, ratio * w / 2, ratio * (h / 2 - zoom * 0.18))
+    const x = project({ x: zoom, y: 0 }, camera), y = project({ x: 0, y: zoom }, camera)
+    g.setTransform(sx * x.x, sy * x.y, sx * y.x, sy * y.y, sx * camera.origin.x, sy * camera.origin.y)
     g.lineJoin = 'round'
     g.lineCap = 'round'
+  }
+  // 立體高度永遠沿螢幕上下，地面位移和武器方向則隨相機旋轉。
+  function offset(x: number, y: number) {
+    return unproject({ x, y: y * camera.tilt }, camera)
   }
   function circle(g: CanvasRenderingContext2D, p: Vec, r: number, color: string, stroke = 0) {
     g.beginPath()
@@ -61,24 +76,31 @@ export function arena(canvas: HTMLCanvasElement) {
     const id = b.tick + '/' + next?.tick
     if (cache === id) return
     cache = id
-    bg.setTransform(ratio, 0, 0, ratio, 0, 0)
+    bg.setTransform(sx, 0, 0, sy, 0, 0)
     const sea = bg.createLinearGradient(0, 0, 0, h)
     sea.addColorStop(0, '#266887'); sea.addColorStop(1, '#0a2844')
     bg.fillStyle = sea
     bg.fillRect(0, 0, w, h)
-    transform(bg)
     for (let i = 0; i < 190; i++) {
-      const x = Math.sin(89 * i) * w / zoom * 0.52
-      const y = Math.sin(113 * i) * h / zoom * 0.76
-      const len = 0.06 + (i % 6) * 0.15
-      line(bg, [{ x, y }, { x: x + len, y }], i % 3 ? '#84f5ff28' : '#77deff58', 0.055)
+      const x = (Math.sin(89 * i) + 1) * w / 2, y = (Math.sin(113 * i) + 1) * h / 2
+      const len = (0.06 + (i % 6) * 0.15) * zoom
+      line(bg, [{ x, y }, { x: x + len, y }], i % 3 ? '#84f5ff28' : '#77deff48', 0.04 * zoom)
     }
+    if (touch) {
+      const shade = bg.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.max(w, h) * 0.56)
+      shade.addColorStop(0.55, '#102c4600')
+      shade.addColorStop(1, '#061527cc')
+      bg.fillStyle = shade
+      bg.fillRect(0, 0, w, h)
+    }
+    transform(bg)
     const center = { x: 0, y: 0 }
     for (const r of [5.8, 8.4, 11.2]) circle(bg, center, r, '#9aeaff26', 0.035)
     // 側壁沿投影深度疊出，地表與坑口直接使用物理邊界。
     for (let i = 15; i >= 0; i--) {
       bg.save()
-      bg.translate(0, i * 0.052)
+      const depth = offset(0, i * 0.052)
+      bg.translate(depth.x, depth.y)
       island(bg, b)
       bg.fillStyle = i > 12 ? '#081e37' : i > 4 ? '#183e58' : i ? '#245873' : '#78a5b6'
       bg.fill('evenodd')
@@ -122,9 +144,9 @@ export function arena(canvas: HTMLCanvasElement) {
       bg.strokeRect(-next.x, -next.y, 2 * next.x, 2 * next.y)
     }
     for (const p of c.pillars) {
-      const top = add(p, { x: 0, y: -0.5 })
-      circle(bg, add(p, { x: 0.24, y: 0.23 }), c.pillar, '#19446969')
-      for (let i = 0; i < 8; i++) circle(bg, add(p, { x: 0, y: -i / 16 }), c.pillar, i === 0 ? ink : '#284864')
+      const top = add(p, offset(0, -0.5))
+      circle(bg, add(p, offset(0.24, 0.23)), c.pillar, '#19446969')
+      for (let i = 0; i < 8; i++) circle(bg, add(p, offset(0, -i / 16)), c.pillar, i === 0 ? ink : '#284864')
       circle(bg, top, c.pillar, '#4d728d')
       circle(bg, top, c.pillar - 0.05, '#92afbd', 0.08)
       circle(bg, top, c.pillar * 0.68, '#304e67')
@@ -140,12 +162,19 @@ export function arena(canvas: HTMLCanvasElement) {
     ctx.arc(p.x, p.y, r, t - c.arc, t + c.arc)
     ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke()
   }
-  function label(text: string, p: Vec, color: string) {
-    ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1 / zoom, 1 / (tilt * zoom))
+  function label(text: string, p: Vec, color: string, above = 0) {
+    const at = screenPoint(camera, p), box = camera.area
+    const size = Math.max(11, Math.min(16, zoom * 0.43))
+    ctx.save()
+    ctx.setTransform(sx, 0, 0, sy, 0, 0)
     ctx.textAlign = 'center'
-    ctx.font = 'bold ' + Math.max(11, Math.min(16, zoom * 0.38)) + 'px system-ui'
-    ctx.lineWidth = 4; ctx.strokeStyle = ink; ctx.strokeText(text, 0, 0)
-    ctx.fillStyle = color; ctx.fillText(text, 0, 0)
+    ctx.font = 'bold ' + size + 'px system-ui'
+    const pad = ctx.measureText(text).width / 2 + 3
+    const x = Math.max(box.x + pad, Math.min(box.x + box.width - pad, at.x))
+    const top = at.y - above * zoom
+    const y = Math.min(box.y + box.height - 4, top < box.y + size + 2 ? at.y + above * zoom + size : top)
+    ctx.lineWidth = 3.5; ctx.strokeStyle = ink; ctx.strokeText(text, x, y)
+    ctx.fillStyle = color; ctx.fillText(text, x, y)
     ctx.restore()
   }
   function boomerang(p: Vec, angle: number, color: string) {
@@ -157,7 +186,7 @@ export function arena(canvas: HTMLCanvasElement) {
   function fighter(p: Fighter, o: Options, tick: number) {
     const color = colors[p.id], pos = p.pos, stance = p.stance
     const dir = stance?.dir ?? p.dash?.dir ?? (p.id === 'A' ? o.direction : p.face)
-    const head = add(pos, { x: 0, y: -0.23 })
+    const head = add(pos, offset(0, -0.23))
     if (p.dash) line(ctx, [add(pos, p.dash.dir, -1.3), pos], color + 'a3', 0.58)
     circle(ctx, pos, 0.54, '#12263f70')
     circle(ctx, pos, 0.53, color, 0.07)
@@ -177,7 +206,7 @@ export function arena(canvas: HTMLCanvasElement) {
     }
     const tag = stance ? { throw: '蓄力', slash: '格擋', kick: '踢擊', recall: '召回' }[stance.kind]
       : p.id === 'A' ? '你' : 'AI'
-    label(tag, add(head, { x: 0, y: -0.84 }), stance ? gold : '#fff')
+    label(tag, head, stance ? gold : '#fff', 0.88)
     const b = p.blade
     if (b.phase !== 'held') {
       const back = b.phase === 'back'
@@ -186,10 +215,55 @@ export function arena(canvas: HTMLCanvasElement) {
         circle(ctx, b.pos, 0.44, back ? '#fff' : ink, 0.06)
       }
       boomerang(b.pos, b.phase === 'down' ? -1 : tick * (back ? -0.58 : 0.58), color)
-      label(({ out: '去', hover: '停', back: '回', down: '拾' })[b.phase], add(b.pos, { x: 0, y: -0.53 }), color)
+      label(({ out: '去', hover: '停', back: '回', down: '拾' })[b.phase], b.pos, color, 0.56)
       if (o.hitbox) circle(ctx, b.pos, c.blade, '#ff006e', 0.04)
     }
     if (o.hitbox) circle(ctx, pos, c.radius, '#ff006e', 0.04)
+  }
+
+  function throwGuide(start: Vec, dir: Vec, detailed: boolean) {
+    const shot = shotPreview(start, dir)
+    const { pos, clipped } = onScreen(camera, start, shot.end, 0.5 * zoom)
+    const color = shot.blocked ? '#ffc15b' : colors.A
+    ctx.setLineDash([0.23, 0.14])
+    // 虛線保留完整射程。超出操作區時用方向箭頭，避免把畫面邊緣誤讀為折返點。
+    line(ctx, [start, shot.end], ink, detailed ? 0.13 : 0.075)
+    if (detailed) line(ctx, [start, shot.end], '#f8ffff', 0.065)
+    ctx.setLineDash([])
+    if (clipped) {
+      const base = add(pos, dir, -0.38), side = { x: -dir.y, y: dir.x }
+      const arrow = [add(base, side, 0.24), pos, add(base, side, -0.24)]
+      line(ctx, arrow, ink, 0.23)
+      line(ctx, arrow, color, 0.11)
+      label('折返 ' + shot.distance.toFixed(1) + ' m', pos, color, 0.65)
+      return
+    }
+    circle(ctx, pos, detailed ? 0.34 : 0.21, ink)
+    if (shot.blocked) {
+      for (const k of [-1, 1]) {
+        const d = offset(k, 1), r = detailed ? 0.16 : 0.1
+        line(ctx, [add(pos, d, -r), add(pos, d, r)], color, 0.075)
+      }
+    } else circle(ctx, pos, detailed ? 0.21 : 0.12, color, 0.08)
+    if (detailed) label(shot.blocked ? '撞柱' : '折返', pos, color, 0.55)
+  }
+
+  function dashGuide(start: Vec, dir: Vec, tick: number) {
+    const hint = preview(start, dir, tick)
+    const color = { fix: gold, safe: '#48ffb0', fall: '#ff4542' }[hint.how]
+    const { pos } = onScreen(camera, start, hint.pos, 0.47 * zoom)
+    ctx.setLineDash([0.14, 0.15])
+    line(ctx, [...hint.path, hint.pos], ink, 0.085)
+    ctx.setLineDash([])
+    circle(ctx, pos, 0.43, ink)
+    if (hint.how === 'safe') circle(ctx, pos, 0.27, color, 0.1)
+    else if (hint.how === 'fix') {
+      const diamond = [offset(0, -1), offset(1, 0), offset(0, 1), offset(-1, 0), offset(0, -1)]
+      line(ctx, diamond.map(d => add(pos, d, 0.31)), color, 0.09)
+    } else for (const k of [-1, 1]) {
+      const d = offset(k, 1)
+      line(ctx, [add(pos, d, -0.22), add(pos, d, 0.22)], color, 0.11)
+    }
   }
 
   function draw(s: Snapshot, o: Options, traces: Vec[][]) {
@@ -201,28 +275,19 @@ export function arena(canvas: HTMLCanvasElement) {
     if (o.trails) traces.forEach((path, i) => line(ctx, path, i % 2 ? '#ffd56b' : '#fafdff', 0.07))
     if (o.hitbox) for (const p of c.pillars) circle(ctx, p, c.pillar, '#ff006e', 0.045)
     if (!s.result && !o.canceled) {
-      ctx.setLineDash([0.14, 0.15])
-      if (a.blade.phase === 'held' && !o.manual) {
-        const d = scale(o.direction, c.range)
-        line(ctx, [a.pos, add(a.pos, d, Math.min(1, wall(a.pos, d, c.blade).time))], '#112c48b0', 0.065)
+      if (o.active === 'kick' || o.active === 'slash') {
+        arc(a.pos, o.direction, c[o.active], ink, 0.12)
+        arc(a.pos, o.direction, c[o.active], gold, 0.06)
+      } else if (o.active === 'dash' || (!touch && !o.active)) {
+        if (!a.dash && a.cooldown <= 1) dashGuide(a.pos, o.dash, s.tick)
       }
-      if (!a.dash && a.cooldown <= 1) {
-        const hint = preview(a.pos, o.dash, s.tick)
-        const color = { fix: gold, safe: '#48ffb0', fall: '#ff4542' }[hint.how]
-        line(ctx, [...hint.path, hint.pos], o.manual ? ink : '#1f4e668a', o.manual ? 0.09 : 0.045)
-        ctx.setLineDash([])
-        const pos = { x: Math.max(-9.34, Math.min(9.34, hint.pos.x)), y: Math.max(-6.48, Math.min(6.45, hint.pos.y)) }
-        circle(ctx, pos, 0.43, ink)
-        if (hint.how === 'safe') circle(ctx, pos, 0.27, color, 0.1)
-        else if (hint.how === 'fix') {
-          line(ctx, [[0,-1],[1,0],[0,1],[-1,0],[0,-1]].map(([x,y]) => add(pos,{x:x!, y:y!},0.31)), color, 0.09)
-        } else for (const k of [-1,1]) line(ctx, [add(pos,{x:k,y:1},-0.22), add(pos,{x:k,y:1},0.22)], color, 0.11)
+      if (a.blade.phase === 'held' && (o.active === 'throw' || a.stance?.kind === 'throw' || (!touch && !o.active))) {
+        const dir = a.stance?.kind === 'throw' ? a.stance.dir : o.direction
+        throwGuide(a.pos, dir, o.active === 'throw' || a.stance?.kind === 'throw')
       }
-      ctx.setLineDash([])
     }
     for (const p of s.players) fighter(p, o, s.tick)
-    if (o.canceled) label('放開取消', add(a.pos, { x: 0, y: 1.2 }), gold)
     for (const d of s.result?.deaths ?? []) circle(ctx, player(s, d.id).pos, 0.86, gold, 0.14)
   }
-  return { draw, invert }
+  return { draw, invert, resize }
 }
