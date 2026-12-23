@@ -1,16 +1,27 @@
 import type { Event, Input, Seat, Snapshot } from '../index.ts'
-import { encode, grace, version, type Request, type Response, type Update } from '../protocol.ts'
+import { Presentation } from './presentation.ts'
+import { Diagnostics } from './diagnostics.ts'
+import { modes, type Mode, encode, grace, version, type Request, type Response, type Update } from '../protocol.ts'
 import { el } from './input.ts'
 import { localView, outgoing } from './perspective.ts'
 
 type Hooks = {
-  enter: () => void, leave: () => void, clear: () => void, consume: () => Input,
+  onset: () => number | undefined, enter: () => void, leave: () => void, clear: () => void, consume: () => Input,
   apply: (world: Snapshot, events: Event[], fresh: boolean, playing: boolean) => void
 }
 export function online(h: Hooks) {
   const lobby = el<HTMLDialogElement>('lobby'), status = el('connection')
   const password = el<HTMLInputElement>('password'), code = el<HTMLInputElement>('code')
   const ready = el<HTMLButtonElement>('ready'), metrics = el('metrics')
+  const choices = el('choices'), report = el('report'), original = el('original')
+  const select = el<HTMLSelectElement>('syncMode')
+  for (const [id,name] of Object.entries(modes)) select.add(new Option(id+' · '+name,id))
+  const screen = new Presentation()
+  let revision = 0, mode: Mode = 'A', stats = new Diagnostics(mode)
+  function suspend() {
+    screen.reset()
+    stats.pause(performance.now())
+  }
   const bytes = (s: string) => new TextEncoder().encode(s).length
   let socket: WebSocket | undefined, seat: Seat = 'A', room = '', token = '', match = ''
   let seq = 0, cursor = 0, tick = 0, playing = false, active = false, deadline = 0
@@ -21,6 +32,7 @@ export function online(h: Hooks) {
     if (socket?.readyState !== WebSocket.OPEN) return
     const raw = encode(m)
     up += bytes(raw)
+    if (playing && !document.hidden) stats.bytes(bytes(raw),0)
     socket.send(raw)
   }
   function submit() {
@@ -29,7 +41,14 @@ export function online(h: Hooks) {
       disconnected(socket)
       return
     }
-    if (playing) send({ type: 'input', match, seq: ++seq, tick, input: outgoing(seat, h.consume()) })
+    if (!playing || socket?.readyState !== WebSocket.OPEN) return
+    const input = h.consume(), at = performance.now()
+    seq++
+    if (!document.hidden) {
+      stats.sent(input,at,h.onset())
+      screen.sent(seq,input,at)
+    }
+    send({ type: 'input', match, seq, tick, input: outgoing(seat,input) })
   }
   function dialog(message: string) {
     status.textContent = message
@@ -44,6 +63,9 @@ export function online(h: Hooks) {
     playing = false
     match = room = token = password.value = ''
     deadline = 0
+    suspend()
+    choices.hidden = report.hidden = true
+    report.textContent = ''
     ready.hidden = el('network').hidden = true
     el('entry').hidden = false
     h.clear()
@@ -55,13 +77,28 @@ export function online(h: Hooks) {
     document.body.classList.remove('linked')
     h.leave()
   }
-  function show(m: Update) {
+  function show(m: Update, size: number) {
+    const now = performance.now()
     const fresh = match !== m.match
     if (fresh) {
+      jitter = rtt = undefined
       match = m.match
       seq = cursor = tick = 0
+      screen.reset()
+      stats = new Diagnostics(m.mode)
+      report.textContent = ''
     }
     if (m.world.tick < tick) return
+    mode = m.mode
+    revision = m.revision
+    if (m.phase !== 'play') {
+      select.value = mode
+      select.disabled = original.hidden = seat !== 'A'
+    }
+    if (fresh || el('meter').dataset.mode !== mode) {
+      el('meter').dataset.mode = mode
+      el('meter').textContent = mode + ' HUD'
+    }
     snapshots++
     tick = m.world.tick
     tps = m.tps
@@ -69,7 +106,18 @@ export function online(h: Hooks) {
     const unseen = m.events.filter(e => e.id > cursor)
     cursor = Math.max(cursor, m.cursor)
     const { world, events } = localView(seat, { ...m, events: unseen })
+    const finished = m.phase === 'end' && !fresh && !report.textContent
     playing = m.phase === 'play'
+    choices.hidden = playing || !!m.forfeit
+    if (playing && !document.hidden) {
+      const error = screen.receive(mode,world,events,m.ack,now)
+      stats.packet(tick,now,m.elapsed,error)
+      stats.bytes(0,size)
+    } else {
+      suspend()
+      if (finished) report.textContent = stats.summary(now)
+    }
+    report.hidden = playing || !report.textContent
     h.apply(world, events, fresh, playing)
     connection = m.connected.length < 2 ? '對手離線' : '已連線'
     el('network').hidden = !playing
@@ -79,7 +127,7 @@ export function online(h: Hooks) {
     }
     ready.hidden = !!m.forfeit
     ready.disabled = m.ready.includes(seat)
-    ready.textContent = ready.disabled ? '已準備' : m.phase === 'end' ? '同意再戰' : '準備'
+    ready.textContent = (ready.disabled ? '已準備' : m.phase === 'end' ? '同意再戰' : '準備') + ' · ' + mode
     const result = world.result
     const end = m.forfeit ? (seat === m.forfeit ? '落敗' : '勝利') + ' · 斷線棄權' :
       result ? (result.winner === 'A' ? '勝利' : result.winner ? '落敗' : '平手') + ' · ' +
@@ -105,7 +153,11 @@ export function online(h: Hooks) {
       lastMessage = performance.now()
       down += bytes(e.data)
       const m: Response & { v: number } = JSON.parse(e.data)
-      if (m.v !== version) return ws.close()
+      if (m.v !== version) {
+        reset()
+        dialog('連線版本不同，請重新整理兩端後再入房。')
+        return
+      }
       if (m.type === 'seat') {
         seat = m.seat
         room = m.room
@@ -116,7 +168,9 @@ export function online(h: Hooks) {
         const ms = performance.now() - m.at
         jitter = rtt === undefined ? undefined : Math.abs(ms - rtt)
         rtt = ms
-      } else show(m)
+        if (playing && !document.hidden) stats.pong(ms,jitter)
+        if (playing && !document.hidden) stats.bytes(0,bytes(e.data))
+      } else show(m,bytes(e.data))
     }
     ws.onclose = () => disconnected(ws)
   }
@@ -125,6 +179,8 @@ export function online(h: Hooks) {
     socket = undefined
     playing = false
     h.clear()
+    suspend()
+    choices.hidden = true
     connection = '重連中'
     jitter = rtt = undefined
     ready.hidden = true
@@ -158,7 +214,7 @@ export function online(h: Hooks) {
       }
       if (token && socket?.readyState === WebSocket.OPEN) send({ type: 'ping', at: now })
       const rate = (n: number) => Math.round(1000 * n / (now - sample))
-      metrics.textContent = connection + ' ' + seat + ' · ' + rate(frames) + ' FPS · ' + tps + ' TPS\n' +
+      metrics.textContent = '模式 ' + mode + ' · ' + connection + ' ' + seat + ' · ' + rate(frames) + ' FPS · ' + tps + ' TPS\n' +
         'RTT ' + (rtt?.toFixed(1) ?? '—') + ' ms · 抖動 ' + (jitter?.toFixed(1) ?? '—') + ' ms\n' +
         rate(snapshots) + ' Hz · ↑' + rate(up) + ' ↓' + rate(down) + ' B/s'
       sample = now
@@ -176,9 +232,18 @@ export function online(h: Hooks) {
   el('join').onclick = () => begin(true)
   el('exit').onclick = el('leave').onclick = exit
   lobby.oncancel = e => { e.preventDefault(); exit() }
-  ready.onclick = () => send({ type: 'ready', match })
+  function choose(value: Mode) {
+    if (seat !== 'A' || playing || value === mode) return
+    ready.disabled = select.disabled = true
+    send({ type: 'select', match, mode: value })
+  }
+  select.onchange = () => choose(select.value as Mode)
+  original.onclick = () => choose('A')
+  ready.onclick = () => send({ type: 'ready', match, revision })
   el('meter').onclick = () => { metrics.hidden = !metrics.hidden }
   document.addEventListener('visibilitychange', () => {
+    suspend()
+    jitter = rtt = undefined
     if (!document.hidden && match) send({ type: 'sync', match })
   })
   let next = 0
@@ -186,6 +251,13 @@ export function online(h: Hooks) {
     get active() { return active },
     get playing() { return playing },
     submit,
+    draw(world: Snapshot) {
+      if (!playing || document.hidden) return world
+      const now = performance.now()
+      const frame = screen.draw(now,world)
+      stats.frame(frame.players[0].pos,now,screen.lag)
+      return frame
+    },
     frame(now: number) {
       if (!active) return
       frames++

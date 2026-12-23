@@ -59,8 +59,8 @@ function trial(rtt: number, pause: boolean) {
     }
   }
   const a = client('A'), b = client('B')
-  room.ready('A',room.match)
-  room.ready('B',room.match)
+  room.ready('A',room.match, room.revision)
+  room.ready('B',room.match, room.revision)
   const events: Event[][] = []
   let offline = createState(42)
   for (let n=0; n<230 && !room.state.result; n++) {

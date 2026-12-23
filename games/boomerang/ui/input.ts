@@ -81,6 +81,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
   let mouse: Vec | null = null, cancel = false, directAt = 0
   let queued: { command: Command, pressedAt: number } | undefined, buffered: Move | undefined
   let stick: { id: number, origin: Vec, radius: number, delta: Vec, guard?: Vec } | null = null
+  let started: number | undefined
   let vector = zero(), drag: Drag | null = null, recent: RecentMove | undefined
   // 按下出招的手指不參與放手判定，即使中途換武器也不再送招。
   const instant = new Map<number, string>()
@@ -157,6 +158,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     thumb.style.transform = ''
   }
   function clear() {
+    started = undefined
     pressed.clear()
     queued = buffered = undefined
     recent = undefined
@@ -189,7 +191,9 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     }
     if (pressed.has(key)) return true
     observe.use('desktop')
+    const resting = !length(movement())
     pressed.add(key)
+    if (resting && length(movement())) started = performance.now()
     if (key === 'cancel') cancelAction()
     else if (key === 'direct') directAt = performance.now()
     else if (key === 'throw' || key === 'melee' || key === 'dash') {
@@ -271,6 +275,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
       if (!stick.guard) {
         const hadMove = length(vector) > 0, now = performance.now()
         vector = stickVector(delta, stick.radius, invert, prefs.sensitivity, hadMove)
+        if (!hadMove && length(vector)) started = now
         if (length(delta) >= slop) recent = { dir: unit(vector), at: now }
         else if (hadMove && recent) recent.at = now
         shift(thumb, knob(delta, stick.radius))
@@ -308,6 +313,11 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
   window.addEventListener('pointercancel', abort)
   window.addEventListener('lostpointercapture', abort)
   return {
+    onset() {
+      const at = started
+      started = undefined
+      return at
+    },
     consume, clear, direction, dashAim, launch, refreshCancel, bindings: editor.bindings,
     sync(pending?: Move) {
       buffered = pending

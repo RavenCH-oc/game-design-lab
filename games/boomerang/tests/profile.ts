@@ -42,7 +42,7 @@ async function client(room?: string) {
   send({ type:'enter',password,room })
   for (let i=0; i<100 && !latest; i++) await wait(10)
   assert.ok(latest)
-  send({ type:'ready',match:latest.match })
+  send({ type:'ready',match:latest.match, revision:latest.revision })
   return {
     code,
     move() {

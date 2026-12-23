@@ -64,7 +64,8 @@ export function network(server: Server, password: string) {
         }
         if (room.slots[seat].peer !== peer) return peer.close()
         if (m.type === 'ping') peer.send({ type: 'pong', at: m.at })
-        else if (m.type === 'ready') room.ready(seat, m.match)
+        else if (m.type === 'select') room.select(seat, m.match, m.mode)
+        else if (m.type === 'ready') room.ready(seat, m.match, m.revision)
         else if (m.type === 'input') room.input(seat, m)
         else if (m.type === 'sync' && m.match === room.match) room.publish([], seat)
       })

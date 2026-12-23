@@ -93,7 +93,7 @@ const net = online({
     document.querySelector('.red b')!.textContent = '陪練'
     reset(false)
   },
-  clear: input.clear, consume: input.consume,
+  clear: input.clear, onset: input.onset, consume: input.consume,
   apply(current, events, fresh, running) {
     world = current
     if (fresh) {
@@ -276,7 +276,7 @@ function paint() {
     touch && active ? '放開施放 · 紅圈停留取消' :
     until > world.tick ? note : a.blade.phase === 'down' ? '沿箭頭拾鏢或按下召回' :
     touch && performance.now() > tipUntil ? '' : lesson())
-  display.draw(world, { direction, dash: input.dashAim(), active, launch, bounces,
+  display.draw(net.draw(world), { direction, dash: input.dashAim(), active, launch, bounces,
     canceled: input.canceled(), online: net.active, hitbox: hitbox && !net.active, trails: trails && !net.active }, traces)
 }
 function animate(now: number) {

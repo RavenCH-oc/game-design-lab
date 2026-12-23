@@ -1,15 +1,19 @@
 import type { Event, Input, Seat, Snapshot } from './index.ts'
 
-export const version = 1
+export const version = 2
+export const modes = { A: '原版 20 Hz', B: '高頻 60 Hz', C: '插值 20 Hz', D: '預測 20 Hz' } as const
+export type Mode = keyof typeof modes
 export const grace = 10_000
 export type Packet = { type: 'input', match: string, seq: number, tick: number, input: Input }
 export type Request =
   | { type: 'enter', password: string, room?: string, token?: string }
-  | { type: 'ready' | 'sync', match: string }
+  | { type: 'select', match: string, mode: Mode }
+  | { type: 'ready', match: string, revision: number }
+  | { type: 'sync', match: string }
   | { type: 'ping', at: number }
   | Packet
 export type Update = {
-  type: 'world', match: string, world: Snapshot, ack: number, tps: number,
+  type: 'world', match: string, mode: Mode, revision: number, world: Snapshot, ack: number, tps: number, elapsed: number,
   connected: Seat[], ready: Seat[], phase: 'lobby' | 'play' | 'end',
   forfeit: Seat | null, cursor: number, events: { id: number, event: Event }[]
 }
@@ -59,7 +63,14 @@ export function decode(raw: string): Request | null {
     case 'ping':
       if (!keys('at') || !number(m.at)) return null
       break
-    case 'ready': case 'sync':
+    case 'select':
+      if (!keys('match','mode') || typeof m.match !== 'string' ||
+          typeof m.mode !== 'string' || !Object.hasOwn(modes,m.mode)) return null
+      break
+    case 'ready':
+      if (!keys('match','revision') || typeof m.match !== 'string' || !Number.isSafeInteger(m.revision)) return null
+      break
+    case 'sync':
       if (!keys('match') || typeof m.match !== 'string') return null
       break
     case 'input':

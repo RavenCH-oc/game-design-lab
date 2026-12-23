@@ -1,5 +1,5 @@
 import { createState, snapshot, step, type Event, type Frame, type Input, type Seat } from './index.ts'
-import { grace, type Packet, type Response, type Update } from './protocol.ts'
+import { grace, type Mode, type Packet, type Response, type Update } from './protocol.ts'
 
 export type Peer = { send: (m: Response) => void, close: () => void }
 const seats = ['A','B'] as const
@@ -50,6 +50,8 @@ export class Room {
   match: string
   cursor = 0
   tps = 0
+  private firstStep?: number
+  private elapsed = 0
   expires: number
   private id: () => string
   constructor(now: number, id: () => string) {
@@ -79,7 +81,19 @@ export class Room {
     slot.deadline = now + grace
     this.publish()
   }
-  ready(seat: Seat, match: string) {
+  mode: Mode = 'A'
+  revision = 0
+  select(seat: Seat, match: string, mode: Mode) {
+    if (seat !== 'A' || this.phase === 'play' || this.forfeit || match !== this.match) return
+    if (mode !== this.mode) {
+      this.mode = mode
+      this.revision++
+      for (const slot of Object.values(this.slots)) slot.ready = false
+    }
+    this.publish()
+  }
+  ready(seat: Seat, match: string, revision: number) {
+    if (revision !== this.revision) return
     if (this.phase === 'play' || this.forfeit || match !== this.match) return
     this.slots[seat].ready = true
     if (seats.every(s => this.slots[s].peer && this.slots[s].ready)) {
@@ -88,7 +102,8 @@ export class Room {
       this.frames = []
       this.match = this.id()
       this.expires = Infinity
-      this.cursor = this.tps = 0
+      this.cursor = this.tps = this.elapsed = 0
+      this.firstStep = undefined
       this.forfeit = null
       for (const slot of Object.values(this.slots)) {
         slot.clear()
@@ -109,8 +124,8 @@ export class Room {
     for (const s of connected) {
       if (target && target !== s) continue
       const slot = this.slots[s]
-      slot.peer!.send({ type: 'world', phase: this.phase, match: this.match, world, events,
-        connected, ready, cursor: this.cursor, ack: slot.ack, forfeit: this.forfeit, tps: this.tps })
+      slot.peer!.send({ type: 'world', mode: this.mode, revision: this.revision, phase: this.phase, match: this.match, world, events,
+        connected, ready, cursor: this.cursor, ack: slot.ack, forfeit: this.forfeit, tps: this.tps, elapsed: this.elapsed })
     }
   }
   // 同一刻先結算核心，再檢查房間棄權。回傳 false 時由服務釋放。
@@ -121,6 +136,8 @@ export class Room {
       if (expired && !this.forfeit && seats.some(s => this.slots[s].peer)) return false
       return true
     }
+    this.firstStep ??= now
+    this.elapsed = Math.round((now-this.firstStep)*10)/10
     const { A, B } = this.slots
     const tick = this.state.tick
     const next = step(this.state, { A: A.take(tick), B: B.take(tick) })
@@ -133,7 +150,7 @@ export class Room {
       A.clear()
       B.clear()
     }
-    if (next.events.length || this.phase === 'end' || this.state.tick % 3 === 0) this.publish(next.events)
+    if (this.mode === 'B' || next.events.length || this.phase === 'end' || this.state.tick % 3 === 0) this.publish(next.events)
     return true
   }
   dispose() {

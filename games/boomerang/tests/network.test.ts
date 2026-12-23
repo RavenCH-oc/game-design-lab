@@ -16,8 +16,8 @@ function pair() {
   const b = { send() {}, close() {} }
   room.attach(a, 0)
   room.attach(b, 0)
-  room.ready('A', room.match)
-  room.ready('B', room.match)
+  room.ready('A', room.match, room.revision)
+  room.ready('B', room.match, room.revision)
   const packet: Packet = { type: 'input', match: room.match, seq: 1, tick: 0, input: { move: right } }
   return { room, a, b, messages, packet }
 }
@@ -25,9 +25,9 @@ function pair() {
 it('訊息拒絕偽席、多餘欄位、非法方向與數值', () => {
   const { packet } = pair()
   expect(decode(encode(packet))).toMatchObject(packet)
-  for (const bad of [{ seat:'B' }, { v:2 }, { seq:1.2 }, { input:{ action:{ kind:'dash', dir:{ x:0,y:0 } } } },
+  for (const bad of [{ seat:'B' }, { v:1 }, { seq:1.2 }, { input:{ action:{ kind:'dash', dir:{ x:0,y:0 } } } },
     { input:{ move:{ x:2,y:0 } } }, { input:{ aim:{ x:null,y:1 } } }, { input:{ B:{} } }]) {
-    expect(decode(JSON.stringify({ v:1,...packet,...bad }))).toBeNull()
+    expect(decode(JSON.stringify({ v:2,...packet,...bad }))).toBeNull()
   }
   expect(decode(encode(packet).replace('"x":1','"x":1e999'))).toBeNull()
 })
@@ -52,9 +52,9 @@ it('雙席同刻墜落，終局只送一次，再戰拒絕舊包', () => {
   expect(room.state.result?.reason).toBe('double')
   expect(room.frames).toHaveLength(12)
   expect(messages.flatMap(m => m.events).filter(e => e.event.type==='end')).toHaveLength(1)
-  room.ready('A',packet.match)
+  room.ready('A',packet.match, room.revision)
   expect(room.phase).toBe('end')
-  room.ready('B',packet.match)
+  room.ready('B',packet.match, room.revision)
   expect(room.phase).toBe('play')
   expect(room.input('A',packet)).toBe(false)
   expect(room.frames).toHaveLength(0)
@@ -148,7 +148,10 @@ it('真 WS 雙端、隔房、拒絕錯密碼與過大封包、重連回補與釋
     const a = await client(), b = await client(a.seat.room), isolated = await client()
     expect(b.seat.seat).toBe('B')
     expect(isolated.latest()?.connected).toEqual(['A'])
-    for (const c of [a,b]) c.send({ type:'ready', match:c.latest()!.match })
+    a.send({ type:'select',match:a.latest()!.match,mode:'D' })
+    await expect.poll(() => b.latest()?.mode).toBe('D')
+    await expect.poll(() => a.latest()?.revision).toBe(1)
+    for (const c of [a,b]) c.send({ type:'ready', match:c.latest()!.match, revision:c.latest()!.revision })
     await expect.poll(() => b.latest()?.phase).toBe('play')
     const match = b.latest()!.match
     await expect.poll(() => a.latest()?.match).toBe(match)
@@ -164,6 +167,7 @@ it('真 WS 雙端、隔房、拒絕錯密碼與過大封包、重連回補與釋
     await expect.poll(() => a.latest()?.connected).toEqual(['A'])
     const back = await client(a.seat.room,b.seat.token)
     expect(back.seat.seat).toBe('B')
+    expect(back.latest()?.mode).toBe('D')
     expect(back.latest()?.ack).toBe(1)
     expect(back.latest()?.world.tick).toBeGreaterThan(0)
     back.send({ type:'ping',at:42 })
