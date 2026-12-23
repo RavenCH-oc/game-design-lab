@@ -1,0 +1,108 @@
+import { randomBytes } from 'node:crypto'
+import type { Server } from 'node:http'
+import { WebSocketServer } from 'ws'
+import { decode, encode } from './protocol.ts'
+import { Room, type Peer } from './room.ts'
+import type { Seat } from './index.ts'
+
+const secret = () => randomBytes(16).toString('hex')
+const now = () => performance.now()
+
+export function network(server: Server, password: string) {
+  const rooms = new Map<string, Room>()
+  const ws = new WebSocketServer({ noServer: true, maxPayload: 1024, autoPong: false })
+  let failures = 0, reset = now() + 60_000
+  server.on('upgrade', (req, socket, head) => {
+    if (now() >= reset) { failures = 0; reset = now() + 60_000 }
+    if (!['/socket','/.proxy/socket'].includes(req.url ?? '') || ws.clients.size >= 12 || failures >= 12) {
+      socket.destroy()
+      return
+    }
+    ws.handleUpgrade(req, socket, head, client => {
+      let room: Room | undefined, seat: Seat | undefined
+      let start = now(), count = 0, controls = 0, alive = start
+      const peer: Peer = {
+        close: () => client.terminate(),
+        send(m) {
+          if (client.bufferedAmount > 65536) return peer.close()
+          if (client.readyState === client.OPEN) client.send(encode(m))
+        },
+      }
+      const heartbeat = setInterval(() => {
+        if (!seat || now() - alive > 4000) peer.close()
+        else if (client.readyState === client.OPEN) client.ping()
+      }, 2000)
+      client.on('pong', () => { alive = now() })
+      client.on('error', peer.close)
+      client.on('close', () => {
+        clearInterval(heartbeat)
+        if (seat) room?.detach(seat, peer, now())
+      })
+      client.on('message', (raw, binary) => {
+        const time = now()
+        if (time - start >= 1000) { start = time; count = controls = 0 }
+        if (++count > 75 || binary) return peer.close()
+        const m = decode(raw.toString())
+        if (!m || (m.type !== 'input' && ++controls > 8)) return peer.close()
+        if (!room || !seat) {
+          if (m.type !== 'enter' || m.password !== password || failures >= 12) {
+            failures++
+            return peer.close()
+          }
+          let code = m.room
+          if (!code) {
+            if (rooms.size >= 6) return peer.close()
+            do { code = randomBytes(3).toString('hex').toUpperCase() } while (rooms.has(code))
+            rooms.set(code, new Room(time, secret))
+          }
+          room = rooms.get(code)
+          seat = room?.attach(peer, time, m.token)
+          if (!room || !seat) { failures++; return peer.close() }
+          peer.send({ type: 'seat', room: code, seat, token: room.slots[seat].token })
+          room.publish()
+          return
+        }
+        if (room.slots[seat].peer !== peer) return peer.close()
+        if (m.type === 'ping') peer.send({ type: 'pong', at: m.at })
+        else if (m.type === 'ready') room.ready(seat, m.match)
+        else if (m.type === 'input') room.input(seat, m)
+        else if (m.type === 'sync' && m.match === room.match) room.publish([], seat)
+      })
+    })
+  })
+  // 全部房間共用單調時鐘。每輪最多追 250 ms，TPS 只數實際執行的步數。
+  let last = now(), budget = 0, sample = last
+  const ticks = new Map<Room, number>()
+  const clock = setInterval(() => {
+    const time = now()
+    budget += Math.min(250, time - last)
+    last = time
+    while (budget >= 1000 / 60) {
+      budget -= 1000 / 60
+      for (const [code, room] of rooms) {
+        if (room.phase === 'play') ticks.set(room, (ticks.get(room) ?? 0) + 1)
+        if (!room.advance(time)) {
+          room.dispose()
+          rooms.delete(code)
+          ticks.delete(room)
+        }
+      }
+    }
+    if (time - sample >= 1000) {
+      for (const room of rooms.values()) room.tps = Math.round((ticks.get(room) ?? 0) * 1000 / (time - sample))
+      ticks.clear()
+      sample = time
+    }
+  }, 5)
+  return {
+    rooms, ws,
+    stop() {
+      clearInterval(clock)
+      for (const room of rooms.values()) room.dispose()
+      rooms.clear()
+      ticks.clear()
+      for (const client of ws.clients) client.terminate()
+      ws.close()
+    },
+  }
+}

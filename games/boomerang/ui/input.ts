@@ -72,7 +72,7 @@ export type Observers = {
 }
 
 export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
-  invert: (v: Vec, delta: boolean) => Vec, enabled: () => boolean, prefs: TouchSettings, observe: Observers) {
+  invert: (v: Vec, delta: boolean) => Vec, enabled: () => boolean, prefs: TouchSettings, observe: Observers, urgent: () => void) {
   const editor = keyEditor(), pressed = new Set<Key>()
   const zone = el('moveZone'), pad = el('stick'), skills = el('skills')
   const cancelZone = el('cancelZone'), wheel = el('wheel')
@@ -116,6 +116,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     if (queued?.command.kind === 'recall') observe.rejected('canceled')
     queued = undefined
     cancel = true
+    queueMicrotask(urgent)
     pressed.delete('direct')
     drop()
   }
@@ -133,6 +134,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
       else observe.busy()
       return
     }
+    queueMicrotask(urgent)
     queued = { command: { kind, dir }, pressedAt }
     if (kind === 'recall' && stick) {
       stick.guard = stick.delta
@@ -164,11 +166,13 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     for (const slot of instant.values()) el(slot).classList.remove('pressed')
     instant.clear()
     cancel = true
+    queueMicrotask(urgent)
     editor.clear()
   }
   function consume(): Input {
     const action = cancel ? undefined : queued?.command
     const input = { move: movement(), aim: action?.dir ?? aimed(), action, cancel }
+    if (cancel && queued) queueMicrotask(urgent)
     if (action && queued) {
       observe.submit(action.kind, performance.now() - queued.pressedAt)
       queued = undefined

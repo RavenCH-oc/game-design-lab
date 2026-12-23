@@ -7,7 +7,7 @@ const ink = '#102539', gold = '#ffda60'
 const colors = { A: '#39ffe0', B: '#ff7266' }
 const tau = Math.PI * 2
 export type Options = {
-  hitbox: boolean, trails: boolean, direction: Vec, dash: Vec, active?: Move, canceled: boolean
+  online: boolean, hitbox: boolean, trails: boolean, direction: Vec, dash: Vec, active?: Move, canceled: boolean
   launch?: { pos: Vec, fall: boolean }
   bounces: Partial<Record<Seat, { tick: number, path: Vec[] }>>
 }
@@ -225,7 +225,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement) {
       circle(ctx, pos, 0.6 + 0.55 * stance.left / c.windup, gold, 0.12)
     }
     const tag = stance ? { throw: '蓄力', slash: '格擋', kick: '踢擊', recall: '召回' }[stance.kind]
-      : p.id === 'A' ? '你' : 'AI'
+      : p.id === 'A' ? '你' : o.online ? '對手' : 'AI'
     label(tag, head, stance ? gold : '#fff', 0.88)
     const b = p.blade
     if (b.phase !== 'held') {
