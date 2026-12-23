@@ -1,0 +1,316 @@
+import { launchPreview, player, type Command, type Input, type Move, type RecallReject, type Snapshot, type Vec } from '../index.ts'
+import { length, sub, unit, zero } from '../core/geometry.ts'
+import { assign, defaults, keyName, keys, labels, loadKeys, saveKeys } from './bindings.ts'
+import type { Key } from './bindings.ts'
+import { aim, dashDirection, dwell, guardStick, knob, skill, slop, stickVector, updateDrag,
+  type Drag, type RecentMove, type TouchSettings } from './gesture.ts'
+
+export function el<T extends HTMLElement = HTMLElement>(id: string) {
+  return document.getElementById(id) as T
+}
+const point = (e: PointerEvent) => ({ x: e.clientX, y: e.clientY })
+function center(rect: DOMRect) {
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+}
+function shift(element: HTMLElement, v: Vec) {
+  element.style.transform = 'translate(' + v.x + 'px,' + v.y + 'px)'
+}
+
+function keyEditor() {
+  const bindings = loadKeys()
+  let active: Key | null = null
+  const message = el('keyNote')
+  const buttons = keys.map(key => {
+    const b = document.createElement('button')
+    b.onclick = () => {
+      active = key
+      message.textContent = '請按新鍵，或點空白處指定滑鼠鍵。Esc 放棄。'
+      render()
+    }
+    return b
+  })
+  el('bindings').replaceChildren(...buttons)
+  function render() {
+    keys.forEach((key, i) => {
+      const b = buttons[i]!
+      b.textContent = labels[key] + '　' + (key === active ? '請按鍵' : keyName(bindings[key]))
+      b.setAttribute('aria-pressed', String(active === key))
+    })
+  }
+  function finish(text = '') {
+    active = null
+    message.textContent = text
+    render()
+  }
+  function save() {
+    finish(saveKeys(bindings) ? '已更新按鍵配置' : '本次有效，瀏覽器無法儲存偏好。')
+  }
+  el('restore').onclick = () => {
+    Object.assign(bindings, defaults)
+    save()
+  }
+  render()
+  return {
+    bindings,
+    clear: () => { if (active) finish() },
+    bind(code: string) {
+      if (!active) return false
+      if (code === 'Escape') finish()
+      else if (assign(bindings, active, code)) save()
+      else message.textContent = '無法使用這個鍵，請換一個。Esc 放棄。'
+      return true
+    },
+  }
+}
+
+export type Observers = {
+  use: (source: 'touch' | 'desktop') => void
+  submit: (kind: Move, delay: number) => void
+  gesture: (canceled: boolean) => void
+  rejected: (why: RecallReject) => void
+  busy: () => void
+}
+
+export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
+  invert: (v: Vec, delta: boolean) => Vec, enabled: () => boolean, prefs: TouchSettings, observe: Observers) {
+  const editor = keyEditor(), pressed = new Set<Key>()
+  const zone = el('moveZone'), pad = el('stick'), skills = el('skills')
+  const cancelZone = el('cancelZone'), wheel = el('wheel')
+  const thumb = pad.querySelector('i')!, dot = wheel.querySelector('i')!
+  const self = () => player(world(), 'A'), foe = () => player(world(), 'B')
+  let mouse: Vec | null = null, cancel = false, directAt = 0
+  let queued: { command: Command, pressedAt: number } | undefined, buffered: Move | undefined
+  let stick: { id: number, origin: Vec, radius: number, delta: Vec, guard?: Vec } | null = null
+  let vector = zero(), drag: Drag | null = null, recent: RecentMove | undefined
+  // 按下出招的手指不參與放手判定，即使中途換武器也不再送招。
+  const instant = new Map<number, string>()
+
+  function movement() {
+    if (stick) return vector
+    const v = { x: +pressed.has('right') - +pressed.has('left'), y: +pressed.has('down') - +pressed.has('up') }
+    return unit(invert(v, true))
+  }
+  function aimed() {
+    const delta = mouse ? sub(invert(mouse, false), self().pos) : zero()
+    return length(delta) > 0.02 ? unit(delta) : self().face
+  }
+  function launch() {
+    const { tick, brake } = world()
+    return launchPreview(self(), movement(), tick, brake)
+  }
+  function tapDash() {
+    const move = stick && length(stick.delta) < slop ? zero() : movement()
+    return dashDirection(move, recent, self().face, performance.now())
+  }
+  function direction() {
+    if (!drag) return aimed()
+    const from = drag.kind === 'throw' ? launch().pos : self().pos
+    return aim(drag, invert, tapDash(), sub(foe().pos, from), self().face)
+  }
+  function dashAim() {
+    if (drag?.slot === 'dash' || pressed.has('direct')) return direction()
+    const move = movement()
+    return length(move) ? unit(move) : aimed()
+  }
+  function cancelAction() {
+    if (queued?.command.kind === 'recall') observe.rejected('canceled')
+    queued = undefined
+    cancel = true
+    pressed.delete('direct')
+    drop()
+  }
+  function enqueue(kind: Move | null, dir: Vec, pressedAt: number) {
+    if (!kind) return
+    const recalling = queued?.command.kind === 'recall' ||
+      (!cancel && (self().stance?.kind === 'recall' || buffered === 'recall'))
+    if (recalling) {
+      // 取消與動作不能同幀送出。先解除引導，逃生指令留到下一刻送一次。
+      cancelAction()
+      if (kind === 'recall') return
+    }
+    if (queued || (buffered && !cancel)) {
+      if (kind === 'recall') observe.rejected('occupied')
+      else observe.busy()
+      return
+    }
+    queued = { command: { kind, dir }, pressedAt }
+    if (kind === 'recall' && stick) {
+      stick.guard = stick.delta
+      vector = zero()
+      if (recent && length(stick.delta) >= slop) recent.at = performance.now()
+      shift(thumb, zero())
+    }
+  }
+  function drop() {
+    if (drag) el(drag.slot).classList.remove('pressed')
+    skills.classList.remove('aiming', 'arming', 'canceling')
+    drag = null
+  }
+  function release() {
+    if (length(vector) && recent) recent.at = performance.now()
+    stick = null
+    vector = zero()
+    pad.classList.remove('pressed')
+    pad.style.transform = ''
+    thumb.style.transform = ''
+  }
+  function clear() {
+    pressed.clear()
+    queued = buffered = undefined
+    recent = undefined
+    mouse = null
+    drop()
+    release()
+    for (const slot of instant.values()) el(slot).classList.remove('pressed')
+    instant.clear()
+    cancel = true
+    editor.clear()
+  }
+  function consume(): Input {
+    const action = cancel ? undefined : queued?.command
+    const input = { move: movement(), aim: action?.dir ?? aimed(), action, cancel }
+    if (action && queued) {
+      observe.submit(action.kind, performance.now() - queued.pressedAt)
+      queued = undefined
+    }
+    cancel = false
+    return input
+  }
+  function handle(code: string, down: boolean) {
+    const key = keys.find(k => editor.bindings[k] === code)
+    if (!key || !enabled()) return false
+    if (!down) {
+      if (pressed.delete(key) && key === 'direct') enqueue('dash', aimed(), directAt)
+      return true
+    }
+    if (pressed.has(key)) return true
+    observe.use('desktop')
+    pressed.add(key)
+    if (key === 'cancel') cancelAction()
+    else if (key === 'direct') directAt = performance.now()
+    else if (key === 'throw' || key === 'melee' || key === 'dash') {
+      enqueue(skill(key, self().blade.phase), key === 'dash' ? dashAim() : aimed(), performance.now())
+    }
+    return true
+  }
+  window.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return
+    if (editor.bind(e.code)) { e.preventDefault(); return }
+    if (e.target instanceof HTMLSelectElement) return
+    if (handle(e.code, true)) e.preventDefault()
+  })
+  window.addEventListener('keyup', e => handle(e.code, false))
+  window.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || (e.target instanceof Element && e.target.closest('button,select'))) return
+    if (editor.bind('Mouse' + e.button)) { e.preventDefault(); e.stopPropagation() }
+  }, true)
+  document.addEventListener('contextmenu', e => e.preventDefault())
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse') mouse = point(e)
+  })
+  canvas.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || !enabled()) return
+    mouse = point(e)
+    if (handle('Mouse' + e.button, true)) e.preventDefault()
+  })
+
+  function capture(e: PointerEvent) {
+    if (e.isTrusted) (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+    e.preventDefault()
+  }
+  zone.addEventListener('pointerdown', e => {
+    if (!enabled() || stick || e.pointerId === drag?.id || instant.has(e.pointerId)) return
+    capture(e)
+    observe.use(e.pointerType === 'mouse' ? 'desktop' : 'touch')
+    const rect = pad.getBoundingClientRect()
+    stick = { id: e.pointerId, origin: point(e), radius: Math.min(54, rect.width * 0.405), delta: zero() }
+    shift(pad, sub(stick.origin, center(rect)))
+    pad.classList.add('pressed')
+  })
+  for (const slot of ['throw', 'melee', 'dash'] as const) {
+    el(slot).addEventListener('pointerdown', e => {
+      if (!enabled() || drag || stick?.id === e.pointerId || instant.has(e.pointerId)) return
+      const kind = skill(slot, self().blade.phase)
+      if (!kind) return
+      const pressedAt = performance.now()
+      capture(e)
+      observe.use(e.pointerType === 'mouse' ? 'desktop' : 'touch')
+      el(slot).classList.add('pressed')
+      if (kind === 'recall' || (slot !== 'throw' && prefs[slot] === 'press')) {
+        instant.set(e.pointerId, slot)
+        const delta = sub(foe().pos, self().pos)
+        const dir = kind === 'dash' ? tapDash() :
+          kind === 'recall' || !length(delta) ? self().face : unit(delta)
+        enqueue(kind, dir, pressedAt)
+        return
+      }
+      drag = { id: e.pointerId, slot, origin: point(e), kind, delta: zero(), canceled: false, pressedAt }
+      skills.classList.add('aiming')
+      el('cancelLabel').textContent = '停留'
+      wheel.querySelector('span')!.textContent = el(slot).querySelector('span')!.textContent
+      shift(dot, zero())
+    })
+  }
+  function refreshCancel() {
+    if (!drag) return
+    const progress = dwell(drag, performance.now())
+    skills.classList.toggle('arming', drag.entered !== undefined)
+    skills.classList.toggle('canceling', drag.canceled)
+    cancelZone.style.setProperty('--hold', progress * 100 + '%')
+    const label = drag.canceled ? '取消' : '停留'
+    if (el('cancelLabel').textContent !== label) el('cancelLabel').textContent = label
+  }
+  function update(e: PointerEvent) {
+    if (stick?.id === e.pointerId) {
+      const delta = stick.delta = sub(point(e), stick.origin)
+      if (stick.guard) stick.guard = guardStick(stick.guard, delta)
+      if (!stick.guard) {
+        const hadMove = length(vector) > 0, now = performance.now()
+        vector = stickVector(delta, stick.radius, invert, prefs.sensitivity, hadMove)
+        if (length(delta) >= slop) recent = { dir: unit(vector), at: now }
+        else if (hadMove && recent) recent.at = now
+        shift(thumb, knob(delta, stick.radius))
+      }
+    }
+    if (!drag || drag.id !== e.pointerId) return
+    const r = cancelZone.getBoundingClientRect()
+    updateDrag(drag, point(e), { center: center(r), radius: r.width / 2 }, performance.now())
+    refreshCancel()
+    shift(dot, length(drag.delta) < slop ? zero() : knob(drag.delta, wheel.offsetWidth * 0.38))
+  }
+  window.addEventListener('pointermove', update)
+  window.addEventListener('pointerup', e => {
+    if (e.pointerType === 'mouse') handle('Mouse' + e.button, false)
+    if (e.pointerId === stick?.id) release()
+    const held = instant.get(e.pointerId)
+    if (held) {
+      el(held).classList.remove('pressed')
+      instant.delete(e.pointerId)
+    }
+    if (e.pointerId !== drag?.id) return
+    // 最後一段位移不一定有 pointermove。放手時重算方向和圈內連續停留時間。
+    update(e)
+    if (enabled() && drag.kind === skill(drag.slot, self().blade.phase)) {
+      observe.gesture(drag.canceled)
+      if (!drag.canceled) enqueue(drag.kind, direction(), drag.pressedAt)
+    }
+    drop()
+  })
+  function abort(e: PointerEvent) {
+    // 正常放手後瀏覽器也會回報失去捕捉。此時不能清掉另一指或已送出的招式。
+    if (e.pointerId === stick?.id || e.pointerId === drag?.id || instant.has(e.pointerId) ||
+        (e.pointerType === 'mouse' && e.type === 'pointercancel')) clear()
+  }
+  window.addEventListener('pointercancel', abort)
+  window.addEventListener('lostpointercapture', abort)
+  return {
+    consume, clear, direction, dashAim, launch, refreshCancel, bindings: editor.bindings,
+    sync(pending?: Move) {
+      buffered = pending
+      if (drag && drag.kind !== skill(drag.slot, self().blade.phase)) drop()
+    },
+    active: () => pressed.has('direct') ? 'dash' as const : drag?.kind,
+    arming: () => drag?.entered !== undefined,
+    canceled: () => !!drag?.canceled,
+  }
+}
