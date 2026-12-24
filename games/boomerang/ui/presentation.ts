@@ -89,6 +89,23 @@ export function predict(world: Snapshot, history: Sample[], now: number): Fighte
   return p
 }
 
+// 只有 D+ 使用這個子刻取樣器。首刻照常立即回饋，僅對下一步的合法步行位移取樣。
+function continuous(world: Snapshot, samples: Sample[], now: number) {
+  const first = samples[0]
+  const p = predict(world,samples,now)
+  if (!first || p.dash || world.result) return p
+  const phase = (now-first.at)/ms
+  const t = phase-Math.floor(phase+1e-6)
+  if (t <= 0 || phase < -1 || phase >= 29) return p
+  const q = predict(world,samples,now+ms)
+  if (!q.dash && dist(p.pos,q.pos) <= settings.run/60 + 1e-9 &&
+      clearLine(p.pos,q.pos,world.tick,false)) {
+    p.pos = mix(p.pos,q.pos,t)
+    if (p.blade.phase === 'held') p.blade.pos = p.pos
+  }
+  return p
+}
+
 export class Presentation {
   private buffer: Snapshot[] = []
   private history: Sample[] = []
@@ -101,8 +118,11 @@ export class Presentation {
   private corrected = 0
   private lastDraw = -Infinity
   lag = 0
+  // 僅供診斷，區分未套偏移的預測差與實際消退、立即套用的修正量。
+  correction?: { raw: number, applied: number }
   get pending() { return this.history.length }
   reset() {
+    this.correction = undefined
     this.buffer = []
     this.history = []
     this.continuation = undefined
@@ -111,20 +131,53 @@ export class Presentation {
     this.cursor = this.lag = 0
   }
   sent(seq: number, input: Input, at: number) {
-    if (this.mode !== 'D' || !this.buffer.length) return
+    const world = this.buffer.at(-1)
+    if ((this.mode !== 'D' && this.mode !== 'D+') || !world) return
+    this.correction = undefined
+    const held = this.continuation
+    const bridge = this.mode === 'D+' && !this.history.length && held?.input.move &&
+      at-held.at < 150 && input.move && dist(input.move,held.input.move) < 1e-6
+    const previous = bridge ? this.raw(world,at) : undefined
     this.history.push({ seq, input: normalizeFrame({ A:input }).A, at })
     if (this.history.length > 32) this.history.shift()
+    // 已確認的移動交給下一個未確認樣本時，重設時間原點但保留當下的顯示位置。
+    if (previous && !input.action && !input.cancel) {
+      const next = continuous(world,this.history,at)
+      this.reconcile(previous,next,world.tick,at,false)
+    }
   }
-  private local(world: Snapshot, now: number) {
-    // 若最新動作已獲確認，只能短暫沿用移動。絕不沿用招式或取消。
+  private reconcile(before: Fighter, after: Fighter, tick: number, now: number, cut: boolean) {
+    const raw = dist(before.pos,after.pos)
+    const age = Math.min(1,Math.max(0,(now-this.corrected)/75))
+    const applied = dist(this.offset,zero())*age
+    before = this.adjust(before,tick,now)
+    const error = dist(before.pos,after.pos)
+    this.offset = !cut && error > 0.001 && error <= 0.25 && !!before.dash === !!after.dash &&
+      clearLine(after.pos,before.pos,tick,!!after.dash) ? sub(before.pos,after.pos) : zero()
+    this.corrected = now
+    this.correction = { raw, applied: applied + dist(before.pos,add(after.pos,this.offset)) }
+    return error
+  }
+  private raw(world: Snapshot, now: number) {
+    if (this.mode === 'D+') {
+      const held = this.continuation
+      const samples = !this.history.length && held && now-held.at < 150 ? [held] : this.history
+      return continuous(world,samples,now)
+    }
     const held = this.continuation
     const samples = !this.history.length && held && now >= held.at && now-held.at < 150 ? [held] : this.history
-    const p = predict(world,samples,now)
+    return predict(world,samples,now)
+  }
+  private local(world: Snapshot, now: number) {
+    return this.adjust(this.raw(world,now),world.tick,now)
+  }
+  private adjust(p: Fighter, tick: number, now: number) {
     const adjusted = add(p.pos,this.offset,Math.max(0,1-(now-this.corrected)/75))
-    if (!clearLine(p.pos,adjusted,world.tick,!!p.dash)) return p
+    if (!clearLine(p.pos,adjusted,tick,!!p.dash)) return p
     return { ...p, pos: adjusted, blade: p.blade.phase === 'held' ? { ...p.blade,pos:adjusted } : p.blade }
   }
   receive(mode: Mode, world: Snapshot, events: Event[], ack: number, now: number, end = false) {
+    this.correction = undefined
     const prev = this.buffer.at(-1)
     if (end || world.result) { this.reset(); return }
     if (prev && mode === this.mode && world.tick < prev.tick) return
@@ -134,17 +187,14 @@ export class Presentation {
     if (restart) this.reset()
     this.mode = mode
     let error: number | undefined
-    if (mode === 'D' && prev && !restart && (this.history.length || this.continuation)) {
-      const before = this.local(prev,now)
+    if ((mode === 'D' || mode === 'D+') && prev && !restart && (this.history.length || this.continuation)) {
+      const before = this.raw(prev,now)
       const confirmed = this.history.find(h => h.seq === ack)
       if (cut || !confirmed?.input.move) this.continuation = undefined
       else this.continuation = { seq:ack, input:{ move:confirmed.input.move }, at:now+ms }
       this.history = this.history.filter(h => h.seq > ack && now-h.at < 500)
-      const after = predict(world,this.history,now)
-      error = dist(before.pos,after.pos)
-      this.offset = !cut && error > 0.001 && error <= 0.25 && !!before.dash === !!after.dash &&
-        clearLine(after.pos,before.pos,world.tick,!!after.dash) ? sub(before.pos,after.pos) : zero()
-      this.corrected = now
+      const after = this.raw(world,now)
+      error = this.reconcile(before,after,world.tick,now,cut)
     } else this.offset = zero()
     this.received = now
     if (restart || cut || mode === 'A' || mode === 'B') {

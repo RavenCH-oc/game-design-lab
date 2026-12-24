@@ -27,9 +27,9 @@ it('只有房主可選，換回同一模式也要重新確認，局中鎖定', (
   room.select('A',room.match,'D')
   expect(room.mode).toBe('A')
   expect(decode(encode({ type:'ready',match:'x',revision:1 }))).toBeTruthy()
-  for (const value of [{ type:'ready' },{ type:'select',mode:'X' },{ type:'select',mode:'toString' },
-    { type:'select',mode:'A',seat:'A' },{ type:'ready',revision:1,v:1 }]) {
-    expect(decode(JSON.stringify({ v:2,match:'x',...value }))).toBeNull()
+  for (const value of [{ type:'select',mode:'D+',v:2 },{ type:'ready' },{ type:'select',mode:'X' },{ type:'select',mode:'toString' },
+    { type:'select',mode:'A',seat:'A' },{ type:'ready',revision:1,v:2 }]) {
+    expect(decode(JSON.stringify({ v:3,match:'x',...value }))).toBeNull()
   }
 })
 
@@ -61,7 +61,7 @@ for (const mode of Object.keys(modes) as Mode[]) {
 }
 
 it('C 兩席與 D 遠端共用三刻時鐘，拒絕過期，停頓及換模式清空', () => {
-  for (const mode of ['C','D'] as const) {
+  for (const mode of ['C','D','D+'] as const) {
     const screen = new Presentation()
     const a = snapshot(createState(42)), b = structuredClone(a)
     b.tick = 3

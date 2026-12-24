@@ -25,9 +25,9 @@ function pair() {
 it('訊息拒絕偽席、多餘欄位、非法方向與數值', () => {
   const { packet } = pair()
   expect(decode(encode(packet))).toMatchObject(packet)
-  for (const bad of [{ seat:'B' }, { v:1 }, { seq:1.2 }, { input:{ action:{ kind:'dash', dir:{ x:0,y:0 } } } },
+  for (const bad of [{ seat:'B' }, { v:1 }, { v:2 }, { seq:1.2 }, { input:{ action:{ kind:'dash', dir:{ x:0,y:0 } } } },
     { input:{ move:{ x:2,y:0 } } }, { input:{ aim:{ x:null,y:1 } } }, { input:{ B:{} } }]) {
-    expect(decode(JSON.stringify({ v:2,...packet,...bad }))).toBeNull()
+    expect(decode(JSON.stringify({ v:3,...packet,...bad }))).toBeNull()
   }
   expect(decode(encode(packet).replace('"x":1','"x":1e999'))).toBeNull()
 })
@@ -105,7 +105,7 @@ it('正常淘汰優先於逾時，雙方離線釋放', () => {
   expect(room.frames).toHaveLength(0)
 })
 
-it('真 WS 雙端、隔房、拒絕錯密碼與過大封包、重連回補與釋放', async () => {
+it.each(['D','D+'] as const)('%s 真 WS 雙端、隔房、拒絕錯密碼與過大封包、重連回補與釋放', async mode => {
   const server = createServer()
   const password = crypto.randomUUID()
   const service = network(server,password)
@@ -148,8 +148,8 @@ it('真 WS 雙端、隔房、拒絕錯密碼與過大封包、重連回補與釋
     const a = await client(), b = await client(a.seat.room), isolated = await client()
     expect(b.seat.seat).toBe('B')
     expect(isolated.latest()?.connected).toEqual(['A'])
-    a.send({ type:'select',match:a.latest()!.match,mode:'D' })
-    await expect.poll(() => b.latest()?.mode).toBe('D')
+    a.send({ type:'select',match:a.latest()!.match,mode })
+    await expect.poll(() => b.latest()?.mode).toBe(mode)
     await expect.poll(() => a.latest()?.revision).toBe(1)
     for (const c of [a,b]) c.send({ type:'ready', match:c.latest()!.match, revision:c.latest()!.revision })
     await expect.poll(() => b.latest()?.phase).toBe('play')
@@ -167,7 +167,7 @@ it('真 WS 雙端、隔房、拒絕錯密碼與過大封包、重連回補與釋
     await expect.poll(() => a.latest()?.connected).toEqual(['A'])
     const back = await client(a.seat.room,b.seat.token)
     expect(back.seat.seat).toBe('B')
-    expect(back.latest()?.mode).toBe('D')
+    expect(back.latest()?.mode).toBe(mode)
     expect(back.latest()?.ack).toBe(1)
     expect(back.latest()?.world.tick).toBeGreaterThan(0)
     back.send({ type:'ping',at:42 })
@@ -175,6 +175,24 @@ it('真 WS 雙端、隔房、拒絕錯密碼與過大封包、重連回補與釋
     expect(JSON.stringify(a.messages)).not.toMatch(/"(seed|pending|paths|frames|replay)"/)
     expect(JSON.stringify(a.messages)).not.toContain(back.seat.token)
     const room = service.rooms.get(a.seat.room)!
+    a.send({ type:'input',match,seq:2,tick:a.latest()!.world.tick,
+      input:{ action:{ kind:'dash',dir:{x:-1,y:0} } } })
+    // 前段已往場內走，衝刺落地可能被修回岸上。等落地後繼續向外走。
+    await expect.poll(() => a.latest()?.ack).toBe(2)
+    await expect.poll(() => !a.latest()?.world.players[0].dash).toBe(true)
+    a.send({type:'input',match,seq:3,tick:a.latest()!.world.tick,input:{move:{x:-1,y:0}}})
+    await expect.poll(() => back.latest()?.phase).toBe('end')
+    const other = mode === 'D' ? 'D+' : 'D'
+    back.send({ type:'ready',match,revision:back.latest()!.revision })
+    await expect.poll(() => a.latest()?.ready).toEqual(['B'])
+    a.send({ type:'select',match,mode:other })
+    await expect.poll(() => back.latest()?.mode).toBe(other)
+    expect(back.latest()?.ready).toEqual([])
+    for (const c of [a,back]) c.send({ type:'ready',match,revision:back.latest()!.revision })
+    await expect.poll(() => back.latest()?.phase).toBe('play')
+    expect(back.latest()?.match).not.toBe(match)
+    expect(back.latest()?.ack).toBe(0)
+    expect(back.latest()?.world.result).toBeNull()
     a.ws.terminate()
     back.ws.terminate()
     await expect.poll(() => room.slots.B.peer).toBeUndefined()

@@ -47,6 +47,7 @@ export function online(h: Hooks) {
     if (!document.hidden) {
       stats.sent(input,at,h.onset())
       screen.sent(seq,input,at)
+      stats.adjust(screen.correction)
     }
     send({ type: 'input', match, seq, tick, input: outgoing(seat,input) })
   }
@@ -112,6 +113,7 @@ export function online(h: Hooks) {
     if (playing && !document.hidden) {
       const error = screen.receive(mode,world,events,m.ack,now)
       stats.packet(tick,now,m.elapsed,error)
+      stats.adjust(screen.correction)
       stats.bytes(0,size)
     } else {
       suspend()
@@ -255,7 +257,7 @@ export function online(h: Hooks) {
       if (!playing || document.hidden) return world
       const now = performance.now()
       const frame = screen.draw(now,world)
-      stats.frame(frame.players[0].pos,now,screen.lag)
+      stats.frame(frame.players[0].pos,now,screen.lag,world.players[0])
       return frame
     },
     frame(now: number) {

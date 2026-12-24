@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { createState, recordReplay, replay, snapshot, type Event, type Input, type Seat } from '../index.ts'
-import { encode, modes, type Mode, type Packet, type Response, type Update } from '../protocol.ts'
+import { encode, type Mode, type Packet, type Response, type Update } from '../protocol.ts'
 import { Room } from '../room.ts'
 import { Diagnostics } from '../ui/diagnostics.ts'
 import { localView, outgoing } from '../ui/perspective.ts'
@@ -122,7 +122,7 @@ for (const profile of profiles as Profile[]) {
   const room = new Room(0,() => (++serial).toString().padStart(32,'0'))
   for (const side of ['A','B'] as const) {
     let reference: ReturnType<typeof run> | undefined
-    for (const mode of Object.keys(modes) as Mode[]) {
+    for (const mode of ['A','B','C','D'] as const) {
       const result = run(room,profile,mode,side)
       reference ??= result
       assert.deepEqual(result,reference)

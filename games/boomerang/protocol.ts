@@ -1,7 +1,7 @@
 import type { Event, Input, Seat, Snapshot } from './index.ts'
 
-export const version = 2
-export const modes = { A: '原版 20 Hz', B: '高頻 60 Hz', C: '插值 20 Hz', D: '預測 20 Hz' } as const
+export const version = 3
+export const modes = { A: '原版 20 Hz', B: '高頻 60 Hz', C: '插值 20 Hz', D: '原版預測 20 Hz', 'D+': '改善版 20 Hz' } as const
 export type Mode = keyof typeof modes
 export const grace = 10_000
 export type Packet = { type: 'input', match: string, seq: number, tick: number, input: Input }
