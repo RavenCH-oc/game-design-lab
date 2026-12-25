@@ -72,7 +72,7 @@ export type Observers = {
 }
 
 export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
-  invert: (v: Vec, delta: boolean) => Vec, enabled: () => boolean, prefs: TouchSettings, observe: Observers) {
+  invert: (v: Vec, delta: boolean) => Vec, enabled: () => boolean, prefs: TouchSettings, observe: Observers, urgent: () => void) {
   const editor = keyEditor(), pressed = new Set<Key>()
   const zone = el('moveZone'), pad = el('stick'), skills = el('skills')
   const cancelZone = el('cancelZone'), wheel = el('wheel')
@@ -81,6 +81,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
   let mouse: Vec | null = null, cancel = false, directAt = 0
   let queued: { command: Command, pressedAt: number } | undefined, buffered: Move | undefined
   let stick: { id: number, origin: Vec, radius: number, delta: Vec, guard?: Vec } | null = null
+  let started: number | undefined
   let vector = zero(), drag: Drag | null = null, recent: RecentMove | undefined
   // 按下出招的手指不參與放手判定，即使中途換武器也不再送招。
   const instant = new Map<number, string>()
@@ -90,32 +91,46 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     const v = { x: +pressed.has('right') - +pressed.has('left'), y: +pressed.has('down') - +pressed.has('up') }
     return unit(invert(v, true))
   }
-  function aimed() {
-    const delta = mouse ? sub(invert(mouse, false), self().pos) : zero()
-    return length(delta) > 0.02 ? unit(delta) : self().face
+  // 送招不傳畫面樣本，永遠使用最新權威狀態。畫面則在同一份呈現樣本上求方向。
+  function aimed(p = self()) {
+    const delta = mouse ? sub(invert(mouse, false), p.pos) : zero()
+    return length(delta) > 0.02 ? unit(delta) : p.face
   }
-  function launch() {
-    const { tick, brake } = world()
-    return launchPreview(self(), movement(), tick, brake)
+  function launch(s: Snapshot, tick: number) {
+    return launchPreview(player(s,'A'), movement(), tick, s.brake)
   }
-  function tapDash() {
+  function tapDash(p = self(), now = performance.now()) {
     const move = stick && length(stick.delta) < slop ? zero() : movement()
-    return dashDirection(move, recent, self().face, performance.now())
+    return dashDirection(move, recent, p.face, now)
   }
-  function direction() {
-    if (!drag) return aimed()
-    const from = drag.kind === 'throw' ? launch().pos : self().pos
-    return aim(drag, invert, tapDash(), sub(foe().pos, from), self().face)
+  function direction(s = world(), tick = s.tick, start?: Vec, now = performance.now()) {
+    const p = player(s,'A')
+    if (!drag) return aimed(p)
+    const from = drag.kind === 'throw' ? start ?? launch(s,tick).pos : p.pos
+    return aim(drag, invert, tapDash(p,now), sub(player(s,'B').pos,from), p.face)
   }
-  function dashAim() {
-    if (drag?.slot === 'dash' || pressed.has('direct')) return direction()
+  function dashAim(s = world(), dir?: Vec) {
+    if (drag?.slot === 'dash' || pressed.has('direct')) return dir ?? direction(s)
     const move = movement()
-    return length(move) ? unit(move) : aimed()
+    return length(move) ? unit(move) : aimed(player(s,'A'))
+  }
+  function guides(s: Snapshot, localTick: number, touch: boolean, predicted: boolean) {
+    const p = player(s,'A'), now = performance.now()
+    const active = pressed.has('direct') ? 'dash' as const : drag?.kind
+    const aiming = active === 'throw' || p.stance?.kind === 'throw'
+    const start = p.blade.phase === 'held' && (aiming || !touch) ? launch(s,localTick) : undefined
+    const dir = direction(s,localTick,start?.pos,now)
+    // 滑鼠與點投可能因預測位置而偏離當下送招方向。另標出真正的輸入，不改寫待發招式。
+    const mark = predicted && !p.stance && !p.dash && (active || (!touch && start))
+    const auth = world()
+    const command = mark ? (pressed.has('direct') ? aimed() : direction(auth,auth.tick,undefined,now)) : undefined
+    return { active, aiming, launch:start, direction:dir, dash:dashAim(s,dir), command, localTick, predicted }
   }
   function cancelAction() {
     if (queued?.command.kind === 'recall') observe.rejected('canceled')
     queued = undefined
     cancel = true
+    queueMicrotask(urgent)
     pressed.delete('direct')
     drop()
   }
@@ -133,6 +148,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
       else observe.busy()
       return
     }
+    queueMicrotask(urgent)
     queued = { command: { kind, dir }, pressedAt }
     if (kind === 'recall' && stick) {
       stick.guard = stick.delta
@@ -155,6 +171,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     thumb.style.transform = ''
   }
   function clear() {
+    started = undefined
     pressed.clear()
     queued = buffered = undefined
     recent = undefined
@@ -164,11 +181,13 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     for (const slot of instant.values()) el(slot).classList.remove('pressed')
     instant.clear()
     cancel = true
+    queueMicrotask(urgent)
     editor.clear()
   }
   function consume(): Input {
     const action = cancel ? undefined : queued?.command
     const input = { move: movement(), aim: action?.dir ?? aimed(), action, cancel }
+    if (cancel && queued) queueMicrotask(urgent)
     if (action && queued) {
       observe.submit(action.kind, performance.now() - queued.pressedAt)
       queued = undefined
@@ -185,7 +204,9 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     }
     if (pressed.has(key)) return true
     observe.use('desktop')
+    const resting = !length(movement())
     pressed.add(key)
+    if (resting && length(movement())) started = performance.now()
     if (key === 'cancel') cancelAction()
     else if (key === 'direct') directAt = performance.now()
     else if (key === 'throw' || key === 'melee' || key === 'dash') {
@@ -267,6 +288,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
       if (!stick.guard) {
         const hadMove = length(vector) > 0, now = performance.now()
         vector = stickVector(delta, stick.radius, invert, prefs.sensitivity, hadMove)
+        if (!hadMove && length(vector)) started = now
         if (length(delta) >= slop) recent = { dir: unit(vector), at: now }
         else if (hadMove && recent) recent.at = now
         shift(thumb, knob(delta, stick.radius))
@@ -304,12 +326,16 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
   window.addEventListener('pointercancel', abort)
   window.addEventListener('lostpointercapture', abort)
   return {
-    consume, clear, direction, dashAim, launch, refreshCancel, bindings: editor.bindings,
+    onset() {
+      const at = started
+      started = undefined
+      return at
+    },
+    consume, clear, guides, refreshCancel, bindings: editor.bindings,
     sync(pending?: Move) {
       buffered = pending
       if (drag && drag.kind !== skill(drag.slot, self().blade.phase)) drop()
     },
-    active: () => pressed.has('direct') ? 'dash' as const : drag?.kind,
     arming: () => drag?.entered !== undefined,
     canceled: () => !!drag?.canceled,
   }

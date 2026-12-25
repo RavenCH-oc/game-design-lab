@@ -1,0 +1,272 @@
+import type { Event, Input, Seat, Snapshot } from '../index.ts'
+import { Presentation } from './presentation.ts'
+import { Diagnostics } from './diagnostics.ts'
+import { modes, type Mode, encode, grace, version, type Request, type Response, type Update } from '../protocol.ts'
+import { el } from './input.ts'
+import { localView, outgoing } from './perspective.ts'
+
+type Hooks = {
+  onset: () => number | undefined, enter: () => void, leave: () => void, clear: () => void, consume: () => Input,
+  apply: (world: Snapshot, events: Event[], fresh: boolean, playing: boolean) => void
+}
+export function online(h: Hooks) {
+  const lobby = el<HTMLDialogElement>('lobby'), status = el('connection')
+  const password = el<HTMLInputElement>('password'), code = el<HTMLInputElement>('code')
+  const ready = el<HTMLButtonElement>('ready'), metrics = el('metrics')
+  const choices = el('choices'), report = el('report'), original = el('original')
+  const select = el<HTMLSelectElement>('syncMode')
+  for (const [id,name] of Object.entries(modes)) select.add(new Option(id+' · '+name,id))
+  const screen = new Presentation()
+  let revision = 0, mode: Mode = 'A', stats = new Diagnostics(mode)
+  function suspend() {
+    screen.reset()
+    stats.pause(performance.now())
+  }
+  const bytes = (s: string) => new TextEncoder().encode(s).length
+  let socket: WebSocket | undefined, seat: Seat = 'A', room = '', token = '', match = ''
+  let seq = 0, cursor = 0, tick = 0, playing = false, active = false, deadline = 0
+  let up = 0, down = 0, frames = 0, snapshots = 0, tps = 0, sample = 0
+  let rtt: number | undefined, jitter: number | undefined, connection = ''
+  let timer = 0, retry = 0, lastMessage = 0, attempt = 0
+  function send(m: Request) {
+    if (socket?.readyState !== WebSocket.OPEN) return
+    const raw = encode(m)
+    up += bytes(raw)
+    if (playing && !document.hidden) stats.bytes(bytes(raw),0)
+    socket.send(raw)
+  }
+  function submit() {
+    if (playing && socket && socket.bufferedAmount > 16384) {
+      socket.close()
+      disconnected(socket)
+      return
+    }
+    if (!playing || socket?.readyState !== WebSocket.OPEN) return
+    const input = h.consume(), at = performance.now()
+    seq++
+    if (!document.hidden) {
+      stats.sent(input,at,h.onset())
+      screen.sent(seq,input,at)
+      stats.adjust(screen.correction)
+    }
+    send({ type: 'input', match, seq, tick, input: outgoing(seat,input) })
+  }
+  function dialog(message: string) {
+    status.textContent = message
+    if (!lobby.open) lobby.showModal()
+  }
+  function reset() {
+    const old = socket
+    socket = undefined
+    old?.close()
+    clearInterval(timer)
+    clearTimeout(retry)
+    playing = false
+    match = room = token = password.value = ''
+    deadline = 0
+    suspend()
+    choices.hidden = report.hidden = true
+    report.textContent = ''
+    ready.hidden = el('network').hidden = true
+    el('entry').hidden = false
+    h.clear()
+  }
+  function exit() {
+    reset()
+    lobby.close()
+    active = false
+    document.body.classList.remove('linked')
+    h.leave()
+  }
+  function show(m: Update, size: number) {
+    const now = performance.now()
+    const fresh = match !== m.match
+    if (fresh) {
+      jitter = rtt = undefined
+      match = m.match
+      seq = cursor = tick = 0
+      screen.reset()
+      stats = new Diagnostics(m.mode)
+      report.textContent = ''
+    }
+    if (m.world.tick < tick) return
+    mode = m.mode
+    revision = m.revision
+    if (m.phase !== 'play') {
+      select.value = mode
+      select.disabled = original.hidden = seat !== 'A'
+    }
+    if (fresh || el('meter').dataset.mode !== mode) {
+      el('meter').dataset.mode = mode
+      el('meter').textContent = mode + ' HUD'
+    }
+    snapshots++
+    tick = m.world.tick
+    tps = m.tps
+    seq = Math.max(seq, m.ack)
+    const unseen = m.events.filter(e => e.id > cursor)
+    cursor = Math.max(cursor, m.cursor)
+    const { world, events } = localView(seat, { ...m, events: unseen })
+    const finished = m.phase === 'end' && !fresh && !report.textContent
+    playing = m.phase === 'play'
+    choices.hidden = playing || !!m.forfeit
+    if (playing && !document.hidden) {
+      const error = screen.receive(mode,world,events,m.ack,now)
+      stats.packet(tick,now,m.elapsed,error)
+      stats.adjust(screen.correction)
+      stats.bytes(0,size)
+    } else {
+      suspend()
+      if (finished) report.textContent = stats.summary(now)
+    }
+    report.hidden = playing || !report.textContent
+    h.apply(world, events, fresh, playing)
+    connection = m.connected.length < 2 ? '對手離線' : '已連線'
+    el('network').hidden = !playing
+    if (playing) {
+      lobby.close()
+      return
+    }
+    ready.hidden = !!m.forfeit
+    ready.disabled = m.ready.includes(seat)
+    ready.textContent = (ready.disabled ? '已準備' : m.phase === 'end' ? '同意再戰' : '準備') + ' · ' + mode
+    const result = world.result
+    const end = m.forfeit ? (seat === m.forfeit ? '落敗' : '勝利') + ' · 斷線棄權' :
+      result ? (result.winner === 'A' ? '勝利' : result.winner ? '落敗' : '平手') + ' · ' +
+        ({ out:'去程鏢', back:'回程鏢', slash:'揮砍', kick:'踢落', fall:'墜落', collapse:'塌陷', time:'時間到', double:'同刻淘汰' })[result.reason] : ''
+    dialog('房號 ' + room + ' · 你是 ' + seat + '（青方）\n' +
+      (end ? end + '\n' : '') + (m.forfeit ? '請返回單機重新建房' :
+        m.connected.length < 2 ? '等待對手加入' : '準備 ' + m.ready.length + ' / 2'))
+  }
+  function connect(join: boolean) {
+    const url = new URL('./socket', location.href)
+    url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
+    const ws = socket = new WebSocket(url)
+    attempt = performance.now()
+    el('entry').hidden = true
+    ready.hidden = true
+    dialog(token ? '連線中斷，嘗試回到原席…' : '連線中…')
+    ws.onopen = () => {
+      if (socket === ws) send({ type: 'enter', password: password.value,
+        room: room || (join ? code.value.trim().toUpperCase() : undefined), token: token || undefined })
+    }
+    ws.onmessage = e => {
+      if (socket !== ws) return
+      lastMessage = performance.now()
+      down += bytes(e.data)
+      const m: Response & { v: number } = JSON.parse(e.data)
+      if (m.v !== version) {
+        reset()
+        dialog('連線版本不同，請重新整理兩端後再入房。')
+        return
+      }
+      if (m.type === 'seat') {
+        seat = m.seat
+        room = m.room
+        token = m.token
+        deadline = 0
+        send({ type: 'ping', at: performance.now() })
+      } else if (m.type === 'pong') {
+        const ms = performance.now() - m.at
+        jitter = rtt === undefined ? undefined : Math.abs(ms - rtt)
+        rtt = ms
+        if (playing && !document.hidden) stats.pong(ms,jitter)
+        if (playing && !document.hidden) stats.bytes(0,bytes(e.data))
+      } else show(m,bytes(e.data))
+    }
+    ws.onclose = () => disconnected(ws)
+  }
+  function disconnected(ws: WebSocket) {
+    if (socket !== ws) return
+    socket = undefined
+    playing = false
+    h.clear()
+    suspend()
+    choices.hidden = true
+    connection = '重連中'
+    jitter = rtt = undefined
+    ready.hidden = true
+    deadline ||= performance.now() + grace
+    if (token && performance.now() < deadline) {
+      dialog('連線中斷，嘗試回到原席…')
+      retry = window.setTimeout(() => connect(true), 850)
+    } else {
+      reset()
+      dialog('無法入房或保席已逾時，請檢查密碼、房號與服務。')
+    }
+  }
+  function begin(join: boolean) {
+    if (!password.value || (join && !/^[a-f\d]{6}$/i.test(code.value.trim()))) {
+      dialog('請填入密碼，加入時需六碼房號')
+      return
+    }
+    el('create').blur()
+    el('join').blur()
+    sample = performance.now()
+    up = down = frames = snapshots = 0
+    rtt = jitter = undefined
+    metrics.textContent = '取樣中…'
+    connect(join)
+    timer = window.setInterval(() => {
+      const now = performance.now()
+      if (socket && now - Math.max(attempt, lastMessage) > 3500) {
+        const stale = socket
+        stale.close()
+        disconnected(stale)
+      }
+      if (token && socket?.readyState === WebSocket.OPEN) send({ type: 'ping', at: now })
+      const rate = (n: number) => Math.round(1000 * n / (now - sample))
+      metrics.textContent = '模式 ' + mode + ' · ' + connection + ' ' + seat + ' · ' + rate(frames) + ' FPS · ' + tps + ' TPS\n' +
+        'RTT ' + (rtt?.toFixed(1) ?? '—') + ' ms · 抖動 ' + (jitter?.toFixed(1) ?? '—') + ' ms\n' +
+        rate(snapshots) + ' Hz · ↑' + rate(up) + ' ↓' + rate(down) + ' B/s'
+      sample = now
+      frames = snapshots = up = down = 0
+    }, 1000)
+  }
+  el('online').hidden = !document.body.hasAttribute('data-online')
+  el('online').onclick = () => {
+    active = true
+    h.enter()
+    document.body.classList.add('linked')
+    dialog('輸入主機顯示的臨時密碼')
+  }
+  el('create').onclick = () => begin(false)
+  el('join').onclick = () => begin(true)
+  el('exit').onclick = el('leave').onclick = exit
+  lobby.oncancel = e => { e.preventDefault(); exit() }
+  function choose(value: Mode) {
+    if (seat !== 'A' || playing || value === mode) return
+    ready.disabled = select.disabled = true
+    send({ type: 'select', match, mode: value })
+  }
+  select.onchange = () => choose(select.value as Mode)
+  original.onclick = () => choose('A')
+  ready.onclick = () => send({ type: 'ready', match, revision })
+  el('meter').onclick = () => { metrics.hidden = !metrics.hidden }
+  document.addEventListener('visibilitychange', () => {
+    suspend()
+    jitter = rtt = undefined
+    if (!document.hidden && match) send({ type: 'sync', match })
+  })
+  let next = 0
+  return {
+    get active() { return active },
+    get playing() { return playing },
+    submit,
+    draw(world: Snapshot) {
+      if (!playing || document.hidden) return { view:world, localTick:world.tick, predicted:false }
+      const now = performance.now()
+      const frame = screen.draw(now,world)
+      stats.frame(frame.players[0].pos,now,screen.lag,world.players[0])
+      return { view:frame, localTick:screen.localTick, predicted:mode==='D' || mode==='D+' }
+    },
+    frame(now: number) {
+      if (!active) return
+      frames++
+      if (playing && now >= next) {
+        submit()
+        next = Math.max(now, next + 1000 / 30)
+      }
+    },
+  }
+}
