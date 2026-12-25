@@ -9,6 +9,7 @@ const tau = Math.PI * 2
 export type Options = {
   online: boolean, hitbox: boolean, trails: boolean, direction: Vec, dash: Vec, active?: Move, canceled: boolean
   launch?: { pos: Vec, fall: boolean }
+  localTick: number, predicted: boolean, command?: Vec
   bounces: Partial<Record<Seat, { tick: number, path: Vec[] }>>
 }
 
@@ -231,11 +232,15 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement) {
     if (b.phase !== 'held') {
       const back = b.phase === 'back'
       if (b.phase === 'out' || back) {
-        line(ctx, [add(b.pos, b.dir, -0.7), b.pos], color, 0.17)
+        // 回程第一刻的核心方向仍是去程末方向。
+        const trail = o.predicted && back && b.age === 0 ? unit(sub(pos,b.pos)) : b.dir
+        line(ctx, [add(b.pos, trail, -0.7), b.pos], color, 0.17)
         circle(ctx, b.pos, 0.44, back ? '#fff' : ink, 0.06)
       }
       const at = b.phase === 'down' ? dropped(p, o, tick) : b.pos
-      boomerang(at, b.phase === 'down' ? -1 : tick * (back ? -0.58 : 0.58), color)
+      const rotation = back ? c.outgoing+c.hover-b.age : b.phase === 'hover' ? c.outgoing+b.age : b.age
+      const angle = o.predicted ? rotation*0.58 : tick * (back ? -0.58 : 0.58)
+      boomerang(at, b.phase === 'down' ? -1 : angle, color)
       label(({ out: '去', hover: '停', back: '回', down: '拾' })[b.phase], b.pos, color, 0.56)
       if (o.hitbox) circle(ctx, b.pos, c.blade, '#ff006e', 0.04)
     }
@@ -300,7 +305,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement) {
         arc(a.pos, o.direction, c[o.active], ink, 0.12)
         arc(a.pos, o.direction, c[o.active], gold, 0.06)
       } else if (o.active === 'dash' || (!touch && !o.active)) {
-        if (!a.dash && a.cooldown <= 1) dashGuide(a.pos, o.dash, s.tick)
+        if (!a.dash && a.cooldown <= 1) dashGuide(a.pos, o.dash, o.predicted ? o.localTick : s.tick)
       }
       if (o.launch && (o.active === 'throw' || a.stance?.kind === 'throw' || (!touch && !o.active))) {
         const dir = a.stance?.kind === 'throw' ? a.stance.dir : o.direction
@@ -313,6 +318,12 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement) {
       }
     }
     for (const p of s.players) fighter(p, o, s.tick)
+    if (!s.result && !o.canceled && o.command) {
+      const origin = o.launch && (!o.active || o.active === 'throw') ? o.launch.pos : a.pos
+      const mark = [add(origin,o.command,0.74),add(origin,o.command,1.12)]
+      line(ctx, mark, ink, 0.135)
+      line(ctx, mark, '#fff', 0.065)
+    }
     for (const d of s.result?.deaths ?? []) circle(ctx, player(s, d.id).pos, 0.86, gold, 0.14)
   }
   return { draw, invert, resize }

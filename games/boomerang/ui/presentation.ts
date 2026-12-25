@@ -1,5 +1,5 @@
 import { canStart, normalizeFrame, settings, type Event, type Fighter, type Input, type Snapshot, type Vec } from '../index.ts'
-import { add, bounds, crossesVoid, dashStep, dist, scale, slide, sub, walkVelocity, wall, zero } from '../core/geometry.ts'
+import { add, bounds, crossesVoid, dashStep, dist, scale, slide, sub, unit, walkVelocity, wall, zero } from '../core/geometry.ts'
 import type { Mode } from '../protocol.ts'
 
 const ms = 1000 / 60
@@ -10,8 +10,8 @@ function clearLine(a: Vec, b: Vec, tick: number, airborne: boolean) {
   return wall(a,sub(b,a),settings.radius).time >= 1 && (airborne || !crossesVoid(a,b,bounds(tick)))
 }
 
-// 只移動顯示用座標。撞柱、命中或狀態轉換時不連接兩段軌跡。
-function between(a: Snapshot, b: Snapshot, tick: number) {
+// 僅處理顯示。撞柱、命中及接拾已由收件端切段。
+function between(a: Snapshot, b: Snapshot, tick: number, smoothFlight: boolean) {
   if (a.tick === b.tick || tick >= b.tick) return b
   const t = (tick - a.tick) / (b.tick - a.tick)
   const out = structuredClone(a)
@@ -22,7 +22,28 @@ function between(a: Snapshot, b: Snapshot, tick: number) {
         clearLine(p.pos,q.pos,b.tick,!!p.dash)) p.pos = mix(p.pos,q.pos,t)
     const blade = p.blade, next = q.blade
     if (blade.phase === 'held') blade.pos = p.pos
-    else if ((blade.phase === 'out' || blade.phase === 'back') && blade.phase === next.phase &&
+    else if (smoothFlight && blade.phase !== 'down' && next.phase !== 'held' && next.phase !== 'down') {
+      // 公開的 age 可定位停留開始及結束。分段到達折返點，絕不跨停留抄近路。
+      const delta = sub(next.pos,blade.pos)
+      if (wall(blade.pos,delta,settings.blade).time < 1) continue
+      const elapsed = tick-a.tick
+      if (blade.phase === next.phase) {
+        if (blade.phase !== 'hover') blade.pos = mix(blade.pos,next.pos,t)
+        blade.age += elapsed
+      } else if (blade.phase === 'out' && next.phase === 'hover') {
+        const left = settings.outgoing-blade.age
+        if (elapsed >= left) p.blade = { ...next,age:elapsed-left }
+        else {
+          blade.pos = mix(blade.pos,next.pos,elapsed/left)
+          blade.age += elapsed
+        }
+      } else if (blade.phase === 'hover' && next.phase === 'back') {
+        const age = elapsed+blade.age-settings.hover
+        if (age < 0) blade.age += elapsed
+        else p.blade = { ...next,age,pos:mix(blade.pos,next.pos,next.age ? age/next.age : 0) }
+      }
+      if (p.blade.phase === 'back' && dist(blade.pos,next.pos)>1e-9) p.blade.dir = unit(delta)
+    } else if ((blade.phase === 'out' || blade.phase === 'back') && blade.phase === next.phase &&
       wall(blade.pos,sub(next.pos,blade.pos),settings.blade).time >= 1) {
       blade.pos = mix(blade.pos,next.pos,t)
     }
@@ -30,8 +51,12 @@ function between(a: Snapshot, b: Snapshot, tick: number) {
   return out
 }
 
+type Timing = { localTick: number }
+
 // 不建立對手輸入或推斷命中。以本機送出時間切成 60 Hz 步，指令只套用在區段首刻。
-export function predict(world: Snapshot, history: Sample[], now: number): Fighter {
+export function predict(world: Snapshot, history: Sample[], now: number, timing?: Timing): Fighter {
+  let simulated = world.tick
+  let waiting: Fighter['stance'] = null
   const p = structuredClone(world.players[0])
   const path = [p.pos]
   const first = history[0]
@@ -83,16 +108,25 @@ export function predict(world: Snapshot, history: Sample[], now: number): Fighte
         p.pos = next
       }
     }
-    if (p.stance && --p.stance.left <= 0) p.stance = null
+    simulated = tick
+    if (p.stance && --p.stance.left <= 0) {
+      if (p.stance.kind === 'throw') waiting = p.stance
+      p.stance = null
+    }
+  }
+  if (timing) {
+    timing.localTick = simulated
+    // 前搖結束仍等權威離手。保留鎖定方向及零剩餘刻，不重開九刻預覽。
+    if (!p.stance && !p.dash && p.blade.phase === 'held') p.stance = waiting
   }
   if (p.blade.phase === 'held') p.blade.pos = p.pos
   return p
 }
 
 // 只有 D+ 使用這個子刻取樣器。首刻照常立即回饋，僅對下一步的合法步行位移取樣。
-function continuous(world: Snapshot, samples: Sample[], now: number) {
+function continuous(world: Snapshot, samples: Sample[], now: number, timing?: Timing) {
   const first = samples[0]
-  const p = predict(world,samples,now)
+  const p = predict(world,samples,now,timing)
   if (!first || p.dash || world.result) return p
   const phase = (now-first.at)/ms
   const t = phase-Math.floor(phase+1e-6)
@@ -118,6 +152,7 @@ export class Presentation {
   private corrected = 0
   private lastDraw = -Infinity
   lag = 0
+  localTick = 0
   // 僅供診斷，區分未套偏移的預測差與實際消退、立即套用的修正量。
   correction?: { raw: number, applied: number }
   get pending() { return this.history.length }
@@ -158,18 +193,19 @@ export class Presentation {
     this.correction = { raw, applied: applied + dist(before.pos,add(after.pos,this.offset)) }
     return error
   }
-  private raw(world: Snapshot, now: number) {
+  private raw(world: Snapshot, now: number, timing?: Timing) {
     if (this.mode === 'D+') {
       const held = this.continuation
       const samples = !this.history.length && held && now-held.at < 150 ? [held] : this.history
-      return continuous(world,samples,now)
+      return continuous(world,samples,now,timing)
     }
     const held = this.continuation
     const samples = !this.history.length && held && now >= held.at && now-held.at < 150 ? [held] : this.history
-    return predict(world,samples,now)
+    return predict(world,samples,now,timing)
   }
   private local(world: Snapshot, now: number) {
-    return this.adjust(this.raw(world,now),world.tick,now)
+    this.localTick = world.tick
+    return this.adjust(this.raw(world,now,this),world.tick,now)
   }
   private adjust(p: Fighter, tick: number, now: number) {
     const adjusted = add(p.pos,this.offset,Math.max(0,1-(now-this.corrected)/75))
@@ -208,6 +244,7 @@ export class Presentation {
     return error
   }
   draw(now: number, fallback: Snapshot) {
+    this.localTick = fallback.tick
     const latest = this.buffer.at(-1)
     if (!latest || this.mode === 'A' || this.mode === 'B') return fallback
     if (now-this.received > 200 || (this.lastDraw >= 0 && now-this.lastDraw > 200)) {
@@ -219,11 +256,11 @@ export class Presentation {
     if (latest.tick-(now-this.anchor)/ms > 6) this.anchor = now-(latest.tick-3)*ms
     this.cursor = Math.min(latest.tick,Math.max(this.cursor,(now-this.anchor)/ms,this.buffer[0]!.tick))
     while (this.buffer.length > 1 && this.buffer[1]!.tick <= this.cursor) this.buffer.shift()
-    const view = between(this.buffer[0]!,this.buffer[1] ?? latest,this.cursor)
+    const view = between(this.buffer[0]!,this.buffer[1] ?? latest,this.cursor,this.mode !== 'C')
     this.lag = (latest.tick-this.cursor)*ms
     if (this.mode === 'C') return view
     const self = this.local(latest,now)
-    // 已離手的鏢沿用 C 的公開軌跡，預測不決定離手、拾取或命中。
+    // 已離手的鏢沿用遠端公開軌跡，預測不決定離手、拾取或命中。
     if (self.blade.phase !== 'held') self.blade = view.players[0].blade
     return { ...view, players: [self,view.players[1]] as [Fighter,Fighter] }
   }

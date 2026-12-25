@@ -254,11 +254,11 @@ export function online(h: Hooks) {
     get playing() { return playing },
     submit,
     draw(world: Snapshot) {
-      if (!playing || document.hidden) return world
+      if (!playing || document.hidden) return { view:world, localTick:world.tick, predicted:false }
       const now = performance.now()
       const frame = screen.draw(now,world)
       stats.frame(frame.players[0].pos,now,screen.lag,world.players[0])
-      return frame
+      return { view:frame, localTick:screen.localTick, predicted:mode==='D' || mode==='D+' }
     },
     frame(now: number) {
       if (!active) return
