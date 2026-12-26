@@ -1,4 +1,4 @@
-import { Group } from 'three'
+import { Group, MeshBasicMaterial } from 'three'
 import { deckMaterial } from './paint.mjs'
 import { createTower } from './towers.mjs'
 import { stage, fracture } from './floor.mjs'
@@ -9,8 +9,9 @@ function release(root, shared) {
   root.removeFromParent()
   root.traverse(node => {
     if (node.isMesh) {
+      if (node.isInstancedMesh) node.dispose()
       node.geometry.dispose()
-      if (node.material !== shared) node.material.dispose()
+      if (!shared?.has(node.material)) node.material.dispose()
     }
   })
 }
@@ -18,21 +19,24 @@ function release(root, shared) {
 export function createIsland(map, quality = 'high') {
   const high = quality === 'high'
   const root = new Group(), deck = deckMaterial(map, high), sky = createSky(map, high)
+  // 預警只換幾何，四次共用一份材質。避免每段又重新編譯相同的著色程式。
+  const flash = new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })
+  const shared = new Set([deck, flash])
   const bases = new Model()
   const towers = map.pillars.map(p => createTower(map, p, high, bases))
   root.name = map.id
   root.add(sky.root, bases.build('bases'), ...towers.map(tower => tower.root))
 
   let platform, active, danger, collapse, chips, dropped = 0, disposed = false
-  function update(size, warning, players, time, portrait, tilt = .74, motion = true) {
+  function update(size, warning, players, time, portrait, tilt = .74, motion = true, axes) {
     if (disposed) return
     const clock = motion ? time : 0
     if (active !== size.tick) {
-      if (platform) release(platform, deck)
-      if (chips) { release(chips); chips = null }
-      if (danger && collapse === size.tick && high && motion) {
+      if (platform) release(platform, shared)
+      if (chips) { release(chips.root); chips = null }
+      if (danger?.rubble && collapse === size.tick && motion) {
         chips = danger.rubble
-        root.add(chips)
+        root.add(chips.root)
         dropped = time
       }
       active = size.tick
@@ -42,13 +46,13 @@ export function createIsland(map, quality = 'high') {
 
     if (warning?.tick !== collapse) {
       if (danger) {
-        release(danger.flash)
-        if (chips !== danger.rubble) release(danger.rubble)
+        release(danger.flash, shared)
+        if (danger.rubble && chips !== danger.rubble) release(danger.rubble.root)
         danger = null
       }
       collapse = warning?.tick
       if (warning) {
-        danger = fracture(map, size, warning, high && motion)
+        danger = fracture(map, size, warning, high && motion, flash)
         root.add(danger.flash)
       }
     }
@@ -56,23 +60,20 @@ export function createIsland(map, quality = 'high') {
     if (chips) {
       const elapsed = Math.max(0, time - dropped)
       if (!motion || elapsed > .69) {
-        release(chips)
+        release(chips.root)
         chips = null
-      } else {
-        chips.position.y = -1.25 * elapsed - 11 * elapsed * elapsed
-        chips.scale.x = chips.scale.z = 1 + .18 * elapsed
-      }
+      } else chips.tumble(elapsed)
     }
-    sky.update(clock, portrait, tilt)
+    sky.update(clock, portrait, tilt, axes)
     for (const tower of towers) tower.update(players, clock, portrait, tilt)
   }
   function dispose() {
     if (disposed) return
     disposed = true
-    release(root, deck)
-    if (danger) release(danger.rubble)
+    release(root, shared)
+    if (danger?.rubble) release(danger.rubble.root)
     deck.map?.dispose()
-    deck.dispose()
+    for (const material of shared) material.dispose()
   }
   return { root, update, dispose }
 }

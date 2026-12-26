@@ -1,4 +1,4 @@
-import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial } from 'three'
+import { BufferGeometry, Float32BufferAttribute, Group, InstancedMesh, Mesh, Object3D } from 'three'
 import { Model, tau } from './model.mjs'
 import { themes } from './paint.mjs'
 
@@ -175,7 +175,58 @@ export function stage(map, size, deck, high) {
   return platform
 }
 
-export function fracture(map, size, next, high) {
+function debris(cells, next, paint) {
+  // 上漆的切面和深色底面共用一份模具，每塊各自旋轉、下墜。
+  const m = new Model()
+  const layer = (h, r) => [[-r, h, -.78 * r], [.81 * r, h, -r], [r, h, .61 * r], [-.8 * r, h, r]]
+  const bottom = layer(-.39, .38), seam = layer(.18, .5), top = layer(.34, .46)
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4
+    m.quad(bottom[i], seam[i], seam[j], bottom[j], i % 2 ? paint.band : paint.under)
+    m.quad(seam[i], top[i], top[j], seam[j], paint.rim)
+  }
+  m.quad(...bottom, paint.under)
+  m.quad(...top.reverse(), paint.band)
+  const tracks = []
+  for (const { l, r, t, b } of cells) {
+    const nx = Math.ceil((r - l) / .82), nz = Math.ceil((b - t) / .82)
+    const width = .68 * Math.min((r - l) / nx, (b - t) / nz)
+    if (width < .09) continue
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+      const x = l + (i + .5) * (r - l) / nx, z = t + (j + .5) * (b - t) / nz
+      const u = Math.sin(x * 7.3 + z * 9.4), v = Math.cos(x * 5.9 - z * 8.3)
+      if (u < -.44) continue
+      const vx = Math.abs(x) > next.x ? Math.sign(x) * (1.22 + v * .77) : .45 * v
+      const vz = Math.abs(z) > next.y ? Math.sign(z) * (1.07 + u) : .36 * u
+      tracks.push({ x, z, u, v, vx, vz, w: width * (.83 + .19 * v), life: .56 + .12 * v })
+    }
+  }
+  const shape = m.build('fragment')
+  const root = new InstancedMesh(shape.geometry, shape.material, tracks.length)
+  root.name = 'chips'
+  // 只在原場地範圍下方播放，個別塊的變換不需要每幀重算群組包圍球。
+  root.frustumCulled = false
+  const pose = new Object3D()
+  function tumble(time) {
+    let n = 0
+    for (const { x, z, u, v, vx, vz, w, life } of tracks) {
+      if (time >= life) continue
+      const s = Math.min(1, (life - time) / .21)
+      const scale = w * s * s * (3 - 2 * s)
+      const height = -.85 + .21 * u - (2.1 + v) * time - .5 * 9.81 * time * time
+      pose.position.set(x + vx * time, height, z + vz * time)
+      pose.rotation.set(.84 * v + (3 + 4.5 * u) * time, u + v * 3.8 * time, u - v * 5.2 * time)
+      pose.scale.set(scale, scale * (.8 + .23 * v), scale)
+      pose.updateMatrix()
+      root.setMatrixAt(n++, pose.matrix)
+    }
+    root.count = n
+    root.instanceMatrix.needsUpdate = true
+  }
+  return { root, tumble }
+}
+
+export function fracture(map, size, next, high, material) {
   const inner = { left: -next.x, right: next.x, top: -next.y, bottom: next.y }
   const { cells, sides } = splitFloor(size, [...map.holes, inner])
   const warning = new Model()
@@ -197,25 +248,7 @@ export function fracture(map, size, next, high) {
       }
     }
   }
-  const flash = warning.build('warning', new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }))
+  const flash = warning.build('warning', material)
   flash.renderOrder = -1
-  const rubble = new Group()
-  if (high) {
-    // 失效地面立刻撤去紅光。只讓脫落的局部碎塊短暫留在下方，支援由快照直接跳到任一階段。
-    const chips = new Model()
-    for (const { l, r, t, b } of cells) {
-      const nx = Math.max(1, Math.ceil((r - l) / .82)), nz = Math.max(1, Math.ceil((b - t) / .82))
-      for (let i = 0; i < nx; i++) {
-        for (let j = 0; j < nz; j++) {
-          const x = l + (i + .5) * (r - l) / nx, z = t + (j + .5) * (b - t) / nz
-          const variance = Math.sin(x * 7.3 + z * 9.4)
-          if (variance < -.44) continue
-          const w = .66 * Math.min((r - l) / nx, (b - t) / nz)
-          chips.block(x, -.84 + variance * .44, z, w, w * .8, w, (i + j) % 2 ? themes[map.id].rim : themes[map.id].band, variance)
-        }
-      }
-    }
-    rubble.add(chips.build('chips'))
-  }
-  return { flash, rubble }
+  return { flash, rubble: high ? debris(cells, next, themes[map.id]) : undefined }
 }

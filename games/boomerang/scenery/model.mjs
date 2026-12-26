@@ -1,4 +1,7 @@
-import { BufferGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial, Vector3 } from 'three'
+import {
+  BufferGeometry, Color, Float32BufferAttribute, Int16BufferAttribute, Mesh, MeshLambertMaterial,
+  Uint16BufferAttribute, Vector3,
+} from 'three'
 
 export const tau = Math.PI * 2
 
@@ -6,16 +9,25 @@ export const tau = Math.PI * 2
 export class Model {
   positions = []
   colors = []
+  normals = []
   palette = new Map()
 
   tri(a, b, c, paint) {
     let color = this.palette.get(paint)
     if (!color) {
-      color = new Color(paint).toArray()
+      color = new Color(paint).toArray().map(n => Math.round(n * 65535))
       this.palette.set(paint, color)
     }
-    this.positions.push(...a, ...b, ...c)
-    this.colors.push(...color, ...color, ...color)
+    this.positions.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2])
+    const [red, green, blue] = color
+    this.colors.push(red, green, blue, red, green, blue, red, green, blue)
+    // 每個三角形共用同一條面法線，儲存為正規化的 16 位元有號整數。
+    const x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2]
+    const u = c[0] - a[0], v = c[1] - a[1], w = c[2] - a[2]
+    const nx = y * w - z * v, ny = z * u - x * w, nz = x * v - y * u
+    const scale = 32767 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1)
+    const dx = Math.round(nx * scale), dy = Math.round(ny * scale), dz = Math.round(nz * scale)
+    this.normals.push(dx, dy, dz, dx, dy, dz, dx, dy, dz)
   }
 
   quad(a, b, c, d, paint) {
@@ -25,15 +37,22 @@ export class Model {
 
   // 自下往上疊圓環。規格依序為高度、半徑，以及通往下一環的面色。
   lathe(x, z, rings, n = 16, angle = 0, squash = 1) {
-    const at = (a, [h, r]) => [x + r * Math.cos(a), h, z + r * Math.sin(a) * squash]
+    const column = j => {
+      const t = angle + tau * j / n
+      const dx = Math.cos(t), dz = Math.sin(t) * squash
+      return rings.map(([h, r]) => [x + r * dx, h, z + r * dz])
+    }
+    const first = column(0)
+    let a = first
     for (let j = 0; j < n; j++) {
-      const a = angle + tau * j / n, b = angle + tau * (j + 1) / n
+      const b = j + 1 === n ? first : column(j + 1)
       for (let i = 0; i < rings.length - 1; i++) {
         const lo = rings[i], hi = rings[i + 1]
         const paint = Array.isArray(lo[2]) ? lo[2][j % lo[2].length] : lo[2]
-        if (hi[1]) this.tri(at(a, lo), at(a, hi), at(b, hi), paint)
-        if (lo[1]) this.tri(at(b, hi), at(b, lo), at(a, lo), paint)
+        if (hi[1]) this.tri(a[i], a[i + 1], b[i + 1], paint)
+        if (lo[1]) this.tri(b[i + 1], b[i], a[i], paint)
       }
+      a = b
     }
   }
 
@@ -62,19 +81,28 @@ export class Model {
 
   // 小徑材僅需要側面，端點嵌進相鄰零件。
   rod(a, b, radius, color, n = 5) {
-    const axis = new Vector3().subVectors(new Vector3(...b), new Vector3(...a)).normalize()
+    const axis = new Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize()
     const u = new Vector3().crossVectors(axis, Math.abs(axis.y) > .98 ? new Vector3(1, 0, 0) : new Vector3(0, 1, 0)).normalize()
     const v = new Vector3().crossVectors(u, axis)
-    const at = (p, i) => new Vector3(...p).addScaledVector(u, radius * Math.cos(i * tau / n))
-      .addScaledVector(v, radius * Math.sin(i * tau / n)).toArray()
-    for (let i = 0; i < n; i++) this.quad(at(a, i), at(b, i), at(b, i + 1), at(a, i + 1), color)
+    const side = i => {
+      const c = radius * Math.cos(i * tau / n), s = radius * Math.sin(i * tau / n)
+      const x = u.x * c + v.x * s, y = u.y * c + v.y * s, z = u.z * c + v.z * s
+      return [[a[0] + x, a[1] + y, a[2] + z], [b[0] + x, b[1] + y, b[2] + z]]
+    }
+    const first = side(0)
+    let start = first
+    for (let i = 1; i <= n; i++) {
+      const end = i === n ? first : side(i)
+      this.quad(start[0], start[1], end[1], end[0], color)
+      start = end
+    }
   }
 
   build(name, material = new MeshLambertMaterial({ vertexColors: true })) {
     const g = new BufferGeometry()
     g.setAttribute('position', new Float32BufferAttribute(this.positions, 3))
-    g.setAttribute('color', new Float32BufferAttribute(this.colors, 3))
-    g.computeVertexNormals()
+    g.setAttribute('color', new Uint16BufferAttribute(this.colors, 3, true))
+    g.setAttribute('normal', new Int16BufferAttribute(this.normals, 3, true))
     const mesh = new Mesh(g, material)
     mesh.name = name
     return mesh

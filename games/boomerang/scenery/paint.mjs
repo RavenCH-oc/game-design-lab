@@ -1,5 +1,6 @@
-import { CanvasTexture, MeshBasicMaterial, SRGBColorSpace } from 'three'
+import { MeshBasicMaterial } from 'three'
 import { tau } from './model.mjs'
+import { deckSurface, deckTexture } from './texture.mjs'
 
 // 競技場的漆面只烘一次，UV 跟隨世界座標。縮圈不會使圖案縮放或左右滑移。
 export const themes = {
@@ -296,11 +297,9 @@ function insignia(g, id, mark) {
 
 export function deckMaterial(map, high) {
   const paint = themes[map.id]
-  const canvas = globalThis.document?.createElement('canvas')
-  if (!canvas) return new MeshBasicMaterial({ color: paint.deck })
-  canvas.width = high ? 1536 : 768
-  canvas.height = high ? 1024 : 512
-  const g = canvas.getContext('2d')
+  const g = deckSurface(high)
+  if (!g) return new MeshBasicMaterial({ color: paint.deck })
+  const { canvas } = g
   g.translate(canvas.width / 2, canvas.height / 2)
   g.scale(canvas.width / 18, canvas.height / 12)
   g.fillStyle = paint.deck
@@ -327,8 +326,6 @@ export function deckMaterial(map, high) {
     outline(g, 1.09, '#fff9e6ac', .043)
     g.restore()
   }
-  const texture = new CanvasTexture(canvas)
-  texture.colorSpace = SRGBColorSpace
-  texture.anisotropy = high ? 4 : 1
+  const texture = deckTexture(g, high)
   return new MeshBasicMaterial({ map: texture, toneMapped: false })
 }
