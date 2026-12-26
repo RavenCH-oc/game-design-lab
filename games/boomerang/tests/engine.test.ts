@@ -3,7 +3,7 @@ import {
   buffer, canStart, createBot, createState, gameInfo, limit, normalizeFrame, player,
   replay, settings as c, snapshot, step, view, warning,
 } from '../index.ts'
-import type { Event, Frame, Move, Seat, State } from '../index.ts'
+import type { DuelSeat, Event, Frame, Move, State } from '../index.ts'
 import { dist } from '../core/geometry.ts'
 
 const right = { x: 1, y: 0 }, left = { x: -1, y: 0 }, down = { x: 0, y: 1 }
@@ -163,7 +163,7 @@ describe('輸入、隔離與回放', () => {
     const bots = { A: createBot(1, 'fixed'), B: createBot(1, 'still') }
     const frames: Frame[] = [], events: Event[][] = []
     while (!s.result && s.tick < limit) {
-      const act = (id: Seat) => bots[id](view(s, id))
+      const act = (id: DuelSeat) => bots[id](view(s, id))
       const next = step(s, { A: act('A'), B: act('B') })
       frames.push(next.frame)
       events.push(next.events)

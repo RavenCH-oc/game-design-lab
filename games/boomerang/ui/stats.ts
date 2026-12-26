@@ -1,3 +1,5 @@
+import { getMap, type MapId } from '../core/maps.ts'
+import { levels } from '../roster.ts'
 import { gameInfo, type Brake, type Event, type Input, type Mode, type Move, type RecallReject,
   type RecallStop, type Start } from '../index.ts'
 import type { TouchSettings } from './gesture.ts'
@@ -9,14 +11,14 @@ export const stopText: Record<RecallStop, string> = {
   move: '移動', cancel: '主動取消', body: '互推', kick: '受踢', pickup: '已拾鏢',
 }
 const moves: Record<Move, string> = { throw: '投擲', recall: '召回', slash: '揮砍', kick: '踢擊', dash: '衝刺' }
-type Setup = TouchSettings & { start: Start, mode: Mode, brake: Brake }
+type Setup = TouchSettings & { start: Start, mode: Mode, brake: Brake, mapId?: MapId }
 const releaseTicks = 8
 function groupName(setup: Setup, touch: boolean, desktop: boolean) {
   const { start, mode, brake, sensitivity, melee, dash } = setup
   const game = { duel: '對戰', throw: '投擲練習', block: '格擋練習', dash: '衝刺練習' }[start]
-  const opponent = { sparring: '陪練', still: '靜止', fixed: '固定投擲' }[mode]
+  const opponent = { ...levels, sparring: '陪練', still: '靜止', fixed: '固定投擲' }[mode]
   const controls = touch ? desktop ? '混合' : '觸控' : desktop ? '鍵鼠' : '無輸入'
-  return [game + '／' + opponent, controls, brake, { low: '低', standard: '標準', high: '高' }[sensitivity],
+  return [game + '／' + opponent, ...(setup.mapId ? [getMap(setup.mapId).name] : []), controls, brake, { low: '低', standard: '標準', high: '高' }[sensitivity],
     melee === 'press' ? '按斬' : '拖斬', dash === 'press' ? '按衝' : '拖衝'].join(' · ')
 }
 

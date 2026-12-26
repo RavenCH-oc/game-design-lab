@@ -133,7 +133,7 @@ export function online(h: Hooks) {
     const result = world.result
     const end = m.forfeit ? (seat === m.forfeit ? '落敗' : '勝利') + ' · 斷線棄權' :
       result ? (result.winner === 'A' ? '勝利' : result.winner ? '落敗' : '平手') + ' · ' +
-        ({ out:'去程鏢', back:'回程鏢', slash:'揮砍', kick:'踢落', fall:'墜落', collapse:'塌陷', time:'時間到', double:'同刻淘汰' })[result.reason] : ''
+        ({ out:'去程鏢', back:'回程鏢', slash:'揮砍', kick:'踢落', fall:'墜落', collapse:'塌陷', leave:'離席淘汰', time:'時間到', double:'同刻淘汰' })[result.reason] : ''
     dialog('房號 ' + room + ' · 你是 ' + seat + '（青方）\n' +
       (end ? end + '\n' : '') + (m.forfeit ? '請返回單機重新建房' :
         m.connected.length < 2 ? '等待對手加入' : '準備 ' + m.ready.length + ' / 2'))

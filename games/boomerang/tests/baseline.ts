@@ -1,3 +1,4 @@
+import { control } from './control.ts'
 import { strict as assert } from 'node:assert'
 import { createState, recordReplay, replay, snapshot, step, type Event, type Seat } from '../index.ts'
 import type { Packet, Response, Update } from '../protocol.ts'
@@ -22,7 +23,7 @@ function trial(rtt: number, pause: boolean) {
       },
     }
   }
-  const room = new Room(0, () => String(++ids))
+  const room = new Room(0, () => String(++ids), control)
   const client = (seat: Seat) => {
     let seq = 0, tick = 0, cursor = 0, sent = 0, received = 0
     const updates: Update[] = []

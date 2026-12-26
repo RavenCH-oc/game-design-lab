@@ -1,0 +1,70 @@
+import { settings as c } from '../core/config.ts'
+import { add, bounds, crossesVoid, dist, dot, sub, unit, wall } from '../core/geometry.ts'
+import { canStand } from '../core/recovery.ts'
+import { getMap, type MapId } from '../core/maps.ts'
+import type { Vec } from '../core/types.ts'
+
+function clear(a: Vec, b: Vec, size: Vec, id?: MapId) {
+  return wall(a, sub(b, a), c.radius, id).time >= 1 && !crossesVoid(a, b, size, id)
+}
+
+// 在柱的外切多邊形和坑角之間找可步行的折線。只用於選擇行進方向，實際移動仍逐刻結算。
+function graph(size: Vec, id?: MapId) {
+  const { pillars, holes } = getMap(id)
+  const vertices: Vec[] = []
+  const edge = 0.15, sides = 10, r = (c.pillar + c.radius + 0.04) / Math.cos(Math.PI / sides)
+  for (const p of pillars) {
+    for (let i = 0; i < sides; i++) {
+      const a = i * Math.PI * 2 / sides
+      vertices.push(add(p, { x: Math.cos(a), y: Math.sin(a) }, r))
+    }
+  }
+  for (const h of holes) for (const x of [h.left - edge, h.right + edge]) {
+    for (const y of [h.top - edge, h.bottom + edge]) vertices.push({ x, y })
+  }
+  const nodes = vertices.filter(p => canStand(p, size, id))
+  const links: [number, number][][] = nodes.map(() => [])
+  for (const [i, a] of nodes.entries()) for (let j = 0; j < i; j++) {
+    const b = nodes[j]!
+    if (clear(a, b, size, id)) {
+      const weight = dist(a, b)
+      links[i]!.push([j, weight])
+      links[j]!.push([i, weight])
+    }
+  }
+  return { id, size, nodes, links }
+}
+
+// 這份快取只在同一局同一席共用。換地圖或縮圈就失效。
+export function makeRoute() {
+  let cache: ReturnType<typeof graph> | undefined
+  return function route(pos: Vec, goal: Vec, move: Vec, tick: number, side: number, id?: MapId) {
+    const size = bounds(tick)
+    if (clear(pos, goal, size, id)) return goal
+    if (!cache || cache.id !== id || cache.size !== size) cache = graph(size, id)
+    const { nodes, links } = cache
+    const costs = nodes.map(n => clear(n, goal, size, id) ? dist(n, goal) : Infinity)
+    const seen = new Set<number>()
+    for (;;) {
+      let next = -1, best = Infinity
+      for (let i = 0; i < nodes.length; i++) if (costs[i]! < best && !seen.has(i)) {
+        next = i
+        best = costs[i]!
+      }
+      if (next < 0) break
+      seen.add(next)
+      for (const [i, d] of links[next]!) costs[i] = Math.min(costs[i]!, best + d)
+    }
+    let answer = goal, cost = Infinity
+    const axis = unit(sub(goal, pos))
+    for (const [i, p] of nodes.entries()) {
+      const d = dist(pos, p)
+      if (d < 0.12 || !clear(pos, p, size, id)) continue
+      const direction = unit(sub(p, pos))
+      const bend = axis.x * direction.y - axis.y * direction.x
+      const total = costs[i]! + d - 0.18 * dot(direction, move) - 0.09 * side * bend
+      if (total < cost) { cost = total; answer = p }
+    }
+    return answer
+  }
+}

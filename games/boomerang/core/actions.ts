@@ -26,9 +26,14 @@ function normalize(v: unknown): Input {
   }
   return out
 }
-export function normalizeFrame(value: unknown): Frame {
+export function normalizeFrame(value: unknown, seats: 2 | 4 = 2): Frame {
   const v = record(value) ? value : {}
-  return { A: normalize(v.A), B: normalize(v.B) }
+  const frame: Frame = { A: normalize(v.A), B: normalize(v.B) }
+  if (seats === 4) {
+    frame.C = normalize(v.C)
+    frame.D = normalize(v.D)
+  }
+  return frame
 }
 
 function matches(p: Fighter, kind: Move) {
@@ -40,7 +45,7 @@ function matches(p: Fighter, kind: Move) {
 
 // 快照是在前一刻結尾。倒數在新的一刻開始遞減。
 export function canStart(p: Fighter, kind: Move) {
-  if (p.stance || !matches(p, kind)) return false
+  if (p.dead || p.stance || !matches(p, kind)) return false
   if (kind === 'dash') return !p.dash && p.cooldown <= 1
   if (kind === 'slash' || kind === 'kick') return p.recovery <= 1 && (!p.dash || p.dash.left <= c.chain)
   return !p.dash

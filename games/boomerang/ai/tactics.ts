@@ -1,0 +1,158 @@
+import { canStart } from '../core/actions.ts'
+import { settings as c } from '../core/config.ts'
+import { player } from '../core/engine.ts'
+import { add, bounds, crossesVoid, dist, dot, ground, launchPreview, length, preview, scale, sub, unit, wall, zero } from '../core/geometry.ts'
+import type { Bot, Command, Fighter, Seat, Snapshot, Vec } from '../core/types.ts'
+import { forecast, intercept, kickOut, type Threat } from './forecast.ts'
+import { chooseDash, chooseWalk, pathFor, stoppable, type Motion } from './motion.ts'
+import { profiles, type Difficulty, type Profile } from './profiles.ts'
+import { makeRoute } from './routes.ts'
+
+export type { Difficulty }
+
+type Plan = { move: Vec, aim: Vec, action?: Command }
+
+function targetCost(self: Fighter, enemy: Fighter, world: Snapshot, focus?: Seat) {
+  const offset = sub(enemy.pos, self.pos)
+  const cover = wall(self.pos, offset, c.blade, world.mapId).time < 1
+  const open = enemy.blade.phase !== 'held' || enemy.recovery > c.duration || enemy.stance?.kind === 'throw'
+  return length(offset) + (cover ? 1.8 : 0) - (focus === enemy.id ? 0.6 : 0)
+    - (open ? 0.85 : 0) - (enemy.stance?.kind === 'recall' ? 0.55 : 0)
+}
+
+// 持鏢者等對方揮空、出手或失鏢時近身。空手時留意可以踢落的角度，否則先取回武器。
+function objective(self: Fighter, target: Threat, world: Snapshot, level: Profile) {
+  const { mapId, tick } = world
+  const { foe, armedAt } = target
+  const blade = self.blade, pos = self.pos
+  const armed = blade.phase === 'held'
+  const opening = armedAt > level.horizon || foe.recovery > level.delay + 7
+  const retrieve = blade.phase === 'down' && ground(blade.pos, bounds(tick), mapId) &&
+    dist(pos, blade.pos) < 3.35 && !crossesVoid(pos, blade.pos, bounds(tick), mapId) &&
+    wall(pos, sub(blade.pos, pos), c.radius, mapId).time >= 1
+  if (retrieve) return { goal: blade.pos, distance: 0, retrieve }
+  const goal = target.path[level.delay + 4]!
+  if (armed && foe.blade.phase === 'down' && !foe.stance && dist(foe.pos, foe.blade.pos) < 3.8) {
+    // 堵在對手和他的落鏢之間，保留射線與近戰距離。
+    return { goal: add(goal, sub(foe.blade.pos, goal), 0.26 * level.punish), distance: 0.47, retrieve }
+  }
+  if (!armed && kickOut(pos, goal, tick, mapId)) return { goal, distance: 0.9, retrieve }
+  const distance = opening ? 0.78 : 1.05 + (armed ? 1.18 : 2.55) * level.bait
+  return { goal, distance, retrieve }
+}
+
+function melee(m: Motion, path: Vec[]) {
+  const { world, self, threats, level } = m
+  const kind = self.blade.phase === 'held' ? 'slash' : 'kick'
+  if (!canStart(self, kind)) return
+  const window = level.delay + (kind === 'slash' ? c.slashTicks : c.kickTicks)
+  let earliest = Infinity, aim: Vec | undefined
+  for (const threat of threats) for (let t = level.delay + 1; t <= window; t++) {
+    const pos = path[t] ?? self.pos, foe = threat.path[t]!
+    const delta = sub(foe, pos)
+    if (length(delta) > c[kind] + 0.12 * (1 - level.punish)) continue
+    if (wall(pos, delta, 0, world.mapId).time < 1) continue
+    const rank = t - (kind === 'kick' && kickOut(pos, foe, world.tick + t, world.mapId) ? 8 : 0)
+    if (rank < earliest) { aim = unit(delta); earliest = rank }
+    break
+  }
+  if (aim) return { kind, dir: aim } as Command
+}
+
+function shot(m: Motion, move: Vec, aimError: number) {
+  const { self, target: { foe }, world, level } = m
+  const { pos, fall } = launchPreview(self, move, world.tick, world.brake, world.mapId)
+  if (fall) return
+  const delta = sub(foe.pos, pos)
+  const leadTime = (c.windup + level.delay) / 60 + length(delta) / 11
+  const offset = add(delta, foe.vel, leadTime * level.lead)
+  const dir = unit(add(offset, { x: -offset.y, y: offset.x }, aimError))
+  if (wall(pos, scale(dir, length(offset)), c.blade, world.mapId).time <= 1) return
+  return dir
+}
+
+function decide(m: Motion, retrieve: boolean, rolls: number[]): Plan {
+  const { level, self, target, threats, world } = m
+  const { foe } = target
+  const near = dist(foe.pos, self.pos)
+  const natural = pathFor(m, m.move)
+  const alert = intercept(threats, natural, level.delay, world.mapId)
+  const aim = unit(sub(foe.pos, self.pos))
+  const { move, path, best } = chooseWalk(m)
+  const strike = melee(m, path)
+  if (strike && (alert.urgent === Infinity || strike.kind === 'slash' &&
+    alert.aim && dot(strike.dir, alert.aim) > Math.cos(c.arc))) return { move, aim, action: strike }
+  if (alert.aim && canStart(self, 'slash') && rolls[0]! < level.parry) {
+    return { move: m.move, aim: alert.aim, action: { kind: 'slash', dir: alert.aim } }
+  }
+  const danger = alert.urgent <= level.delay + level.interval + 5 || best > 15
+  const escape = danger || (!strike && target.armedAt === 0 &&
+    (self.blade.phase !== 'held' || self.recovery > level.interval + 3) && near < 2.35)
+  const punish = self.blade.phase === 'held' && self.recovery <= c.duration && near > 1.8 &&
+    near <= c.dash + 1 && (target.armedAt > level.horizon || foe.recovery >= 12)
+  if (canStart(self, 'dash') && (escape || punish) && rolls[1]! < level.dash) {
+    const dir = chooseDash(m, unit(sub(target.path[c.duration]!, self.pos)), escape)
+    if (dir) return { move: zero(), aim, action: { kind: 'dash', dir } }
+  }
+  if (strike) return { move, aim, action: strike }
+  if (danger) return { move, aim }
+  if (self.blade.phase === 'down' && !retrieve) {
+    const safe = threats.every(t => dist(t.foe.pos, self.pos) >= 4.2 ||
+      wall(self.pos, sub(t.foe.pos, self.pos), c.radius, world.mapId).time < 1)
+    if (safe || self.stance?.kind === 'recall' && self.stance.left < 10 && near > 2.1) {
+      return { move: zero(), aim, action: canStart(self, 'recall') ? { kind: 'recall', dir: aim } : undefined }
+    }
+  }
+  if (canStart(self, 'throw') && near < level.range && near > 1.6 + 1.2 * level.bait &&
+    rolls[2]! < level.throwChance) {
+    const dir = shot(m, move, (2 * rolls[3]! - 1) * level.aimError)
+    if (dir) return { move, aim: dir, action: { kind: 'throw', dir } }
+  }
+  return { move, aim }
+}
+
+export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = profiles[mode]): Bot {
+  const route = makeRoute(), level = { ...tuning }
+  let rng = seed >>> 0
+  function random() {
+    rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0
+    return rng / 4294967296
+  }
+  let side = random() < 0.5 ? -1 : 1, turnAt = 75 + random() * 75
+  let focus: Seat | undefined
+  let move = zero(), aim = zero()
+  let pending: { at: number, next: Plan } | undefined
+  let observe = 0
+  return ({ self: id, world }) => {
+    const self = player(world, id), { tick, mapId } = world
+    if (world.result || self.dead) return {}
+    if (tick >= observe) {
+      observe = tick + level.interval
+      if (tick >= turnAt) { side *= -1; turnAt = tick + 75 + random() * 75 }
+      const threats = world.players.filter(q => q.id !== id && !q.dead)
+        .sort((a, b) => targetCost(self, a, world, focus) - targetCost(self, b, world, focus) ||
+          (a.id < b.id ? -1 : 1)).map(q => forecast(q, level.horizon, world))
+      const target = threats[0]
+      if (!target) return {}
+      focus = target.foe.id
+      const intent = objective(self, target, world, level)
+      const goal = route(self.pos, intent.goal, move, tick, side, mapId)
+      const distance = goal === intent.goal ? intent.distance : 0
+      const motion: Motion = { world, self, target, threats, level, move, goal, distance, side, dodge: random() < level.dodge }
+      const next = decide(motion, intent.retrieve, [random(), random(), random(), random()])
+      pending = { at: tick + level.delay, next }
+    }
+    let action: Command | undefined
+    if (pending && tick >= pending.at) {
+      const plan = pending.next
+      move = plan.move
+      aim = plan.aim
+      const cmd = plan.action
+      if (cmd && length(cmd.dir) > 1e-9 && canStart(self, cmd.kind) &&
+        (cmd.kind !== 'dash' || preview(self.pos, cmd.dir, tick, mapId).how !== 'fall')) action = cmd
+      pending = undefined
+    }
+    if (self.dash || !stoppable(self, move, world)) move = zero()
+    return { move, aim: length(aim) ? aim : self.face, action }
+  }
+}

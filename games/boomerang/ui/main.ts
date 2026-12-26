@@ -40,7 +40,7 @@ const tips = {
 }
 const causes: Record<Cause, string> = {
   out: '被去程鏢擊中', back: '被回程鏢擊中', slash: '被揮砍命中',
-  kick: '被踢落浮島', fall: '跌出地面', collapse: '隨地面塌陷',
+  kick: '被踢落浮島', fall: '跌出地面', collapse: '隨地面塌陷', leave: '離席淘汰',
 }
 let seed = 41, state = createState(seed), world = snapshot(state), bot = createBot(seed)
 let playing = false, slow = false, hitbox = false, trails = false, stepping = false

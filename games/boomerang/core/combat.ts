@@ -1,18 +1,20 @@
 import { gameInfo, settings as c } from './config.ts'
 import { add, dist, dot, length, scale, sub, sweep, unit, wall } from './geometry.ts'
 import { hold } from './actions.ts'
-import type { Blade, Cause, Event, Fighter, Vec } from './types.ts'
+import type { Blade, Event, Fighter, Seat, Vec } from './types.ts'
+import type { MapId } from './maps.ts'
 
 function inArc(dir: Vec, offset: Vec) {
   return dot(dir, offset) >= Math.cos(c.arc) * length(offset)
 }
-export function strikes(p: Fighter, enemy: Fighter, kind: 'kick' | 'slash') {
+export function strikes(p: Fighter, enemy: Fighter, kind: 'kick' | 'slash', mapId?: MapId) {
   const v = sub(enemy.pos, p.pos)
   return p.stance?.kind === kind && length(v) <= c[kind] &&
-    inArc(p.stance.dir, v) && wall(p.pos, v).time === Infinity
+    inArc(p.stance.dir, v) && wall(p.pos, v, 0, mapId).time === Infinity
 }
 
-function flight(b: Blade, target: Vec) {
+// 只處理去程與回程。回程會更新 b.dir，預估軌跡時傳入公開鏢的副本。
+export function flight(b: Blade, target: Vec) {
   if (b.phase === 'out') {
     // 線性速度於每刻中點取樣，總長正好等於射程。
     const mean = c.range * gameInfo.hz / c.outgoing
@@ -24,7 +26,9 @@ function flight(b: Blade, target: Vec) {
   return scale(b.dir, Math.min(dist(target, b.pos), speed / gameInfo.hz))
 }
 
-export function fly(p: Fighter, enemy: Fighter, from: Vec, enemyFrom: Vec, events: Event[]): Cause | null {
+// 每鏢先找整個場上的最早接觸。不能照敵人順序逐一推進同一把鏢。
+export function fly(p: Fighter, players: readonly Fighter[], before: ReadonlyMap<Seat, Vec>,
+  events: Event[], mapId?: MapId) {
   const b = p.blade, phase = b.phase
   if (phase === 'down' || phase === 'held') return null
   if (phase === 'hover') {
@@ -32,18 +36,29 @@ export function fly(p: Fighter, enemy: Fighter, from: Vec, enemyFrom: Vec, event
     return null
   }
   const delta = flight(b, p.pos)
-  const relative = sub(delta, sub(enemy.pos, enemyFrom))
-  const impact = sweep(b.pos, relative, enemyFrom, c.radius + c.blade)
-  const rock = wall(b.pos, delta, c.blade).time
+  const from = before.get(p.id)!
+  const rock = wall(b.pos, delta, c.blade, mapId).time
   const caught = phase === 'back'
     ? sweep(b.pos, sub(delta, sub(p.pos, from)), from, c.radius + c.blade) : Infinity
-  let block = Infinity
-  if (enemy.stance?.kind === 'slash') {
+  let block = Infinity, impact = Infinity
+  const contacts: { id: Seat, hit: number, parry: number }[] = []
+  for (const enemy of players) {
+    if (p.id === enemy.id) continue
+    const enemyFrom = before.get(enemy.id)!
+    const relative = sub(delta, sub(enemy.pos, enemyFrom))
+    const hit = sweep(b.pos, relative, enemyFrom, c.radius + c.blade)
+    impact = Math.min(impact, hit)
+    const contact = { id: enemy.id, hit, parry: Infinity }
+    contacts.push(contact)
+    if (enemy.stance?.kind !== 'slash') continue
     const t = sweep(b.pos, relative, enemyFrom, c.block)
     if (t !== Infinity) {
       const offset = add(sub(b.pos, enemyFrom), relative, t)
       if (dot(offset, relative) < 0 && inArc(enemy.stance.dir, offset) &&
-          wall(add(enemyFrom, sub(enemy.pos, enemyFrom), t), offset).time === Infinity) block = t
+          wall(add(enemyFrom, sub(enemy.pos, enemyFrom), t), offset, 0, mapId).time === Infinity) {
+        contact.parry = t
+        block = Math.min(block, t)
+      }
     }
   }
   const first = Math.min(rock, block, caught, impact)
@@ -51,11 +66,12 @@ export function fly(p: Fighter, enemy: Fighter, from: Vec, enemyFrom: Vec, event
   if (first !== Infinity) {
     if (first === rock || first === block) {
       b.phase = 'down'
-      events.push(first === rock ? { type: 'wall', id: p.id } : { type: 'parry', id: enemy.id })
+      if (first === rock) events.push({ type: 'wall', id: p.id })
+      else for (const { id, parry } of contacts) if (parry === first) events.push({ type: 'parry', id })
     } else if (first === caught) {
       hold(p)
       events.push({ type: 'catch', id: p.id })
-    } else return phase
+    } else return { phase, targets: contacts.filter(x => x.hit === first).map(x => x.id) } as const
   } else if (++b.age === c.outgoing && phase === 'out') {
     b.phase = 'hover'
     b.age = 0

@@ -35,9 +35,9 @@ export function worldPoint(camera: Camera, screen: Vec, delta = false) {
   return unproject(scale(v, 1 / camera.zoom), camera)
 }
 
-export function shotPreview(pos: Vec, dir: Vec) {
+export function shotPreview(pos: Vec, dir: Vec, mapId?: import('../core/maps.ts').MapId) {
   const delta = scale(unit(dir), c.range)
-  const hit = wall(pos, delta, c.blade)
+  const hit = wall(pos, delta, c.blade, mapId)
   const t = Math.min(1, hit.time)
   return { end: add(pos, delta, t), blocked: hit.time <= 1, distance: c.range * t }
 }

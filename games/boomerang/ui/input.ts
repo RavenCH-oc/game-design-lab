@@ -1,5 +1,5 @@
 import { launchPreview, player, type Command, type Input, type Move, type RecallReject, type Snapshot, type Vec } from '../index.ts'
-import { length, sub, unit, zero } from '../core/geometry.ts'
+import { dist, dot, wall, length, sub, unit, zero } from '../core/geometry.ts'
 import { assign, defaults, keyName, keys, labels, loadKeys, saveKeys } from './bindings.ts'
 import type { Key } from './bindings.ts'
 import { aim, dashDirection, dwell, guardStick, knob, skill, slop, stickVector, updateDrag,
@@ -71,13 +71,26 @@ export type Observers = {
   busy: () => void
 }
 
+// 點投和按下近戰都用這個公開候選。先選看得見的最近目標，再以面向和位置打破等距。
+export function target(s: Snapshot) {
+  if (s.players.length === 2) return player(s, 'B')
+  const me = player(s, 'A')
+  const cost = (p: typeof me) => {
+    const delta = sub(p.pos, me.pos)
+    return (wall(me.pos, delta, 0, s.mapId).time < 1 ? 100 : 0) + dist(me.pos, p.pos)
+  }
+  const facing = (p: typeof me) => dot(unit(sub(p.pos, me.pos)), me.face)
+  return s.players.filter(p => !p.dead && p !== me)
+    .sort((a, b) => cost(a) - cost(b) || facing(b) - facing(a) || a.pos.x - b.pos.x || a.pos.y - b.pos.y)[0] ?? me
+}
+
 export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
   invert: (v: Vec, delta: boolean) => Vec, enabled: () => boolean, prefs: TouchSettings, observe: Observers, urgent: () => void) {
   const editor = keyEditor(), pressed = new Set<Key>()
   const zone = el('moveZone'), pad = el('stick'), skills = el('skills')
   const cancelZone = el('cancelZone'), wheel = el('wheel')
   const thumb = pad.querySelector('i')!, dot = wheel.querySelector('i')!
-  const self = () => player(world(), 'A'), foe = () => player(world(), 'B')
+  const self = () => player(world(), 'A'), foe = () => target(world())
   let mouse: Vec | null = null, cancel = false, directAt = 0
   let queued: { command: Command, pressedAt: number } | undefined, buffered: Move | undefined
   let stick: { id: number, origin: Vec, radius: number, delta: Vec, guard?: Vec } | null = null
@@ -97,7 +110,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     return length(delta) > 0.02 ? unit(delta) : p.face
   }
   function launch(s: Snapshot, tick: number) {
-    return launchPreview(player(s,'A'), movement(), tick, s.brake)
+    return launchPreview(player(s,'A'), movement(), tick, s.brake, s.mapId)
   }
   function tapDash(p = self(), now = performance.now()) {
     const move = stick && length(stick.delta) < slop ? zero() : movement()
@@ -107,7 +120,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     const p = player(s,'A')
     if (!drag) return aimed(p)
     const from = drag.kind === 'throw' ? start ?? launch(s,tick).pos : p.pos
-    return aim(drag, invert, tapDash(p,now), sub(player(s,'B').pos,from), p.face)
+    return aim(drag, invert, tapDash(p,now), sub(target(s).pos,from), p.face)
   }
   function dashAim(s = world(), dir?: Vec) {
     if (drag?.slot === 'dash' || pressed.has('direct')) return dir ?? direction(s)

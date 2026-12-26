@@ -1,55 +1,71 @@
-import { settings as c, defaultBrake, gameInfo, island2Version, isBrake, legacyVersion, limit, type Brake, type Start } from './config.ts'
+import { arenaVersion, settings as c, defaultBrake, gameInfo, island2Version, isBrake, legacyVersion, limit, type Brake, type Start } from './config.ts'
 import { bounds, crossesVoid, dashStep, dist, ground, inside, length, scale, slide, sub, unit, zero } from './geometry.ts'
 import { finish, hold, interrupt, normalizeFrame, prepare } from './actions.ts'
 import { fly, strikes } from './combat.ts'
 import { canPickUp, recoveryPath } from './recovery.ts'
+import { isMapId, type MapId } from './maps.ts'
+import { firstCause, groupBodies, groupKicks, settleRoyale } from './royale.ts'
 import type { Cause, Death, Event, FallKind, Fighter, Frame, Replay, Seat, Snapshot, State, Vec, View } from './types.ts'
 
-export function createState(seed: number, start: Start = 'duel', brake: Brake = defaultBrake): State {
+const seats = ['A', 'B', 'C', 'D'] as const
+export function createState(seed: number, start: Start = 'duel', brake: Brake = defaultBrake,
+  mapId?: MapId, count: 2 | 4 = 2): State {
   if (!isBrake(brake)) throw Error('煞車設定無效')
-  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff || !Object.hasOwn(c.starts, start)) {
+  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff || typeof start !== 'string' || !Object.hasOwn(c.starts, start)) {
     throw Error('種子或起點無效')
   }
-  const spawn = c.starts[start]
+  if (mapId !== undefined && !isMapId(mapId)) throw Error('未知地圖版本')
+  if ((count !== 2 && count !== 4) || (count === 4 && start !== 'duel')) throw Error('席位數或混戰起點無效')
+  const royale = count === 4
+  const spawn = royale ? c.royaleStart : c.starts[start]
   function fighter(id: Seat, sign: number): Fighter {
-    const pos = { x: sign * spawn.x, y: spawn.y }, face = { x: -sign, y: 0 }
-    return { id, team: id === 'A' ? 1 : 2, pos, face, vel: zero(), dash: null, stance: null,
+    const pos = { x: sign * spawn.x, y: royale && (id === 'A' || id === 'D') ? -spawn.y : spawn.y }
+    const face = royale ? unit(scale(pos, -1)) : { x: -sign, y: 0 }
+    return { id, team: seats.indexOf(id) + 1, pos, face, vel: zero(), dash: null, stance: null,
       cooldown: 0, recovery: 0, blade: { phase: 'held', pos, dir: face, age: 0 } }
   }
-  return { seed, start, version: gameInfo.version, brake, players: [fighter('A', -1), fighter('B', 1)], tick: 0, result: null,
+  const state: State = { seed, start, version: gameInfo.version, brake, players: [fighter('A', -1), fighter('B', 1)], tick: 0, result: null,
     pending: {}, paths: { A: [], B: [] } }
+  if (mapId !== undefined || royale) {
+    state.version = arenaVersion
+    state.mapId = mapId ?? 'island-3'
+  }
+  if (royale) {
+    state.players.push(fighter('C', -1), fighter('D', 1))
+    state.paths.C = []
+    state.paths.D = []
+  }
+  return state
 }
 
-export function snapshot({ tick, brake, players, result }: Snapshot): Snapshot {
-  return structuredClone({ tick, brake, players, result })
+export function snapshot({ tick, brake, players, result, mapId }: Snapshot): Snapshot {
+  const world: Snapshot = { tick, brake, players, result }
+  if (mapId !== undefined) world.mapId = mapId
+  return structuredClone(world)
 }
 export function view(s: Snapshot, self: Seat): View {
   return { self, world: snapshot(s) }
 }
 export const result = (s: Snapshot) => s.result
 export function player(s: Snapshot, id: Seat) {
-  return s.players[0].id === id ? s.players[0] : s.players[1]
+  const p = s.players.find(f => f.id === id)
+  if (!p) throw Error('本局沒有這個席位')
+  return p
 }
-export const other = (id: Seat) => id === 'A' ? 'B' : 'A'
+const opposite = { A: 'B', B: 'A', C: 'D', D: 'C' } as const
+// 雙人時為唯一對手，四人時只表示半轉對角席。
+export const other = <T extends Seat>(id: T) => opposite[id]
 
-function walk(p: Fighter, d: Vec, b: Vec) {
+function walk(p: Fighter, d: Vec, b: Vec, mapId?: MapId) {
   let fell = false
-  for (const end of slide(p.pos, d)) {
-    if (crossesVoid(p.pos, end, b)) fell = true
+  for (const end of slide(p.pos, d, mapId)) {
+    if (crossesVoid(p.pos, end, b, mapId)) fell = true
     p.pos = end
   }
   return fell
 }
 
-function separate(a: Fighter, b: Fighter, size: Vec, s: State, events: Event[], pushedOff: (id: Seat) => void) {
-  const push = (p: Fighter, delta: Vec) => {
-    const from = p.pos
-    const onLand = ground(p.pos, size)
-    const fell = walk(p, delta, size)
-    if (dist(from, p.pos) > 1e-9) interrupt(s, p, events, 'body')
-    if (fell && (!p.dash || onLand)) pushedOff(p.id)
-    if (p.dash) s.paths[p.id] = [p.pos]
-  }
+function separate(a: Fighter, b: Fighter, push: (p: Fighter, d: Vec) => void) {
   // 每次平分剩餘穿入量。靠牆一方推不動時另一方繼續移開。
   for (let i = 0; i < 24; i++) {
     const off = sub(b.pos, a.pos), n = length(off)
@@ -61,28 +77,38 @@ function separate(a: Fighter, b: Fighter, size: Vec, s: State, events: Event[], 
   }
 }
 
-export function step(previous: State, input?: unknown): { state: State, events: Event[], frame: Frame } {
+export function step(previous: State, input?: unknown, leaving: readonly Seat[] = []): { state: State, events: Event[], frame: Frame } {
   const s = structuredClone(previous), events: Event[] = []
-  const frame = normalizeFrame(input)
+  const royale = s.players.length === 4
+  const frame = normalizeFrame(input, royale ? 4 : 2)
   if (s.result) return { state: s, events, frame }
+  if (!Array.isArray(leaving) || (leaving.length && !royale) || leaving.some(id => !seats.includes(id))) {
+    throw Error('離席資料無效')
+  }
   const tick = ++s.tick, size = bounds(tick)
-  const a = player(s, 'A'), b = player(s, 'B'), both = [a, b]
-  const before = { A: a.pos, B: b.pos }
+  const all = [...s.players].sort((a, b) => seats.indexOf(a.id) - seats.indexOf(b.id))
+  const living = all.filter(p => !p.dead)
+  const before = new Map(living.map(p => [p.id, p.pos]))
+  const { mapId } = s
+  if (leaving.length) frame.leaving = living.filter(p => leaving.includes(p.id)).map(p => p.id)
   const causes: Partial<Record<Seat, Cause>> = {}
-  const kill = (id: Seat, why: Cause) => { causes[id] ??= why }
+  const kill = (id: Seat, why: Cause) => {
+    const prior = causes[id]
+    causes[id] = prior ? firstCause(prior, why) : why
+  }
   const falls = new Map<Seat, FallKind>()
   const shrinking = tick === size.tick
   if (c.stages.some(stage => stage.tick === tick + c.warning)) events.push({ type: 'warning', tick })
   if (shrinking) {
     events.push({ type: 'shrink', tick })
-    for (const p of both) if (!inside(p.pos, size)) kill(p.id, 'collapse')
+    for (const p of living) if (!inside(p.pos, size)) kill(p.id, 'collapse')
   }
-  for (const p of both) {
+  for (const p of living) {
     if (causes[p.id]) continue
-    prepare(s, p, frame[p.id], events)
+    prepare(s, p, frame[p.id]!, events)
     if (p.dash) {
       const last = --p.dash.left === 0
-      const landing = dashStep(s.paths[p.id], p.dash.dir, tick, last)
+      const landing = dashStep(s.paths[p.id]!, p.dash.dir, tick, last, mapId)
       p.pos = landing.pos
       if (last) {
         if (landing.how === 'fall') falls.set(p.id, 'dash')
@@ -90,44 +116,58 @@ export function step(previous: State, input?: unknown): { state: State, events: 
         p.dash = null
         s.paths[p.id] = []
       }
-    } else if (walk(p, scale(p.vel, 1 / gameInfo.hz), size)) falls.set(p.id, 'walk')
+    } else if (walk(p, scale(p.vel, 1 / gameInfo.hz), size, mapId)) falls.set(p.id, 'walk')
   }
 
-  const active = both.filter(p => causes[p.id] !== 'collapse')
+  const active = living.filter(p => causes[p.id] !== 'collapse')
+  // 雙人舊版在塌陷終局刻仍檢查另一人的鏢。混戰則不讓已塌陷的席位擋住追擊。
+  const targets = royale ? active : living
   for (const p of active) {
-    const enemy = player(s, other(p.id))
-    const cause = fly(p, enemy, before[p.id], before[enemy.id], events)
-    if (cause) kill(enemy.id, cause)
+    const hit = fly(p, targets, before, events, mapId)
+    if (!hit) continue
+    for (const id of hit.targets) kill(id, hit.phase)
+    if (royale) p.blade.phase = 'down'
   }
   const kicks: { attacker: Fighter, target: Fighter, dir: Vec }[] = []
-  for (const p of active) {
-    const enemy = player(s, other(p.id))
-    if (strikes(p, enemy, 'slash')) kill(enemy.id, 'slash')
-    if (strikes(p, enemy, 'kick')) kicks.push({ attacker: p, target: enemy, dir: unit(sub(enemy.pos, p.pos)) })
+  for (const p of active) for (const enemy of targets) {
+    if (enemy === p) continue
+    if (strikes(p, enemy, 'slash', mapId)) kill(enemy.id, 'slash')
+    if (!royale && strikes(p, enemy, 'kick', mapId)) kicks.push({ attacker: p, target: enemy, dir: unit(sub(enemy.pos, p.pos)) })
   }
-  for (const { attacker, target, dir } of kicks) {
-    attacker.stance = null
+  function kick(target: Fighter, delta: Vec, attacker?: Fighter) {
     interrupt(s, target, events, 'kick')
     target.dash = null
     target.vel = zero()
     s.paths[target.id] = []
-    events.push({ type: 'push', id: attacker.id })
-    if (walk(target, scale(dir, c.force), size)) kill(target.id, 'kick')
+    if (attacker) events.push({ type: 'push', id: attacker.id })
+    if (walk(target, delta, size, mapId)) kill(target.id, 'kick')
   }
-  if (active.length === 2) separate(a, b, size, s, events, id => {
-    if (!falls.has(id)) falls.set(id, 'body')
-  })
+  if (royale) groupKicks(active, events, kick, mapId)
+  for (const { attacker, target, dir } of kicks) {
+    attacker.stance = null
+    kick(target, scale(dir, c.force), attacker)
+  }
+  function push(p: Fighter, delta: Vec) {
+    const from = p.pos
+    const onLand = ground(p.pos, size, mapId)
+    const fell = walk(p, delta, size, mapId)
+    if (dist(from, p.pos) > 1e-9) interrupt(s, p, events, 'body')
+    if (fell && (!p.dash || onLand) && !falls.has(p.id)) falls.set(p.id, 'body')
+    if (p.dash) s.paths[p.id] = [p.pos]
+  }
+  if (royale) groupBodies(active, before, push)
+  else if (active.length === 2) separate(active[0]!, active[1]!, push)
   for (const p of active) {
     if (falls.has(p.id)) kill(p.id, 'fall')
     if (p.blade.phase === 'down') {
       const old = s.version === legacyVersion
       const check = !old && (shrinking || player(previous, p.id).blade.phase !== 'down')
-      const path = check ? recoveryPath(p.blade.pos, size) : null
+      const path = check ? recoveryPath(p.blade.pos, size, mapId) : null
       if (path) {
         // 彈回當刻不直接交給主人，後續仍要依正常拾取或召回規則。
         p.blade.pos = { ...path.at(-1)! }
         events.push({ type: 'shore', id: p.id, path })
-      } else if (canPickUp(p.pos, p.blade.pos, s.version)) {
+      } else if (canPickUp(p.pos, p.blade.pos, s.version, mapId)) {
         interrupt(s, p, events, 'pickup')
         hold(p)
         events.push({ type: 'pickup', id: p.id })
@@ -137,7 +177,8 @@ export function step(previous: State, input?: unknown): { state: State, events: 
   }
 
   const deaths: Death[] = []
-  for (const { id } of both) {
+  for (const id of frame.leaving ?? []) kill(id, 'leave')
+  for (const { id } of living) {
     const cause = causes[id]
     if (cause) {
       deaths.push({ id, cause })
@@ -145,34 +186,43 @@ export function step(previous: State, input?: unknown): { state: State, events: 
       events.push(fallKind ? { type: 'death', id, cause, fallKind } : { type: 'death', id, cause })
     }
   }
-  if (deaths.length || tick === limit) {
+  if (royale) settleRoyale(s, all, deaths, tick === limit)
+  else if (deaths.length || tick === limit) {
     const single = deaths.length === 1 ? deaths[0] : null
     s.result = { winner: single ? other(single.id) : null,
       reason: single?.cause ?? (deaths.length ? 'double' : 'time'), deaths }
-    events.push({ type: 'end', result: s.result })
   }
+  if (s.result) events.push({ type: 'end', result: s.result })
   return { state: s, events, frame }
 }
 
 export function recordReplay(state: State, frames: Frame[]): Replay {
   if (frames.length !== state.tick) throw Error('操作數與刻數不符')
   const { version, brake, seed, start } = state
+  if (version === arenaVersion) {
+    const { mapId, players } = state
+    if (!isMapId(mapId) || (players.length !== 2 && players.length !== 4)) throw Error('回放場地或席位錯誤')
+    return { version, brake, seed, start, frames, mapId, seats: players.length }
+  }
   return version === legacyVersion ? { version, seed, start, frames } : { version, brake, seed, start, frames }
 }
 
 export function replay(record: Replay) {
   const { version, brake, frames } = record
-  const valid = version === legacyVersion ? !Object.hasOwn(record, 'brake') :
-    (version === gameInfo.version || version === island2Version) && isBrake(brake)
+  const valid = version === arenaVersion ?
+    isBrake(brake) && isMapId(record.mapId) && (record.seats === 2 || record.seats === 4) :
+    !Object.hasOwn(record, 'mapId') && !Object.hasOwn(record, 'seats') &&
+    (version === legacyVersion ? !Object.hasOwn(record, 'brake') :
+      (version === gameInfo.version || version === island2Version) && isBrake(brake))
   if (!valid || !Array.isArray(frames) || frames.length > limit || !Object.hasOwn(c.starts, record.start)) {
-    throw Error('回放版本、煞車、起點或長度錯誤')
+    throw Error('回放版本、地圖、席位、煞車、起點或長度錯誤')
   }
-  let s = createState(record.seed, record.start, version === legacyVersion ? 'A48' : brake)
+  let s = createState(record.seed, record.start, version === legacyVersion ? 'A48' : brake, record.mapId, record.seats)
   s.version = version
   const events: Event[][] = []
   for (const frame of record.frames) {
     if (s.result) throw Error('終局後有多餘動作')
-    const next = step(s, frame)
+    const next = step(s, frame, frame?.leaving)
     s = next.state
     events.push(next.events)
   }
