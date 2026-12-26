@@ -44,6 +44,7 @@ export function makeRoute() {
     if (!cache || cache.id !== id || cache.size !== size) cache = graph(size, id)
     const { nodes, links } = cache
     const costs = nodes.map(n => clear(n, goal, size, id) ? dist(n, goal) : Infinity)
+    const onward = nodes.map(() => -1)
     const seen = new Set<number>()
     for (;;) {
       let next = -1, best = Infinity
@@ -53,18 +54,31 @@ export function makeRoute() {
       }
       if (next < 0) break
       seen.add(next)
-      for (const [i, d] of links[next]!) costs[i] = Math.min(costs[i]!, best + d)
+      for (const [i, d] of links[next]!) if (costs[i]! > best + d) {
+        costs[i] = best + d
+        onward[i] = next
+      }
     }
-    let answer = goal, cost = Infinity
+    let index = -1, cost = Infinity
     const axis = unit(sub(goal, pos))
     for (const [i, p] of nodes.entries()) {
       const d = dist(pos, p)
-      if (d < 0.12 || !clear(pos, p, size, id)) continue
+      if (!clear(pos, p, size, id)) continue
       const direction = unit(sub(p, pos))
       const bend = axis.x * direction.y - axis.y * direction.x
       const total = costs[i]! + d - 0.18 * dot(direction, move) - 0.09 * side * bend
-      if (total < cost) { cost = total; answer = p }
+      if (total < cost) { cost = total; index = i }
     }
-    return answer
+    if (index < 0) return goal
+    // 只看最近折點，走過頭的代價會比原地停留還高。沿最佳折線取稍遠的瞄準點。
+    let at = pos, ahead = 1.5
+    while (index >= 0) {
+      const p = nodes[index]!, distance = dist(at, p)
+      if (distance > ahead) return add(at, sub(p, at), ahead / distance)
+      ahead -= distance
+      at = p
+      index = onward[index]!
+    }
+    return add(at, sub(goal, at), Math.min(1, ahead / Math.max(1e-9, dist(at, goal))))
   }
 }
