@@ -503,7 +503,11 @@ if (process.argv.includes('--mixed')) {
     for (const humans of [2,3]) await mixed(ctx,probe,humans)
   })
 }
-if (process.argv.includes('--online') || !process.argv.some(arg=>['--grace','--mixed'].includes(arg))) await runBrowser(false,async({page,pass})=>{
+if (process.argv.includes('--modes')) {
+  const {modes}=await import('./browser-modes.mjs')
+  await runBrowser(false,async({page,pass})=>modes(page,pass,probe,enter))
+}
+if (process.argv.includes('--online') || !process.argv.some(arg=>['--grace','--mixed','--modes'].includes(arg))) await runBrowser(false,async({page,pass})=>{
   if (process.argv.includes('--cross-only')) return changeRoom(page,pass)
   const only=process.argv.includes('--resize-only')
   if (!only && !process.argv.includes('--squad-only')) await duel(page,pass)

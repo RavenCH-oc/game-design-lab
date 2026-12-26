@@ -1,0 +1,567 @@
+[
+  {
+    "mode": "D+",
+    "map": "harbor-1",
+    "winner": "B",
+    "last": 109,
+    "period": 3,
+    "regular": 37,
+    "offGrid": [
+      11,
+      13,
+      31,
+      98,
+      109
+    ],
+    "events": [
+      {
+        "tick": 11,
+        "id": 1,
+        "event": {
+          "type": "action",
+          "id": "B",
+          "kind": "slash"
+        }
+      },
+      {
+        "tick": 13,
+        "id": 2,
+        "event": {
+          "type": "action",
+          "id": "A",
+          "kind": "throw"
+        }
+      },
+      {
+        "tick": 21,
+        "id": 3,
+        "event": {
+          "type": "launch",
+          "id": "A"
+        }
+      },
+      {
+        "tick": 31,
+        "id": 4,
+        "event": {
+          "type": "wall",
+          "id": "A"
+        }
+      },
+      {
+        "tick": 98,
+        "id": 5,
+        "event": {
+          "type": "action",
+          "id": "A",
+          "kind": "dash"
+        }
+      },
+      {
+        "tick": 109,
+        "id": 6,
+        "event": {
+          "type": "land",
+          "id": "A",
+          "how": "fall"
+        }
+      },
+      {
+        "tick": 109,
+        "id": 7,
+        "event": {
+          "type": "death",
+          "id": "A",
+          "cause": "fall",
+          "fallKind": "dash"
+        }
+      },
+      {
+        "tick": 109,
+        "id": 8,
+        "event": {
+          "type": "end",
+          "result": {
+            "winner": "B",
+            "reason": "fall",
+            "deaths": [
+              {
+                "id": "A",
+                "cause": "fall"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "compared": 42
+  },
+  {
+    "mode": "B",
+    "map": "kiln-1",
+    "winner": "A",
+    "last": 114,
+    "period": 1,
+    "regular": 115,
+    "offGrid": [],
+    "events": [
+      {
+        "tick": 6,
+        "id": 1,
+        "event": {
+          "type": "action",
+          "id": "B",
+          "kind": "slash"
+        }
+      },
+      {
+        "tick": 9,
+        "id": 2,
+        "event": {
+          "type": "action",
+          "id": "A",
+          "kind": "throw"
+        }
+      },
+      {
+        "tick": 17,
+        "id": 3,
+        "event": {
+          "type": "launch",
+          "id": "A"
+        }
+      },
+      {
+        "tick": 27,
+        "id": 4,
+        "event": {
+          "type": "wall",
+          "id": "A"
+        }
+      },
+      {
+        "tick": 103,
+        "id": 5,
+        "event": {
+          "type": "action",
+          "id": "B",
+          "kind": "dash"
+        }
+      },
+      {
+        "tick": 114,
+        "id": 6,
+        "event": {
+          "type": "land",
+          "id": "B",
+          "how": "fall"
+        }
+      },
+      {
+        "tick": 114,
+        "id": 7,
+        "event": {
+          "type": "death",
+          "id": "B",
+          "cause": "fall",
+          "fallKind": "dash"
+        }
+      },
+      {
+        "tick": 114,
+        "id": 8,
+        "event": {
+          "type": "end",
+          "result": {
+            "winner": "A",
+            "reason": "fall",
+            "deaths": [
+              {
+                "id": "B",
+                "cause": "fall"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "compared": 115
+  },
+  {
+    "mode": "D",
+    "map": "aurora-1",
+    "winner": "B",
+    "last": 109,
+    "period": 3,
+    "regular": 37,
+    "offGrid": [
+      2,
+      14,
+      98,
+      109
+    ],
+    "events": [
+      {
+        "tick": 2,
+        "id": 1,
+        "event": {
+          "type": "action",
+          "id": "B",
+          "kind": "slash"
+        }
+      },
+      {
+        "tick": 6,
+        "id": 2,
+        "event": {
+          "type": "action",
+          "id": "A",
+          "kind": "throw"
+        }
+      },
+      {
+        "tick": 14,
+        "id": 3,
+        "event": {
+          "type": "launch",
+          "id": "A"
+        }
+      },
+      {
+        "tick": 98,
+        "id": 4,
+        "event": {
+          "type": "action",
+          "id": "A",
+          "kind": "dash"
+        }
+      },
+      {
+        "tick": 109,
+        "id": 5,
+        "event": {
+          "type": "land",
+          "id": "A",
+          "how": "fall"
+        }
+      },
+      {
+        "tick": 109,
+        "id": 6,
+        "event": {
+          "type": "death",
+          "id": "A",
+          "cause": "fall",
+          "fallKind": "dash"
+        }
+      },
+      {
+        "tick": 109,
+        "id": 7,
+        "event": {
+          "type": "end",
+          "result": {
+            "winner": "B",
+            "reason": "fall",
+            "deaths": [
+              {
+                "id": "A",
+                "cause": "fall"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "compared": 41
+  },
+  {
+    "mode": "C",
+    "map": "grove-1",
+    "winner": "A",
+    "last": 111,
+    "period": 3,
+    "regular": 38,
+    "offGrid": [
+      4,
+      8,
+      16,
+      100,
+      109
+    ],
+    "events": [
+      {
+        "tick": 4,
+        "id": 1,
+        "event": {
+          "type": "action",
+          "id": "B",
+          "kind": "slash"
+        }
+      },
+      {
+        "tick": 8,
+        "id": 2,
+        "event": {
+          "type": "action",
+          "id": "A",
+          "kind": "throw"
+        }
+      },
+      {
+        "tick": 16,
+        "id": 3,
+        "event": {
+          "type": "launch",
+          "id": "A"
+        }
+      },
+      {
+        "tick": 100,
+        "id": 4,
+        "event": {
+          "type": "action",
+          "id": "B",
+          "kind": "dash"
+        }
+      },
+      {
+        "tick": 109,
+        "id": 5,
+        "event": {
+          "type": "catch",
+          "id": "A"
+        }
+      },
+      {
+        "tick": 111,
+        "id": 6,
+        "event": {
+          "type": "land",
+          "id": "B",
+          "how": "fall"
+        }
+      },
+      {
+        "tick": 111,
+        "id": 7,
+        "event": {
+          "type": "death",
+          "id": "B",
+          "cause": "fall",
+          "fallKind": "dash"
+        }
+      },
+      {
+        "tick": 111,
+        "id": 8,
+        "event": {
+          "type": "end",
+          "result": {
+            "winner": "A",
+            "reason": "fall",
+            "deaths": [
+              {
+                "id": "B",
+                "cause": "fall"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "compared": 43
+  },
+  {
+    "mode": "A",
+    "map": "island-3",
+    "winner": "B",
+    "last": 110,
+    "period": 3,
+    "regular": 37,
+    "offGrid": [
+      4,
+      8,
+      16,
+      26,
+      110
+    ],
+    "events": [
+      {
+        "tick": 4,
+        "id": 1,
+        "event": {
+          "type": "action",
+          "id": "B",
+          "kind": "slash"
+        }
+      },
+      {
+        "tick": 8,
+        "id": 2,
+        "event": {
+          "type": "action",
+          "id": "A",
+          "kind": "throw"
+        }
+      },
+      {
+        "tick": 16,
+        "id": 3,
+        "event": {
+          "type": "launch",
+          "id": "A"
+        }
+      },
+      {
+        "tick": 26,
+        "id": 4,
+        "event": {
+          "type": "wall",
+          "id": "A"
+        }
+      },
+      {
+        "tick": 99,
+        "id": 5,
+        "event": {
+          "type": "action",
+          "id": "A",
+          "kind": "dash"
+        }
+      },
+      {
+        "tick": 110,
+        "id": 6,
+        "event": {
+          "type": "land",
+          "id": "A",
+          "how": "fall"
+        }
+      },
+      {
+        "tick": 110,
+        "id": 7,
+        "event": {
+          "type": "death",
+          "id": "A",
+          "cause": "fall",
+          "fallKind": "dash"
+        }
+      },
+      {
+        "tick": 110,
+        "id": 8,
+        "event": {
+          "type": "end",
+          "result": {
+            "winner": "B",
+            "reason": "fall",
+            "deaths": [
+              {
+                "id": "A",
+                "cause": "fall"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "compared": 42
+  },
+  {
+    "mode": "D+",
+    "map": "harbor-1",
+    "winner": "A",
+    "last": 113,
+    "period": 3,
+    "regular": 38,
+    "offGrid": [
+      7,
+      25,
+      113
+    ],
+    "events": [
+      {
+        "tick": 3,
+        "id": 1,
+        "event": {
+          "type": "action",
+          "id": "B",
+          "kind": "slash"
+        }
+      },
+      {
+        "tick": 7,
+        "id": 2,
+        "event": {
+          "type": "action",
+          "id": "A",
+          "kind": "throw"
+        }
+      },
+      {
+        "tick": 15,
+        "id": 3,
+        "event": {
+          "type": "launch",
+          "id": "A"
+        }
+      },
+      {
+        "tick": 25,
+        "id": 4,
+        "event": {
+          "type": "wall",
+          "id": "A"
+        }
+      },
+      {
+        "tick": 102,
+        "id": 5,
+        "event": {
+          "type": "action",
+          "id": "B",
+          "kind": "dash"
+        }
+      },
+      {
+        "tick": 113,
+        "id": 6,
+        "event": {
+          "type": "land",
+          "id": "B",
+          "how": "fall"
+        }
+      },
+      {
+        "tick": 113,
+        "id": 7,
+        "event": {
+          "type": "death",
+          "id": "B",
+          "cause": "fall",
+          "fallKind": "dash"
+        }
+      },
+      {
+        "tick": 113,
+        "id": 8,
+        "event": {
+          "type": "end",
+          "result": {
+            "winner": "A",
+            "reason": "fall",
+            "deaths": [
+              {
+                "id": "B",
+                "cause": "fall"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "compared": 41
+  }
+]

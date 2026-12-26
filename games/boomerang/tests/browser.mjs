@@ -21,7 +21,7 @@ if (args.includes('--lifetime')) await import('./browser-lifetime.mjs')
 if (args.includes('--idle')) await import('./browser-idle.mjs')
 if (args.includes('--profile')) await import('./browser-profile.mjs')
 if (args.includes('--battle')) await import('./browser-battle.mjs')
-if (args.some(a=>['--online','--grace','--mixed'].includes(a))) await import('./browser-online.mjs')
+if (args.some(a=>['--online','--grace','--mixed','--modes'].includes(a))) await import('./browser-online.mjs')
 if (args.includes('--smoke')) {
   await runBrowser(true, async ({ page }) => {
     const smoke = await page('/tests/smoke.html',1320,980)

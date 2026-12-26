@@ -1,0 +1,1146 @@
+{
+  "still": {
+    "desktop": {
+      "paints": 16,
+      "contexts": 1,
+      "lost": 0,
+      "instances": [
+        44,
+        12,
+        2
+      ],
+      "tick": 91,
+      "bounds": [
+        [
+          1280,
+          720
+        ],
+        [
+          1280,
+          720
+        ]
+      ]
+    },
+    "before": {
+      "paints": 18,
+      "contexts": 1,
+      "lost": 0,
+      "instances": [
+        44,
+        12,
+        2
+      ],
+      "tick": 91,
+      "bounds": [
+        [
+          720,
+          1480
+        ],
+        [
+          720,
+          1480
+        ]
+      ]
+    },
+    "flat": {
+      "paints": 19,
+      "contexts": 1,
+      "lost": 1,
+      "instances": [],
+      "tick": 91,
+      "bounds": [
+        [
+          720,
+          1480
+        ],
+        null
+      ]
+    },
+    "resume": {
+      "paints": 20,
+      "contexts": 2,
+      "lost": 1,
+      "instances": [
+        44,
+        12,
+        2
+      ],
+      "tick": 91,
+      "bounds": [
+        [
+          720,
+          1480
+        ],
+        [
+          720,
+          1480
+        ]
+      ]
+    },
+    "forward": {
+      "paints": 21,
+      "contexts": 2,
+      "lost": 1,
+      "instances": [
+        22,
+        12,
+        2
+      ],
+      "tick": 135,
+      "bounds": [
+        [
+          720,
+          1480
+        ],
+        [
+          720,
+          1480
+        ]
+      ]
+    },
+    "rewind": {
+      "paints": 22,
+      "contexts": 2,
+      "lost": 1,
+      "instances": [
+        44,
+        12,
+        2
+      ],
+      "tick": 91,
+      "bounds": [
+        [
+          720,
+          1480
+        ],
+        [
+          720,
+          1480
+        ]
+      ]
+    },
+    "retina": {
+      "paints": 23,
+      "contexts": 2,
+      "lost": 1,
+      "instances": [
+        44,
+        12,
+        2
+      ],
+      "tick": 91,
+      "bounds": [
+        [
+          360,
+          740
+        ],
+        [
+          360,
+          740
+        ]
+      ]
+    }
+  },
+  "heap": [
+    {
+      "cycles": 0,
+      "usedSize": 4953216,
+      "embedderHeapUsedSize": 2161480,
+      "backingStorageSize": 8043879,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 2,
+      "lost": 1,
+      "groups": {
+        "hidden": [
+          0,
+          0
+        ],
+        "array": [
+          2302,
+          530208
+        ],
+        "string": [
+          24485,
+          380936
+        ],
+        "object": [
+          9445,
+          269748
+        ],
+        "code": [
+          28280,
+          2685116
+        ],
+        "closure": [
+          4806,
+          140796
+        ],
+        "regexp": [
+          3,
+          72
+        ],
+        "number": [
+          13006,
+          69096
+        ],
+        "native": [
+          31193,
+          10707691
+        ],
+        "synthetic": [
+          31,
+          0
+        ],
+        "concatenated string": [
+          227,
+          4540
+        ],
+        "sliced string": [
+          0,
+          0
+        ],
+        "symbol": [
+          57,
+          80
+        ],
+        "bigint": [
+          0,
+          0
+        ],
+        "object shape": [
+          6612,
+          373376
+        ]
+      }
+    },
+    {
+      "cycles": 5,
+      "usedSize": 5793868,
+      "embedderHeapUsedSize": 2393256,
+      "backingStorageSize": 8042072,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 6,
+      "lost": 5
+    },
+    {
+      "cycles": 10,
+      "usedSize": 6155516,
+      "embedderHeapUsedSize": 2274120,
+      "backingStorageSize": 8042106,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 10,
+      "lost": 9
+    },
+    {
+      "cycles": 15,
+      "usedSize": 6572088,
+      "embedderHeapUsedSize": 2432400,
+      "backingStorageSize": 8044266,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 13,
+      "lost": 12
+    },
+    {
+      "cycles": 20,
+      "usedSize": 6670832,
+      "embedderHeapUsedSize": 2314968,
+      "backingStorageSize": 8044266,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 16,
+      "lost": 15
+    },
+    {
+      "cycles": 25,
+      "usedSize": 6724480,
+      "embedderHeapUsedSize": 2261264,
+      "backingStorageSize": 8042017,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 20,
+      "lost": 19
+    },
+    {
+      "cycles": 30,
+      "usedSize": 6848708,
+      "embedderHeapUsedSize": 2326272,
+      "backingStorageSize": 8042017,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 24,
+      "lost": 23
+    },
+    {
+      "cycles": 35,
+      "usedSize": 6958888,
+      "embedderHeapUsedSize": 2331144,
+      "backingStorageSize": 8042106,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 28,
+      "lost": 27
+    },
+    {
+      "cycles": 40,
+      "usedSize": 7113660,
+      "embedderHeapUsedSize": 2248424,
+      "backingStorageSize": 8044177,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 31,
+      "lost": 30
+    },
+    {
+      "cycles": 45,
+      "usedSize": 7293620,
+      "embedderHeapUsedSize": 2332760,
+      "backingStorageSize": 8042017,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 35,
+      "lost": 34,
+      "groups": {
+        "hidden": [
+          0,
+          0
+        ],
+        "array": [
+          2717,
+          672716
+        ],
+        "string": [
+          24784,
+          383128
+        ],
+        "object": [
+          10006,
+          278036
+        ],
+        "code": [
+          34139,
+          4740940
+        ],
+        "closure": [
+          4806,
+          140796
+        ],
+        "regexp": [
+          3,
+          72
+        ],
+        "number": [
+          13280,
+          70824
+        ],
+        "native": [
+          33297,
+          10899931
+        ],
+        "synthetic": [
+          31,
+          0
+        ],
+        "concatenated string": [
+          226,
+          4520
+        ],
+        "sliced string": [
+          0,
+          0
+        ],
+        "symbol": [
+          57,
+          80
+        ],
+        "bigint": [
+          0,
+          0
+        ],
+        "object shape": [
+          6761,
+          381356
+        ]
+      }
+    },
+    {
+      "cycles": 50,
+      "usedSize": 7434364,
+      "embedderHeapUsedSize": 2374840,
+      "backingStorageSize": 8042106,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 39,
+      "lost": 38
+    },
+    {
+      "cycles": 55,
+      "usedSize": 7461656,
+      "embedderHeapUsedSize": 2293160,
+      "backingStorageSize": 8042106,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 43,
+      "lost": 42
+    },
+    {
+      "cycles": 60,
+      "usedSize": 7505156,
+      "embedderHeapUsedSize": 2421472,
+      "backingStorageSize": 8044266,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 46,
+      "lost": 45
+    },
+    {
+      "cycles": 65,
+      "usedSize": 7538308,
+      "embedderHeapUsedSize": 2382088,
+      "backingStorageSize": 8044266,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 49,
+      "lost": 48
+    },
+    {
+      "cycles": 70,
+      "usedSize": 7531356,
+      "embedderHeapUsedSize": 2256328,
+      "backingStorageSize": 8042017,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 53,
+      "lost": 52
+    },
+    {
+      "cycles": 75,
+      "usedSize": 7576224,
+      "embedderHeapUsedSize": 2271904,
+      "backingStorageSize": 8042017,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 57,
+      "lost": 56
+    },
+    {
+      "cycles": 80,
+      "usedSize": 7596428,
+      "embedderHeapUsedSize": 2318696,
+      "backingStorageSize": 8042017,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 61,
+      "lost": 60
+    },
+    {
+      "cycles": 85,
+      "usedSize": 7678884,
+      "embedderHeapUsedSize": 2362696,
+      "backingStorageSize": 8044266,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 64,
+      "lost": 63
+    },
+    {
+      "cycles": 90,
+      "usedSize": 7324128,
+      "embedderHeapUsedSize": 2325672,
+      "backingStorageSize": 8042017,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 68,
+      "lost": 67,
+      "groups": {
+        "hidden": [
+          0,
+          0
+        ],
+        "array": [
+          2717,
+          538352
+        ],
+        "string": [
+          24776,
+          383128
+        ],
+        "object": [
+          10006,
+          278036
+        ],
+        "code": [
+          34380,
+          4885560
+        ],
+        "closure": [
+          4806,
+          140796
+        ],
+        "regexp": [
+          3,
+          72
+        ],
+        "number": [
+          13272,
+          70824
+        ],
+        "native": [
+          33611,
+          10941299
+        ],
+        "synthetic": [
+          31,
+          0
+        ],
+        "concatenated string": [
+          226,
+          4520
+        ],
+        "sliced string": [
+          0,
+          0
+        ],
+        "symbol": [
+          57,
+          80
+        ],
+        "bigint": [
+          0,
+          0
+        ],
+        "object shape": [
+          6761,
+          381356
+        ]
+      }
+    },
+    {
+      "cycles": 95,
+      "usedSize": 7329680,
+      "embedderHeapUsedSize": 2299992,
+      "backingStorageSize": 8042017,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 72,
+      "lost": 71
+    },
+    {
+      "cycles": 100,
+      "usedSize": 7385716,
+      "embedderHeapUsedSize": 2301792,
+      "backingStorageSize": 8042106,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 76,
+      "lost": 75
+    },
+    {
+      "cycles": 105,
+      "usedSize": 7387376,
+      "embedderHeapUsedSize": 2424560,
+      "backingStorageSize": 8044177,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 79,
+      "lost": 78
+    },
+    {
+      "cycles": 110,
+      "usedSize": 7395296,
+      "embedderHeapUsedSize": 2411240,
+      "backingStorageSize": 8044177,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 82,
+      "lost": 81
+    },
+    {
+      "cycles": 115,
+      "usedSize": 7397988,
+      "embedderHeapUsedSize": 2251264,
+      "backingStorageSize": 8042017,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 86,
+      "lost": 85
+    },
+    {
+      "cycles": 120,
+      "usedSize": 7481984,
+      "embedderHeapUsedSize": 2360544,
+      "backingStorageSize": 8042106,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 90,
+      "lost": 89
+    },
+    {
+      "cycles": 125,
+      "usedSize": 7500952,
+      "embedderHeapUsedSize": 2414104,
+      "backingStorageSize": 8042106,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 94,
+      "lost": 93
+    },
+    {
+      "cycles": 130,
+      "usedSize": 7503720,
+      "embedderHeapUsedSize": 2281312,
+      "backingStorageSize": 8044177,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 97,
+      "lost": 96
+    },
+    {
+      "cycles": 135,
+      "usedSize": 7512160,
+      "embedderHeapUsedSize": 2379048,
+      "backingStorageSize": 8042017,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 101,
+      "lost": 100,
+      "groups": {
+        "hidden": [
+          0,
+          0
+        ],
+        "array": [
+          2719,
+          526224
+        ],
+        "string": [
+          24789,
+          383128
+        ],
+        "object": [
+          10006,
+          278036
+        ],
+        "code": [
+          34613,
+          5074992
+        ],
+        "closure": [
+          4806,
+          140796
+        ],
+        "regexp": [
+          3,
+          72
+        ],
+        "number": [
+          13285,
+          70812
+        ],
+        "native": [
+          33759,
+          10960855
+        ],
+        "synthetic": [
+          31,
+          0
+        ],
+        "concatenated string": [
+          226,
+          4520
+        ],
+        "sliced string": [
+          0,
+          0
+        ],
+        "symbol": [
+          57,
+          80
+        ],
+        "bigint": [
+          0,
+          0
+        ],
+        "object shape": [
+          6761,
+          381356
+        ]
+      }
+    },
+    {
+      "cycles": 140,
+      "usedSize": 7519608,
+      "embedderHeapUsedSize": 2385944,
+      "backingStorageSize": 8042017,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 105,
+      "lost": 104
+    },
+    {
+      "cycles": 145,
+      "usedSize": 7567916,
+      "embedderHeapUsedSize": 2331320,
+      "backingStorageSize": 8042106,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 109,
+      "lost": 108
+    },
+    {
+      "cycles": 150,
+      "usedSize": 7585340,
+      "embedderHeapUsedSize": 2387328,
+      "backingStorageSize": 8044266,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 112,
+      "lost": 111
+    },
+    {
+      "cycles": 155,
+      "usedSize": 7592944,
+      "embedderHeapUsedSize": 2387920,
+      "backingStorageSize": 8044266,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 115,
+      "lost": 114
+    },
+    {
+      "cycles": 160,
+      "usedSize": 7566180,
+      "embedderHeapUsedSize": 2270560,
+      "backingStorageSize": 8042017,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 119,
+      "lost": 118
+    },
+    {
+      "cycles": 165,
+      "usedSize": 7616332,
+      "embedderHeapUsedSize": 2366888,
+      "backingStorageSize": 8042106,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 123,
+      "lost": 122
+    },
+    {
+      "cycles": 170,
+      "usedSize": 7633164,
+      "embedderHeapUsedSize": 2396520,
+      "backingStorageSize": 8042106,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 127,
+      "lost": 126
+    },
+    {
+      "cycles": 175,
+      "usedSize": 7681228,
+      "embedderHeapUsedSize": 2382016,
+      "backingStorageSize": 8044266,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 130,
+      "lost": 129
+    },
+    {
+      "cycles": 180,
+      "usedSize": 7655020,
+      "embedderHeapUsedSize": 2346072,
+      "backingStorageSize": 8042017,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 134,
+      "lost": 133,
+      "groups": {
+        "hidden": [
+          0,
+          0
+        ],
+        "array": [
+          2719,
+          526224
+        ],
+        "string": [
+          24791,
+          383128
+        ],
+        "object": [
+          10006,
+          278036
+        ],
+        "code": [
+          34978,
+          5210224
+        ],
+        "closure": [
+          4806,
+          140796
+        ],
+        "regexp": [
+          3,
+          72
+        ],
+        "number": [
+          13287,
+          70824
+        ],
+        "native": [
+          34003,
+          10986687
+        ],
+        "synthetic": [
+          31,
+          0
+        ],
+        "concatenated string": [
+          226,
+          4520
+        ],
+        "sliced string": [
+          0,
+          0
+        ],
+        "symbol": [
+          57,
+          80
+        ],
+        "bigint": [
+          0,
+          0
+        ],
+        "object shape": [
+          6761,
+          381356
+        ]
+      }
+    },
+    {
+      "cycles": 185,
+      "usedSize": 7711192,
+      "embedderHeapUsedSize": 2417664,
+      "backingStorageSize": 8042017,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 138,
+      "lost": 137
+    },
+    {
+      "cycles": 190,
+      "usedSize": 7710976,
+      "embedderHeapUsedSize": 2238264,
+      "backingStorageSize": 8042017,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 142,
+      "lost": 141
+    },
+    {
+      "cycles": 195,
+      "usedSize": 7765320,
+      "embedderHeapUsedSize": 2362240,
+      "backingStorageSize": 8044177,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 145,
+      "lost": 144
+    },
+    {
+      "cycles": 200,
+      "usedSize": 7828400,
+      "embedderHeapUsedSize": 2366616,
+      "backingStorageSize": 8044177,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 148,
+      "lost": 147
+    },
+    {
+      "cycles": 205,
+      "usedSize": 7852888,
+      "embedderHeapUsedSize": 2363944,
+      "backingStorageSize": 8042106,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 152,
+      "lost": 151
+    },
+    {
+      "cycles": 210,
+      "usedSize": 7855148,
+      "embedderHeapUsedSize": 2353424,
+      "backingStorageSize": 8042106,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 156,
+      "lost": 155
+    },
+    {
+      "cycles": 215,
+      "usedSize": 7912488,
+      "embedderHeapUsedSize": 2412672,
+      "backingStorageSize": 8042106,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 160,
+      "lost": 159
+    },
+    {
+      "cycles": 220,
+      "usedSize": 7927976,
+      "embedderHeapUsedSize": 2363520,
+      "backingStorageSize": 8044266,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 163,
+      "lost": 162
+    },
+    {
+      "cycles": 225,
+      "usedSize": 7891076,
+      "embedderHeapUsedSize": 2386960,
+      "backingStorageSize": 8042017,
+      "documents": 7,
+      "nodes": 1235,
+      "jsEventListeners": 118,
+      "contexts": 167,
+      "lost": 166,
+      "groups": {
+        "hidden": [
+          0,
+          0
+        ],
+        "array": [
+          2719,
+          526224
+        ],
+        "string": [
+          24794,
+          383128
+        ],
+        "object": [
+          10006,
+          278036
+        ],
+        "code": [
+          35360,
+          5438816
+        ],
+        "closure": [
+          4806,
+          140796
+        ],
+        "regexp": [
+          3,
+          72
+        ],
+        "number": [
+          13290,
+          70836
+        ],
+        "native": [
+          34140,
+          11001515
+        ],
+        "synthetic": [
+          31,
+          0
+        ],
+        "concatenated string": [
+          226,
+          4520
+        ],
+        "sliced string": [
+          0,
+          0
+        ],
+        "symbol": [
+          57,
+          80
+        ],
+        "bigint": [
+          0,
+          0
+        ],
+        "object shape": [
+          6761,
+          381356
+        ]
+      }
+    }
+  ],
+  "visits": [
+    {
+      "id": "bolt",
+      "map": "harbor-1",
+      "numbers": [
+        168,
+        167,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "ember",
+      "map": "grove-1",
+      "numbers": [
+        169,
+        168,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "pip",
+      "map": "kiln-1",
+      "numbers": [
+        170,
+        169,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "bolt",
+      "map": "aurora-1",
+      "numbers": [
+        171,
+        170,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "ember",
+      "map": "island-3",
+      "numbers": [
+        172,
+        171,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "pip",
+      "map": "harbor-1",
+      "numbers": [
+        173,
+        172,
+        6,
+        6
+      ]
+    },
+    {
+      "id": "bolt",
+      "map": "grove-1",
+      "numbers": [
+        174,
+        173,
+        7,
+        7
+      ]
+    },
+    {
+      "id": "ember",
+      "map": "kiln-1",
+      "numbers": [
+        175,
+        174,
+        8,
+        8
+      ]
+    },
+    {
+      "id": "pip",
+      "map": "aurora-1",
+      "numbers": [
+        176,
+        175,
+        9,
+        9
+      ]
+    },
+    {
+      "id": "bolt",
+      "map": "island-3",
+      "numbers": [
+        177,
+        176,
+        10,
+        10
+      ]
+    },
+    {
+      "id": "ember",
+      "map": "harbor-1",
+      "numbers": [
+        178,
+        177,
+        11,
+        11
+      ]
+    },
+    {
+      "id": "pip",
+      "map": "grove-1",
+      "numbers": [
+        179,
+        178,
+        12,
+        12
+      ]
+    }
+  ]
+}

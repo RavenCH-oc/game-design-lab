@@ -136,6 +136,13 @@
 - **原視窗換房**　經典 B 席加入晴帆港兩真人、兩 AI 候場，房主離開，B 不關對話就建立浮島練習場的雙人房。新房 A 開局時曾沿用「D 皮普」和舊圖識別。改按實際局勢更新紅方、地圖和無障礙說明，回單機再改回「陪練」。可單跑 `--online --cross-only`。
 - **再戰切換模式**　開著桌機 D+ 的即時資訊切到 B，曾在第 3 刻仍顯示 D+ 的取樣數。現在換局號清除視窗，第一筆至少累積 500 ms 再顯示。另在終局房主同意再戰後斷線，另一人看到等待原席重連，重試畫面不再顯示舊確認。回房後確認兩端已撤銷斷線者的準備。測試不改送招、模式、保席或權威結算。
 
+### 同房切過五種同步
+
+[桌機和直式觸控](../../tests/browser-modes.mjs)兩個 3D 頁面各用同一條 WS 打完六局。依序是晴帆港 D+、赤陶窯 B、極光台 D、風車原 C、按「回 A」並改浮島練習場，最後再選晴帆港 D+。每局 B 席觸控揮砍、A 席滑鼠投擲，雙方輪流以鍵盤或拖曳衝出界。檢查 HUD 同步標記、兩人造型、地圖、原席勝者及雙方勝負文案。
+
+- [其中一次實測](modes.json)共比對 324 個同刻公開世界，包含第 0 刻在內的常規快照 302 個、其餘事件刻 22 個。兩端共見 47 件相同事件，每局從 1 連號。起手至離手刻差 8，衝刺至掉落刻差 11。B 每刻、其餘每三刻的常規傳送都未漏掉，事件也能在非常規刻看到。分頁重新可見可額外收到單端快照，僅就雙端都有的刻比對完整內容。
+- 每次執行的輸入刻會受本機排程影響，快照數及事件發生刻不固定。這項測試檢查相容性與事件時序，不能以刻數推估傳輸延遲或排名操作手感。
+
 ### 跟看換人及混合席再戰
 
 [兩人加兩個 AI](two-and-two.webp)和[三人加一個 AI](three-and-one.webp)分別使用兩、三個獨立的瀏覽器遊戲實例。連線是真實的本機 WS，真人席的操作由[測試腳本](../../tests/browser-mixed.mjs)送出。左側是 360×740 觸控主機，右側是 2D 來賓，三人組右下再加一個 3D 來賓。每組在晴帆港先用 D+，再把同步改為 B，換風車原和房主造型。確認方案更新不會改變上一局畫面。
@@ -255,6 +262,7 @@ node games/boomerang/tests/launcher.mjs
 node games/boomerang/tests/browser.mjs --static
 node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --review --royale --panel --examples --loading --round --screens
 node games/boomerang/tests/browser.mjs --online --duel-only --stable
+node games/boomerang/tests/browser.mjs --modes
 node games/boomerang/tests/browser.mjs --grace
 node games/boomerang/tests/browser.mjs --mixed --taps --repeat-taps
 node games/boomerang/tests/browser.mjs --cover --scrub --edges --motion --practice
