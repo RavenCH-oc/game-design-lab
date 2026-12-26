@@ -1,5 +1,5 @@
-import { launchPreview, player, type Command, type Input, type Move, type RecallReject, type Snapshot, type Vec } from '../index.ts'
-import { length, sub, unit, zero } from '../core/geometry.ts'
+import { launchPreview, player, type Command, type Fighter, type Input, type Move, type RecallReject, type Snapshot, type Vec } from '../index.ts'
+import { dist, dot, wall, length, sub, unit, zero } from '../core/geometry.ts'
 import { assign, defaults, keyName, keys, labels, loadKeys, saveKeys } from './bindings.ts'
 import type { Key } from './bindings.ts'
 import { aim, dashDirection, dwell, guardStick, knob, skill, slop, stickVector, updateDrag,
@@ -14,6 +14,34 @@ function center(rect: DOMRect) {
 }
 function shift(element: HTMLElement, v: Vec) {
   element.style.transform = 'translate(' + v.x + 'px,' + v.y + 'px)'
+}
+
+// 拖放後立即點按，有些觸控裝置只送 pointerdown/up。放在同一顆按鈕上才算，
+// 不重複處理隨後的合成 click。鍵盤、輔助工具及滑鼠仍可透過原生 click 啟用。
+export function onTap(button: HTMLElement, run: () => void) {
+  let start: PointerEvent | undefined, moved = false, lastTouch = -Infinity
+  // 直式的暫停和面板關閉鍵可能佔用同一點。避免放開後合成的點擊穿透到新面板。
+  button.addEventListener('touchend',e=>{ if (e.cancelable) e.preventDefault() },{passive:false})
+  button.onpointerdown = e => {
+    if (e.pointerType !== 'touch') { lastTouch = -Infinity; return }
+    start = e
+    moved = false
+  }
+  button.onpointermove = e => {
+    if (start?.pointerId === e.pointerId && dist(point(start),point(e))>slop) moved = true
+  }
+  button.onpointercancel = e => { if (start?.pointerId === e.pointerId) start = undefined }
+  button.onpointerup = e => {
+    if (e.pointerType !== 'touch' || start?.pointerId !== e.pointerId) return
+    const from = point(start)
+    start = undefined
+    lastTouch = performance.now()
+    if (!moved && dist(from,point(e))<=slop && button.contains(document.elementFromPoint(e.clientX,e.clientY))) run()
+  }
+  button.onclick = e => {
+    if (e.detail && performance.now()-lastTouch<600) return
+    run()
+  }
 }
 
 function keyEditor() {
@@ -71,14 +99,30 @@ export type Observers = {
   busy: () => void
 }
 
+// 點投和按下近戰都用這個公開候選。先選看得見的最近目標，再以面向和位置打破等距。
+export function target(s: Snapshot, authority = s): Fighter {
+  // 只由最新公開位置選定對象。內插造成近遠排序互換時，準星仍跟著同一席的畫面位置。
+  if (s !== authority) return player(s, target(authority).id)
+  if (s.players.length === 2) return player(s, 'B')
+  const me = player(s, 'A')
+  const cost = (p: typeof me) => {
+    const delta = sub(p.pos, me.pos)
+    return (wall(me.pos, delta, 0, s.mapId).time < 1 ? 100 : 0) + dist(me.pos, p.pos)
+  }
+  const facing = (p: typeof me) => dot(unit(sub(p.pos, me.pos)), me.face)
+  return s.players.filter(p => !p.dead && p !== me)
+    .sort((a, b) => cost(a) - cost(b) || facing(b) - facing(a) || a.pos.x - b.pos.x || a.pos.y - b.pos.y)[0] ?? me
+}
+
 export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
   invert: (v: Vec, delta: boolean) => Vec, enabled: () => boolean, prefs: TouchSettings, observe: Observers, urgent: () => void) {
   const editor = keyEditor(), pressed = new Set<Key>()
   const zone = el('moveZone'), pad = el('stick'), skills = el('skills')
   const cancelZone = el('cancelZone'), wheel = el('wheel')
   const thumb = pad.querySelector('i')!, dot = wheel.querySelector('i')!
-  const self = () => player(world(), 'A'), foe = () => player(world(), 'B')
+  const self = () => player(world(), 'A'), foe = () => target(world())
   let mouse: Vec | null = null, cancel = false, directAt = 0
+  let sentSinceClear = false
   let queued: { command: Command, pressedAt: number } | undefined, buffered: Move | undefined
   let stick: { id: number, origin: Vec, radius: number, delta: Vec, guard?: Vec } | null = null
   let started: number | undefined
@@ -97,7 +141,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     return length(delta) > 0.02 ? unit(delta) : p.face
   }
   function launch(s: Snapshot, tick: number) {
-    return launchPreview(player(s,'A'), movement(), tick, s.brake)
+    return launchPreview(player(s,'A'), movement(), tick, s.brake, s.mapId)
   }
   function tapDash(p = self(), now = performance.now()) {
     const move = stick && length(stick.delta) < slop ? zero() : movement()
@@ -107,7 +151,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     const p = player(s,'A')
     if (!drag) return aimed(p)
     const from = drag.kind === 'throw' ? start ?? launch(s,tick).pos : p.pos
-    return aim(drag, invert, tapDash(p,now), sub(player(s,'B').pos,from), p.face)
+    return aim(drag, invert, tapDash(p,now), sub(target(s,world()).pos,from), p.face)
   }
   function dashAim(s = world(), dir?: Vec) {
     if (drag?.slot === 'dash' || pressed.has('direct')) return dir ?? direction(s)
@@ -171,6 +215,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     thumb.style.transform = ''
   }
   function clear() {
+    sentSinceClear = false
     started = undefined
     pressed.clear()
     queued = buffered = undefined
@@ -184,9 +229,15 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     queueMicrotask(urgent)
     editor.clear()
   }
+  function resize() {
+    // 嵌入視窗拖動時可以每幀改尺寸。只有剛送過的操作或未結束的手勢需要再取消。
+    if (sentSinceClear || pressed.size || stick || drag || instant.size || queued || buffered || recent) clear()
+    else { mouse = null; editor.clear() }
+  }
   function consume(): Input {
     const action = cancel ? undefined : queued?.command
     const input = { move: movement(), aim: action?.dir ?? aimed(), action, cancel }
+    if (action || length(input.move)) sentSinceClear = true
     if (cancel && queued) queueMicrotask(urgent)
     if (action && queued) {
       observe.submit(action.kind, performance.now() - queued.pressedAt)
@@ -222,12 +273,22 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
   })
   window.addEventListener('keyup', e => handle(e.code, false))
   window.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'mouse' || (e.target instanceof Element && e.target.closest('button,select'))) return
+    if (e.target instanceof Element && e.target.closest('button,select,input,label,a,summary,[role="button"]')) {
+      editor.clear()
+      return
+    }
+    if (e.pointerType !== 'mouse') return
     if (editor.bind('Mouse' + e.button)) { e.preventDefault(); e.stopPropagation() }
   }, true)
   document.addEventListener('contextmenu', e => e.preventDefault())
+  // 滑鼠同時按多鍵時，只有第一鍵按下及最後一鍵放開是 down/up。
+  // 中間的按放透過 pointermove 回報，button 為異動鍵，buttons 是仍按住的集合。
+  const mask = [1,4,2]
   canvas.addEventListener('pointermove', e => {
-    if (e.pointerType === 'mouse') mouse = point(e)
+    if (e.pointerType !== 'mouse') return
+    mouse = point(e)
+    const bit = mask[e.button]
+    if (bit && (e.buttons & bit) && handle('Mouse' + e.button,true)) e.preventDefault()
   })
   canvas.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'mouse' || !enabled()) return
@@ -300,9 +361,16 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     refreshCancel()
     shift(dot, length(drag.delta) < slop ? zero() : knob(drag.delta, wheel.offsetWidth * 0.38))
   }
-  window.addEventListener('pointermove', update)
+  function releaseButtons(e: PointerEvent) {
+    if (e.pointerType !== 'mouse' || !pressed.size) return
+    for (const key of pressed) {
+      const code = editor.bindings[key]
+      if (code.startsWith('Mouse') && !(e.buttons & mask[Number(code.slice(5))]!)) handle(code,false)
+    }
+  }
+  window.addEventListener('pointermove', e => { releaseButtons(e); update(e) })
   window.addEventListener('pointerup', e => {
-    if (e.pointerType === 'mouse') handle('Mouse' + e.button, false)
+    releaseButtons(e)
     if (e.pointerId === stick?.id) release()
     const held = instant.get(e.pointerId)
     if (held) {
@@ -331,7 +399,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
       started = undefined
       return at
     },
-    consume, clear, guides, refreshCancel, bindings: editor.bindings,
+    consume, clear, resize, guides, refreshCancel, bindings: editor.bindings,
     sync(pending?: Move) {
       buffered = pending
       if (drag && drag.kind !== skill(drag.slot, self().blade.phase)) drop()

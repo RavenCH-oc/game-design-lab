@@ -1,4 +1,5 @@
 import { brakes, gameInfo, settings as c, type Brake } from './config.ts'
+import { getMap, type MapId } from './maps.ts'
 import type { Fighter, Landing, Vec } from './types.ts'
 
 const eps = 1e-9
@@ -13,6 +14,10 @@ export function unit(a: Vec) {
   const n = length(a)
   return n < eps ? zero() : scale(a, 1 / n)
 }
+// 收件與預覽共同保留近單位向量。再次除以幾乎等於 1 的長度會改變切線交點。
+export function inputDirection(a: Vec, n = length(a)) {
+  return Math.abs(n - 1) > 1e-12 ? unit(a) : a
+}
 export function approach(a: Vec, b: Vec, step: number) {
   const d = sub(b, a)
   return length(d) <= step ? b : add(a, unit(d), step)
@@ -25,7 +30,7 @@ export function walkVelocity(vel: Vec, move: Vec | undefined, brake: Brake) {
     (moving ? c.acceleration : brakes[brake]) / gameInfo.hz)
 }
 
-export function launchPreview(p: Fighter, move: Vec, tick: number, brake: Brake) {
+export function launchPreview(p: Fighter, move: Vec, tick: number, brake: Brake, mapId?: MapId) {
   let pos = p.pos, vel = p.vel
   // 連招可能正在等待衝刺或近戰結束。只使用當前公開位置，不讀取對手或過去路徑。
   const dash = p.dash, path = [pos]
@@ -35,15 +40,15 @@ export function launchPreview(p: Fighter, move: Vec, tick: number, brake: Brake)
     const size = bounds(tick + i)
     if (size.tick === tick + i && !inside(pos, size)) return { pos, fall: true }
     if (dash && i <= dash.left) {
-      const next = dashStep(path, dash.dir, tick + i, i === dash.left)
+      const next = dashStep(path, dash.dir, tick + i, i === dash.left, mapId)
       if (next.how === 'fall') return { pos: next.pos, fall: true }
       pos = next.pos
       vel = zero()
       continue
     }
     vel = walkVelocity(vel, move, brake)
-    for (const next of slide(pos, scale(vel, 1 / gameInfo.hz))) {
-      if (crossesVoid(pos, next, size)) return { pos: next, fall: true }
+    for (const next of slide(pos, scale(vel, 1 / gameInfo.hz), mapId)) {
+      if (crossesVoid(pos, next, size, mapId)) return { pos: next, fall: true }
       pos = next
     }
   }
@@ -57,8 +62,8 @@ export function bounds(tick: number) {
 }
 export const warning = (tick: number) => c.stages.find(s => s.tick > tick && s.tick <= tick + c.warning)
 export const inside = (p: Vec, b: Vec) => Math.abs(p.x) <= b.x + eps && Math.abs(p.y) <= b.y + eps
-export function ground(p: Vec, b: Vec) {
-  return inside(p, b) && !c.holes.some(h => p.x > h.left + eps && p.x < h.right - eps &&
+export function ground(p: Vec, b: Vec, mapId?: MapId) {
+  return inside(p, b) && !getMap(mapId).holes.some(h => p.x > h.left + eps && p.x < h.right - eps &&
     p.y > h.top + eps && p.y < h.bottom - eps)
 }
 
@@ -74,10 +79,10 @@ export function sweep(a: Vec, delta: Vec, center: Vec, r: number) {
   return t <= 1 + eps ? Math.min(1, t) : Infinity
 }
 
-export function wall(a: Vec, delta: Vec, radius = 0) {
+export function wall(a: Vec, delta: Vec, radius = 0, mapId?: MapId) {
   let time = Infinity
   let center: Vec | undefined
-  for (const p of c.pillars) {
+  for (const p of getMap(mapId).pillars) {
     if (dot(sub(a, p), delta) >= -eps) continue
     const t = sweep(a, delta, p, radius + c.pillar)
     if (t < time) { time = t; center = p }
@@ -85,18 +90,18 @@ export function wall(a: Vec, delta: Vec, radius = 0) {
   return { time, center }
 }
 
-export function slide(a: Vec, delta: Vec): Vec[] {
-  const hit = wall(a, delta, c.radius)
+export function slide(a: Vec, delta: Vec, mapId?: MapId): Vec[] {
+  const hit = wall(a, delta, c.radius, mapId)
   if (!hit.center) return [add(a, delta)]
   const at = add(a, delta, hit.time)
   const normal = unit(sub(at, hit.center))
   const tangent = scale(add(delta, normal, -dot(normal, delta)), 1 - hit.time)
-  const t = Math.min(1, wall(at, tangent, c.radius).time)
+  const t = Math.min(1, wall(at, tangent, c.radius, mapId).time)
   return [at, add(at, tangent, t)]
 }
 
 // 以矩形邊界切段，不靠固定採樣步長，保留斜向和極窄區段。
-function cuts(a: Vec, d: Vec, b: Vec) {
+function cuts(a: Vec, d: Vec, b: Vec, mapId?: MapId) {
   const times = [0, 1]
   function cross(p: number, v: number, edge: number) {
     const t = (edge - p) / v
@@ -104,32 +109,43 @@ function cuts(a: Vec, d: Vec, b: Vec) {
   }
   cross(a.x, d.x, b.x); cross(a.x, d.x, -b.x)
   cross(a.y, d.y, b.y); cross(a.y, d.y, -b.y)
-  for (const h of c.holes) {
+  for (const h of getMap(mapId).holes) {
     cross(a.x, d.x, h.left); cross(a.x, d.x, h.right)
     cross(a.y, d.y, h.top); cross(a.y, d.y, h.bottom)
   }
   return times.sort((x, y) => x - y)
 }
 
-function firstInterval(a: Vec, d: Vec, b: Vec, solid: boolean) {
-  const times = cuts(a, d, b)
+function firstInterval(a: Vec, d: Vec, b: Vec, solid: boolean, mapId?: MapId) {
+  const times = cuts(a, d, b, mapId)
   for (let i = 1; i < times.length; i++) {
     const lo = times[i - 1]!, hi = times[i]!
-    if (hi - lo > eps && ground(add(a, d, (lo + hi) / 2), b) === solid) return lo
+    if (hi - lo > eps && ground(add(a, d, (lo + hi) / 2), b, mapId) === solid) return lo
   }
   return Infinity
 }
-export function crossesVoid(a: Vec, end: Vec, b: Vec) {
-  return !ground(end, b) || firstInterval(a, sub(end, a), b, false) !== Infinity
+export function crossesVoid(a: Vec, end: Vec, b: Vec, mapId?: MapId) {
+  return !ground(end, b, mapId) || firstInterval(a, sub(end, a), b, false, mapId) !== Infinity
 }
 
-function shore(path: Vec[], b: Vec) {
+function blockedShore(a: Vec, d: Vec, end: number, mapId?: MapId) {
+  if (wall(a, d, c.radius, mapId).time >= end - eps) return false
+  // 原圖保留舊回放的接觸時間判定。新配置的柱會在縮圈後貼近外緣，
+  // 回溯滑牆切線時再驗整段最近距離，避免根號消去誤差把擦邊判成穿柱。
+  if (!mapId || mapId === 'island-3') return true
+  return getMap(mapId).pillars.some(center => {
+    const t = Math.max(0, Math.min(end, dot(sub(center, a), d) / dot(d, d)))
+    return dist(add(a, d, t), center) < c.pillar + c.radius - eps
+  })
+}
+
+function shore(path: Vec[], b: Vec, mapId?: MapId) {
   let walked = 0
   for (let i = 1; i < path.length; i++) {
     const a = path[i - 1]!, d = sub(path[i]!, a), len = length(d)
     if (len < eps) continue
-    const t = firstInterval(a, d, b, true)
-    if (wall(a, d, c.radius).time < Math.min(t, 1) - eps) break
+    const t = firstInterval(a, d, b, true, mapId)
+    if (blockedShore(a, d, Math.min(t, 1), mapId)) break
     if (t !== Infinity) return { pos: add(a, d, t), distance: walked + len * t }
     walked += len
     if (walked > c.dash * c.grace + eps) break
@@ -137,29 +153,29 @@ function shore(path: Vec[], b: Vec) {
   return { pos: path[0]!, distance: Infinity }
 }
 
-export function landing(path: Vec[], dir: Vec, b: Vec): { pos: Vec, how: Landing } {
+export function landing(path: Vec[], dir: Vec, b: Vec, mapId?: MapId): { pos: Vec, how: Landing } {
   const pos = path.at(-1)!
-  if (ground(pos, b)) return { pos, how: 'safe' }
-  const old = shore([...path].reverse(), b)
-  const next = shore([pos, add(pos, dir, c.dash * c.grace + 1e-6)], b)
+  if (ground(pos, b, mapId)) return { pos, how: 'safe' }
+  const old = shore([...path].reverse(), b, mapId)
+  const next = shore([pos, add(pos, dir, c.dash * c.grace + 1e-6)], b, mapId)
   const best = next.distance < old.distance - eps ? next : old
   return best.distance <= c.dash * c.grace + eps
     ? { pos: best.pos, how: 'fix' } : { pos, how: 'fall' }
 }
 
-export function dashStep(path: Vec[], dir: Vec, tick: number, last: boolean) {
-  path.push(...slide(path.at(-1)!, scale(dir, c.dash / c.duration)))
-  return last ? landing(path, dir, bounds(tick)) : { pos: path.at(-1)!, how: 'safe' as const }
+export function dashStep(path: Vec[], dir: Vec, tick: number, last: boolean, mapId?: MapId) {
+  path.push(...slide(path.at(-1)!, scale(dir, c.dash / c.duration), mapId))
+  return last ? landing(path, dir, bounds(tick), mapId) : { pos: path.at(-1)!, how: 'safe' as const }
 }
 
-export function preview(pos: Vec, direction: Vec, tick: number) {
-  const dir = unit(direction), path = [pos]
+export function preview(pos: Vec, direction: Vec, tick: number, mapId?: MapId) {
+  const dir = inputDirection(direction), path = [pos]
   for (let i = 1; i <= c.duration; i++) {
     const b = bounds(tick + i)
     if (b.tick === tick + i && !inside(path.at(-1)!, b)) {
       return { pos: path.at(-1)!, how: 'fall' as const, path }
     }
-    const step = dashStep(path, dir, tick + i, i === c.duration)
+    const step = dashStep(path, dir, tick + i, i === c.duration, mapId)
     if (i === c.duration) return { ...step, path }
   }
   throw Error('衝刺長度須大於零')

@@ -5,6 +5,8 @@ export const gameInfo = {
 
 export const legacyVersion = 'island-1'
 export const island2Version = 'island-2'
+// 使用指定地圖或四人混戰時，回放另記 mapId 和 seats。雙人戰鬥數值仍依 island-3。
+export const arenaVersion = 'arena-1'
 export const legacyPickup = 0.64
 export const brakes = { A48: 48, B90: 90, C150: 150 } as const
 export type Brake = keyof typeof brakes
@@ -36,6 +38,7 @@ export const settings = {
     duel: { x: 6.5, y: 0 }, throw: { x: 2.9, y: -1.35 },
     block: { x: 2, y: 0 }, dash: { x: 1.55, y: 3 },
   },
+  royaleStart: { x: 6.5, y: 4 },
 } as const
 export const limit = gameInfo.hz * gameInfo.seconds
 export const buffer = Math.floor(settings.bufferMs * gameInfo.hz / 1000)

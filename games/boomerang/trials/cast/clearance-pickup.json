@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "gameVersion": "island-3",
+  "threeRevision": "188",
+  "hz": 60,
+  "directions": 220,
+  "clearance": 0.002,
+  "offset": [
+    0.058,
+    -0.119,
+    0.073
+  ],
+  "progressDivisions": 12,
+  "phases": 24,
+  "frames": 936,
+  "fixedMisses": 93,
+  "dynamicMisses": 0,
+  "rows": [
+    {
+      "id": "pip",
+      "key": "kick",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {},
+      "dynamic": {}
+    },
+    {
+      "id": "bolt",
+      "key": "kick",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {
+        "1": "...hh..........h........",
+        "2": "..hhhh........hhh.......",
+        "3": ".hhhhh........hhhh......",
+        "4": "hhhhhh.......hhhhh......",
+        "5": "hhhhhh.......hhhhh......",
+        "6": "hhhhhh.......hhhhh......",
+        "7": "hhhhhh.......hhhhh......",
+        "8": "hhhhhh.......hhhhh......",
+        "9": ".hhhhh........hhhh......",
+        "10": "..hhhh........hhh.......",
+        "11": "...hh..........h........"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "ember",
+      "key": "kick",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {},
+      "dynamic": {}
+    }
+  ]
+}

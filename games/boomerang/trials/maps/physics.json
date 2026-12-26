@@ -1,0 +1,874 @@
+{
+  "totals": {
+    "recovery": 366535,
+    "detours": 12812,
+    "dashes": 23591,
+    "maxError": 0,
+    "slides": 3572,
+    "kicks": 19127,
+    "kickFalls": 5859,
+    "pushes": 19095
+  },
+  "rows": [
+    {
+      "mapId": "island-3",
+      "tick": 0,
+      "recovery": {
+        "checks": 14631,
+        "returns": 10450,
+        "detours": 0
+      },
+      "movement": {
+        "seed": 62000,
+        "outcomes": {
+          "safe": 397,
+          "fix": 18,
+          "fall": 142,
+          "collapse": 0
+        },
+        "slides": 43,
+        "kicks": 486,
+        "kickFalls": 118,
+        "pushes": 484,
+        "maxError": 0
+      },
+      "crossing": null
+    },
+    {
+      "mapId": "island-3",
+      "tick": 1200,
+      "recovery": {
+        "checks": 14631,
+        "returns": 11606,
+        "detours": 0
+      },
+      "movement": {
+        "seed": 62001,
+        "outcomes": {
+          "safe": 326,
+          "fix": 26,
+          "fall": 176,
+          "collapse": 0
+        },
+        "slides": 64,
+        "kicks": 433,
+        "kickFalls": 146,
+        "pushes": 430,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62011,
+        "outcomes": {
+          "safe": 258,
+          "fix": 20,
+          "fall": 73,
+          "collapse": 176
+        },
+        "slides": 36,
+        "kicks": 462,
+        "kickFalls": 115,
+        "pushes": 462,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "island-3",
+      "tick": 1800,
+      "recovery": {
+        "checks": 14631,
+        "returns": 12692,
+        "detours": 0
+      },
+      "movement": {
+        "seed": 62002,
+        "outcomes": {
+          "safe": 269,
+          "fix": 15,
+          "fall": 203,
+          "collapse": 0
+        },
+        "slides": 75,
+        "kicks": 369,
+        "kickFalls": 143,
+        "pushes": 368,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62012,
+        "outcomes": {
+          "safe": 178,
+          "fix": 19,
+          "fall": 82,
+          "collapse": 240
+        },
+        "slides": 64,
+        "kicks": 419,
+        "kickFalls": 143,
+        "pushes": 417,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "island-3",
+      "tick": 2280,
+      "recovery": {
+        "checks": 14631,
+        "returns": 13434,
+        "detours": 2
+      },
+      "movement": {
+        "seed": 62003,
+        "outcomes": {
+          "safe": 215,
+          "fix": 20,
+          "fall": 193,
+          "collapse": 0
+        },
+        "slides": 110,
+        "kicks": 303,
+        "kickFalls": 125,
+        "pushes": 300,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62013,
+        "outcomes": {
+          "safe": 139,
+          "fix": 8,
+          "fall": 65,
+          "collapse": 260
+        },
+        "slides": 80,
+        "kicks": 346,
+        "kickFalls": 138,
+        "pushes": 345,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "island-3",
+      "tick": 2520,
+      "recovery": {
+        "checks": 14631,
+        "returns": 14048,
+        "detours": 522
+      },
+      "movement": {
+        "seed": 62004,
+        "outcomes": {
+          "safe": 164,
+          "fix": 38,
+          "fall": 326,
+          "collapse": 0
+        },
+        "slides": 113,
+        "kicks": 385,
+        "kickFalls": 204,
+        "pushes": 385,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62014,
+        "outcomes": {
+          "safe": 121,
+          "fix": 10,
+          "fall": 73,
+          "collapse": 220
+        },
+        "slides": 79,
+        "kicks": 310,
+        "kickFalls": 144,
+        "pushes": 309,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "harbor-1",
+      "tick": 0,
+      "recovery": {
+        "checks": 14631,
+        "returns": 10420,
+        "detours": 0
+      },
+      "movement": {
+        "seed": 62000,
+        "outcomes": {
+          "safe": 436,
+          "fix": 13,
+          "fall": 129,
+          "collapse": 0
+        },
+        "slides": 43,
+        "kicks": 519,
+        "kickFalls": 91,
+        "pushes": 519,
+        "maxError": 0
+      },
+      "crossing": null
+    },
+    {
+      "mapId": "harbor-1",
+      "tick": 1200,
+      "recovery": {
+        "checks": 14631,
+        "returns": 11576,
+        "detours": 0
+      },
+      "movement": {
+        "seed": 62001,
+        "outcomes": {
+          "safe": 382,
+          "fix": 14,
+          "fall": 168,
+          "collapse": 0
+        },
+        "slides": 66,
+        "kicks": 492,
+        "kickFalls": 121,
+        "pushes": 492,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62011,
+        "outcomes": {
+          "safe": 318,
+          "fix": 13,
+          "fall": 63,
+          "collapse": 177
+        },
+        "slides": 36,
+        "kicks": 517,
+        "kickFalls": 89,
+        "pushes": 517,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "harbor-1",
+      "tick": 1800,
+      "recovery": {
+        "checks": 14631,
+        "returns": 12646,
+        "detours": 0
+      },
+      "movement": {
+        "seed": 62002,
+        "outcomes": {
+          "safe": 341,
+          "fix": 9,
+          "fall": 197,
+          "collapse": 0
+        },
+        "slides": 77,
+        "kicks": 445,
+        "kickFalls": 124,
+        "pushes": 445,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62012,
+        "outcomes": {
+          "safe": 230,
+          "fix": 15,
+          "fall": 66,
+          "collapse": 256
+        },
+        "slides": 68,
+        "kicks": 485,
+        "kickFalls": 112,
+        "pushes": 485,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "harbor-1",
+      "tick": 2280,
+      "recovery": {
+        "checks": 14631,
+        "returns": 13412,
+        "detours": 2
+      },
+      "movement": {
+        "seed": 62003,
+        "outcomes": {
+          "safe": 251,
+          "fix": 20,
+          "fall": 199,
+          "collapse": 0
+        },
+        "slides": 116,
+        "kicks": 344,
+        "kickFalls": 121,
+        "pushes": 343,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62013,
+        "outcomes": {
+          "safe": 176,
+          "fix": 8,
+          "fall": 58,
+          "collapse": 287
+        },
+        "slides": 83,
+        "kicks": 417,
+        "kickFalls": 128,
+        "pushes": 417,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "harbor-1",
+      "tick": 2520,
+      "recovery": {
+        "checks": 14631,
+        "returns": 14048,
+        "detours": 522
+      },
+      "movement": {
+        "seed": 62004,
+        "outcomes": {
+          "safe": 164,
+          "fix": 38,
+          "fall": 326,
+          "collapse": 0
+        },
+        "slides": 113,
+        "kicks": 385,
+        "kickFalls": 204,
+        "pushes": 385,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62014,
+        "outcomes": {
+          "safe": 147,
+          "fix": 11,
+          "fall": 72,
+          "collapse": 245
+        },
+        "slides": 88,
+        "kicks": 371,
+        "kickFalls": 139,
+        "pushes": 371,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "grove-1",
+      "tick": 0,
+      "recovery": {
+        "checks": 14637,
+        "returns": 10420,
+        "detours": 0
+      },
+      "movement": {
+        "seed": 62000,
+        "outcomes": {
+          "safe": 433,
+          "fix": 13,
+          "fall": 129,
+          "collapse": 0
+        },
+        "slides": 44,
+        "kicks": 514,
+        "kickFalls": 91,
+        "pushes": 514,
+        "maxError": 0
+      },
+      "crossing": null
+    },
+    {
+      "mapId": "grove-1",
+      "tick": 1200,
+      "recovery": {
+        "checks": 14637,
+        "returns": 11576,
+        "detours": 0
+      },
+      "movement": {
+        "seed": 62001,
+        "outcomes": {
+          "safe": 387,
+          "fix": 13,
+          "fall": 167,
+          "collapse": 0
+        },
+        "slides": 71,
+        "kicks": 489,
+        "kickFalls": 119,
+        "pushes": 489,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62011,
+        "outcomes": {
+          "safe": 325,
+          "fix": 12,
+          "fall": 63,
+          "collapse": 177
+        },
+        "slides": 39,
+        "kicks": 519,
+        "kickFalls": 89,
+        "pushes": 519,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "grove-1",
+      "tick": 1800,
+      "recovery": {
+        "checks": 14637,
+        "returns": 12646,
+        "detours": 0
+      },
+      "movement": {
+        "seed": 62002,
+        "outcomes": {
+          "safe": 356,
+          "fix": 8,
+          "fall": 180,
+          "collapse": 0
+        },
+        "slides": 71,
+        "kicks": 439,
+        "kickFalls": 108,
+        "pushes": 438,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62012,
+        "outcomes": {
+          "safe": 232,
+          "fix": 15,
+          "fall": 58,
+          "collapse": 255
+        },
+        "slides": 53,
+        "kicks": 480,
+        "kickFalls": 111,
+        "pushes": 480,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "grove-1",
+      "tick": 2280,
+      "recovery": {
+        "checks": 14637,
+        "returns": 13462,
+        "detours": 74
+      },
+      "movement": {
+        "seed": 62003,
+        "outcomes": {
+          "safe": 283,
+          "fix": 20,
+          "fall": 207,
+          "collapse": 0
+        },
+        "slides": 86,
+        "kicks": 402,
+        "kickFalls": 132,
+        "pushes": 402,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62013,
+        "outcomes": {
+          "safe": 197,
+          "fix": 10,
+          "fall": 64,
+          "collapse": 259
+        },
+        "slides": 73,
+        "kicks": 420,
+        "kickFalls": 111,
+        "pushes": 420,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "grove-1",
+      "tick": 2520,
+      "recovery": {
+        "checks": 14637,
+        "returns": 14074,
+        "detours": 1722
+      },
+      "movement": {
+        "seed": 62004,
+        "outcomes": {
+          "safe": 141,
+          "fix": 44,
+          "fall": 415,
+          "collapse": 0
+        },
+        "slides": 68,
+        "kicks": 456,
+        "kickFalls": 295,
+        "pushes": 456,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62014,
+        "outcomes": {
+          "safe": 137,
+          "fix": 12,
+          "fall": 99,
+          "collapse": 280
+        },
+        "slides": 82,
+        "kicks": 432,
+        "kickFalls": 144,
+        "pushes": 432,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "kiln-1",
+      "tick": 0,
+      "recovery": {
+        "checks": 14631,
+        "returns": 10420,
+        "detours": 0
+      },
+      "movement": {
+        "seed": 62000,
+        "outcomes": {
+          "safe": 425,
+          "fix": 18,
+          "fall": 132,
+          "collapse": 0
+        },
+        "slides": 43,
+        "kicks": 507,
+        "kickFalls": 108,
+        "pushes": 506,
+        "maxError": 0
+      },
+      "crossing": null
+    },
+    {
+      "mapId": "kiln-1",
+      "tick": 1200,
+      "recovery": {
+        "checks": 14631,
+        "returns": 11576,
+        "detours": 0
+      },
+      "movement": {
+        "seed": 62001,
+        "outcomes": {
+          "safe": 371,
+          "fix": 18,
+          "fall": 166,
+          "collapse": 0
+        },
+        "slides": 66,
+        "kicks": 470,
+        "kickFalls": 136,
+        "pushes": 468,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62011,
+        "outcomes": {
+          "safe": 298,
+          "fix": 21,
+          "fall": 63,
+          "collapse": 177
+        },
+        "slides": 36,
+        "kicks": 501,
+        "kickFalls": 104,
+        "pushes": 500,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "kiln-1",
+      "tick": 1800,
+      "recovery": {
+        "checks": 14631,
+        "returns": 12646,
+        "detours": 0
+      },
+      "movement": {
+        "seed": 62002,
+        "outcomes": {
+          "safe": 318,
+          "fix": 15,
+          "fall": 191,
+          "collapse": 0
+        },
+        "slides": 77,
+        "kicks": 411,
+        "kickFalls": 134,
+        "pushes": 407,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62012,
+        "outcomes": {
+          "safe": 216,
+          "fix": 19,
+          "fall": 67,
+          "collapse": 252
+        },
+        "slides": 68,
+        "kicks": 459,
+        "kickFalls": 131,
+        "pushes": 459,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "kiln-1",
+      "tick": 2280,
+      "recovery": {
+        "checks": 14631,
+        "returns": 13418,
+        "detours": 2
+      },
+      "movement": {
+        "seed": 62003,
+        "outcomes": {
+          "safe": 246,
+          "fix": 18,
+          "fall": 200,
+          "collapse": 0
+        },
+        "slides": 115,
+        "kicks": 341,
+        "kickFalls": 122,
+        "pushes": 340,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62013,
+        "outcomes": {
+          "safe": 166,
+          "fix": 8,
+          "fall": 59,
+          "collapse": 274
+        },
+        "slides": 83,
+        "kicks": 386,
+        "kickFalls": 134,
+        "pushes": 384,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "kiln-1",
+      "tick": 2520,
+      "recovery": {
+        "checks": 14631,
+        "returns": 14048,
+        "detours": 522
+      },
+      "movement": {
+        "seed": 62004,
+        "outcomes": {
+          "safe": 164,
+          "fix": 38,
+          "fall": 326,
+          "collapse": 0
+        },
+        "slides": 113,
+        "kicks": 385,
+        "kickFalls": 204,
+        "pushes": 385,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62014,
+        "outcomes": {
+          "safe": 143,
+          "fix": 11,
+          "fall": 72,
+          "collapse": 239
+        },
+        "slides": 87,
+        "kicks": 361,
+        "kickFalls": 137,
+        "pushes": 361,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "aurora-1",
+      "tick": 0,
+      "recovery": {
+        "checks": 14777,
+        "returns": 10420,
+        "detours": 0
+      },
+      "movement": {
+        "seed": 62000,
+        "outcomes": {
+          "safe": 393,
+          "fix": 13,
+          "fall": 129,
+          "collapse": 0
+        },
+        "slides": 73,
+        "kicks": 461,
+        "kickFalls": 91,
+        "pushes": 460,
+        "maxError": 0
+      },
+      "crossing": null
+    },
+    {
+      "mapId": "aurora-1",
+      "tick": 1200,
+      "recovery": {
+        "checks": 14777,
+        "returns": 11576,
+        "detours": 0
+      },
+      "movement": {
+        "seed": 62001,
+        "outcomes": {
+          "safe": 353,
+          "fix": 10,
+          "fall": 161,
+          "collapse": 0
+        },
+        "slides": 111,
+        "kicks": 431,
+        "kickFalls": 112,
+        "pushes": 430,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62011,
+        "outcomes": {
+          "safe": 295,
+          "fix": 9,
+          "fall": 60,
+          "collapse": 177
+        },
+        "slides": 72,
+        "kicks": 476,
+        "kickFalls": 89,
+        "pushes": 475,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "aurora-1",
+      "tick": 1800,
+      "recovery": {
+        "checks": 14777,
+        "returns": 12646,
+        "detours": 0
+      },
+      "movement": {
+        "seed": 62002,
+        "outcomes": {
+          "safe": 308,
+          "fix": 8,
+          "fall": 138,
+          "collapse": 0
+        },
+        "slides": 108,
+        "kicks": 328,
+        "kickFalls": 68,
+        "pushes": 328,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62012,
+        "outcomes": {
+          "safe": 217,
+          "fix": 11,
+          "fall": 44,
+          "collapse": 245
+        },
+        "slides": 93,
+        "kicks": 421,
+        "kickFalls": 99,
+        "pushes": 420,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "aurora-1",
+      "tick": 2280,
+      "recovery": {
+        "checks": 14777,
+        "returns": 13658,
+        "detours": 632
+      },
+      "movement": {
+        "seed": 62003,
+        "outcomes": {
+          "safe": 265,
+          "fix": 26,
+          "fall": 176,
+          "collapse": 0
+        },
+        "slides": 128,
+        "kicks": 371,
+        "kickFalls": 110,
+        "pushes": 370,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62013,
+        "outcomes": {
+          "safe": 191,
+          "fix": 9,
+          "fall": 48,
+          "collapse": 200
+        },
+        "slides": 106,
+        "kicks": 328,
+        "kickFalls": 63,
+        "pushes": 327,
+        "maxError": 0
+      }
+    },
+    {
+      "mapId": "aurora-1",
+      "tick": 2520,
+      "recovery": {
+        "checks": 14777,
+        "returns": 14196,
+        "detours": 8812
+      },
+      "movement": {
+        "seed": 62004,
+        "outcomes": {
+          "safe": 141,
+          "fix": 45,
+          "fall": 414,
+          "collapse": 0
+        },
+        "slides": 125,
+        "kicks": 456,
+        "kickFalls": 295,
+        "pushes": 456,
+        "maxError": 0
+      },
+      "crossing": {
+        "seed": 62014,
+        "outcomes": {
+          "safe": 138,
+          "fix": 12,
+          "fall": 98,
+          "collapse": 236
+        },
+        "slides": 127,
+        "kicks": 395,
+        "kickFalls": 117,
+        "pushes": 395,
+        "maxError": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,419 @@
+/* 海風競技場。經典入口保留原來的畫幅和按鍵區。 */
+body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#harbor,#guide,#title),
+.voyage.picking :is(#pause,#docks,#hud,.hints),.voyage.spectating #docks{display:none}
+.voyage{--foam:#f6ffff;--ink:#102c4b;--deep:#102b47;--edge:#44708c;--gold:#ffce4b;--sky:#95e2fa;--sea:#39abda;
+  --top:max(14px,env(safe-area-inset-top));--bottom:max(20px,env(safe-area-inset-bottom));
+  --left:max(24px,env(safe-area-inset-left));--right:max(24px,env(safe-area-inset-right));
+  font-family:"Microsoft JhengHei UI","Microsoft JhengHei",system-ui,sans-serif}
+.voyage[data-map="kiln-1"]{--sky:#ffe7ae;--sea:#f38c70}
+.voyage[data-map="grove-1"]{--sky:#9df1e8;--sea:#46b2b9}
+.voyage[data-map="aurora-1"]{--sky:#6562be;--sea:#293779}
+.voyage[data-map="island-3"]{--sky:#a4dbed;--sea:#4584a9}
+.voyage main{display:block;isolation:isolate;width:100%;height:100%;padding:0}
+.voyage #arena{position:absolute;inset:0;z-index:-1;border:none;border-radius:0;box-shadow:none;
+  background:radial-gradient(ellipse at 50% 5%,#fff6,transparent 64%),linear-gradient(var(--sky),var(--sea))}
+.voyage #arena canvas{position:absolute;inset:0}
+.voyage #depth{z-index:0;pointer-events:none}
+.voyage #board{z-index:1}
+.voyage #field{z-index:2}
+.voyage:not(.touch) #field{inset:calc(var(--top) + 68px) var(--right) calc(var(--bottom) + 62px) var(--left)}
+.voyage.picking:not(.touch) #field{inset:calc(var(--top) + 55px) var(--right) calc(var(--bottom) + 115px) var(--left)}
+.voyage #quick{position:absolute;display:flex;gap:10px;top:var(--top);right:var(--right);align-items:center;z-index:2}
+.voyage.picking #quick{left:var(--left);pointer-events:none}
+.voyage.picking #quick :is(a,button){pointer-events:auto}
+.voyage.linked #quick{display:none}
+.voyage #title{margin-right:auto;color:white;font-size:clamp(23px,2.5vw,36px);line-height:1;letter-spacing:1px;
+  font-weight:1000;white-space:nowrap;transform:skewX(-9deg);paint-order:stroke fill;-webkit-text-stroke:5px var(--ink);
+  text-shadow:0 4px var(--ink),0 5px 8px #11609740}
+#title img{width:1.55em;filter:drop-shadow(0 3px 0 #123c5a);margin-right:0.3em;transform:rotate(-9deg)}
+#title span{color:#ffdb51}
+#title small{font:1000 0.3em/1 system-ui;display:block;letter-spacing:0.33em;color:var(--ink);
+  -webkit-text-stroke:0;margin-top:10px;text-shadow:none}
+.picking #guide,.picking #title{display:flex;align-items:center}
+#guide,.voyage #quick button,.voyage #network button,.voyage #harbor{
+  background:var(--ink);border:2px solid #ffffffcc;box-shadow:0 4px 0 #12476e3b;color:#fff}
+#guide{min-height:46px;border-radius:30px;font-weight:900;gap:8px;padding:0 18px;text-decoration:none}
+#guide svg{width:21px;fill:none;stroke:#ffdb52;stroke-width:2;stroke-linejoin:round}
+.voyage #quick button{border-radius:50%;width:46px;height:46px;display:grid;place-items:center}
+.voyage #quick #menu{font-size:19px}
+.voyage.picking #quick #pause{display:none}
+.voyage #guide:hover,.voyage #quick button:hover,.voyage #network button:hover{color:var(--gold);background:#1b486a}
+.voyage #harbor{position:absolute;top:var(--top);left:50%;transform:translateX(-50%);align-items:center;
+  border-radius:30px;height:58px;padding:0 4px}
+.voyage.picking #harbor{display:flex}
+#harbor button{background:none;border:none;font:700 32px/1 system-ui;padding-bottom:5px;color:var(--gold)}
+#harbor button:disabled{opacity:0.25;cursor:default}
+#harbor:has(#pace:not([hidden])){padding-left:12px}
+#harbor #pace{min-width:68px;margin-left:4px;padding:0 7px;font:900 15px/1 system-ui;white-space:nowrap;
+  color:#91fff0;border:2px solid #5acfc9;border-radius:24px;background:#114858}
+#harbor #pace[aria-pressed=true]{color:#102844;background:#ffda55;border-color:#fff0ad}
+#harbor #pace[aria-pressed=true]::before{content:'✓ ';font-size:12px}
+.voyage.touch #harbor #pace{font-size:13px;min-width:65px;padding:0 5px}
+#harbor label{position:relative;display:flex;flex-direction:column;align-items:center;min-width:128px;line-height:1.15}
+#harbor label{min-height:44px;justify-content:center}
+#harbor label:focus-within{outline:2px solid white}
+#harbor label span{font-weight:900;font-size:19px;letter-spacing:0.08em}
+#harbor label small{color:#a9daed;font-size:12px;margin-top:2px;letter-spacing:0.08em}
+#island{position:absolute;inset:0;opacity:0;width:100%}
+.voyage #deck{position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);width:min(94%,1050px);
+  border-radius:28px;gap:clamp(12px,2vw,32px);padding:14px clamp(16px,2vw,30px);
+  background:linear-gradient(160deg,#19425f 0%,#112d4c 52%,#0e2543 100%);
+  border:2px solid #def8ff;box-shadow:0 6px 0 #123752,0 14px 30px #08497854,inset 0 3px #ffffff14}
+.voyage.picking #deck{display:flex;align-items:center;justify-content:center}
+#picks,#matchOptions{display:flex;gap:10px;align-items:center}
+#picks{flex-shrink:0;align-self:center}
+#picks button{position:relative;padding:0;width:clamp(66px,5.55vw,80px);height:68px;border-radius:18px;
+  background:linear-gradient(#67a9c6,#36658b);border:2px solid #6795b2;box-shadow:0 4px #061c34;
+  transition:transform .18s,border-color .18s}
+#picks img{display:block;width:105%;position:absolute;bottom:12%;left:-2.5%;pointer-events:none;filter:drop-shadow(0 3px 1px #07305147)}
+#picks span{position:absolute;bottom:0;left:0;width:100%;border-radius:0 0 16px 16px;background:#123052e0;
+  font-size:13px;color:#fff;font-weight:900;letter-spacing:.09em;line-height:1.55}
+#picks button:hover{transform:translateY(-3px);border-color:white}
+#picks button[aria-pressed="true"]{transform:translateY(-5px);background:linear-gradient(#ffe99f,#ffad37);
+  border-color:#ffdc58;box-shadow:0 4px #c68629,0 7px 10px #03162b7a}
+#picks button[aria-pressed="true"] span{color:#102c4b;background:#ffdc58}
+#picks button[aria-pressed="true"]:after{content:"✓";position:absolute;right:-7px;top:-8px;width:19px;line-height:19px;
+  border-radius:50%;font:900 15px/19px system-ui;background:#ffdc58;color:#112e4d;border:2px solid #123052}
+#matchOptions{flex:1;max-width:370px;padding-inline:clamp(12px,2vw,26px);border-inline:1px solid #ffffff2b}
+#matchOptions label{display:grid;min-width:0;gap:3px;flex:1;color:#acd9f3;font-size:13px;font-weight:700;letter-spacing:.16em}
+#matchOptions select{background:#0b213b;border:1px solid #477699;color:white;border-radius:12px;font-size:17px;padding:0 8px;width:100%}
+#matchOptions select:hover{border-color:var(--a)}
+#matchOptions select:focus-visible,.voyage :focus-visible{outline:3px solid #ffde67;outline-offset:2px}
+.voyage #actions{gap:10px}
+.voyage #go,.voyage #ready{border:2px solid #fff0a6;border-radius:17px;background:linear-gradient(#ffdf63,#ffbd31);color:#102844;
+  font-weight:1000;box-shadow:0 4px #bb731c,0 7px #092341;font-style:normal;min-width:162px;height:59px;font-size:22px;letter-spacing:.045em}
+.voyage #go:hover,.voyage #ready:hover{filter:brightness(1.07)}
+.voyage #back{background:#102b47;border:2px solid #def8ff;border-radius:14px;box-shadow:0 4px #16426766}
+.voyage #online{border:2px solid #46f2da;background:#114858;color:#75fce3;border-radius:16px;font-size:17px;height:58px;min-width:80px}
+.voyage #online:hover{background:#116668}
+.voyage #banner{border-radius:24px;transform:translate(-50%,-50%);max-width:min(92%,460px);padding:12px 22px;background:#0e2648e8;
+  border:2px solid #fff;box-shadow:0 5px #13385799}
+.voyage #banner span{font-size:15px}
+.voyage #counter:not(:empty){display:block;border-top:1px solid #aeebff45;margin-top:8px;padding-top:7px;
+  color:#80ffe4;font-size:15px;font-weight:700;line-height:1.4}
+.voyage #hud{color:#fff;pointer-events:none}
+.voyage:not(.touch) #hud{position:absolute;top:var(--top);left:50%;transform:translateX(-50%);width:min(66%,765px);gap:10px}
+.voyage .side{position:relative;transform:none;background:#0c2847ee;border:2px solid #e1f8ff;color:#52ffda;border-radius:18px;
+  box-shadow:0 4px 0 #0b426c40;padding:8px 16px 10px 68px;min-height:60px;gap:5px 10px}
+.voyage .red{color:var(--foe,#ff8279);direction:rtl;padding:8px 68px 10px 16px}
+.voyage .side :is(b,span){transform:none}
+.voyage .side b{font-size:18px}
+.voyage .side span{font-weight:700}
+.voyage .side img{width:55px;position:absolute;bottom:3px;left:7px}
+.voyage .red img{left:auto;right:7px}
+.voyage .side i{height:6px;border-radius:10px;background:#365068;overflow:hidden}
+.voyage .side em{border-radius:10px}
+.voyage .clock{color:#ffdf69;background:var(--ink);border:2px solid #e6ffff;border-radius:20px;padding:3px 7px}
+.voyage .clock strong{font-size:36px}
+#survivors,#notice{position:absolute;pointer-events:none;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:18px;
+  background:#10294ae6;font-size:13px;font-weight:700;white-space:nowrap}
+#survivors{top:calc(var(--top) + 69px);display:flex;gap:12px;color:white}
+#survivors span:before{content:'';display:inline-block;width:9px;height:9px;background:var(--tone);border-radius:50%;margin-right:5px}
+#survivors .out{opacity:.5;text-decoration:line-through}
+#notice{bottom:calc(var(--bottom) + 76px);color:#ffdb6e;pointer-events:auto;border:2px solid #ffdc63;z-index:1}
+.voyage #notice:active{transform:translate(-50%,2px)}
+.classic.squad #hud .red{color:var(--foe)}
+.classic.squad.touch:not(.portrait){--right:max(55px,env(safe-area-inset-right))}
+.classic.squad.touch.portrait{--top:max(47px,env(safe-area-inset-top))}
+.classic.squad.spectating :is(#docks,.hints){display:none}
+.classic.squad:not(.touch) #survivors{top:26px}
+.classic.squad:not(.touch) #notice{bottom:28px}
+.classic.squad.touch #survivors{font-size:11px;gap:5px;padding:3px 6px}
+.classic.squad.touch:not(.bottomControls) #survivors{top:calc(var(--top) + 120px);left:var(--left);transform:none;
+  display:grid;grid-template-columns:auto auto}
+.classic.squad.bottomControls #survivors{top:calc(var(--top) + 46px)}
+.classic.squad.bottomControls #field{top:calc(var(--top) + 70px)}
+.classic.squad.touch #notice{bottom:var(--bottom)}
+.voyage.spectating #hint{display:none}
+.voyage:not(.touch).squad:not(.picking) #field{top:calc(var(--top) + 98px)}
+.voyage:not(.touch) footer{position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);justify-content:center;
+  width:max-content;max-width:95%;min-height:58px;gap:18px;pointer-events:none}
+.voyage footer #actions{pointer-events:none}
+.voyage footer #actions button{pointer-events:auto}
+.voyage:not(.fighting) #docks{display:none}
+.voyage.linked #actions,.voyage .hints:has(#tip:empty):has(#hint:empty){display:none}
+.voyage .hints{background:#0c2949ed;padding:7px 20px;border-radius:18px;text-align:center;gap:1px;box-shadow:0 4px #17456d33}
+.voyage .hints strong{font-size:16px}
+.voyage .hints span{font-size:14px;color:#cfeefa}
+.voyage #network{top:var(--top);right:var(--right)}
+.voyage #panel{border-radius:20px;box-shadow:0 0 0 150vmax #081f355e,0 12px 32px #09234160}
+.voyage #setup h1,.voyage #setup .location{display:none}
+.voyage #setup{margin:12px 0}
+.voyage #setup select{flex:1}
+#panel #wideChoice{min-height:50px;cursor:pointer;color:#80f9e6;gap:10px}
+#wideHint{display:block;margin-top:3px;color:#c5e4f7;font-size:13px;line-height:1.45}
+#wide{flex:none}
+.voyage #examples{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 9px;align-items:center;
+  border-radius:12px;background:#0a203a;padding:9px;margin-top:9px}
+#examples b{color:#6bfadd;font-size:14px}
+#example{min-width:0;width:100%;font-size:14px;padding:0 4px}
+#screenCase{color:var(--gold);font-weight:700}
+#caseNote{grid-column:1/-1;color:#c4e8fa;line-height:1.45}
+.voyage #panel input[type=checkbox]{width:28px;height:28px;accent-color:var(--a);cursor:pointer}
+#panel .classicLink,#panel .newLink{display:block;line-height:44px;color:#8ae8ff;text-decoration:underline}
+.voyage #panel .newLink{display:none}
+#entry label,#entry small{grid-column:1/-1}
+#entry small{color:#b4e0f0}
+#entry input{height:44px}
+#party{max-width:70%;padding:0 5px;font-size:14px}
+#choices{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
+#choices label:nth-child(-n+2){grid-column:1/-1}
+#choices label select{min-width:125px}
+#guests{display:grid;gap:4px;color:#b9f6ef;font-size:14px;margin-bottom:12px}
+#numbersPanel{margin:10px 0}
+#numbersPanel summary{cursor:pointer;line-height:44px}
+#lobby{overscroll-behavior:contain}
+.voyage #ready{height:48px;font-size:17px;margin:4px 6px 6px 0}
+.voyage #ready:disabled{filter:grayscale(.75)}
+@media(max-width:990px){
+  #matchOptions{padding-inline:9px;gap:6px}
+  #matchOptions select{font-size:15px}
+}
+/* 手機直式的頂部空間與橫向右側保留給嵌入容器。 */
+.voyage.touch{
+  --top:max(6px,env(safe-area-inset-top));--bottom:max(8px,env(safe-area-inset-bottom));
+  --left:max(7px,env(safe-area-inset-left));--right:max(55px,env(safe-area-inset-right))}
+.voyage.touch.portrait{--top:max(47px,env(safe-area-inset-top));--right:max(7px,env(safe-area-inset-right))}
+.voyage.touch #pause{position:static}
+.voyage.touch:not(.picking) #menu{display:none}
+.voyage.touch #title{font-size:19px;-webkit-text-stroke:3px var(--ink);text-shadow:0 2px var(--ink)}
+.voyage.touch #title small{margin-top:6px;font-size:7px}
+.voyage.touch #guide{font-size:13px;gap:4px;padding:0 10px}
+.voyage.touch #quick{gap:6px}
+.voyage.touch #quick button{width:44px;height:44px}
+.voyage.touch #harbor{height:48px}
+.voyage.touch #harbor label{min-width:92px}
+.voyage.touch #harbor label span{font-size:16px}
+.voyage.touch #harbor label small{font-size:11px}
+.voyage.touch.picking #deck{width:auto;left:var(--left);right:var(--right);transform:none;border-radius:18px;
+  padding:9px;gap:9px;bottom:calc(var(--bottom) + 3px);justify-content:space-evenly}
+.voyage.touch #picks{gap:7px}
+.voyage.touch #picks button{width:51px;height:50px;border-radius:13px}
+.voyage.touch #picks span{font-size:11px;line-height:1.3;border-radius:0 0 10px 10px}
+.voyage.touch #picks img{bottom:14%}
+.voyage.touch #matchOptions{width:auto;flex:1;gap:6px;padding:0;border:none}
+.voyage.touch #matchOptions label{display:block}
+.voyage.touch #matchOptions span{display:none}
+.voyage.touch #matchOptions select{font-size:14px;padding:0 4px}
+.voyage.touch #actions{gap:6px}
+.voyage.touch #deck #actions{position:static;pointer-events:auto}
+.voyage.touch #go,.voyage.touch #online{min-width:62px;font-size:15px;padding:0 8px;height:45px;border-radius:12px}
+.voyage.touch #go{min-width:91px}
+.voyage.touch .hints{padding:6px;border-radius:12px}
+.voyage.touch .hints:has(#tip:empty){display:none}
+.voyage.touch .side{padding:5px 4px;gap:2px;min-height:0;border-radius:9px;border-width:1px;direction:ltr}
+.voyage.touch .side img{display:none}
+.voyage.touch .side :is(b,span){font-size:12px;white-space:nowrap}
+.voyage.touch .red span{text-align:right}
+.voyage.touch .side i{height:3px}
+.voyage.touch .clock{border-radius:10px;border-width:1px;line-height:1;padding:2px 5px}
+.voyage.touch .clock strong{font-size:25px}
+.voyage.touch #survivors{font-size:11px;gap:5px;padding:3px 6px}
+.voyage.touch #notice{bottom:var(--bottom)}
+.voyage.touch:not(.bottomControls) #notice{left:auto;right:var(--right);transform:none;font-size:12px;padding-inline:5px}
+.voyage.touch:not(.bottomControls) #back{position:absolute;top:54px;right:0;width:92px;padding:0 5px;font-size:14px}
+.voyage.touch:not(.bottomControls):has(#notice:not([hidden])) .hints{right:var(--right);top:calc(var(--top) + 100px)}
+.voyage.touch:not(.bottomControls).picking #field{inset:calc(var(--top) + 46px) var(--right) calc(var(--bottom) + 81px) var(--left)}
+.voyage.touch:not(.bottomControls) #harbor{left:46%}
+.voyage.touch:not(.bottomControls) #survivors{left:var(--left);transform:none;top:calc(var(--top) + 117px);display:grid;grid-template-columns:auto auto}
+.voyage.touch:not(.bottomControls) #network{display:flex;gap:4px}
+.voyage.touch:not(.bottomControls) #metrics{position:absolute;right:0;top:48px}
+.voyage.touch.bottomControls.picking #field{inset:calc(var(--top) + 101px) var(--right) calc(var(--bottom) + 140px) var(--left)}
+.voyage.touch.bottomControls #harbor{top:calc(var(--top) + 49px)}
+.voyage.touch.bottomControls.picking #deck{display:grid;grid-template-columns:1fr;gap:8px;padding:10px 12px}
+.voyage.touch.bottomControls #picks{justify-self:start}
+.voyage.touch.bottomControls #matchOptions{grid-row:2;max-width:none;width:100%}
+.voyage.touch.bottomControls #deck #actions{position:absolute;left:auto;right:10px;top:14px;bottom:auto}
+.voyage.touch.bottomControls #deck #online{min-width:44px;padding:0 5px;font-size:13px}
+.voyage.touch.bottomControls #go{min-width:80px;font-size:14px}
+.voyage.touch.bottomControls #survivors{top:calc(var(--top) + 48px)}
+.voyage.touch.bottomControls.linked #network{flex-direction:row;gap:3px}
+.voyage.touch.bottomControls.linked #network button{width:44px}
+.voyage.touch.bottomControls.linked #hud{right:calc(var(--right) + 96px)}
+.voyage.touch.bottomControls.linked #metrics{right:0;top:48px}
+.voyage.touch.linked #metrics{font-size:11px;line-height:12px;letter-spacing:-.15px;text-align:center;padding:2px 6px}
+.voyage.touch.bottomControls.linked #metrics{width:max-content;max-width:calc(100vw - var(--right) - var(--left))}
+.voyage.touch.bottomControls.linked.squad #metrics{top:70px}
+.voyage.touch.linked:not(.bottomControls) #metrics{width:var(--fan);font-size:clamp(9px,1.3vw,11px);padding:4px 2px}
+.voyage.touch.linked:not(.bottomControls):has(#metrics:not([hidden])) .hints{top:calc(var(--top) + 108px)}
+.voyage.touch.bottomControls.linked .side :is(b,span){font-size:clamp(10px,3.12vw,12px)}
+.voyage.touch:not(.bottomControls) #survivors{max-width:var(--pad);white-space:nowrap}
+.voyage.touch:not(.bottomControls) #survivors span:before{margin-right:3px}
+.voyage.touch #banner{max-width:94%;padding:8px 13px;border-radius:16px}
+.voyage.touch #banner span{font-size:13px}
+.voyage.touch #counter:not(:empty){font-size:12px;padding-top:4px;margin-top:5px}
+.voyage.touch.bottomControls.squad:not(.picking) #field{top:calc(var(--top) + 70px)}
+.voyage.touch #lobby{max-height:calc(100dvh - var(--top) - var(--bottom));margin:auto;
+  max-width:calc(100vw - var(--right) - var(--left));left:var(--left);right:var(--right);top:var(--top);bottom:var(--bottom)}
+@media(max-width:650px) and (orientation:landscape){
+  .voyage.touch #title{font-size:16px}
+  .voyage.touch #title small,.voyage.touch #guide svg{display:none}
+  .voyage.touch #picks button{width:44px;height:44px}
+  .voyage.touch #deck{gap:4px}
+  .voyage.touch #harbor{left:48%}
+}
+@media(max-width:350px) and (orientation:portrait){
+  .voyage.touch #picks button{width:44px;height:46px}
+  .voyage.touch #deck #go{min-width:64px;padding:0 4px;font-size:13px}
+  .voyage.touch #guide svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){#picks button{transition:none}}
+
+/* 等候與結算共用同一組席位，橫式把準備按鈕留在第一個畫面。 */
+#entry #password{grid-column:1/-1}
+#roomGuide{display:none}
+#entry #roomPlan{grid-column:1;align-self:center}
+.voyage #lobby{border-radius:22px;border:2px solid #d0f5ff;background:linear-gradient(165deg,#1b4266,#102845 57%,#0b2039);
+  box-shadow:0 6px #0a1939,0 22px 50px #02173755;color:#f5fbff}
+.voyage #lobby::backdrop{background:#04162d9c}
+.voyage .roomHeading{display:flex;gap:8px;align-items:center}
+.roomHeading img{width:32px;filter:drop-shadow(0 3px #0f203e)}
+.voyage #lobby h2{font-size:22px;line-height:1.3;margin:0}
+.voyage #lobby p{margin:12px 0;font-weight:700;color:#ffda68;line-height:1.38}
+.voyage #entry{align-items:center}
+.voyage #lobby :is(label,small){font-weight:600}
+.voyage #lobby label{font-size:15px;gap:4px;color:#d4ebf9}
+.voyage #lobby select{font-size:14px;min-width:0;max-width:72%;padding:0 6px;border-color:#557795;background:#0c213c;color:#fff}
+.voyage #lobby select:disabled{color:#76f8e7}
+.voyage #choices label:nth-child(-n+2) select{width:55%}
+.voyage #lobby #entry input{background:#0a1d36;color:#fff;border-color:#7497ad;padding-inline:12px}
+.voyage #lobby #entry input::placeholder{color:#adcadc}
+.voyage #code{text-transform:uppercase}
+.voyage #lobby :is(#original,#join,#exit){background:#153756;border-color:#60839d}
+.voyage #lobby #create{background:#15525a;color:#68ffe8;border-color:#4ae9cd}
+.voyage #lobby :is(#create,#join,#exit,#original):hover{background:#24536d;border-color:#edfaff}
+.voyage #guests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.voyage #guests span{border-radius:12px;display:grid;grid-template-columns:42px 1fr;column-gap:7px;align-items:center;
+  background:#0a203a;box-shadow:inset 3px 0 var(--tone);padding:5px 4px 5px 8px;white-space:nowrap}
+.voyage #guests b{color:var(--tone);font-size:14px}
+.voyage #guests img{width:42px;grid-row:1/3}
+.voyage #guests small{color:#d0e4f4;font-size:12px}
+.voyage #guests .confirmed{background:#10515a}
+.voyage #guests .confirmed small{color:#8affda}
+.voyage #guests .away img{filter:grayscale(1);opacity:.45}
+.voyage .roomActions{display:flex;gap:10px;align-items:center}
+.voyage .roomActions button{flex:1}
+.voyage .roomActions #ready{margin:0 0 4px;min-width:0;flex:1.6}
+.voyage #numbersPanel{margin:6px 0 0;color:#b8dced}
+.voyage #numbersPanel summary{font-size:14px;font-weight:700;cursor:pointer}
+.voyage #report{margin:0;text-align:left}
+.exchange{font:600 13px/1.45 system-ui,sans-serif;white-space:normal;border-bottom:1px solid #274358;
+  padding:3px 1px 10px;margin-bottom:9px}
+.exchange h3{font-size:14px;margin:0 0 4px;color:#fff}
+.exchange small,.exchange div{font-size:12px;color:#a6cce2}
+.exchange small{display:block;color:#ffd97e;white-space:pre-line}
+.exchange ol{list-style:none;padding:0;margin:6px 0}
+.exchange li{display:grid;grid-template-columns:5.1em 2.9em minmax(0,1fr);gap:8px;align-items:center;padding:3px 0}
+.exchange li+li{border-top:1px solid #243a4d}
+.exchange li span:first-child{font-variant-numeric:tabular-nums;font-size:12px;text-align:right;color:#b6cce6;white-space:nowrap}
+.exchange li b{font-size:12px;text-align:center;padding:2px 0;border-radius:6px;background:#143d5e;color:#98dfff}
+.exchange .sent b{background:#513e20;color:#ffdb76}
+.exchange .server b{background:#11433e;color:#6bf9d5}
+@media(max-width:350px){
+  .voyage #guests span{grid-template-columns:30px 1fr;column-gap:4px}
+  .voyage #guests img{width:30px}
+  .voyage #lobby label{font-size:13px}
+  .voyage #lobby select{font-size:13px}
+  .voyage #ready{font-size:15px}
+}
+@media(min-width:560px) and (max-height:515px) and (orientation:landscape){
+  .voyage.touch #lobby[open]{display:grid;width:min(700px,100vw - var(--left) - var(--right));max-height:calc(100dvh - var(--top) - var(--bottom));
+    grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:8px;align-content:center;padding:14px}
+  .voyage #lobby .roomHeading{grid-column:1;grid-row:1}
+  .voyage #lobby p{grid-column:1;grid-row:2;font-size:14px;margin:0}
+  .voyage #lobby #entry{grid-column:2;grid-row:1/5;gap:6px;margin:0}
+  .voyage #lobby:has(#entry:not([hidden])) #roomGuide{grid-column:1;grid-row:3;display:flex;gap:8px;align-items:center;
+    background:#09203988;border-radius:14px;padding:9px;align-self:center}
+  #roomGuide img{width:min(11vw,94px)}
+  #roomGuide b{color:#75f8de;font-size:clamp(13px,1.8vw,16px)}
+  #roomGuide small{display:block;font-size:12px;line-height:1.55;color:#d5eeff;margin-top:5px}
+  .voyage #lobby #choices{grid-column:2;grid-row:1/4;margin:0;gap:8px}
+  .voyage #lobby #guests{grid-column:1;grid-row:3/5;align-self:center;margin:0}
+  .voyage #lobby .roomActions{grid-column:2;grid-row:4}
+  .voyage #lobby:has(#entry:not([hidden])) .roomActions{grid-column:1;grid-row:4}
+  .voyage #lobby #numbersPanel{grid-column:1/-1;grid-row:5;margin:0}
+  .voyage #lobby:has(#numbersPanel[open]){align-content:start}
+}
+@media(min-width:560px) and (max-width:700px) and (orientation:landscape){
+  .voyage #lobby #guests span{grid-template-columns:28px 1fr;column-gap:3px;padding-left:6px}
+  .voyage #lobby #guests img{width:28px}
+  .voyage #lobby #guests small{font-size:10px}
+  .voyage #lobby select,.voyage #lobby label{font-size:12px}
+  .voyage #lobby button{font-size:13px;padding-inline:5px}
+  .voyage #lobby #party{max-width:73%}
+}
+
+/* 局後回看與操作區分開。直式沿用下方空間，橫式保留右側遮擋區。 */
+.voyage #watch{background:#124755;border:2px solid #62fbe0;color:#89ffe6;border-radius:14px;font-weight:900}
+.voyage #watch:hover{background:#126673}
+.voyage #watch:before{content:'↶';font:900 20px/1 system-ui;vertical-align:-1px;margin-right:6px}
+.voyage.touch:not(.bottomControls) #watch{position:absolute;top:106px;right:0;width:92px;padding:0 4px}
+.voyage.touch.bottomControls #actions:has(#watch:not([hidden])){bottom:calc(var(--bottom) + 40px)}
+.voyage.touch.bottomControls :is(#watch,#back){font-size:14px;padding-inline:8px}
+.voyage footer:has(#watch:not([hidden])) #hint{display:none}
+.voyage.reviewing :is(#quick,#docks,#banner,#notice,footer){display:none}
+.voyage #review{position:absolute;left:var(--left);right:var(--right);margin-inline:auto;bottom:var(--bottom);max-width:880px;
+  background:linear-gradient(155deg,#183d5b 0%,#102944 75%);border:2px solid #c2eaff;border-radius:20px;
+  box-shadow:0 4px #10355380;display:grid;grid-template-columns:94px minmax(0,1fr) auto;align-items:center;
+  padding:6px 10px;gap:10px;text-align:center;font-variant-numeric:tabular-nums}
+#moment,#cue{display:block;font-size:14px;color:#fff;white-space:nowrap}
+#cue{font-weight:700;color:#ffde72;font-size:13px}
+#scrub{margin:0;width:100%;min-width:0;height:44px;accent-color:#47f0d9;cursor:pointer;touch-action:none}
+#transport{display:flex;gap:6px}
+#transport :is(button,select){border:1px solid #537b96;font-size:15px;border-radius:12px;background:#153653;padding:0 11px}
+#transport :is(button,select):hover{border-color:#53ffd8}
+#transport #playback{background:linear-gradient(#ffe472,#ffc034);color:#122e49;border:1px solid #fff2af;min-width:65px}
+#transport #endReview{color:#6fffe0;border-color:#63ffde;background:#164d59}
+.voyage.touch.reviewing:not(.bottomControls) #field{right:var(--right);bottom:calc(var(--bottom) + 64px)}
+.voyage.touch.reviewing.bottomControls #field{bottom:calc(var(--bottom) + 108px)}
+.voyage.touch.reviewing.bottomControls #hud{right:var(--right)}
+@media(max-width:740px){
+  .voyage #review{grid-template-columns:91px minmax(0,1fr);padding:5px 8px;gap:3px 7px;max-width:490px}
+  #transport{grid-column:1/-1;gap:4px}
+  #transport :is(button,select){flex:1;white-space:nowrap;padding:0 3px;font-size:13px}
+  #transport #playback{min-width:48px}
+  #transport #rate{flex:1.35}
+  .voyage.touch.reviewing:not(.bottomControls) #field{bottom:calc(var(--bottom) + 108px)}
+}
+
+/* 單機試驗與回看量尺。診斷開啟才為讀值留出下方空間。 */
+.voyage:not(.touch) #panel:has(#duelLab:not([hidden]))>.heading:first-child{
+  position:sticky;top:-16px;background:#0e2036;z-index:1;padding:8px 0
+}
+#duelLab{border:1px solid #387987;background:#0a243a;border-radius:14px;padding:7px 11px;margin:10px 0}
+#duelLab>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#duelLab b,#duelLab #restoreDuel{color:#7ff7e4}
+#duelLab #edgeCase{background:#146466;border:1px solid #80ece0;color:white}
+#duelLab span{font-size:14px;color:#bfe8ff}
+.voyage .clock{position:relative}
+#duelMark{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;
+  color:#fff2ab;background:#0b2339f5;border:1px solid #ffdb72;border-radius:12px;font:700 12px/1.45 system-ui;
+  padding:0 7px;letter-spacing:.015em;font-variant-numeric:tabular-nums}
+.voyage.touch #duelMark{font-size:11px;top:calc(100% + 2px);padding:0 5px}
+.voyage.touch:not(.bottomControls) .clock:has(#duelMark:not([hidden])){margin-bottom:21px}
+#panel #duelLab label{font-size:14px;min-height:48px;padding:5px 0}
+#duelLab select{font-size:14px;max-width:65%;min-width:0}
+#panel #duelLab p{font-size:13px;line-height:1.5;margin:6px 0}
+#ruling{grid-column:1/-1;display:flex;align-items:center;gap:6px;border-top:1px solid #50718c;padding-top:4px}
+#ruling button,#transport #measure{color:#ffdd70;border:1px solid #b38848;border-radius:12px;padding:0 9px;background:#183755}
+#ruling button:disabled{opacity:.55}
+#transport #measure[aria-pressed=true]{background:#ffdd70;color:#112f46}
+#reading{flex:1;white-space:pre-line;font-size:15px;color:#fff;line-height:1.35;font-weight:700}
+.voyage.measuring.reviewing #field{bottom:calc(var(--bottom) + 125px)}
+.voyage.touch.measuring.reviewing.bottomControls #field{bottom:calc(var(--bottom) + 166px)}
+@media(max-width:900px){
+  #transport :is(button,select),#transport #measure{padding:0 6px;font-size:14px}
+  #ruling button{font-size:13px;padding:0 8px}
+  #reading{font-size:13px}
+}
+@media(max-width:740px){
+  .voyage.touch.measuring.reviewing:not(.bottomControls) #field{bottom:calc(var(--bottom) + 166px)}
+  #transport :is(button,select),#transport #measure{font-size:13px;padding:0 1px;min-width:44px}
+  #transport #rate{min-width:48px}
+}
+@media(max-width:350px) {
+  #transport{gap:2px}
+  .voyage #review{padding-inline:3px}
+  #ruling button{padding:0 4px}
+  #reading{font-size:12px}
+}

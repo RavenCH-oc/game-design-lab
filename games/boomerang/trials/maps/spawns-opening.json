@@ -1,0 +1,160 @@
+{
+  "version": "arena-1",
+  "suite": "opening",
+  "plan": {
+    "base": 68000,
+    "strategy": 88038168,
+    "n": 8
+  },
+  "layouts": {
+    "original": {
+      "x": 6.5,
+      "y": 4
+    },
+    "wider": {
+      "x": 6.5,
+      "y": 4.65
+    },
+    "cover": {
+      "x": 4.35,
+      "y": 4
+    },
+    "combined": {
+      "x": 4.35,
+      "y": 4.65
+    },
+    "balanced": {
+      "x": 5.15,
+      "y": 4.65
+    }
+  },
+  "groups": [
+    {
+      "scope": "all",
+      "control": {
+        "scope": "all",
+        "layout": "original",
+        "n": 160,
+        "mixedAll": 89,
+        "mixedEasySilent": 59,
+        "mixedFirst": 77,
+        "normalAll": 109,
+        "normalWipes": 13,
+        "normalFirst": 112,
+        "normalEnd": 234,
+        "idleMedian": 151,
+        "idleSurvived": 6,
+        "times": 0,
+        "falls": 0
+      },
+      "options": [],
+      "best": null
+    },
+    {
+      "scope": "island-3",
+      "control": {
+        "scope": "island-3",
+        "layout": "original",
+        "n": 32,
+        "mixedAll": 18,
+        "mixedEasySilent": 10,
+        "mixedFirst": 76,
+        "normalAll": 22,
+        "normalWipes": 2,
+        "normalFirst": 112,
+        "normalEnd": 236,
+        "idleMedian": 142,
+        "idleSurvived": 2,
+        "times": 0,
+        "falls": 0
+      },
+      "options": [],
+      "best": null
+    },
+    {
+      "scope": "harbor-1",
+      "control": {
+        "scope": "harbor-1",
+        "layout": "original",
+        "n": 32,
+        "mixedAll": 18,
+        "mixedEasySilent": 10,
+        "mixedFirst": 76,
+        "normalAll": 20,
+        "normalWipes": 1,
+        "normalFirst": 112,
+        "normalEnd": 234,
+        "idleMedian": 142,
+        "idleSurvived": 1,
+        "times": 0,
+        "falls": 0
+      },
+      "options": [],
+      "best": null
+    },
+    {
+      "scope": "grove-1",
+      "control": {
+        "scope": "grove-1",
+        "layout": "original",
+        "n": 32,
+        "mixedAll": 19,
+        "mixedEasySilent": 13,
+        "mixedFirst": 76,
+        "normalAll": 23,
+        "normalWipes": 6,
+        "normalFirst": 107,
+        "normalEnd": 234,
+        "idleMedian": 143,
+        "idleSurvived": 1,
+        "times": 0,
+        "falls": 0
+      },
+      "options": [],
+      "best": null
+    },
+    {
+      "scope": "kiln-1",
+      "control": {
+        "scope": "kiln-1",
+        "layout": "original",
+        "n": 32,
+        "mixedAll": 18,
+        "mixedEasySilent": 10,
+        "mixedFirst": 76,
+        "normalAll": 20,
+        "normalWipes": 2,
+        "normalFirst": 112,
+        "normalEnd": 232,
+        "idleMedian": 142,
+        "idleSurvived": 2,
+        "times": 0,
+        "falls": 0
+      },
+      "options": [],
+      "best": null
+    },
+    {
+      "scope": "aurora-1",
+      "control": {
+        "scope": "aurora-1",
+        "layout": "original",
+        "n": 32,
+        "mixedAll": 16,
+        "mixedEasySilent": 16,
+        "mixedFirst": 87,
+        "normalAll": 24,
+        "normalWipes": 2,
+        "normalFirst": 115,
+        "normalEnd": 232,
+        "idleMedian": 156,
+        "idleSurvived": 0,
+        "times": 0,
+        "falls": 0
+      },
+      "options": [],
+      "best": null
+    }
+  ],
+  "selected": []
+}

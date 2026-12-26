@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#59c8dd"/><stop offset="1" stop-color="#1885c2"/>
+    </linearGradient>
+    <linearGradient id="puff" x2="0" y2="1">
+      <stop stop-color="#fffeec"/><stop offset="1" stop-color="#daf6fc"/>
+    </linearGradient>
+    <g id="cloud">
+      <path fill="url(#puff)" d="M0 120 27 77 88 56 142 9 230 0 284 46 301 62 357 75 400 115 390 128 342 139 60 141Z"/>
+      <path fill="#fffef8" d="m88 56 54-47 88-9-29 36-93 27-39 28-42-14Z"/>
+      <path fill="#a9deed" d="m0 120 105-8 47 12 178-15 70 6-10 13-48 11-282 2Z"/>
+      <path fill="#bfedf2" d="m247 46 54 16 56 13-39 7-25-1Z"/>
+    </g>
+    <g id="boat">
+      <path fill="#225d8c" d="M0 60h93L73 79H22Z"/>
+      <path fill="#fff5cf" d="M0 60h93l-8 8H9Z"/>
+      <path stroke="#10496f" stroke-width="4" d="M50 7v53"/>
+      <path fill="#fffced" d="M46 9 7 54h39Z"/>
+      <path fill="#ff9169" d="M55 19v35h31Z"/>
+      <path fill="#ffe480" d="M50 1v13L77 6Z"/>
+    </g>
+  </defs>
+  <g opacity=".84">
+    <use href="#cloud" transform="translate(-225 220) scale(1.55)"/>
+    <use href="#cloud" transform="translate(658 126) scale(.52)"/>
+    <use href="#cloud" transform="translate(825 314) scale(.82)"/>
+    <use href="#cloud" transform="translate(1300 122) scale(1.38)"/>
+    <path fill="#f4fffe" d="M120 468h104l-16 6h-96zM884 223h52l-8 4h-50zM260 160h70l-7 6h-68z"/>
+    <path fill="#98d9de" d="m0 596 142-105 70 51 66-59 120 105 320 5 165-134 35 21 108-102 112 97 82 11 56-33 124 113 161-64v159H0Z"/>
+    <path fill="#68c8cd" d="m0 541 86-22 118 59 162 2 218 68 228-91 128 15 149-91 99 30 61 35 66-4 126-66 153 46v121H0Z"/>
+  </g>
+  <path fill="url(#sea)" d="M0 593h1600v407H0Z"/>
+  <g fill="#d9ffff" opacity=".7">
+    <path d="M0 597h552l-10 5H0zM817 597h783v5H804zM98 632h159l-16 5H79zM51 685h73l-14 4H37zM810 729h188l-19 7H806zM902 684h119l-9 4H893z"/>
+    <path d="M102 760h72l-11 6H92zM12 886h131l11 8H0zM1379 777h201l-31 7h-167zM907 849h75l-14 5h-70zM712 920h55l-13 9h-59zM387 847h157l-21 5H360z"/>
+    <path d="M286 724h17l6-15 6 15h17l-17 6-6 18-6-18zm639 42h19l6-16 6 16h18l-18 6-6 16-6-16z"/>
+  </g>
+  <use href="#boat" transform="translate(130 580) scale(.94)"/>
+  <use href="#boat" transform="translate(912 565) scale(.62)"/>
+  <g fill="none" stroke="#367c9b" stroke-width="5" stroke-linecap="round" opacity=".62">
+    <path d="M189 202q21-7 35 12 8-19 33-18M265 245q13-5 23 9 4-14 21-13M838 283q20-6 38 13 12-16 29-13"/>
+  </g>
+</svg>

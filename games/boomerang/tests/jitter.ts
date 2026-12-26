@@ -1,5 +1,6 @@
+import { control as fixedRoom } from './control.ts'
 import assert from 'node:assert/strict'
-import { recordReplay, replay, type Input, type Seat, type Snapshot } from '../index.ts'
+import { recordReplay, replay, type DuelSeat, type Input, type Seat, type Snapshot } from '../index.ts'
 import type { Response, Update } from '../protocol.ts'
 import { Room } from '../room.ts'
 import { localView, outgoing } from '../ui/perspective.ts'
@@ -32,7 +33,7 @@ function authority(room: Room, mode: typeof modes[number], link: Link) {
   let time = 0, active = false
   const seed = link.reserve ? 971 : 731
   const up = channel(link,seed), down = channel(link,seed+1)
-  const deliveries: Record<Seat,Delivery[]> = { A:[],B:[] }
+  const deliveries: Record<DuelSeat,Delivery[]> = { A:[],B:[] }
   const sent: Transmission[] = []
   const clients = seats.map(seat => {
     const peer = { close() {},send(m: Response) {
@@ -154,7 +155,7 @@ let rooms = 0
 for (const link of profiles as Link[]) {
   if (!!link.reserve !== process.argv.includes('--reserve')) continue
   let id = 0
-  const room = new Room(0,()=>String(++id))
+  const room = new Room(0,()=>String(++id), fixedRoom)
   rooms++
   const control = authority(room,'D',link), candidate = authority(room,'D+',link)
   for (const field of ['record','events','result','sent'] as const) assert.deepEqual(candidate[field],control[field])

@@ -98,12 +98,12 @@ export class Diagnostics {
     this.lastPacket = now
     if (error !== undefined && this.errors.length < 4096) this.errors.push(error*1000)
   }
-  frame(pos: Vec, now: number, lag: number, self?: Fighter) {
+  frame(pos: Vec, now: number, lag: number, self?: Fighter, mapId?: import('../core/maps.ts').MapId) {
     // 只估計穩定滿速直行，不把轉向、出招或頂柱記成微抖。
     if (self && this.axis && length(this.axis) >= 0.98 && this.lastPos && this.lastFrame !== undefined &&
         now-this.steady > 300 && !self.dash && !self.stance && this.straight < 16384 &&
         dot(self.vel,unit(this.axis)) >= settings.run*0.97 &&
-        wall(self.pos,scale(this.axis,0.3),settings.radius).time > 1) {
+        wall(self.pos,scale(this.axis,0.3),settings.radius,mapId).time > 1) {
       this.straight++
       const delta = dot(sub(pos,this.lastPos),unit(this.axis))*1000
       if (delta < -1) { this.backward++; this.reverseMm -= delta }

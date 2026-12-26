@@ -3,12 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>迴旋鏢亂鬥 · 浮島練習場</title>
+  <title>迴旋鏢亂鬥 · 海風競技場</title>
   <link rel="stylesheet" href="./ui/style.css">
+  <link rel="stylesheet" href="./ui/voyage.css">
+  <link rel="icon" href="./assets/mark.svg">
 </head>
 <body>
 <main>
   <header id="quick">
+    <div id="title" class="voyageOnly">
+      <img src="./assets/mark.svg" alt="">
+      <div>迴旋鏢<span>亂鬥</span><small>BOOMERANG BRAWL</small></div>
+    </div>
+    <a id="guide" class="voyageOnly" href="./gallery.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C9 17 4 17 2 18V4c3-1 7-1 10 2 3-3 7-3 10-2v14c-2-1-7-1-10 2ZM12 6v14"/></svg>
+      角色圖鑑
+    </a>
     <div id="setup">
       <h1><img src="./assets/mark.svg" alt="">迴旋鏢亂鬥</h1>
       <span class="location">浮島練習場</span>
@@ -22,14 +32,38 @@
     <button id="menu" aria-controls="panel" aria-label="操作與設定" title="操作與設定">☰</button>
   </header>
   <section id="hud" aria-label="對戰狀態">
-    <div class="side cyan"><b>玩家</b><span id="aState"></span><i><em id="aCd"></em></i></div>
-    <div class="clock"><strong id="time">45</strong><small id="stage">準備</small></div>
-    <div class="side red"><b>陪練</b><span id="bState"></span><i><em id="bCd"></em></i></div>
+    <div class="side cyan"><img id="aFace" alt="" class="voyageOnly"><b>玩家</b><span id="aState"></span><i><em id="aCd"></em></i></div>
+    <div class="clock"><strong id="time">45</strong><small id="stage">準備</small><span id="duelMark" hidden></span></div>
+    <div class="side red"><img id="bFace" alt="" class="voyageOnly"><b>陪練</b><span id="bState"></span><i><em id="bCd"></em></i></div>
   </section>
   <section id="arena">
-    <canvas aria-label="浮島練習場，青色是你，紅色是對手"></canvas>
+    <canvas id="board" aria-label="浮島練習場，青色是你，紅色是對手"></canvas>
     <div id="field">
-      <div id="banner" role="status" hidden><strong></strong><span></span></div>
+      <div id="banner" role="status" hidden><strong id="verdict"></strong><span id="outcome"></span><small id="counter"></small></div>
+    </div>
+  </section>
+  <div id="survivors" hidden></div>
+  <button id="notice" hidden></button>
+  <section id="harbor" class="voyageOnly" aria-label="選擇地圖">
+    <button id="previous" aria-label="上一張地圖">‹</button>
+    <label><span id="mapName"></span><small id="route"></small>
+      <select id="island" aria-label="地圖"></select>
+    </label>
+    <button id="next" aria-label="下一張地圖">›</button>
+    <button id="pace" hidden aria-pressed="false" aria-label="練習慢放，四分之一速" title="以四分之一速度練習">¼ 慢練</button>
+  </section>
+  <section id="deck" class="voyageOnly" aria-label="局前選擇">
+    <div id="picks" role="group" aria-label="選擇角色">
+      <button data-actor="pip" aria-label="長耳飛行員皮普"><img src="./cast/pip.webp" alt=""><span>皮普</span></button>
+      <button data-actor="bolt" aria-label="圓甲騎士鉚釘"><img src="./cast/bolt.webp" alt=""><span>鉚釘</span></button>
+      <button data-actor="ember" aria-label="披風火獸焰尾"><img src="./cast/ember.webp" alt=""><span>焰尾</span></button>
+    </div>
+    <div id="matchOptions">
+      <label><span>玩法</span><select id="gameType" aria-label="玩法">
+        <option value="duel">單人對戰</option><option value="royale">四人混戰</option>
+        <option value="throw">投擲練習</option><option value="block">格擋練習</option><option value="dash">衝刺練習</option>
+      </select></label>
+      <label><span>對手</span><select id="difficulty" aria-label="AI 難度"></select></label>
     </div>
   </section>
   <div id="docks">
@@ -50,28 +84,62 @@
   </div>
   <footer>
     <div class="hints"><strong id="tip"></strong><span id="hint"></span></div>
-    <div id="actions"><button id="advance" hidden>逐步</button><button id="online" hidden>連線</button><button id="go">開始對戰</button></div>
+    <div id="actions"><button id="advance" hidden>逐步</button><button id="watch" aria-controls="review" hidden>回看</button><button id="back" hidden>選角換圖</button><button id="online" hidden>連線</button><button id="go">開始對戰</button></div>
   </footer>
+  <section id="review" aria-label="單機回看" hidden>
+    <div><b id="moment"></b><span id="cue"></span></div>
+    <input type="range" id="scrub" aria-label="回看進度" step="1">
+    <div id="transport">
+      <button id="earlier" aria-label="前一刻">−1 刻</button>
+      <button id="playback">暫停</button>
+      <button id="later" aria-label="下一刻">+1 刻</button>
+      <select id="rate" aria-label="播放速度">
+        <option value="0.25">¼ 倍</option><option value="0.5" selected>½ 倍</option><option value="1">原速</option>
+      </select>
+      <button id="measure" aria-pressed="false" aria-controls="ruling" hidden>判定</button>
+      <button id="endReview">返回</button>
+    </div>
+    <div id="ruling" hidden>
+      <button id="owner" aria-label="切換追蹤的鏢">我的鏢</button>
+      <output id="reading"></output>
+      <button id="nearest" title="依序跳到每段有效去回程的最近刻">最近刻</button>
+    </div>
+  </section>
   <section id="network" hidden>
-    <button id="meter">HUD</button><button id="leave">離開</button>
+    <button id="meter" aria-controls="metrics" aria-expanded="false">HUD</button><button id="leave">離開</button>
     <output id="metrics" hidden></output>
   </section>
-  <dialog id="lobby">
-    <h2>浮島雙人對戰</h2>
+  <dialog id="lobby" aria-labelledby="lobbyTitle">
+    <div class="roomHeading"><img class="voyageOnly" alt="" src="./assets/mark.svg"><h2 id="lobbyTitle">連線對戰</h2></div>
     <p id="connection" role="status">輸入主機顯示的臨時密碼</p>
+    <div id="roomGuide" class="voyageOnly">
+      <img id="hostAvatar" alt="">
+      <div><b id="hostName"></b><small>建房後分享六碼房號。<br>加入只需密碼和房號。</small></div>
+    </div>
     <div id="entry">
       <input id="password" type="password" autocomplete="off" placeholder="入場密碼" aria-label="入場密碼">
+      <label>開房模式<select id="party">
+        <option value="2">雙人對戰</option>
+        <option value="4-4">四人混戰 · 4 真人</option>
+        <option value="4-3">四人混戰 · 3 真人＋1 AI</option>
+        <option value="4-2">四人混戰 · 2 真人＋2 AI</option>
+        <option value="4-1">四人混戰 · 1 真人＋3 AI</option>
+      </select></label>
+      <label id="netLevelRow" hidden>電腦難度<select id="netLevel" aria-label="混戰房電腦難度"></select></label>
+      <small id="roomPlan"></small>
       <button id="create">建立房間</button>
-      <input id="code" autocomplete="off" maxlength="6" placeholder="六碼房號" aria-label="房號">
+      <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" placeholder="六碼房號" aria-label="房號">
       <button id="join">加入房間</button>
     </div>
     <section id="choices" hidden>
-      <label>下一局<select id="syncMode" aria-label="同步模式"></select></label>
+      <label>我的角色<select id="netActor"></select></label>
+      <label>下一張圖<select id="netMap"></select></label>
+      <label>同步模式<select id="syncMode" aria-label="同步模式"></select></label>
       <button id="original">回 A</button>
     </section>
-    <pre id="report" hidden></pre>
-    <button id="ready" hidden>準備</button>
-    <button id="exit">返回單機</button>
+    <div id="guests" hidden></div>
+    <div class="roomActions"><button id="ready" hidden>準備</button><button id="exit">返回單機</button></div>
+    <details id="numbersPanel" hidden><summary>本局連線診斷</summary><div id="report" hidden></div></details>
   </dialog>
   <aside id="panel" aria-label="操作與設定" hidden>
     <div class="heading">
@@ -79,7 +147,34 @@
       <button id="resume">繼續</button><button id="close" aria-label="關閉設定">✕</button>
     </div>
     <div id="phoneSetup"></div>
-    <label>對手<select id="mode"><option value="sparring">陪練</option><option value="still">靜止</option><option value="fixed">固定投擲</option></select></label>
+    <label>對手<select id="mode"><option value="easy">簡單</option><option value="normal">普通</option><option value="hard">困難</option><option value="master">大師</option><option value="sparring" selected>陪練</option><option value="still">靜止</option><option value="fixed">固定投擲</option></select></label>
+    <label id="wideChoice" class="voyageOnly" hidden>
+      <span>混戰 AI 試驗<small id="wideHint"></small></span>
+      <input id="wide" type="checkbox" autocomplete="off">
+    </label>
+    <section id="duelLab" class="voyageOnly" hidden>
+      <div><b>單機雙人試驗</b><button id="restoreDuel">還原原版</button></div>
+      <label>傷害界線<select id="radius" autocomplete="off">
+        <option value="A">A　0.49 m · 原版</option><option value="B">B　0.58 m · 候選</option><option value="C">C　0.64 m · 對照</option>
+      </select></label>
+      <label id="strategyChoice">對手策略<select id="strategy" autocomplete="off">
+        <option value="original">原版</option><option value="commit">候選 · 延後轉向</option>
+      </select></label>
+      <label id="fixedChoice">定點對投 · 晴帆港，種子 42<input type="checkbox" autocomplete="off" id="fixedDuel"></label>
+      <p>去回程看黃點中心，對手腳圈外緣是命中界線。紅點命中，灰點停留無傷。局後按「回看」→「判定」量距。試驗局不計入統計。</p>
+      <div><span>極光台 · 靜止靶</span><button id="edgeCase">同線試投</button></div>
+      <p>依本檔距離播放合成戰例，先停在最近刻。「碰撞」顯示粉色實體輪廓，與傷害界線分開。</p>
+    </section>
+    <div id="examples" class="voyageOnly" hidden>
+      <b>合成戰例</b>
+      <select id="example" aria-label="選擇合成戰例">
+        <option value="2">本圖雙人</option><option value="4">本圖混戰</option>
+        <option value="kick">格擋與踢落</option><option value="double">同刻雙殺</option>
+        <option value="wipe">混戰全滅</option>
+      </select>
+      <button id="screenCase">播放</button>
+      <small id="caseNote" role="status"></small>
+    </div>
     <div id="debug">
       <button id="slow">慢放 ×¼</button><button id="step">逐步</button>
       <button id="hitbox">碰撞</button><button id="trails">軌跡</button>
@@ -101,6 +196,16 @@
       </select></label>
     </fieldset>
     <p id="preferenceNote"></p>
+    <div class="voyageOnly">
+      <label>畫面品質<select id="detail">
+        <option value="high">3D · 精緻</option><option value="low">3D · 省電</option><option value="2d">2D · 平面</option>
+      </select></label>
+      <label>粒子與殘影<input id="effects" type="checkbox" checked></label>
+      <label>受擊震動<input id="vibration" type="checkbox"></label>
+      <p id="renderNote" role="status"></p>
+      <a class="classicLink" href="./?classic=1">回到原版 2D 練習場</a>
+    </div>
+    <a class="newLink" href="./">前往 3D 海風競技場</a>
     <details id="stats">
       <summary>本頁試玩統計 <span id="gameCount">0 場</span></summary>
       <p id="emptyStats">樣本不足，完成一局後顯示。</p>
@@ -108,13 +213,14 @@
       <p id="selectedGroup"></p>
       <dl id="numbers"></dl>
       <button id="clearStats">清除本頁統計</button>
-      <p>只計完局，重開會保留累計，重載即清空。依起點、對手、輸入、煞車及操作設定分組。清除時進行中的一局略過。</p>
+      <p>只計單機雙人完局，重開會保留累計，重載即清空。依地圖、起點、對手、輸入、煞車及操作設定分組。清除時進行中的一局略過。</p>
       <p>勝率、各死因和平均存活按完局數計，含平手。鬆手指移動歸零起 8 刻內的步行墜落。投中與撞柱按出手數，格擋按揮砍數。取消按完整瞄準手勢計，無法推斷是否誤觸。</p>
       <p>拒絕按已開始或明確被拒的召回次數，中斷按開始次數。延遲從按下到送入引擎，含瞄準等待。未送出不計。</p>
     </details>
     <h3>怎麼玩</h3>
     <p id="lesson"></p>
     <p>擊中或推落對手即獲勝。去程、回程都致命。迎向來鏢揮砍可格擋，空手改為踢擊。鏢撞柱會掉落，走近拾回或站定召回。</p>
+    <p class="voyageOnly">四人混戰一人一鏢，活到最後獲勝。金色準星標出點投與近戰目標，優先選柱子沒擋住的最近對手。出局後可跟看至終局。練習一律用原版浮島。</p>
     <p>左手按住滑動，放手煞車。近戰預設按下朝敵出招。點衝沿移動方向、剛才的方向或最後朝向。投擲或手動模式可點按或往任意方向拖放，紅圈內停留 0.18 秒再放手才取消。</p>
     <p>金色持鏢，灰色飛行，藍色可召回。按下後站定 0.7 秒，紫圈轉滿時收回。左手可回中再推或明確轉向退出，也能再按取消。受踢和互推會打斷。</p>
     <p>點投依移動估算出手點，瞄準對手現在的位置。投擲虛線的圓點是折返處，叉號是首個撞柱處。箭頭和距離代表折返點超出可視區。預覽不預測對手動作。</p>

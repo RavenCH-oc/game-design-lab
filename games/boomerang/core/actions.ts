@@ -1,5 +1,5 @@
 import { buffer, legacyVersion, settings as c } from './config.ts'
-import { length, unit, walkVelocity, zero } from './geometry.ts'
+import { inputDirection, length, walkVelocity, zero } from './geometry.ts'
 import type { Command, Event, Fighter, Frame, Input, Move, RecallReject, RecallStop, State, Vec } from './types.ts'
 
 function record(v: unknown): v is Record<string, unknown> {
@@ -9,7 +9,7 @@ function vector(v: unknown, direction: boolean) {
   if (!record(v) || typeof v.x !== 'number' || typeof v.y !== 'number') return
   const p = { x: v.x, y: v.y }, n = length(p)
   if (!Number.isFinite(n) || n > 1e6 || (direction && n < 1e-9)) return
-  return (direction || n > 1) && Math.abs(n - 1) > 1e-12 ? unit(p) : p
+  return direction || n > 1 ? inputDirection(p, n) : p
 }
 function normalize(v: unknown): Input {
   if (!record(v)) return {}
@@ -26,9 +26,14 @@ function normalize(v: unknown): Input {
   }
   return out
 }
-export function normalizeFrame(value: unknown): Frame {
+export function normalizeFrame(value: unknown, seats: 2 | 4 = 2): Frame {
   const v = record(value) ? value : {}
-  return { A: normalize(v.A), B: normalize(v.B) }
+  const frame: Frame = { A: normalize(v.A), B: normalize(v.B) }
+  if (seats === 4) {
+    frame.C = normalize(v.C)
+    frame.D = normalize(v.D)
+  }
+  return frame
 }
 
 function matches(p: Fighter, kind: Move) {
@@ -40,7 +45,7 @@ function matches(p: Fighter, kind: Move) {
 
 // 快照是在前一刻結尾。倒數在新的一刻開始遞減。
 export function canStart(p: Fighter, kind: Move) {
-  if (p.stance || !matches(p, kind)) return false
+  if (p.dead || p.stance || !matches(p, kind)) return false
   if (kind === 'dash') return !p.dash && p.cooldown <= 1
   if (kind === 'slash' || kind === 'kick') return p.recovery <= 1 && (!p.dash || p.dash.left <= c.chain)
   return !p.dash

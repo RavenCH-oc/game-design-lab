@@ -1,6 +1,7 @@
+import { control } from './control.ts'
 import { expect, it } from 'vitest'
 import { createState, snapshot, step, type Event, type Input, type State } from '../index.ts'
-import { decode, encode, modes, type Mode, type Response } from '../protocol.ts'
+import { decode, encode, version, modes, type Mode, type Response } from '../protocol.ts'
 import { Room } from '../room.ts'
 import { predict, Presentation } from '../ui/presentation.ts'
 import { Diagnostics } from '../ui/diagnostics.ts'
@@ -9,7 +10,7 @@ const right = { x:1,y:0 }, down = { x:0,y:1 }
 const slash: Input = { action:{ kind:'slash',dir:right } }
 
 it('只有房主可選，換回同一模式也要重新確認，局中鎖定', () => {
-  const room = new Room(0,() => 'test')
+  const room = new Room(0,() => 'test', control)
   const peer = { close() {},send() {} }
   room.attach(peer,0)
   room.attach(peer,0)
@@ -29,13 +30,13 @@ it('只有房主可選，換回同一模式也要重新確認，局中鎖定', (
   expect(decode(encode({ type:'ready',match:'x',revision:1 }))).toBeTruthy()
   for (const value of [{ type:'select',mode:'D+',v:2 },{ type:'ready' },{ type:'select',mode:'X' },{ type:'select',mode:'toString' },
     { type:'select',mode:'A',seat:'A' },{ type:'ready',revision:1,v:2 }]) {
-    expect(decode(JSON.stringify({ v:3,match:'x',...value }))).toBeNull()
+    expect(decode(JSON.stringify({ v:version,match:'x',...value }))).toBeNull()
   }
 })
 
 for (const mode of Object.keys(modes) as Mode[]) {
   it(mode+' 常規快照、事件即送與重連原模式', () => {
-    const room = new Room(0,() => 'id')
+    const room = new Room(0,() => 'id', control)
     const ticks: number[] = []
     const a = { close() {},send(m: Response) {
       if (m.type === 'world' && m.phase === 'play') {

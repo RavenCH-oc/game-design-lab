@@ -1,4 +1,5 @@
 import { settings as c, legacyPickup, legacyVersion, island2Version } from './config.ts'
+import { getMap, type MapId } from './maps.ts'
 import { add, dist, dot, ground, length, sub, unit, wall } from './geometry.ts'
 import type { State, Vec } from './types.ts'
 
@@ -6,19 +7,20 @@ const eps = 1e-9
 const body = c.pillar + c.radius
 const blade = c.pillar + c.blade
 
-export function canStand(p: Vec, size: Vec) {
-  return ground(p, size) && c.pillars.every(center => dist(p, center) >= body - eps)
+export function canStand(p: Vec, size: Vec, mapId?: MapId) {
+  return ground(p, size, mapId) && getMap(mapId).pillars.every(center => dist(p, center) >= body - eps)
 }
 
 // 五階場地的地面均可經中央通道及柱側繞行。可行域的邊界只有水平、垂直線段和柱的擴張圓弧。
 // 距離極小值只會是原點、垂足、圓的徑向投影或端點。直接列舉，避免格點漏掉窄岸。
-export function nearestStand(pos: Vec, size: Vec): Vec {
-  if (canStand(pos, size)) return pos
-  const xs = [pos.x, -size.x, size.x, ...c.holes.flatMap(h => [h.left, h.right])]
-  const ys = [pos.y, -size.y, size.y, ...c.holes.flatMap(h => [h.top, h.bottom])]
+export function nearestStand(pos: Vec, size: Vec, mapId?: MapId): Vec {
+  if (canStand(pos, size, mapId)) return pos
+  const { holes, pillars } = getMap(mapId)
+  const xs = [pos.x, -size.x, size.x, ...holes.flatMap(h => [h.left, h.right])]
+  const ys = [pos.y, -size.y, size.y, ...holes.flatMap(h => [h.top, h.bottom])]
   let best: Vec | undefined, distance = Infinity
   function consider(p: Vec) {
-    if (!canStand(p, size)) return
+    if (!canStand(p, size, mapId)) return
     const d = dist(pos, p)
     if (!best || d < distance - eps || (Math.abs(d - distance) <= eps &&
       (p.x < best.x - eps || (Math.abs(p.x - best.x) <= eps && p.y < best.y)))) {
@@ -27,7 +29,7 @@ export function nearestStand(pos: Vec, size: Vec): Vec {
     }
   }
   for (const x of xs) for (const y of ys) consider({ x, y })
-  for (const center of c.pillars) {
+  for (const center of pillars) {
     const delta = sub(pos, center)
     consider(add(center, length(delta) ? unit(delta) : { x: -1, y: 0 }, body))
     for (const x of xs) {
@@ -43,21 +45,21 @@ export function nearestStand(pos: Vec, size: Vec): Vec {
   return best
 }
 
-export function canPickUp(owner: Vec, pos: Vec, version: State['version']) {
+export function canPickUp(owner: Vec, pos: Vec, version: State['version'], mapId?: MapId) {
   const distance = dist(owner, pos)
   // 前兩版保留各自的邊界容差。新版只檢查實柱，坑和場地外緣不遮斷拾取。
   if (version === legacyVersion) return distance <= legacyPickup
   if (version === island2Version) return distance <= legacyPickup + eps
-  return distance <= c.groundPickup + eps && wall(owner, sub(pos, owner)).time === Infinity
+  return distance <= c.groundPickup + eps && wall(owner, sub(pos, owner), 0, mapId).time === Infinity
 }
 
 // 縮圈可能把最近岸線移到柱的另一側。以短側外切折線繞過實柱，供畫面逐段播放。
-// 本圖兩柱分處場心兩側，落點至最近岸邊最多只會遇到同側的一柱。
-export function recoveryPath(from: Vec, size: Vec): Vec[] | null {
-  const to = nearestStand(from, size)
+// 入選配置的柱群彼此分離，落點到最近岸邊至多需繞一柱。換圖時須重驗整段折線。
+export function recoveryPath(from: Vec, size: Vec, mapId?: MapId): Vec[] | null {
+  const to = nearestStand(from, size, mapId)
   if (dist(from, to) <= c.shoreReach + eps) return null
   const delta = sub(to, from)
-  for (const center of c.pillars) {
+  for (const center of getMap(mapId).pillars) {
     const t = Math.max(0, Math.min(1, dot(sub(center, from), delta) / dot(delta, delta)))
     if (dist(add(from, delta, t), center) >= blade - eps) continue
     const a = sub(from, center), b = sub(to, center)
