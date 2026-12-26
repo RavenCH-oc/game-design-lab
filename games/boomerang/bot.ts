@@ -1,10 +1,11 @@
-import { gameInfo, settings as c, type Brake } from './core/config.ts'
+import { settings as c } from './core/config.ts'
 import { canStart } from './core/actions.ts'
 import { player } from './core/engine.ts'
-import { add, bounds, crossesVoid, dist, ground, length, preview, scale, slide, sub, sweep, unit, walkVelocity, wall, zero } from './core/geometry.ts'
+import { add, bounds, crossesVoid, dist, ground, length, preview, scale, sub, sweep, unit, wall, zero } from './core/geometry.ts'
 import type { MapId } from './core/maps.ts'
 import type { Bot, Command, Fighter, Vec, View } from './core/types.ts'
 import { byBearing, tacticalBot, type Difficulty } from './ai/tactics.ts'
+import { stoppable } from './ai/motion.ts'
 
 export type { Difficulty } from './ai/tactics.ts'
 export type Mode = 'sparring' | 'still' | 'fixed' | Difficulty
@@ -37,19 +38,6 @@ function steer(p: Fighter, enemy: Fighter, goal: Vec, tick: number, side: number
     if (score < cost) { best = d; cost = score }
   }
   return best
-}
-
-function canStop(p: Fighter, move: Vec, tick: number, brake: Brake, mapId?: MapId) {
-  let pos = p.pos
-  let vel = walkVelocity(p.vel, move, brake)
-  for (let dt = 1; length(vel) > 0; dt++) {
-    for (const end of slide(pos, scale(vel, 1 / gameInfo.hz), mapId)) {
-      if (crossesVoid(pos, end, bounds(tick + dt), mapId)) return false
-      pos = end
-    }
-    vel = walkVelocity(vel, undefined, brake)
-  }
-  return true
 }
 
 export function createBot(seed = 0, mode: Mode = 'sparring', brakeCheck = baseline.brakeCheck): Bot {
@@ -112,7 +100,7 @@ export function createBot(seed = 0, mode: Mode = 'sparring', brakeCheck = baseli
       plan = undefined
     }
     if (crossesVoid(p.pos, add(p.pos, move, 0.45), bounds(tick), mapId)) move = zero()
-    if (brakeCheck && !p.dash && !canStop(p, move, tick, world.brake, mapId)) move = zero()
+    if (brakeCheck && !p.dash && !stoppable(p, move, world)) move = zero()
     if (action?.kind === 'dash') move = zero()
     // 新版場地：閃避與召回同刻時只留閃避。無地圖欄位的舊研究保留既有請求與拒絕事件。
     if (mapId && action?.kind === 'recall' && length(move)) action = undefined

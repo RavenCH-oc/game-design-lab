@@ -2,25 +2,15 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
-import { canStart, createBot, createState, gameInfo, limit, mapIds, player, recordReplay, replay,
-  step, view, type Event, type Frame, type Input, type MapId, type Mode, type Seat } from '../index.ts'
+import { arenaVersion, canStart, createBot, createState, gameInfo, limit, mapIds, player, recordReplay, replay,
+  step, view, type Event, type Frame, type Input, type MapId, type Seat } from '../index.ts'
 import { baseline } from '../bot.ts'
 import { levels, profiles } from '../ai/profiles.ts'
 import { firstObservation } from '../ai/tactics.ts'
 import { dist, length } from '../core/geometry.ts'
 
 const suites = {
-  initial: { first: 31001, count: 6 },
-  route: { first: 31001, count: 6 },
-  mix: { first: 31001, count: 6 },
-  gate: { first: 31001, count: 6 },
-  recover: { first: 31001, count: 6 },
-  opening: { first: 51001, count: 12 },
-  engage: { first: 51001, count: 12 },
-  tangent: { first: 51001, count: 12 },
-  channel: { first: 51001, count: 12 },
   refine: { first: 61001, count: 12 },
-  check: { first: 71001, count: 12 },
   validate: { first: 81001, count: 12 },
   confirm: { first: 91001, count: 12 },
 } as const
@@ -32,7 +22,7 @@ const dir = new URL('../trials/ai/dist/' + suite + '/', import.meta.url)
 mkdirSync(dir, { recursive: true })
 const modes = [...levels, 'sparring'] as const
 type Agent = typeof modes[number]
-const pairs = modes.flatMap((one, i) => modes.slice(0, i).map(two => [one, two]))
+const pairs = modes.flatMap((one, i) => modes.slice(0, i).map(two => [one, two] as const))
 const seats = ['A', 'B', 'C', 'D'] as const
 const seen = new Set<string>()
 const timings = new Map<Agent, { calls: number[], decisions: number[] }>()
@@ -165,7 +155,7 @@ function quantile(values: number[], p: number) {
   return values.sort((a, b) => a - b)[Math.ceil(values.length * p) - 1] ?? 0
 }
 
-function total(matches: Row[], mode: Mode, opponent: string) {
+function total(matches: Row[], mode: Agent, opponent: string) {
   const W = matches.filter(r => r.result === 'W').length
   const D = matches.filter(r => r.result === 'D').length
   const L = matches.length - W - D
@@ -179,17 +169,17 @@ function total(matches: Row[], mode: Mode, opponent: string) {
     quiet95: pct(0.95, 'quiet'), still95: pct(0.95, 'still'), totals }
 }
 
-const start = performance.now()
+const start = performance.now(), started = process.cpuUsage()
 for (const map of mapIds) for (let i = 0; i < count; i++) {
   if (performance.now() - start > 20 * 60_000) throw Error('單輪測試超過時間限制')
   for (const pair of pairs) for (const round of [0, 1]) play(map, first + i, pair, round)
   for (const round of [0, 1, 2, 3]) play(map, first + i, levels, round)
 }
-const elapsed = (performance.now() - start) / 1000
+const elapsed = (performance.now() - start) / 1000, cpu = process.cpuUsage(started)
 const columns = Object.keys(rows[0]!) as (keyof Row)[]
 writeFileSync(new URL('matches.csv', dir), [columns.join(','), ...rows.map(r => columns.map(k => r[k]).join(','))].join('\n') + '\n')
 const outcomes = [...pairs.map(([mode, opponent]) =>
-  total(rows.filter(r => r.mode === mode && r.opponent === opponent), mode!, opponent!)),
+  total(rows.filter(r => r.mode === mode && r.opponent === opponent), mode, opponent)),
   ...levels.map(mode => total(rows.filter(r => r.mode === mode && r.opponent === 'ffa'), mode, 'ffa'))]
 const latency = [...timings].map(([mode, { calls, decisions }]) => ({
   mode, calls: calls.length, active: decisions.length, allP95us: Math.ceil(quantile(calls, 0.95)),
@@ -197,7 +187,9 @@ const latency = [...timings].map(([mode, { calls, decisions }]) => ({
 }))
 const mismatch = rows.filter(r => r.mismatch).length, illegal = rows.reduce((sum, r) => sum + r.illegal, 0)
 save('summary.json', { suite, first, count, games, mismatch, illegal, strategy: profiles, baseline, outcomes, latency,
-  elapsed, node: process.version, os: process.platform, arch: process.arch })
+  game: { version: arenaVersion, seed: 42, start: 'duel', brake: 'C150', mapIds }, elapsed,
+  cpuSeconds: (cpu.user + cpu.system) / 1_000_000, peakRssKiB: process.resourceUsage().maxRSS,
+  node: process.version, os: process.platform, arch: process.arch })
 console.table(outcomes.map(({ totals, ...item }) => item))
 console.table(latency)
 console.log({ suite, games, mismatch, illegal, elapsed })
