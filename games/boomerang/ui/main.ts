@@ -287,7 +287,7 @@ function paintReview(at: number) {
   show('stage', example ? '戰例' : '回看')
   const options = {
     online: false, hitbox, trails: false, direction: a.face, dash: a.face, canceled: true,
-    localTick: view.tick, predicted: false, bounces,
+    localTick: view.tick, predicted: false, bounces, example,
     labels: { A: who('A'), B: who('B'), C: who('C'), D: who('D') },
   }
   const depth = lobby.stage.draw({ camera: display.camera, size: display.size, view, options, cast, now, effects: lobby.effects })

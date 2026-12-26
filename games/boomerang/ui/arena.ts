@@ -8,7 +8,7 @@ import { colors } from '../roster.ts'
 const ink = '#102539', gold = '#ffda60'
 const tau = Math.PI * 2
 export type Options = {
-  depth?: boolean, previewOnly?: boolean, target?: Seat, labels?: Partial<Record<Seat,string>>
+  depth?: boolean, example?: boolean, previewOnly?: boolean, target?: Seat, labels?: Partial<Record<Seat,string>>
   online: boolean, hitbox: boolean, trails: boolean, direction: Vec, dash: Vec, active?: Move, canceled: boolean
   launch?: { pos: Vec, fall: boolean }
   localTick: number, predicted: boolean, command?: Vec
@@ -194,7 +194,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     circle(ctx, end, c.groundPickup, o.depth ? '#072e533b' : '#072e5399')
     circle(ctx, end, c.groundPickup, color, 0.065)
     circle(ctx, end, 0.47 + 0.07 * Math.sin(tick / 6), '#e4ffffb8', 0.055)
-    if (p.id === 'A' && dist(p.pos, end) > 1.25) {
+    if (!o.example && p.id === 'A' && dist(p.pos, end) > 1.25) {
       const dir = unit(sub(end, p.pos)), side = { x: -dir.y, y: dir.x }
       const base = add(p.pos, dir, 0.72)
       const arrow = [add(base, side, 0.18), add(base, dir, 0.24), add(base, side, -0.18)]
@@ -244,16 +244,17 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       const back = b.phase === 'back'
       if (b.phase === 'out' || back) {
         // 回程第一刻的核心方向仍是去程末方向。
-        const trail = o.predicted && back && b.age === 0 ? unit(sub(pos,b.pos)) : b.dir
+        const trail = (modern || o.predicted) && back && b.age === 0 ? unit(sub(pos,b.pos)) : b.dir
         if (o.depth) line(ctx, [add(b.pos, trail, -0.7), b.pos], ink, 0.21)
         line(ctx, [add(b.pos, trail, -0.7), b.pos], color, 0.17)
         circle(ctx, b.pos, 0.44, back ? '#fff' : ink, 0.06)
       }
       const at = b.phase === 'down' ? dropped(p, o, tick) : b.pos
       const rotation = back ? c.outgoing+c.hover-b.age : b.phase === 'hover' ? c.outgoing+b.age : b.age
-      const angle = o.predicted ? rotation*0.58 : tick * (back ? -0.58 : 0.58)
+      const angle = modern || o.predicted ? rotation*0.58 : tick * (back ? -0.58 : 0.58)
       if (!o.depth) boomerang(at, b.phase === 'down' ? -1 : angle, color)
-      label(({ out: '去', hover: '停', back: '回', down: '拾' })[b.phase], b.pos, color, 0.56)
+      const down = o.example ? p.id + ' 鏢' : modern && p.id !== 'A' ? '敵鏢' : '拾'
+      label(({ out: '去', hover: '停', back: '回', down })[b.phase], b.pos, color, 0.56)
       if (o.hitbox) circle(ctx, b.pos, c.blade, '#ff006e', 0.04)
     }
     if (o.hitbox) circle(ctx, pos, c.radius, '#ff006e', 0.04)
