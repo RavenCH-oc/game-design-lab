@@ -47,6 +47,14 @@ export function online(h: Hooks) {
   let timer = 0, retry = 0, lastMessage = 0, attempt = 0
   let lastVerdict = ''
   let readings: { fps: number, hz: number, out: number, incoming: number } | undefined
+  function resetMeter(now: number, incoming = 0) {
+    sample = now
+    down = incoming
+    frames = snapshots = up = 0
+    readings = undefined
+    jitter = rtt = undefined
+    metrics.textContent = '取樣中…'
+  }
   function refreshMeter() {
     if (!readings) return
     const { fps, hz, out, incoming } = readings
@@ -131,7 +139,7 @@ export function online(h: Hooks) {
     const fresh = match !== m.match
     if (fresh) {
       lastVerdict = ''
-      jitter = rtt = undefined
+      resetMeter(now,size)
       match = m.match
       seq = cursor = tick = 0
       screen.reset()
@@ -211,7 +219,7 @@ export function online(h: Hooks) {
     const end = lastVerdict = verdict(seat,m)
     dialog('房號 ' + room + ' · 你是 ' + seat + '（青方）\n' +
       (end ? end + '\n' : '') + (closed ? '有人離席，請重新建房' :
-        m.connected.length < m.setup.humans ? '等待加入 ' + m.connected.length + ' / ' + m.setup.humans :
+        m.connected.length < m.setup.humans ? (end ? '等待原席重連 ' : '等待加入 ') + m.connected.length + ' / ' + m.setup.humans :
           '準備 ' + m.ready.length + ' / ' + m.setup.humans),
       (m.setup.seats === 4 ? '四人混戰' : '雙人對戰') + (end ? ' · 結算' : ''))
   }
@@ -276,7 +284,7 @@ export function online(h: Hooks) {
     playing = false
     h.clear()
     suspend()
-    choices.hidden = true
+    choices.hidden = guests.hidden = true
     connection = '重連中'
     jitter = rtt = undefined
     ready.hidden = true
@@ -300,10 +308,7 @@ export function online(h: Hooks) {
     numbers.hidden = report.hidden = true
     numbers.open = false
     report.textContent = ''
-    sample = performance.now()
-    up = down = frames = snapshots = 0
-    rtt = jitter = undefined
-    metrics.textContent = '取樣中…'
+    resetMeter(performance.now())
     connect(join)
     timer = window.setInterval(() => {
       const now = performance.now()
@@ -313,6 +318,8 @@ export function online(h: Hooks) {
         disconnected(stale)
       }
       if (token && socket?.readyState === WebSocket.OPEN) send({ type: 'ping', at: now })
+      // 局號剛換時，不能把候場算入當局或把幾毫秒的流量外推成一秒。
+      if (now-sample < 500) return
       const rate = (n: number) => Math.round(1000 * n / (now - sample))
       readings = { fps:rate(frames), hz:rate(snapshots), out:rate(up), incoming:rate(down) }
       refreshMeter()

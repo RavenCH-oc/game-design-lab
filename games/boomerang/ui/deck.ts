@@ -117,23 +117,26 @@ export function deck(touch: boolean, reset: () => void) {
   function update(world: Snapshot, cast: Cast, other: Fighter, ready: boolean, linked: boolean, panel: boolean,
     label: (id: Seat) => string, example = false) {
     const a = world.players[0], multi = world.players.length === 4
-    // 經典入口可加入新版四席房。回到雙人時移除混戰識別，不更動原來的 HUD。
+    const current = world.mapId ?? 'island-3'
+    if (document.body.dataset.map !== current) document.body.dataset.map = current
+    // 房主離開後可直接在原對話開另一房，不一定經過離開連線的流程。
     if (classic && !multi) {
-      if (last) {
+      const row = 'classic/' + current + '/' + linked
+      if (last !== row) {
         bodies.remove('squad', 'spectating')
         teammates.hidden = true
+        teammates.replaceChildren()
         bFace.hidden = false
         el('hud').style.removeProperty('--foe')
-        el('board').setAttribute('aria-label','浮島練習場，青色是你，紅色是對手')
-        last = ''
+        el('hud').querySelector('.red b')!.textContent = linked ? '對手' : '陪練'
+        el('board').setAttribute('aria-label',getMap(current).name + '，青色是你，紅色是對手')
+        last = row
       }
       return
     }
     bodies.toggle('picking', ready && !linked && !panel)
     bodies.toggle('spectating', !!a.dead && !world.result)
     bodies.toggle('squad', multi)
-    const current = world.mapId ?? 'island-3'
-    if (document.body.dataset.map !== current) document.body.dataset.map = current
     if (aFace.src !== actorImages[cast.A]) aFace.src = actorImages[cast.A]
     if (bFace.src !== actorImages[cast[other.id]]) bFace.src = actorImages[cast[other.id]]
     teammates.hidden = !multi || ready && !linked

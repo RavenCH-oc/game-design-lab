@@ -134,6 +134,8 @@ async function duel(page,pass) {
     await a.send('Page.bringToFront')
     await a.wait(fighting,'桌機對戰繼續')
     await a.frames(5)
+    await a.press('#meter')
+    await a.wait("!document.querySelector('#metrics').hidden && document.querySelector('#metrics').textContent.includes('模式 D+')",'首局桌機展開 D+ 資訊')
     assert.equal(await a.evaluate("document.querySelector('#bFace').src.includes('bolt-')"),true)
     await a.mouse('mouseMoved',980,350)
     await a.mouse('mousePressed',980,350,'left')
@@ -149,6 +151,13 @@ async function duel(page,pass) {
     await a.key('KeyA',false)
     await b.wait(end,'兩端皆顯示終局')
     assert.deepEqual(await a.evaluate("seen.actions.map(a=>a.kind)"),['throw','recall'])
+    await a.press('#ready')
+    await b.wait("document.querySelector('#guests').textContent.includes('已準備')",'房主同意再戰')
+    await a.evaluate('seen.cut()')
+    await a.wait("document.querySelector('#guests').hidden && document.querySelector('#connection').textContent.includes('嘗試回到原席')",'重試時隱藏上一份確認')
+    await b.wait("document.querySelector('#connection').textContent.includes('等待原席重連')",'已結算房間不可補席')
+    await a.wait("seen.connections===2 && seen.connected===2 && !document.querySelector('#ready').hidden && !document.querySelector('#ready').disabled",'重接後可再次確認')
+    await b.wait("seen.connected===2 && !document.querySelector('#guests').textContent.includes('已準備')",'雙方確認清除')
     await b.click('ready')
     await a.wait("document.querySelector('#guests').textContent.includes('已準備')",'對手同意再戰')
     await a.choose('syncMode','B')
@@ -159,6 +168,8 @@ async function duel(page,pass) {
     await b.click('ready')
     await a.press('#ready')
     await a.wait(fighting+" && seen.turns===2 && seen.map==='kiln-1'",'B 重賽換圖')
+    assert.equal(await a.evaluate("document.getElementById('metrics').textContent"),'取樣中…','不可沿用前局 D+ 及候場資料')
+    await a.wait("document.querySelector('#metrics').textContent.includes('模式 B ·')",'新一局的 B 統計')
     await a.wait(lit,'次局場景')
     await a.frames(4)
     await a.key('KeyQ',true)
@@ -293,6 +304,41 @@ async function squad(page,pass) {
     throw error
   } finally { await p.close() }
 }
+// 在同一個連線對話中換房。前一場四席，房主解散後由經典入口改開雙人房。
+async function changeRoom(page,pass) {
+  const a=await page('/?actor=bolt&map=harbor-1',1180,720,probe)
+  const b=await page('/.proxy/?classic=1',1160,720,probe)
+  try {
+    const code=await enter(a,pass,undefined,'4-2')
+    await b.send('Page.bringToFront')
+    await b.press('#online')
+    const auth="document.getElementById('password').value="+JSON.stringify(pass)+";void 0"
+    await b.evaluate(auth)
+    await b.evaluate("document.getElementById('code').value="+JSON.stringify(code)+";void 0")
+    await b.press('#join')
+    await b.wait("document.body.classList.contains('squad') && seen.connected===2 && seen.seat==='B'",'經典入口加入混合房')
+    assert.equal(await b.evaluate('document.body.dataset.map'),'harbor-1')
+    await a.click('exit')
+    await b.wait("!document.querySelector('#entry').hidden && document.querySelector('#connection').textContent.includes('房間已關閉')",'原房主離開')
+    await b.evaluate(auth)
+    await b.press('#create')
+    await b.wait("seen.phase==='lobby' && seen.seat==='A' && seen.setup.seats===2",'原分頁內另建雙人房')
+    const next=await b.evaluate("document.querySelector('#connection').textContent.match(/[A-F0-9]{6}/)[0]")
+    await enter(a,pass,next)
+    await b.wait("seen.connected===2 && seen.cast.B==='bolt'",'原房主加入新房')
+    await a.press('#ready')
+    await b.send('Page.bringToFront')
+    await b.press('#ready')
+    await b.wait(fighting+" && seen.tick>10",'重新開場')
+    const status="[document.querySelector('#hud .red b').textContent,document.body.dataset.map,document.getElementById('board').getAttribute('aria-label'),document.getElementById('survivors').hidden]"
+    assert.deepEqual(await b.evaluate(status),['對手','island-3','浮島練習場，青色是你，紅色是對手',true])
+    await b.press('#leave')
+    await b.wait("!document.body.classList.contains('linked')",'離場還原')
+    await b.frames(5)
+    assert.equal((await b.evaluate(status))[0],'陪練')
+    console.log('經典版由四席客人改開雙人房，原視窗內切換對手、地圖和身份通過')
+  } finally { await b.close(); await a.close() }
+}
 async function resizing(page,pass) {
   const p=await page('/assets/THREE-LICENSE.txt',2080,940,probe)
   const at=(i,expr)=>p.evaluate('frames['+i+'].eval('+JSON.stringify(expr)+')')
@@ -406,9 +452,13 @@ async function grace({page,pass},longGrace) {
   }
 }
 if (!process.argv.includes('--grace') || process.argv.includes('--online')) await runBrowser(false,async({page,pass})=>{
+  if (process.argv.includes('--cross-only')) return changeRoom(page,pass)
   const only=process.argv.includes('--resize-only')
   if (!only && !process.argv.includes('--squad-only')) await duel(page,pass)
-  if (!only && !process.argv.includes('--duel-only')) await squad(page,pass)
+  if (!only && !process.argv.includes('--duel-only')) {
+    await squad(page,pass)
+    await changeRoom(page,pass)
+  }
   if (!process.argv.includes('--duel-only') && !process.argv.includes('--squad-only')) await resizing(page,pass)
 })
 if (process.argv.includes('--grace')) {
