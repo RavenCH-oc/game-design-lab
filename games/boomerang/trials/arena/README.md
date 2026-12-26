@@ -73,6 +73,13 @@
 - **跨局離開**　初輪加壓在 5 房混合試驗清房逾時。[原始檔](load-initial.json.gz)保留失敗前完成的七組，未完成組沒有完整採樣。另以準備後立刻離開重現訊息仍帶上一局 match 的競態。處理同一 WS 的 4100 主動離開及 4101 原席已釋放，重綁前的舊連線無權影響新持有人。這個重現不能唯一歸因初輪逾時。重測完成全部組別。
 - **確認與終局**　房主先準備，其他人帶入不同造型入席，舊確認曾被沿用。新席變更候場方案現在撤銷舊確認，也拒絕遲到的準備。另有 10 秒第 600 刻衝刺墜落、30 秒第 1,800 刻塌陷與斷線逾時重疊，原先下刻就清房。現在保留正常核心戰果和 15 秒離席結算，禁止原房再戰。已收到的戰果與診斷在對手離場關房後仍可讀取。
 
+### 真實經過時間的保席檢查
+
+兩個獨立瀏覽器分頁在晴帆港開 D+ 對戰。B 移動時切斷自己的 WS，接著凍結該瀏覽器分頁。A 仍可出手並撞柱落鏢，B 因中立而煞停，位置不再改變。主機和 A 的時鐘正常前進。這是受控的本機斷線，實體裝置休眠和系統強制終止分頁仍需另外測試。
+
+- 預設 10 秒兩次分別約 10,027 與 10,062 ms 看到棄權。醒來的 B 不再取得席位，畫面清掉入場資料。
+- 另以 `--reconnect=30` 啟動，分別在 12,849 和 23,910 ms 後恢復分頁。後者已跨過 20 秒的第一次塌陷。B 回到原本的焰尾，首張快照不帶歷史事件，能重建[縮小的場地及對手落鏢](reconnected.webp)，再送近戰，A 端能收到。兩次都在 30 秒以內，精確邊界由房間步進測試核對。
+
 ### 嵌入容器連續縮放
 
 原本每次調整大小都重送一筆取消。用兩個獨立的同源 iframe 開一房 D+，一端 2D 正在移動，另一端 3D。連續調整第一端寬度 96 次，中途按下 Q 再放開。修正前其中一次實測在收到 96 次 resize 後累計送 59 次取消，另一端觀察到斷線。修正後同路線只送 2 次取消，再改用從 960 px 逐步縮到 864 px、穿過寬窄與橫直式切點的路線複查，仍只送 2 次取消。
@@ -157,6 +164,7 @@ node_modules/.bin/vitest.cmd run games/boomerang
 node games/boomerang/play.mjs --build
 node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --review --loading --round --screens
 node games/boomerang/tests/browser.mjs --online --duel-only --stable
+node games/boomerang/tests/browser.mjs --grace
 node games/boomerang/tests/browser.mjs --profile
 ```
 

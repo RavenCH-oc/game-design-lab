@@ -8,7 +8,7 @@ if (args.includes('--layout')) await import('./browser-layout.mjs')
 if (args.includes('--review')) await import('./browser-review.mjs')
 if (args.includes('--profile')) await import('./browser-profile.mjs')
 if (args.includes('--battle')) await import('./browser-battle.mjs')
-if (args.includes('--online')) await import('./browser-online.mjs')
+if (args.includes('--online') || args.includes('--grace')) await import('./browser-online.mjs')
 if (args.includes('--smoke')) {
   await runBrowser(true, async ({ page }) => {
     const smoke = await page('/tests/smoke.html',1320,980)

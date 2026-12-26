@@ -33,8 +33,9 @@ async function stop(child) {
   await close
 }
 
-async function launchGame(check) {
-  const child = spawn(process.execPath, [join(game,'play.mjs'),check ? '--check' : '--online', '--port=0'],
+async function launchGame(check,longGrace) {
+  const child = spawn(process.execPath, [join(game,'play.mjs'),check ? '--check' : '--online', '--port=0',
+    ...(longGrace ? ['--reconnect=30'] : [])],
     { cwd:game, windowsHide:true })
   let log = '', error = ''
   child.stdout.on('data', data => log += String(data))
@@ -78,14 +79,14 @@ async function protocol(url) {
   return { socket, errors, call }
 }
 
-export async function runBrowser(check, run) {
+export async function runBrowser(check, run, { longGrace=false } = {}) {
   if (!browser) throw Error('本機需要 Chrome 或 Edge')
   const temp = await realpath(tmpdir())
   const profile = await mkdtemp(join(temp,'boomerang-browser-'))
   let service, chrome, protocolClient
   await mkdir(folder,{recursive:true})
   try {
-    service = await launchGame(check)
+    service = await launchGame(check,longGrace)
     if (!check && !service.pass) throw Error('遊戲未顯示臨時入場密碼')
     const origin = 'http://127.0.0.1:' + service.port
     chrome = spawn(browser,[

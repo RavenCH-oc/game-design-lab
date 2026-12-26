@@ -28,6 +28,10 @@ const probe = `{
         seen.cast=data.cast
         seen.ack=data.ack
         seen.connected=data.connected.length
+        seen.graceMs=data.graceMs
+        seen.remote=data.world.players[1]
+        seen.forfeit=data.forfeit
+        if (seen.connections>1 && !seen.firstBack) seen.firstBack={tick:seen.tick,events:data.events.length}
         if (data.phase==='play' && seen.connected<data.setup.humans) seen.disconnected=true
         seen.states.push(...data.events.map(e=>e.event.type))
       })
@@ -343,9 +347,70 @@ async function resizing(page,pass) {
     await click(1,'exit')
   } finally { await p.close() }
 }
-await runBrowser(false,async({page,pass})=>{
+// 暫停已中斷那個瀏覽器分頁，另一端和服務照真實時間繼續運作。
+async function grace({page,pass},longGrace) {
+  const a=await page('/?actor=pip&map=harbor-1',1280,720,probe)
+  const b=await page('/.proxy/?actor=ember',1060,710,probe)
+  let frozen=false
+  try {
+    await enter(b,pass,await enter(a,pass))
+    await a.click('ready')
+    await b.click('ready')
+    await b.wait(fighting,'保席試驗開場')
+    assert.equal(await a.evaluate('seen.graceMs'),longGrace?30000:10000)
+    await b.key('KeyW',true)
+    await a.wait('Math.abs(seen.remote.vel.y)>1','斷線前正在移動')
+    const start=performance.now()
+    await b.evaluate('seen.cut()')
+    await a.send('Page.bringToFront')
+    await b.send('Page.setWebLifecycleState',{state:'frozen'})
+    frozen=true
+    await a.wait('seen.connected===1 && !seen.remote.vel.y','離線改為中立')
+    const y=await a.evaluate('seen.remote.pos.y')
+    await a.mouse('mousePressed',1050,350,'left')
+    await a.mouse('mouseReleased',1050,350,'left')
+    await a.wait("seen.states.includes('wall')",'斷線期間撞柱落鏢')
+    if (longGrace) await a.wait("seen.tick>=1440 && seen.phase==='play'",'超過預設保席與第一次塌陷仍對戰',29000)
+    else await a.wait(end,'十秒到期',15000)
+    assert.equal(await a.evaluate('seen.remote.pos.y'),y)
+    const elapsed=Math.round(performance.now()-start)
+    assert.ok(elapsed>=9900)
+    assert.deepEqual(await a.evaluate('[seen.connected,seen.forfeit]'),[1,longGrace?null:'B'])
+    await b.send('Page.setWebLifecycleState',{state:'active'})
+    frozen=false
+    await b.send('Page.bringToFront')
+    await b.key('KeyW',false)
+    if (longGrace) {
+      await b.wait("seen.connections===2 && seen.connected===2 && seen.tick>=1440 && "+fighting,'三十秒內回原局')
+      await b.wait("document.getElementById('bState').textContent==='鏢落地'",'從第一張快照還原武器')
+      assert.deepEqual(await b.evaluate("[seen.firstBack.events,seen.seat,seen.cast.B,seen.map,seen.remote.pos.y]"),[0,'B','ember','harbor-1',y])
+      assert.equal(await b.evaluate("seen.states.includes('wall') || seen.states.includes('shrink')"),false)
+      await b.wait(lit+" && Number(document.querySelector('#time').textContent)<=21",'重建縮圈後場景')
+      await b.capture('grace')
+      await b.mouse('mousePressed',680,310,'right')
+      await b.mouse('mouseReleased',680,310,'right')
+      await a.wait("seen.remote.stance?.kind==='slash' || seen.states.filter(s=>s==='action').length===2",'重接後收到操作')
+      await b.click('leave')
+      await a.wait(end,'主動離席結算')
+    } else {
+      assert.match(await a.evaluate("document.getElementById('connection').textContent"),/勝利.*斷線棄權/)
+      await b.wait("!document.querySelector('#entry').hidden && !document.querySelector('#password').value",'超時不能再回原席')
+      await b.click('exit')
+    }
+    await a.click('exit')
+    console.log('實時保席',longGrace?30:10,'秒，斷線觀察',elapsed,'ms',longGrace?'無歷史事件重接並出招':'逾時棄權並清除入場資料')
+  } finally {
+    if (frozen) await b.send('Page.setWebLifecycleState',{state:'active'}).catch(()=>{})
+    await b.close()
+    await a.close()
+  }
+}
+if (!process.argv.includes('--grace') || process.argv.includes('--online')) await runBrowser(false,async({page,pass})=>{
   const only=process.argv.includes('--resize-only')
   if (!only && !process.argv.includes('--squad-only')) await duel(page,pass)
   if (!only && !process.argv.includes('--duel-only')) await squad(page,pass)
   if (!process.argv.includes('--duel-only') && !process.argv.includes('--squad-only')) await resizing(page,pass)
 })
+if (process.argv.includes('--grace')) {
+  for (const longGrace of [false,true]) await runBrowser(false,context=>grace(context,longGrace),{longGrace})
+}
