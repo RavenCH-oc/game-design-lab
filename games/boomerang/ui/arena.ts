@@ -5,6 +5,7 @@ import { battleFit, droppedBlade, fit, onScreen, project, screenPoint, shotPrevi
 
 import { getMap } from '../core/maps.ts'
 import { colors } from '../roster.ts'
+import { separate, type Label } from './labels.ts'
 const ink = '#102539', gold = '#ffda60'
 const tau = Math.PI * 2
 export type Options = {
@@ -168,19 +169,30 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     ctx.arc(p.x, p.y, r, t - c.arc, t + c.arc)
     ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke()
   }
-  function label(text: string, p: Vec, color: string, above = 0) {
-    const at = screenPoint(camera, p), box = camera.area
-    const size = Math.max(11, Math.min(16, zoom * 0.43))
+  const captions: Label[] = []
+  function prepareText(size: number) {
     ctx.save()
     ctx.setTransform(sx, 0, 0, sy, 0, 0)
     ctx.textAlign = 'center'
     ctx.font = 'bold ' + size + 'px system-ui'
-    const pad = ctx.measureText(text).width / 2 + 3
+    ctx.lineWidth = 3.5
+    ctx.strokeStyle = ink
+  }
+  function write({ text, x, y, color }: Label) {
+    ctx.strokeText(text, x, y)
+    ctx.fillStyle = color; ctx.fillText(text, x, y)
+  }
+  function label(text: string, p: Vec, color: string, above: number, kind: Label['kind'] = 'guide') {
+    const at = screenPoint(camera, p), box = camera.area
+    const size = Math.max(11, Math.min(16, zoom * 0.43))
+    prepareText(size)
+    const width = ctx.measureText(text).width, pad = width / 2 + 3
     const x = Math.max(box.x + pad, Math.min(box.x + box.width - pad, at.x))
     const top = at.y - above * zoom
     const y = Math.min(box.y + box.height - 4, top < box.y + size + 2 ? at.y + above * zoom + size : top)
-    ctx.lineWidth = 3.5; ctx.strokeStyle = ink; ctx.strokeText(text, x, y)
-    ctx.fillStyle = color; ctx.fillText(text, x, y)
+    const item = { text, x, y, color, width, height:size, kind }
+    if (modern) captions.push(item)
+    else write(item)
     ctx.restore()
   }
   function boomerang(p: Vec, angle: number, color: string) {
@@ -238,7 +250,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     const tag = stance ? { throw: '蓄力', slash: '格擋', kick: '踢擊', recall: '召回' }[stance.kind]
       : p.id === 'A' ? '你' : o.online ? '對手' : 'AI'
     const name = stance ? tag : o.labels?.[p.id] ?? tag
-    label(o.target === p.id ? '◎ ' + name : name, head, stance || o.target === p.id ? gold : '#fff', o.depth ? (camera.portrait ? 1.24 : 1.34) : 0.88)
+    label(o.target === p.id ? '◎ ' + name : name, head, stance || o.target === p.id ? gold : '#fff', o.depth ? (camera.portrait ? 1.24 : 1.34) : 0.88, 'actor')
     const b = p.blade
     if (b.phase !== 'held') {
       const back = b.phase === 'back'
@@ -254,7 +266,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       const angle = modern || o.predicted ? rotation*0.58 : tick * (back ? -0.58 : 0.58)
       if (!o.depth) boomerang(at, b.phase === 'down' ? -1 : angle, color)
       const down = o.example ? p.id + ' 鏢' : modern && p.id !== 'A' ? '敵鏢' : '拾'
-      label(({ out: '去', hover: '停', back: '回', down })[b.phase], b.pos, color, 0.56)
+      label(({ out: '去', hover: '停', back: '回', down })[b.phase], b.pos, color, 0.56, 'blade')
       if (o.hitbox) circle(ctx, b.pos, c.blade, '#ff006e', 0.04)
     }
     if (o.hitbox) circle(ctx, pos, c.radius, '#ff006e', 0.04)
@@ -311,6 +323,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
   }
 
   function draw(s: Snapshot, o: Options, traces: Vec[][]) {
+    captions.length = 0
     map = getMap(s.mapId)
     ctx.resetTransform()
     if (o.depth) ctx.clearRect(0,0,canvas.width,canvas.height)
@@ -347,6 +360,12 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       const mark = [add(origin,o.command,0.74),add(origin,o.command,1.12)]
       line(ctx, mark, ink, 0.135)
       line(ctx, mark, '#fff', 0.065)
+    }
+    if (captions.length) {
+      separate(captions, camera.area)
+      prepareText(captions[0]!.height)
+      for (const item of captions) write(item)
+      ctx.restore()
     }
     if (!o.depth) for (const d of s.result?.deaths ?? []) circle(ctx, player(s, d.id).pos, 0.86, gold, 0.14)
   }
