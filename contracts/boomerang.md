@@ -14,7 +14,7 @@
 | 4:3 封面概念 | 晴帆港上方，皮普朝前拋鏢、鉚釘抬臂格擋、焰尾從側面衝刺。以金色弧線框住三人，上方保留標題空間。[1440×1080 無字底圖](../games/boomerang/trials/cast/cover.webp)與[標題安全區及重建說明](../games/boomerang/trials/cast/cover.md) |
 | 版本 | 核心 `arena-1`，沿用 `island-3` 雙人戰鬥與歷史回放。訊息 `v=4`，預設 D+，備選 B。60 Hz，45 秒上限 |
 
-[直接試玩與手動驗收](../games/boomerang/README.md) · [雙人測試模式](#雙人測試模式) · [合成測量](../games/boomerang/trials/arena/README.md)。這是記憶體內的研發原型。外部接入只需移植核心與訊息轉接，沒有正式帳號、觀戰或持久化 API。
+[直接試玩與手動驗收](../games/boomerang/README.md) · [雙人與四人測試模式](#雙人與四人測試模式) · [合成測量](../games/boomerang/trials/arena/README.md)。這是記憶體內的研發原型。外部接入只需移植核心與訊息轉接，沒有正式帳號、觀戰或持久化 API。
 
 Windows 可按兩下 [Start.cmd](../games/boomerang/Start.cmd)，檢查 Node.js 22.18 以上與鎖定套件，缺少時由 npm.cmd ci 重裝相依套件。預設開本機遊戲及同源連線。手動方式在庫根首次執行 `npm.cmd ci`，之後單機執行
 
@@ -82,16 +82,16 @@ node games/boomerang/play.mjs --lan
 | `canStart(fighter, kind)` | 檢查下一刻能否立即出招。動作期間可傳緩衝請求，仍由核心判斷。移動時召回無效 |
 | `createBot(strategySeed, mode = 'sparring')` | 每席每局新建一次，只傳該席視野，存活時每刻一次。四檔見 [AI 實驗](../games/boomerang/trials/ai/README.md)。舊陪練每 10 刻決策，延後 5 刻執行，瞄準有種子誤差，移動前檢查煞停。still 靜止，fixed 沿固定水平線每 120 刻嘗試投擲。第三參數 false 關閉煞停檢查，限舊版研究重現 |
 | `normalizeFrame(value, seats = 2)`、`step(state, input?, leaving = [])` | 同一刻先收齊各席輸入，再推進一次，回傳新 state、公開 events 和完整正規化 frame。混戰的離席只用權威第三參數，玩家輸入不接受代入離席。終局不再推進。勿在渲染或重送時重跑 AI |
-| `preview(pos, dir, tick, mapId?)` | 用非零方向預覽一次新衝刺，回傳 path、pos 與 how（safe、fix、fall）。場地查詢有 bounds、warning、ground。依地圖取值時傳入相同 mapId |
+| `preview(pos, dir, tick, mapId?)` | 用非零方向預覽一次新衝刺，回傳 path、pos 與 how（safe、fix、fall）。`bounds(tick)` 取現有邊界，`warning(tick)` 取預警中的下一段。`ground(pos, bounds(tick), mapId)` 只查外緣和坑口，完整可站判定另須距柱心至少 1.31 m，見 [canStand](../games/boomerang/core/recovery.ts) |
 | `launchPreview(fighter, move, tick, brake, mapId?)` | 傳入正規化移動向量，靜止傳零。回傳 pos、fall。沿用當前輸入與場地，含等待現有近戰或衝刺、前搖剩餘刻數與滑牆。忽略敵人、未來改向及緩衝過期。進行中的衝刺只從當前公開位置重建剩餘路徑 |
-| `result(state)` | 進行中 null，終局含 winner（平手 null）、reason、所有已淘汰者的 deaths。原因為 out、back、slash、kick、fall、collapse、leave，四人歷次淘汰另見各人 dead 與逐刻事件，另有 double、time |
+| `result(state)` | 進行中 null，終局含 winner（平手 null）、reason、所有已淘汰者的 deaths。原因為 out、back、slash、kick、fall、collapse、leave，另有 double（雙人同刻雙殺或混戰全滅）、time（超時平手）。混戰有勝者時 reason 取終局當刻優先度最高的死因。deaths 依原席排序，個人死因查該席，時序查逐刻事件 |
 | `recordReplay(state, frames)` | 呼叫端提供從第 1 刻起按序保存的正規化輸入，每刻一份 `step` 回傳的 frame，含當刻實際離席，長度需等於 tick。產生帶版本、種子、起點及對應設定的回放 |
-| `replay(record)` | 從回放重算完整 state 與逐刻 events。版本或檔位錯、新格式地圖、席位或正規化資料不符、超長、終局後多餘動作拋例外。接受局中紀錄，重算不證明輸入來源 |
+| `replay(record)` | 從回放重算完整 state 與逐刻 events。第 `t` 刻對應 `record.frames[t-1]` 和 `replay(record).events[t-1]`，從第 1 刻開始。版本或檔位錯、新格式地圖、席位或正規化資料不符、超長、終局後多餘動作拋例外。接受局中紀錄，重算不證明輸入來源 |
 | `replayTimeline(record)` | 與 `replay` 共用版本及動作檢查。回傳逐刻的 `{view: Snapshot, events: Event[]}[]`，索引即局內刻數，含第 0 刻及空事件。需要全局快照時才配置 |
 
 原 `settings.pickup` 拆為兩項。剛落地與縮圈時先按 `settings.shoreReach`（0.64 m）檢查最近可站點，超距仍沿原路徑彈回，下一刻起才可拾。地面光圈與主人自動拾取改用 `settings.groundPickup`（0.85 m，含等號）。中心連線受實柱遮斷時不可拾，坑與外緣不擋。兩項距離比較容差均為 10⁻⁹ m。衝刺途中仍可拾取，飛行接鏢及召回條件不變。
 
-回放按 `version` 分派，保留原版本寫回。顯示和手勢設定不進回放，核心只讀正規化後的動作。
+回放按 `version` 分派，保留原版本寫回。四席手動逐刻重算須用 `step(state, frame, frame.leaving)`。`normalizeFrame(frame, 4)` 和只傳兩個參數的 `step(state, frame)` 都會忽略操作物件上的離席名單。建議直接用 `replay` 或 `replayTimeline`，後者的 `timeline[t]` 同時含第 `t` 刻結束後的公開快照和該刻事件，`timeline[0]` 為初態。顯示和手勢設定不進回放，核心只讀正規化後的動作。
 
 | 版本 | 紀錄 | 地面拾取與落點 |
 | --- | --- | --- |
@@ -102,7 +102,7 @@ node games/boomerang/play.mjs --lan
 
 每席送 `{ move?, aim?, action?: { kind, dir }, cancel? }`，向量是有限數字 `{x,y}`，移動長度上限 1，方向不得為零。忽略無效欄位、過大向量（長度超過一百萬）、未知席位與非有限值。省略者停止主動移動，不新增操作。招式為 throw、recall、slash、kick、dash。每次按下只送一次，cancel 優先。待發招至多保留 7 刻。畫面時間只用於決定補跑多少個 60 Hz 固定步，單幀最多累計 250 ms，慢裝置可能慢於實時。
 
-按事件順序呈現。warning、shrink 提示場地，action、launch、land 表示出招、離手和落地，parry 的 id 為防守者，push 為踢擊者，wall、catch、pickup、recalled、interrupt 為武器主人。death 含死因，end 給終局。多個同刻事件以最後快照校正，完整次序見規則。
+按事件順序呈現。`warning`、`shrink` 提示場地。第一個 `warning` 事件的 `tick` 是開始預警的 1080，`warning(1080)?.tick` 則是實際塌陷的 1200。action、launch、land 表示出招、離手和落地，parry 的 id 為防守者，push 為踢擊者，wall、catch、pickup、recalled、interrupt 為武器主人。death 含死因，end 給終局。多個同刻事件以最後快照校正，完整次序見規則。
 
 自 `island-2` 起沿用以下公開事件與欄位。
 
@@ -123,9 +123,9 @@ node games/boomerang/play.mjs --check
 
 [資源量測](../games/boomerang/trials/arena/README.md)只涵蓋本機合成負載。共享 512 MB 的部署容量未驗證。遊戲執行期可唯讀，無新增正式服務、環境變數、秘密、對外連線或寫檔。
 
-## 雙人測試模式
+## 雙人與四人測試模式
 
-Windows 在庫根執行 `node games/boomerang/play.mjs --online`。預設 IPv4 loopback 4173，可信私人區網才另加 `--lan`，區網 HTTP 沒有加密。只分享臨時入場密碼給對手。兩端按連線入口，輸入同一密碼，一人建房、另一人輸入六碼房號加入，兩人按準備。開局後可按 HUD 查看狀態。結算後同意再戰或返回單機。Ctrl+C 關閉，重啟更換密碼。重連寬限預設 10 秒，可另加 `--reconnect=30`。只玩單機可去掉 `--online`。測試不需身分整合，沒有正式部署變更。
+Windows 在庫根執行 `node games/boomerang/play.mjs --online`。預設 IPv4 loopback 4173，可信私人區網才另加 `--lan`，區網 HTTP 沒有加密。只分享臨時入場密碼給對手。各端按連線入口並輸入同一密碼，房主建房，其餘真人輸入六碼房號加入。所有真人按準備。開局後可按 HUD 查看狀態。結算後同意再戰或返回單機。Ctrl+C 關閉，重啟更換密碼。重連寬限預設 10 秒，可另加 `--reconnect=30`。只玩單機可去掉 `--online`。測試不需身分整合，沒有正式部署變更。
 
 只供本遊戲記憶體建置檔，原始碼、目錄、測試入口不開放。相對資源與同源 socket，依頁面協定切換 WS/WSS，接受根路徑與 /.proxy/。入場前頁面與 WS 握手可達，密碼只保護房間。一般啟動最多 48 TCP、12 WS、6 房，60 秒固定窗內累積 12 次失敗會擋新入場，未登入 2 秒斷線。每連線每秒固定窗最多 75 則、其中非輸入最多 8 則，文字訊息上限 1024 bytes，送出積壓過大斷線。使用鎖定版 ws，限制不能消除套件的記憶體耗盡風險。只供短時測試，不作常駐公開服務。
 
@@ -133,14 +133,16 @@ Windows 在庫根執行 `node games/boomerang/play.mjs --online`。預設 IPv4 l
 
 ### 訊息與權威
 
-- [protocol.ts](../games/boomerang/protocol.ts) 的 JSON v=4。enter 帶 password，首次可附 actor，建房可附 setup（mapId、seats、humans、level），加入帶 room、回原席另加 token。seat 只回該連線，token 僅留當前頁面記憶體，重新綁定即輪替並使舊連線失效。ready 附目前 match 及 revision，開局及再戰換新 match，再戰同時更換種子。每席獨立序號，input 只含 match、seq、tick（最近看見的伺服器刻）及 input。拒絕外加席位、非法欄位、非有限值、向量超長、重複或倒退序號、跨局、未來及落後逾 30 刻的輸入。
+- [protocol.ts](../games/boomerang/protocol.ts) 使用 JSON `v=4`。`encode` 支援雙向，`decode` 只驗證客戶端發出的 `Request`。伺服器回應另按 `Response` 解析並核對版本，參考 [onmessage](../games/boomerang/ui/online.ts)。`protocol.ts` 的 `Mode` 是同步模式，`index.ts` 匯出的同名型別是 AI 策略。
+- `enter` 帶 password，首次可附 actor。只有建房可帶 `setup`，提供時 `mapId`、`seats`、`humans`、`level` 均必填，即使全為真人也要提供難度。雙人限兩位真人，四席允許一至四位。省略 `setup` 時使用 `harbor-1`、雙真人、`normal`。加入時帶 room，回原席另加 token 且不附 actor。seat 只回該連線，token 僅留當前頁面記憶體，重新綁定即輪替並使舊連線失效。ready 附目前 match 及 revision，開局及再戰換新 match，再戰同時更換種子。每席獨立序號，input 只含 match、seq、tick（最近看見的伺服器刻）及 input。拒絕外加席位、非法欄位、非有限值、向量超長、重複或倒退序號、跨局、未來及落後逾 30 刻的輸入。
 - [房間](../games/boomerang/room.ts)每刻從存活各席取至多一筆一起 step。各席最多排 4 筆，相鄰純移動保留最新值。單次招式和取消立即送出，依序在下一可用刻消費一次，出隊再檢過期。移動和面向目標 30 Hz，以畫面幀為上限，沿用最多 9 刻後中立。無追溯改判。只有房內暫留當局正規化 frame，終局凍結，再戰或清房丟棄。
-- world 帶 match、phase、自己已處理到的 ack、公開 world.tick 與快照、席位連線和準備狀態、tps、房間 forfeit、事件 cursor。B 每刻一包，其餘每 3 刻一包，事件與席位變更即送。事件依局內遞增 id 去重，重連或 sync 取最新完整公開快照和游標，不重播漏掉的動畫。A、B 直接顯示最近快照。斷線規則見[雙人試玩](../docs/boomerang-rules.md#雙人連線試玩)。等候和正常終局最多各 120 秒，棄權或已離席的終局保留 15 秒。
+- world 帶 match、phase、自己已處理到的 ack、公開 world.tick 與快照、席位連線和準備狀態、tps、房間 forfeit、事件 cursor。B 每刻一包，其餘每 3 刻一包，事件與席位變更即送。`Update.events` 每項是 `{ id: number, event: Event }`。外層 id 由 1 遞增，內層 `event.id` 若存在才是席位。以 `match` 和外層 id 去重，換局時游標歸零。重連或 sync 取最新完整公開快照和游標，不重播漏掉的動畫。A、B 直接顯示最近快照。斷線規則見[連線試玩](../docs/boomerang-rules.md#雙人與四人連線試玩)。等候和正常終局最多各 120 秒，棄權或已離席的終局保留 15 秒。
 - 每次 world 都有 setup、cast、graceMs、departed。候場或結算時用 actor 換自己的造型，房主可用 map 換圖，均附當前 match。結算的 setup、cast 代表下一局，顯示結算場地與角色要讀 world.mapId（省略為舊圖）及 finalCast ?? cast。伺服器對雙席舊圖省略 mapId，維持歷史回放。畫面可用單筆公開更新重建，遺漏的短暫火花無需補播。
 - [本席視角](../games/boomerang/ui/perspective.ts)按 A、B、C、D 的索引做互斥或，將自己的席位換成青色 A。B、D 額外半轉世界位置、事件路徑與向量，送出操作時反向轉回。此轉換要求目前五圖的中心對稱性。原始席位由房間保留。
-- 主動退出送 leave 與當前 match，另用該 WebSocket 的關閉碼 4100 處理剛換局的競態。房間釋放、原席已被重綁或無法再回原席時服務會用 4101 結束，收到後不重試，清空入房資料並可查看已收到的上局結果與診斷。舊連線與舊局訊息無權踢掉重連者。一般斷線先清除移動，保留原席，房間繼續推進。雙人逾時先結算該刻，有正常勝負就沿用，否則以房間 forfeit 判定。兩者皆標 departed，保留 15 秒結算並禁止再戰。四席以離席動作進核心，若全體真人逾時則清房。
+- 主動退出送 leave 與當前 match，另用該 WebSocket 的關閉碼 4100 處理剛換局的競態。房間釋放、原席已被重綁或無法再回原席時服務會用 4101 結束，收到後不重試，清空入房資料並可查看已收到的上局結果與診斷。舊連線與舊局訊息無權踢掉重連者。一般斷線先清除移動，保留原席，房間繼續推進。雙人逾時先結算該刻，有正常勝負就沿用，否則以房間 `forfeit` 判定。純棄權時 `phase` 是 `end`，`forfeit` 是棄權者原席，`world.result` 仍為 `null` 且無核心 `end` 事件。若需在測試中還原房間戰果，須另留 `forfeit`，僅重播核心輸入無法得知棄權。兩者皆標 departed，保留 15 秒結算並禁止再戰。四席以離席動作進核心，若全體真人逾時則清房。
 - [服務](../games/boomerang/server.ts)以單調時鐘共用 60 Hz 排程，單輪最多累積 250 ms。HUD 約每秒更新，FPS 為繪圖幀率，TPS 是伺服器上一取樣窗每秒實際步數，開局首窗可能不足一秒。Hz 是含事件的 world 收件率。上下行為每秒 UTF-8 JSON 位元組，不含協定標頭。RTT 是同一遊戲 WS 的 ping 送出至 pong 收到的瀏覽器毫秒差，含排程，抖動取相鄰 RTT 差的絕對值。
-- 整合既有連線時只轉接 [訊息型別及編解碼](../games/boomerang/protocol.ts)與 [Room](../games/boomerang/room.ts)，由外層驗證身分、綁席、排程、觸發斷線及回收。試玩用 `network` 與臨時密碼只屬本機外殼。量測程式才以 `benchmarkRooms` 放寬房數，試玩命令無此選項。
+- 整合既有連線時轉接[訊息型別](../games/boomerang/protocol.ts)與 [Room](../games/boomerang/room.ts)。外層驗證身分後呼叫 `room.attach(peer, now, token?, actor?)`，成功只回席位。先單獨回該端 `seat` 和換發的 token，再以 `room.publish()` 通知全房。有效的同步請求只送 `room.publish([], seat)`。中斷時呼叫 `room.detach`。
+- 候場、對戰、結算都要每秒 60 步呼叫 `room.advance(now)`，`now` 與建房、入席、斷線共用單調時鐘的毫秒時間戳。每步傳入當前時間，不傳間隔。回傳 `false` 就 `room.dispose()` 並移除房間。見[轉接回歸](../games/boomerang/tests/adapter.test.ts)。試玩用 `network` 與臨時密碼只屬本機外殼。量測程式才以 `benchmarkRooms` 放寬房數，試玩命令無此選項。
 - 真連線不注入人工延遲。執行 `node games/boomerang/tests/baseline.ts` 重現固定種子 731、雙向 FIFO 對照。0 ms 無干擾，60／100／150／200 ms 各向加 ±12 ms 抖動，第 1 秒起停 250 ms 再排空。合成操作雙方先移動、停頓中投擲、再踢擊，最後 A 向外衝刺。逐刻核對離線快照、事件、回放及勝負。`node games/boomerang/tests/profile.ts` 量本機單行程含兩個自動客戶端，CPU 為行程 CPU 時間除以牆鐘時間，記錄空載、5 秒單房、斷線 10.5 秒後 RSS 和 heapUsed，未強制 GC。不能外推平台容量。
 
 ### 同步呈現與診斷
