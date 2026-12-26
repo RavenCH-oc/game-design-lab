@@ -152,7 +152,7 @@ async function squad(page,pass) {
       for (const actor of ['pip','bolt','ember','bolt']) {
         const f=document.createElement('iframe')
         f.style='width:800px;height:400px;border:none'
-        f.src='/.proxy/?game=royale&level=easy&actor='+actor
+        f.src='/.proxy/?game=royale&map=aurora-1&actor='+actor
         document.body.append(f)
       }`)
     await p.wait("[...document.querySelectorAll('iframe')].filter(e=>e.contentDocument.querySelector('#arena.lit')).length===4",'四端載入')
@@ -198,9 +198,11 @@ async function squad(page,pass) {
     await press(3,'exit')
     await all("document.body.classList.contains('picking')")
     await press(0,'online')
-    await at(0,"document.querySelector('#password').value="+JSON.stringify(pass)+";document.querySelector('#party').value='4-1'")
+    await at(0,"document.querySelector('#password').value="+JSON.stringify(pass)+";document.querySelector('#party').value='4-1';document.querySelector('#party').dispatchEvent(new Event('change'))")
+    assert.equal(await at(0,"!document.querySelector('#netLevelRow').hidden && document.querySelector('#netLevel').value==='easy'"),true)
+    await at(0,"document.querySelector('#netLevel').value='hard'")
     await press(0,'create')
-    await p.wait("frames[0].seen.setup.humans===1",'混合房')
+    await p.wait("frames[0].seen.setup.humans===1 && frames[0].seen.setup.level==='hard'",'混合房')
     assert.equal(await at(0,"document.querySelectorAll('#guests span').length"),4)
     await press(0,'ready')
     await p.wait("frames[0].seen.phase==='play' && frames[0].seen.tick>40 && frames[0].seen.setup.seats===4",'混合房三個 AI 運作')

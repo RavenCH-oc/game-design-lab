@@ -30,17 +30,27 @@ export function deck(touch: boolean, reset: () => void) {
   const royale = () => !classic && gameType.value === 'royale'
   const map = () => classic || practice() ? 'island-3' : mapId
   const difficulty = () => Object.hasOwn(levels, mode.value) ? mode.value as Level : 'normal'
+  // 雙人和混戰各自記住局前選擇，練習的固定投擲不會帶回下一場。
+  const opponents: Record<string, string> = { duel:'normal', royale:'easy', block:'fixed', throw:'still', dash:'still' }
+  function remember() {
+    if (!classic) opponents[gameType.value] = mode.value
+  }
+  function practiceMode(selected: string) {
+    gameType.value = selected
+    start.value = selected
+    mode.value = classic ? selected === 'duel' ? 'sparring' : selected === 'block' ? 'fixed' : 'still'
+      : opponents[selected] ?? 'normal'
+  }
   if (!classic) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) fx.checked = false
     detail.value = params.get('view') === '2d' ? '2d' : touch ? 'low' : 'high'
     el('phoneSetup').prepend(el('setup'))
     el('deck').append(el('actions'))
     const requested = params.get('level')
-    mode.value = requested && Object.hasOwn(levels, requested) ? requested : 'normal'
-    gameType.value = params.get('game') === 'royale' ? 'royale' : 'duel'
     start.add(option('royale', '四人混戰'), 1)
-    start.value = gameType.value
-    if (royale() && !isMapId(locationMap)) mapId = 'aurora-1'
+    const game = params.get('game') === 'royale' ? 'royale' : 'duel'
+    if (requested && Object.hasOwn(levels, requested)) opponents[game] = requested
+    practiceMode(game)
     for (const o of mode.options) level.add(option(o.value, o.text))
     for (const id of maps) island.add(option(id, getMap(id).name))
     for (const button of picked()) button.onclick = () => {
@@ -56,14 +66,12 @@ export function deck(touch: boolean, reset: () => void) {
     }
     level.onchange = () => {
       mode.value = level.value
+      remember()
       level.blur()
       reset()
     }
     gameType.onchange = () => {
-      const selected = gameType.value
-      start.value = selected
-      if (practice()) mode.value = start.value === 'block' ? 'fixed' : 'still'
-      else if (!Object.hasOwn(levels, mode.value)) mode.value = 'normal'
+      practiceMode(gameType.value)
       gameType.blur()
       reset()
     }
@@ -128,7 +136,8 @@ export function deck(touch: boolean, reset: () => void) {
     get mode() { return mode.value as Mode },
     get effects() { return fx.checked },
     hit() { if (!classic && vibration.checked && document.hasFocus()) navigator.vibrate?.(45) },
-    practice(start: Start | 'royale') { gameType.value = start },
+    practice(start: Start | 'royale') { practiceMode(start) },
+    remember,
     showChoices(show: boolean) {
       if (classic) return
       const parent = show ? el('deck') : document.querySelector('footer')!

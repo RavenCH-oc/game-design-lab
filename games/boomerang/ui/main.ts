@@ -365,11 +365,10 @@ el('pause').onclick = () => touch ? menu() : toggle()
 el('back').onclick = el('reset').onclick = () => reset(false)
 start.onchange = () => {
   lobby.practice(start.value as Start | 'royale')
-  mode.value = start.value === 'duel' || start.value === 'royale' ? classic ? 'sparring' : 'normal' : start.value === 'block' ? 'fixed' : 'still'
   start.blur()
   reset(false)
 }
-mode.onchange = () => { mode.blur(); reset(false) }
+mode.onchange = () => { lobby.remember(); mode.blur(); reset(false) }
 el('menu').onclick = menu
 el('close').onclick = () => { input.clear(); panel.hidden = true }
 el('step').onclick = el('advance').onclick = () => { pause(); stepping = true; tick(); panel.hidden = true }

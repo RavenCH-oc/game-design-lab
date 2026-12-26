@@ -120,6 +120,7 @@ async function desktop(page) {
     await p.press('#back')
     await p.wait(ready,'勝利後換圖')
     await p.choose('gameType','royale')
+    assert.equal(await p.evaluate("document.querySelector('#difficulty').value"),'easy')
     await p.choose('island','aurora-1')
     await p.choose('difficulty','still')
     await p.press('#go')
@@ -135,7 +136,7 @@ async function desktop(page) {
     assert.notEqual(first,next)
     await p.capture('desk-watch')
     assert.equal(await p.evaluate(lit),true)
-    console.log('桌機通過五島、三角、移動、Q、投擲、踢擊、召回、格擋、畫質切換、失去裝置、勝利與混戰跟看')
+    console.log('桌機通過五島、三角色、移動、Q、投擲、踢擊、召回、格擋、畫質切換、失去裝置、勝利與混戰跟看')
   } catch (error) {
     console.error(await p.evaluate("[document.body.className,timeline.slice(-12),document.querySelector('#renderNote').textContent]"))
     await p.capture('battle-error')

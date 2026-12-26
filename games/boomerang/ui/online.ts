@@ -19,6 +19,12 @@ export function online(h: Hooks) {
   const choices = el('choices'), report = el('report'), original = el('original')
   const select = el<HTMLSelectElement>('syncMode'), map = el<HTMLSelectElement>('netMap')
   const role = el<HTMLSelectElement>('netActor'), party = el<HTMLSelectElement>('party')
+  const netLevel = el<HTMLSelectElement>('netLevel')
+  for (const [key, name] of Object.entries(levels)) netLevel.add(new Option(name,key))
+  function partySetup() {
+    el('netLevelRow').hidden = party.value === '2' || party.value === '4-4'
+  }
+  party.onchange = partySetup
   for (const id of mapIds) map.add(new Option(getMap(id).name, id))
   for (const id of actorIds) role.add(new Option(actors[id].name, id))
   let graceMs = grace, watching = false
@@ -175,7 +181,8 @@ export function online(h: Hooks) {
     ready.hidden = true
     dialog(token ? '連線中斷，嘗試回到原席…' : '連線中…')
     ws.onopen = () => {
-      const { actor, mapId, level } = h.current()
+      const { actor, mapId } = h.current()
+      const level = netLevel.value as Level
       const setup: Setup = { mapId, level, seats: party.value === '2' ? 2 : 4,
         humans: Number(party.value.slice(-1)) as Setup['humans'] }
       if (socket === ws) send({ type: 'enter', password: password.value,
@@ -263,7 +270,9 @@ export function online(h: Hooks) {
     const { mapId, level, royale, classic } = h.current()
     party.value = royale ? '4-4' : '2'
     party.disabled = classic
-    el('roomPlan').textContent = '開房地圖 · ' + getMap(mapId).name + '　混戰電腦 · ' + levels[level]
+    netLevel.value = royale ? level : 'easy'
+    partySetup()
+    el('roomPlan').textContent = '開房地圖 · ' + getMap(mapId).name
     dialog('輸入主機顯示的臨時密碼')
   }
   el('create').onclick = () => begin(false)
