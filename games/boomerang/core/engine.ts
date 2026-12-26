@@ -200,14 +200,29 @@ export function step(previous: State, input?: unknown, leaving: readonly Seat[] 
   return { state: s, events, frame }
 }
 
+// 實時收件可缺席。寫進新版回放的是 step 補齊的正規化結果，避免只改人數就漏播一半操作。
+function checkRoster(frame: Frame, count: 2 | 4) {
+  if (!frame || typeof frame !== 'object' || Array.isArray(frame)) throw Error('回放操作格式錯誤')
+  for (const [i, id] of seats.entries()) {
+    const present = Object.hasOwn(frame, id)
+    if (present !== (i < count) || (present && (!frame[id] || typeof frame[id] !== 'object' || Array.isArray(frame[id])))) {
+      throw Error('回放操作與席位數不一致')
+    }
+  }
+  if (Object.hasOwn(frame, 'leaving') && (count !== 4 || !Array.isArray(frame.leaving) ||
+      frame.leaving.some(id => !seats.includes(id)))) throw Error('回放離席資料無效')
+}
+
 export function recordReplay(state: State, frames: Frame[]): Replay {
   if (frames.length !== state.tick) throw Error('操作數與刻數不符')
   const { version, brake, seed, start } = state
   if (version === arenaVersion) {
     const { mapId, players } = state
     if (!isMapId(mapId) || (players.length !== 2 && players.length !== 4)) throw Error('回放場地或席位錯誤')
+    for (const frame of frames) checkRoster(frame, players.length)
     return { version, brake, seed, start, frames, mapId, seats: players.length }
   }
+  if (state.mapId !== undefined || state.players.length !== 2) throw Error('舊回放不支援指定地圖或混戰')
   return version === legacyVersion ? { version, seed, start, frames } : { version, brake, seed, start, frames }
 }
 
@@ -226,7 +241,8 @@ export function replay(record: Replay) {
   const events: Event[][] = []
   for (const frame of record.frames) {
     if (s.result) throw Error('終局後有多餘動作')
-    const next = step(s, frame, frame?.leaving)
+    if (version === arenaVersion) checkRoster(frame, record.seats)
+    const next = step(s, frame, version === arenaVersion ? frame.leaving : undefined)
     s = next.state
     events.push(next.events)
   }

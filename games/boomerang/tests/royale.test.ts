@@ -101,6 +101,20 @@ it('四席獨立出招，離席欄位只接受權威參數，完整事件可重�
   expect(() => replay({ ...saved, frames: [...frames, frames[0]!] })).toThrow()
 })
 
+it('arena-1 正規化操作必須與回放人數相符，不能只改標頭後漏掉兩席', () => {
+  const quartet = step(arena())
+  const duel = step(createState(731, 'duel', 'C150', 'harbor-1'))
+  const group = recordReplay(quartet.state, [quartet.frame])
+  const pair = recordReplay(duel.state, [duel.frame])
+  if (group.version !== 'arena-1' || pair.version !== 'arena-1') throw Error('回放版本錯誤')
+  expect(() => replay({ ...group, seats: 2 })).toThrow()
+  expect(() => replay({ ...pair, seats: 4 })).toThrow()
+  expect(() => recordReplay(quartet.state, [duel.frame])).toThrow()
+  expect(() => recordReplay(duel.state, [quartet.frame])).toThrow()
+  expect(() => replay({ ...pair, frames: [{ ...duel.frame, leaving: ['A'] }] })).toThrow()
+  expect(() => replay({ ...group, frames: [{ ...quartet.frame, leaving: ['X' as Seat] }] })).toThrow()
+})
+
 it('一把鏢先看所有人的最早接觸，同點雙中後落鏢，格擋可救下另一人', () => {
   const setup = (s: State, ids: Seat[]) => {
     const a = place(s, ids[0]!, -2)
@@ -142,6 +156,22 @@ it('同刻去回程、揮砍與離席不會讓射手席位覆寫死因', () => {
   const n = step(s, { A: action('slash') }, ['B', 'D', 'C'])
   expect(n.state.result).toMatchObject({ winner: 'A', reason: 'slash' })
   expect(player(n.state, 'B').dead).toBe('slash')
+})
+
+it('斜射穿過兩人中線時鏡射的接觸時間同刻相等，錯開 0.1 mm 則先到先中', () => {
+  for (const angle of [0.02, 0.48, 1.14, 2.7]) {
+    const axis = { x: Math.cos(angle), y: Math.sin(angle) }
+    const normal = { x: -axis.y, y: axis.x }
+    const s = arena()
+    player(s, 'A').pos = scale(axis, -2)
+    player(s, 'D').pos = scale(axis, 2)
+    player(s, 'B').pos = scale(normal, -0.36)
+    player(s, 'C').pos = scale(normal, 0.36)
+    player(s, 'A').blade = { phase: 'out', age: 0, pos: scale(axis, -0.5), dir: axis }
+    expect(step(s).events).toEqual([{ type: 'death', id: 'B', cause: 'out' }, { type: 'death', id: 'C', cause: 'out' }])
+    player(s, 'C').pos = scale(normal, 0.3601)
+    expect(step(s).events).toEqual([{ type: 'death', id: 'B', cause: 'out' }])
+  }
 })
 
 it('同刻四人斬擊全滅，雙殺後另一對可繼續交戰，出局者無法擋鏢', () => {

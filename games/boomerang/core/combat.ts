@@ -64,14 +64,16 @@ export function fly(p: Fighter, players: readonly Fighter[], before: ReadonlyMap
   const first = Math.min(rock, block, caught, impact)
   b.pos = add(b.pos, delta, Math.min(1, first))
   if (first !== Infinity) {
-    if (first === rock || first === block) {
+    // 多個目標沿斜向鏡射時，數學上同時的根可能相差末幾位。雙人保持歷史的精確比較。
+    const simultaneous = (time: number) => time === first || (players.length > 2 && Math.abs(time - first) <= 1e-9)
+    if (simultaneous(rock) || simultaneous(block)) {
       b.phase = 'down'
-      if (first === rock) events.push({ type: 'wall', id: p.id })
-      else for (const { id, parry } of contacts) if (parry === first) events.push({ type: 'parry', id })
-    } else if (first === caught) {
+      if (simultaneous(rock)) events.push({ type: 'wall', id: p.id })
+      else for (const { id, parry } of contacts) if (simultaneous(parry)) events.push({ type: 'parry', id })
+    } else if (simultaneous(caught)) {
       hold(p)
       events.push({ type: 'catch', id: p.id })
-    } else return { phase, targets: contacts.filter(x => x.hit === first).map(x => x.id) } as const
+    } else return { phase, targets: contacts.filter(x => simultaneous(x.hit)).map(x => x.id) } as const
   } else if (++b.age === c.outgoing && phase === 'out') {
     b.phase = 'hover'
     b.age = 0
