@@ -4,6 +4,7 @@ import { Room } from '../room.ts'
 import { decode, encode, type Packet, type Response, type Update } from '../protocol.ts'
 import { localView, outgoing } from '../ui/perspective.ts'
 import { Presentation } from '../ui/presentation.ts'
+import type { Exchange } from '../ui/exchange.ts'
 
 export const seats = ['A','B'] as const
 export const modes = ['D+','B'] as const
@@ -57,7 +58,7 @@ function transfer(packet:Packet) {
   return parsed
 }
 
-export function runTrial({mode,link,attacker,exercise,wait,hold=false,motion='turn'}: Trial,keep=false) {
+export function runTrial({mode,link,attacker,exercise,wait,hold=false,motion='turn'}: Trial,keep=false,exchange?: Exchange) {
   const defender=other(attacker)
   const close=exercise==='slash'||exercise==='kick'
   const pair={A:client(link,'A',hold),B:client(link,'B',hold)}
@@ -104,6 +105,7 @@ export function runTrial({mode,link,attacker,exercise,wait,hold=false,motion='tu
     while (c.arrivals.length && c.arrivals[0]!.at<=n+1e-8) {
       const {at,m}=c.arrivals.shift()!
       const {world,events}=localView(c.seat,m)
+      if (c.seat===defender) exchange?.receive(events,world.tick,at*ms)
       c.world=world
       c.screen.receive(mode,world,events,m.ack,at*ms)
       if (events.some(e=>e.type==='action'&&e.id==='A')) c.acknowledged=n
@@ -135,12 +137,14 @@ export function runTrial({mode,link,attacker,exercise,wait,hold=false,motion='tu
     let painted=view
     if (!world.result && n<=limit && (n%2===0||input.action)) {
       const seq=++c.seq
+      if (input.action && c.seat===defender) exchange?.sent(input.action.kind,0,n*ms)
       c.screen.sent(seq,input,n*ms)
       const packet:Packet={type:'input',seq,match:room.match,tick:world.tick,input:outgoing(c.seat,input)}
       c.requests.push({at:c.up(n),packet:transfer(packet)})
       painted=draw()
     }
     const self=painted.players[0]
+    if (!painted.result && c.seat===defender) exchange?.frame(self,n*ms)
     if (!painted.result && c.visible<0 && c.press>=0 && (self.stance?.kind===c.kind || (c.kind==='dash' && self.dash))) c.visible=n
     if (exercise==='move' && c.seat===attacker) {
       const y=self.pos.y, actual=room.state.players[c.seat==='A'?0:1].pos.y*(c.seat==='A'?1:-1)

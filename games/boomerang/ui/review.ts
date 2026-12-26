@@ -1,12 +1,10 @@
-import type { Cause, Event, Snapshot } from '../core/types.ts'
+import type { Event, Snapshot } from '../core/types.ts'
 import type { Options } from './arena.ts'
 import type { Stage } from './world3d.mjs'
 import { el } from './input.ts'
 import { milliseconds, Recap } from './recap.ts'
+import { describe } from './combat-text.ts'
 
-const outcome: Record<Cause, string> = {
-  out: '中去程鏢', back: '中回程鏢', slash: '遭揮砍', kick: '被踢落', fall: '跌落', collapse: '隨地面塌陷', leave: '離席',
-}
 function caption({ view, events }: { view: Snapshot, events: Event[] }, example: boolean) {
   const who = (id: string) => example ? id + ' ' : id === 'A' ? '你' : view.players.length === 2 ? '對手' : id + ' '
   if (example && view.result) {
@@ -14,17 +12,13 @@ function caption({ view, events }: { view: Snapshot, events: Event[] }, example:
     return winner ? winner + ' 勝出' : reason === 'time' ? '時間到' : view.players.length === 2 ? '同刻雙殺' : '全員出局'
   }
   const death = events.find(e => e.type === 'death' && e.id === 'A') ?? events.find(e => e.type === 'death')
-  if (death?.type === 'death') return who(death.id) + outcome[death.cause]
+  if (death?.type === 'death') return who(death.id) + describe(death)
   const key = events.find(e => e.type === 'parry' || e.type === 'wall' || e.type === 'push') ??
     events.find(e => 'id' in e && e.id === 'A') ?? events[0]
   if (!key) return ''
   if (key.type === 'end') return '對戰結束'
   if (!('id' in key)) return key.type === 'shrink' ? '地面塌陷' : '縮圈預警'
-  const action = key.type === 'action' ?
-    { throw: '蓄力', slash: '揮砍', kick: '踢擊', dash: '衝刺', recall: '召回' }[key.kind] :
-    { catch: '接鏢', launch: '出手', pickup: '拾鏢', recalled: '收回鏢', parry: '格擋成功', wall: '撞柱',
-      push: '踢中', land: '落地', shore: '彈回岸邊', interrupt: '召回中斷', recallRejected: '召回失敗', death: '' }[key.type]
-  return who(key.id) + action
+  return who(key.id) + describe(key)
 }
 
 // 播放時沿用原相機和繪製程式。回看時鐘獨立，禁止觸發震動、輸入、統計和網路送訊。

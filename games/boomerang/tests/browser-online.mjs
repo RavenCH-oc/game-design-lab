@@ -151,6 +151,34 @@ async function duel(page,pass) {
     await a.key('KeyA',false)
     await b.wait(end,'兩端皆顯示終局')
     assert.deepEqual(await a.evaluate("seen.actions.map(a=>a.kind)"),['throw','recall'])
+    const first=await a.evaluate("document.getElementById('report').textContent")
+    for (const item of ['送出 投擲','畫面 投擲','蓄力','出手','撞柱','送出 召回','畫面 召回','收回鏢','跌落']) assert.ok(first.includes(item),item)
+    assert.doesNotMatch(first,/送出 衝刺|送出 揮砍/)
+    const second=await b.evaluate("document.getElementById('report').textContent")
+    assert.match(second,/送出 衝刺/)
+    assert.match(second,/收到 第 \d+ 刻 落地/)
+    assert.match(second,/紀錄可能不全/)
+    assert.doesNotMatch(second,/送出 投擲/)
+    for (const p of [b,a]) {
+      await p.send('Page.bringToFront')
+      await p.frames(6)
+      await p.evaluate(`(()=>{
+        const node=document.getElementById('connection')
+        node.style.visibility='hidden'
+        document.getElementById('numbersPanel').open=true
+        document.querySelector('#numbersPanel summary').scrollIntoView({block:'start'})
+      })()`)
+      await p.capture(p===a?'online-history':'online-history-phone')
+      if (p===b) {
+        await p.resize(360,740,1)
+        await p.frames(8)
+        await p.evaluate("document.querySelector('#numbersPanel summary').scrollIntoView({block:'start'})")
+        await p.capture('online-history-portrait')
+        await p.resize(800,360,2)
+        await p.frames(6)
+      }
+      await p.evaluate("document.getElementById('connection').style.visibility='';document.getElementById('numbersPanel').open=false;document.getElementById('lobby').scrollTop=0")
+    }
     await a.press('#ready')
     await b.wait("document.querySelector('#guests').textContent.includes('已準備')",'房主同意再戰')
     await a.evaluate('seen.cut()')
@@ -168,6 +196,7 @@ async function duel(page,pass) {
     await b.click('ready')
     await a.press('#ready')
     await a.wait(fighting+" && seen.turns===2 && seen.map==='kiln-1'",'B 重賽換圖')
+    assert.equal(await a.evaluate("document.getElementById('report').textContent"),'')
     assert.equal(await a.evaluate("document.getElementById('metrics').textContent"),'取樣中…','不可沿用前局 D+ 及候場資料')
     await a.wait("document.querySelector('#metrics').textContent.includes('模式 B ·')",'新一局的 B 統計')
     await a.wait(lit,'次局場景')
@@ -180,6 +209,11 @@ async function duel(page,pass) {
     assert.equal(await a.evaluate("document.querySelector('#connection').textContent.includes('落敗')"),true)
     const summary = await b.evaluate("document.querySelector('#report').textContent")
     assert.ok(summary.length>0)
+    assert.doesNotMatch(summary,/送出 衝刺|送出 揮砍/)
+    const last=await a.evaluate("document.getElementById('report').textContent")
+    assert.match(last,/送出 衝刺/)
+    assert.match(last,/收到 第 \d+ 刻 衝刺/)
+    assert.doesNotMatch(last,/送出 投擲|收回鏢/)
     for (const p of [a,b]) {
       if (p===b) {
         await b.wait("document.querySelector('#connection').textContent.includes('房間已關閉')",'正常局後清房通知')
@@ -261,9 +295,20 @@ async function squad(page,pass) {
     await at(3,"window.dispatchEvent(new KeyboardEvent('keydown',{code:'ShiftLeft'}))")
     await p.frames(6)
     assert.equal(await at(3,'seen.sent'),ack)
+    // D 看著 A 揮砍，兩端局後紀錄都應只含本人，換席不能把 A 的動作記到 D。
+    await at(0,"window.dispatchEvent(new KeyboardEvent('keydown',{code:'Mouse2'}))")
+    await at(0,"window.dispatchEvent(new KeyboardEvent('keyup',{code:'Mouse2'}))")
+    await p.wait("frames[3].seen.states.includes('action')",'D 跟看收到其他席位出招')
     await press(2,'leave')
     await p.wait("frames[0].seen.phase==='end' && frames[3].seen.phase==='end'",'A 勝出')
     assert.equal(await at(0,"document.querySelector('#ready').hidden && document.querySelector('#connection').textContent.includes('勝利')"),true)
+    const history="document.querySelector('#report .exchange')?.textContent"
+    const survivor=await at(0,history),fallen=await at(3,history)
+    assert.match(survivor,/送出 揮砍/)
+    assert.match(survivor,/收到 第 \d+ 刻 揮砍/)
+    assert.doesNotMatch(survivor,/離席|跌落/)
+    assert.match(fallen,/收到 第 \d+ 刻 跌落/)
+    assert.doesNotMatch(fallen,/送出|揮砍|衝刺|離席/)
     await press(0,'exit')
     await press(3,'exit')
     await all("document.body.classList.contains('picking')")

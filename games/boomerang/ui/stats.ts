@@ -1,5 +1,6 @@
 import { getMap, type MapId } from '../core/maps.ts'
 import { levels } from '../roster.ts'
+import { moves } from './combat-text.ts'
 import { gameInfo, type Brake, type Event, type Input, type Mode, type Move, type RecallReject,
   type RecallStop, type Start } from '../index.ts'
 import type { TouchSettings } from './gesture.ts'
@@ -10,7 +11,6 @@ export const rejectText: Record<RecallReject, string> = {
 export const stopText: Record<RecallStop, string> = {
   move: '移動', cancel: '主動取消', body: '互推', kick: '受踢', pickup: '已拾鏢',
 }
-const moves: Record<Move, string> = { throw: '投擲', recall: '召回', slash: '揮砍', kick: '踢擊', dash: '衝刺' }
 type Setup = TouchSettings & { start: Start, mode: Mode, brake: Brake, mapId?: MapId }
 const releaseTicks = 8
 function groupName(setup: Setup, touch: boolean, desktop: boolean) {

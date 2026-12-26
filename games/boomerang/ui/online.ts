@@ -1,8 +1,10 @@
 import { getMap, isMapId, mapIds, type MapId } from '../core/maps.ts'
 import { actorIds, actors, colors, isActor, levels, seatIds, type ActorId, type Cast, type Level } from '../roster.ts'
-import type { Event, Input, Seat, Snapshot } from '../index.ts'
+import type { Event, Input, Move, Seat, Snapshot } from '../index.ts'
 import { Presentation } from './presentation.ts'
 import { Diagnostics } from './diagnostics.ts'
+import { Exchange } from './exchange.ts'
+import { connectionReport } from './connection-report.ts'
 import { modes, defaultMode, type Mode, encode, grace, leaveCode, roomClosedCode, type Setup, version, type Request, type Response, type Update } from '../protocol.ts'
 import { el } from './input.ts'
 import { localView, outgoing, relativeSeat, verdict } from './perspective.ts'
@@ -35,6 +37,7 @@ export function online(h: Hooks) {
   const holdOnGap = new URLSearchParams(location.search).get('hold') === '1'
   const screen = new Presentation(holdOnGap)
   let revision = 0, mode: Mode = defaultMode, stats = new Diagnostics(mode)
+  let exchange: Exchange | undefined
   function suspend() {
     screen.reset()
     stats.pause(performance.now())
@@ -113,6 +116,7 @@ export function online(h: Hooks) {
     clearTimeout(retry)
     playing = false
     readings = undefined
+    exchange = undefined
     match = room = token = password.value = code.value = lastVerdict = ''
     deadline = 0
     suspend()
@@ -144,6 +148,7 @@ export function online(h: Hooks) {
       seq = cursor = tick = 0
       screen.reset()
       stats = new Diagnostics(m.mode)
+      exchange = m.phase==='play' && !h.current().classic ? new Exchange() : undefined
       report.textContent = ''
       numbers.open = false
     }
@@ -189,6 +194,8 @@ export function online(h: Hooks) {
     cursor = Math.max(cursor, m.cursor)
     const { world, cast, events } = localView(seat, { ...m, events: unseen })
     const finished = m.phase === 'end' && !fresh && !report.textContent
+    if (document.hidden) exchange?.gap()
+    else exchange?.receive(events,tick,now)
     playing = m.phase === 'play'
     watching = !!world.players[0].dead
     guests.hidden = playing
@@ -201,7 +208,7 @@ export function online(h: Hooks) {
       stats.bytes(0,size)
     } else {
       suspend()
-      if (finished) report.textContent = stats.summary(now)
+      if (finished) connectionReport(report,stats.summary(now),exchange)
     }
     report.hidden = numbers.hidden = playing || !report.textContent
     // 同局重接也捨棄先前的跟看、岸邊彈回與短暫粒子，保留該局診斷與輸入序號。
@@ -268,10 +275,10 @@ export function online(h: Hooks) {
       if (socket !== ws) return
       if (event.code === roomClosedCode) {
         // 對手離場或房間過期後仍能看上局結果。清掉入場資料，不對已釋放的房間重試。
-        const end = lastVerdict, summary = report.textContent
+        const end = lastVerdict, summary = Array.from(report.childNodes)
         reset()
-        if (end && summary) {
-          report.textContent = summary
+        if (end && summary.length) {
+          report.replaceChildren(...summary)
           report.hidden = numbers.hidden = false
         }
         dialog((end ? '上局' + end + '\n' : '') + '房間已關閉或原席已釋放，請重新建房或加入。')
@@ -280,6 +287,7 @@ export function online(h: Hooks) {
   }
   function disconnected(ws: WebSocket) {
     if (socket !== ws) return
+    if (playing) exchange?.gap()
     socket = undefined
     playing = false
     h.clear()
@@ -389,6 +397,7 @@ export function online(h: Hooks) {
     toggleMeter()
   }
   document.addEventListener('visibilitychange', () => {
+    if (playing && document.hidden) exchange?.gap()
     suspend()
     jitter = rtt = undefined
     if (!document.hidden && match) send({ type: 'sync', match })
@@ -401,10 +410,14 @@ export function online(h: Hooks) {
     get playing() { return playing },
     get holding() { return screen.held },
     submit,
+    issued(kind: Move, delay: number) {
+      if (playing && !document.hidden) exchange?.sent(kind,delay,performance.now())
+    },
     draw(world: Snapshot) {
       if (!playing || document.hidden) return { view:world, localTick:world.tick, predicted:false }
       const now = performance.now()
       const frame = screen.draw(now,world)
+      exchange?.frame(frame.players[0],now)
       stats.frame(frame.players[0].pos,now,screen.lag,world.players[0],world.mapId)
       return { view:frame, localTick:screen.localTick, predicted:mode==='D' || mode==='D+' }
     },

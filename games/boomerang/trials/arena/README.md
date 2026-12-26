@@ -56,6 +56,21 @@
 - [逐組窗口](windows.csv)中 `attacker` 表示攻方原席。原始表的 `a`／`b` 前綴依攻守角色，不固定等於原席。近戰表內時間從靠近後重新起算。[完整攻防 CSV](fairness.csv.gz) · [摘要](fairness.json) · [移動逐幀](motion.csv.gz) · [復原期位移](stall.csv)
 - 事前取樣為 D+、A 攻、150 ms 對稱條件下的[蓄力後第 10 刻防守](replay-windup.json)、[同刻相斬](replay-slash.json)、[同刻踢對斬](replay-kick.json)。重播重建權威過程，傳輸時間另由試驗腳本重現。
 
+### 送出、畫面與收到
+
+[局後紀錄](../../ui/exchange.ts)要能分辨按下、看到出招和伺服器接受的差別。真 WS 的[桌機](exchange-desktop.webp)有投擲、撞柱、召回、跌落，[手機](exchange-phone.webp)有拖曳衝刺、落地與暫時斷線。四端另讓 D 出局跟看、A 揮砍、C 離開。D 只有本人的跌落，A 只有自己的揮砍。下一局清空，原房解散後仍能查看已收的局後摘要。
+
+以[核對程式](../../tests/exchange-audit.ts)在原攻防全樣本加上守方紀錄。[合成觀察](exchange.json.gz)每列第一項為原始 CSV 的資料列次，從 1 起算。其後為本地相對時間、來源與文字。9,900 列共 710,365 刻，原表各欄逐列相同。送出與 `bPress`、是否顯示與 `bVisible`、收到動作與 `bConfirm`、成功格擋與 `parry` 皆一致。這裡每條件只送一招或未送，格擋成功另計。實戰多招時不能靠時間強行配對。
+
+| 模式 | 條件 | 送出 | 有畫面且收到動作 | 僅有畫面 | 僅收到動作 | 送出後兩者皆無 | 收到格擋成功 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| D+ | 4,950 | 4,083 | 3,032 | 1,051 | 0 | 0 | 966 |
+| B | 4,950 | 4,171 | 2,804 | 0 | 316 | 1,051 | 968 |
+
+- D+ 的 1,051 次僅有畫面，包含 732 次揮砍及 319 次衝刺。另有 69 組只送一次卻兩度進入動作姿勢，68 組是停頓，1 組是抖動。第 1,189 列在 0 和 267 ms 兩度呈現揮砍，只收到一次第 41 刻出招。
+- B 的 316 次僅收到動作中，298 次出招與終局同刻，另外 18 次都遇到短暫斷流。姿勢可能在兩次繪圖間開始並結束。
+- 對稱 150 ms 下看到蓄力再等 10 刻，第 5,159／5,357 列都在 158 ms 收到第 47 刻出招、208 ms 收到第 50 刻格擋成功。D+ 當下已呈現揮砍，B 在 167 ms 才出現。等 17 刻的第 5,166／5,364 列都只收到第 53 刻中去程鏢。D+ 有揮砍畫面，仍然落敗。這組取樣固定 60 Hz，未量到裝置觸控與螢幕延遲。
+
 ### 短暫斷流的可選對照
 
 [定格實驗](../../tests/stall-study.ts)在上述五檔 RTT，依序測正常、150／250／450 ms 停頓。停頓起始第 20～34 刻，另測第 32 刻反向、放手或繼續。共 690 組，每組重跑 D+、D+ 延長定格及 B。D+ 兩種呈現的權威回放、事件及輸入相同。無停頓時整份結果一致。
@@ -188,6 +203,7 @@ node games/boomerang/tests/browser.mjs --idle --lifetime
 ```powershell
 node games/boomerang/tests/aim3d.ts
 node games/boomerang/tests/fairness.ts
+node games/boomerang/tests/exchange-audit.ts
 node games/boomerang/tests/stall-study.ts
 node games/boomerang/tests/load.ts --quick
 node games/boomerang/tests/load.ts

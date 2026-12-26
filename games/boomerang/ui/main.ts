@@ -93,7 +93,10 @@ function rejected(why: RecallReject) {
 }
 const input = controls(canvas, () => world, display.invert, () => (net.active ? net.playing : playing) && panel.hidden && !world.players[0].dead, prefs.controls, {
   use(source) { if (!net.active) stats.use(source) },
-  submit(kind, delay) { if (!net.active) stats.submit(kind, delay) },
+  submit(kind, delay) {
+    if (net.active) net.issued(kind,delay)
+    else stats.submit(kind,delay)
+  },
   gesture(cancel) { if (!net.active) stats.gesture(cancel) },
   rejected(why) { if (!net.active) stats.rejected(why); rejected(why) },
   busy() { note = '已有待發招式'; until = world.tick + 30 },
