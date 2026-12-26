@@ -62,7 +62,7 @@
         "tick": 2520,
         "available": 1875,
         "unreachable": 0,
-        "lane": null
+        "lane": 0.6626
       }
     ],
     "pass": false
@@ -90,7 +90,7 @@
           "pitPercent": 0,
           "openCenter": false,
           "clearFinal": false,
-          "narrowest": 1.24,
+          "narrowest": 0.6626,
           "stages": [
             {
               "tick": 0,
@@ -120,7 +120,7 @@
               "tick": 2520,
               "available": 1875,
               "unreachable": 0,
-              "lane": null
+              "lane": 0.6626
             }
           ],
           "pass": true
@@ -415,7 +415,7 @@
               "tick": 2520,
               "available": 1875,
               "unreachable": 0,
-              "lane": null
+              "lane": 0.6626
             }
           ],
           "pass": true
@@ -482,7 +482,7 @@
               "tick": 2520,
               "available": 1875,
               "unreachable": 0,
-              "lane": null
+              "lane": 0.6626
             }
           ],
           "pass": false

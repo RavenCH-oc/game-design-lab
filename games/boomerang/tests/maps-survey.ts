@@ -62,8 +62,10 @@ function gaps(shape: Shape, stage: Vec) {
   const lanes: number[] = []
   const gap = (width: number) => { if (width > 1e-9) lanes.push(width) }
   for (const p of shape.pillars) {
-    if (Math.abs(p.y) <= stage.y) gap(stage.x - Math.abs(p.x) - body)
-    if (Math.abs(p.x) <= stage.x) gap(stage.y - Math.abs(p.y) - body)
+    // 中心已在圈外的柱若仍突出，取圓與邊界相交的弦長。
+    const dx = Math.max(0, Math.abs(p.x) - stage.x), dy = Math.max(0, Math.abs(p.y) - stage.y)
+    if (dy < body) gap(stage.x - Math.abs(p.x) - Math.sqrt(body * body - dy * dy))
+    if (dx < body) gap(stage.y - Math.abs(p.y) - Math.sqrt(body * body - dx * dx))
   }
   for (const h of shape.holes) {
     if (h.top >= stage.y || h.bottom <= -stage.y || h.left >= stage.x || h.right <= -stage.x) continue
