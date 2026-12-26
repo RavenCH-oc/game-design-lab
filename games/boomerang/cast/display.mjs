@@ -2,7 +2,7 @@ import { CanvasTexture, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Pl
 import { frameCamera, actorScale } from '../ui/ortho.mjs'
 import { battleFit } from '../ui/projection.ts'
 import { createActor } from './actors.mjs'
-import { studio } from './studio.mjs'
+import { galleryFrame, studio } from './studio.mjs'
 import { sculpt } from './forms.mjs'
 import { sample } from './motions.mjs'
 
@@ -94,9 +94,7 @@ export function display(canvas) {
     if (mini) {
       frameCamera(camera,{...phone,origin:{x:w/2,y:h/2+10}},{w,h})
     } else {
-      const lift = action === 'win' ? .17 : 0
-      const volume = Math.max(1.98+Math.sin(pitch)*.32+lift,1.94*h/w)
-      aim(volume/zoom,pitch,.65-.32*Math.sin(pitch)+lift*.5+.38*Math.max(0,zoom-1))
+      aim(...galleryFrame(action,pitch,w/h,zoom))
     }
     const phase = sample(action,tick)
     for (const [i,{actor,group,shadow}] of figures.entries()) {

@@ -76,8 +76,14 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.4;stroke
 #phoneFrame div{bottom:0}
 #phoneFrame span{width:30%;text-align:center}
 #portrait{display:grid;justify-items:center;gap:10px;align-content:center;height:100%;text-align:center}
-#portrait img{height:min(26vh,270px);filter:drop-shadow(0 6px #17649855)}
+#portrait img{
+  height:min(26vh,270px);aspect-ratio:1;padding-top:min(1vh,11px);object-fit:contain;object-position:center bottom;
+  background:linear-gradient(#fff6ce,#ffc749);border:3px solid var(--foam);border-radius:50%;
+  box-shadow:0 5px 0 var(--ink),0 10px 0 #17649855
+}
 #portrait p{font-size:14px;padding:6px 10px;background:var(--ink);border-radius:10px}
+.fallback #join{grid-column:1/-1;font-size:17px;letter-spacing:.1em;margin-top:9px}
+.fallback #join:after{display:inline}
 aside{
   grid-area:options;align-self:center;display:grid;gap:12px;min-width:0;
   padding:22px 24px 24px;background:linear-gradient(150deg,#1b4668,#122e4d 48%,#0c2540);
@@ -182,11 +188,11 @@ output{font-size:14px;min-width:78px;text-align:right;color:var(--blue);font-var
   #playback>*{padding-inline:3px}
   .seek{margin-top:0}
   #join{min-height:44px;font-size:17px;border-radius:14px}
-  #portrait{gap:4px}
+  #portrait{gap:8px}
   #portrait img{height:min(22vh,174px)}
   #portrait p{font-size:12px}
 }
-@media(max-width:960px) and (orientation:portrait),(max-width:640px) and (min-height:540px){
+@media(max-width:960px) and (orientation:portrait){
   :root{--top:max(47px,env(safe-area-inset-top));--right:max(9px,env(safe-area-inset-right))}
   main{min-height:627px;grid-template-areas:"head" "stage" "options";grid-template-columns:minmax(0,1fr);
     grid-template-rows:46px minmax(0,1fr) auto;gap:8px;width:min(100%,580px)}
@@ -195,7 +201,7 @@ output{font-size:14px;min-width:78px;text-align:right;color:var(--blue);font-var
   #cameras button{flex:auto}
   #tools{bottom:12%}
 }
-@media(max-width:688px) and (orientation:landscape) and (max-height:539px) {
+@media(max-width:688px) and (orientation:landscape) {
   main{grid-template-columns:minmax(236px,1fr) clamp(242px,44vw,270px);gap:3px 6px}
   #cameras button{min-width:44px;padding-inline:5px;font-size:13px}
   .back{padding-inline:8px;font-size:13px}

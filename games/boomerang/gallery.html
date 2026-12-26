@@ -24,7 +24,7 @@
         <canvas id="model" tabindex="0" aria-label="拖曳或方向鍵旋轉。滾輪、雙指或加減鍵縮放。空白鍵播放或暫停。"></canvas>
         <div id="portrait" hidden>
           <img alt="">
-          <p>3D 暫時無法顯示，仍可選角進入 2D 對戰。</p>
+          <p>3D 無法顯示，可改用 2D 對戰。</p>
           <button id="retry">重試 3D</button>
         </div>
         <div id="tools" aria-label="相機控制">
@@ -69,8 +69,8 @@
           </select>
         </div>
         <label class="seek">
-          <input id="progress" type="range" aria-label="動作進度" min="0" step="1" value="0">
-          <output id="frame" for="progress"></output>
+          <input id="progress" type="range" aria-label="動作進度（刻）" min="0" step="1" value="0">
+          <output id="frame" for="progress" aria-live="off"></output>
         </label>
       </section>
       <p class="note">三名角色的能力與判定範圍相同</p>

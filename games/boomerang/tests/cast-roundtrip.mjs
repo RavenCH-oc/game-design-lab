@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { gameInfo } from '../core/config.ts'
 import { createActor,createBlade } from '../cast/actors.mjs'
 import { motions,sample,ticksOf } from '../cast/motions.mjs'
+import { galleryFrame } from '../cast/studio.mjs'
 
 async function load(id) {
   const buffer = await readFile(new URL('../cast/glb/'+id+'.glb',import.meta.url))
@@ -45,6 +46,43 @@ function geometry(root, scene) {
   return { meshes,triangles }
 }
 
+// 每公分記錄所有頂點繞 Y 軸一圈後的最大半徑，再用這個上界檢查任意水平角。
+function framing(root,key) {
+  const bands = new Float64Array(200), point = new Vector3()
+  function collect(tick) {
+    root.updateMatrixWorld()
+    let bottom = Infinity, top = -Infinity
+    root.traverseVisible(node => {
+      if (!node.isMesh) return
+      const pos = node.geometry.attributes.position
+      for (let i=0; i<pos.count; i++) {
+        const {x,y,z} = point.fromBufferAttribute(pos,i).applyMatrix4(node.matrixWorld)
+        const band = Math.max(0,Math.floor(y*100))
+        bands[band] = Math.max(bands[band],x*x+z*z)
+        bottom = Math.min(bottom,y)
+        top = Math.max(top,y)
+      }
+    })
+    assert.ok(bottom>=-1e-6,root.name+' '+key+' '+tick+' 穿地')
+    assert.ok(top<2,root.name+' '+key+' '+tick+' 超過量測上限')
+  }
+  function check() {
+    for (let i=0;i<=30;i++) {
+      const pitch = .03+i/30*(1.36-.03)
+      const [height,,center] = galleryFrame(key,pitch,3,1)
+      const [wide] = galleryFrame(key,pitch,.5,1)
+      bands.forEach((r2,b) => {
+        if (!r2) return
+        const r = Math.sqrt(r2)
+        const y = Math.max(Math.abs(b/100-center),Math.abs((b+1)/100-center))
+        assert.ok(y*Math.cos(pitch)+r*Math.sin(pitch) < height/2 && r < wide*.5/2,
+          root.name+' '+key+' 俯角 '+pitch+' 模型超出原始畫幅')
+      })
+    }
+  }
+  return {collect,check}
+}
+
 export async function auditActor(id) {
   const actor = createActor(id), { scene,animations } = await load(id)
   const counts = geometry(actor.root,scene)
@@ -60,6 +98,7 @@ export async function auditActor(id) {
   let frames = 0
   for (const clip of animations) {
     const key = clip.name, end = ticksOf(key)
+    const bounds = key === 'fall' ? null : framing(actor.root,key)
     assert.ok(Math.abs(clip.duration-end/gameInfo.hz) < 1e-6)
     const playback = mixer.clipAction(clip).setLoop(LoopOnce,1)
     playback.clampWhenFinished = true
@@ -73,12 +112,10 @@ export async function auditActor(id) {
         assert.ok(Math.abs(Math.abs(saved.quaternion.dot(node.quaternion))-1) < 1e-5,mark+' 旋轉')
         assert.ok(node.visible ? saved.scale.distanceTo(node.scale) < 1e-5 : saved.scale.length() === 0,mark+' 持鏢')
       }
-      if (key !== 'fall') {
-        box.setFromObject(actor.root,true)
-        assert.ok(box.min.y >= -1e-6,id+' '+key+' '+tick+' 穿地')
-      }
+      bounds?.collect(tick)
       frames++
     }
+    bounds?.check()
     playback.stop()
   }
   // 移動與投擲並行、離手與收勢，以及由任一幀直接切回待機，不改外部原點與角度。

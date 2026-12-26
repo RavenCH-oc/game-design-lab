@@ -1,5 +1,9 @@
+import { AnimationMixer, LoopOnce } from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { createActor } from '../cast/actors.mjs'
 import { studio, battlePitch } from '../cast/studio.mjs'
+import { motions, sample } from '../cast/motions.mjs'
+import { gameInfo } from '../core/config.ts'
 import { actorIds, actors } from '../roster.ts'
 
 const canvas = document.createElement('canvas')
@@ -21,12 +25,10 @@ function picture(w,h,id,turn,pitch,size,y=.74,action='idle',p=0,t=.4,color=team)
   actor.dispose()
 }
 
-if (mode === 'head') {
-  picture(384,384,id,-.34,.17,1.16,id === 'bolt' ? 1.01 : id === 'ember' ? .932 : .982)
-} else if (mode === 'lineup') {
+function sheet(height,title,caption) {
   const board = document.createElement('canvas')
   board.width = 1536
-  board.height = 1008
+  board.height = height
   const g = board.getContext('2d')
   const sky = g.createLinearGradient(0,0,0,board.height)
   sky.addColorStop(0,'#70d8e7')
@@ -47,18 +49,85 @@ if (mode === 'head') {
     g.ellipse(x,y,w,h,0,0,2*Math.PI)
     g.fill()
   }
-  for (const [x,y,r] of [[130,340,130],[520,240,65],[1035,370,120],[1515,202,80]]) {
-    for (const [dx,dy,s] of [[-.75,0,.65],[0,-.3,1],[.81,.06,.55]]) {
-      oval(x+r*dx,y+r*dy,r*s,r*.69*s,'#ebfcfd')
-    }
-  }
   g.fillStyle = ink
   g.fillRect(0,0,board.width,106)
   g.fillStyle = '#ffd451'
   g.fillRect(0,102,board.width,6)
   text('迴旋鏢亂鬥',55,54,46,'#ffda5b','left')
-  text('角色圖鑑',360,55,36,'#f2fffe','left')
-  text('海風浮島競技節',1478,54,27,'#80f7e6','right')
+  text(title,360,55,36,'#f2fffe','left')
+  text(caption,1478,54,27,'#80f7e6','right')
+  return {board,g,text,oval}
+}
+
+async function motionSheet() {
+  // 只把重載的 GLB 畫進圖表。另以相同鏡頭繪製程序模型，確認每格實際像素也吻合。
+  canvas.hidden = true
+  const {board,g,text,oval} = sheet(960,'動作圖鑑','GLB 重載 · 每秒 '+gameInfo.hz+' 刻')
+  const tile = document.createElement('canvas')
+  const w = tile.width = 224, h = tile.height = 240, span = 1.93
+  const pixels = tile.getContext('2d',{willReadFrequently:true})
+  function snapshot() {
+    pixels.clearRect(0,0,w,h)
+    pixels.drawImage(canvas,0,0)
+    return pixels.getImageData(0,0,w,h).data
+  }
+  const frames = [
+    ['run',5,1.22,.18,.77],['throw',4,-.54,.22,.73],['parry',5,-.14,.09,.72],
+    ['slash',3,-.31,.72,.58],['kick',3,-.86,.2,.72],['win',19,-.32,.14,.87],
+  ]
+  const loader = new GLTFLoader()
+  resize(w,h)
+  for (const [i,who] of actorIds.entries()) {
+    const {scene:loaded,animations} = await loader.loadAsync('/'+who+'.glb')
+    const mixer = new AnimationMixer(loaded)
+    const actor = createActor(who,team)
+    const y = 178+i*254
+    g.fillStyle = '#ffffff52'
+    g.fillRect(0,y,board.width,h)
+    text(actors[who].name,64,y+h/2,32)
+    for (const [j,[key,tick,turn,pitch,center]] of frames.entries()) {
+      const x = 241+j*230
+      if (i===0) text(motions[key].name+' · 第 '+tick+' 刻',x,145,23)
+      const clip = animations.find(a=>a.name===key)
+      const action = mixer.clipAction(clip).setLoop(LoopOnce,1)
+      action.clampWhenFinished = true
+      action.play()
+      mixer.setTime(Math.fround(tick/gameInfo.hz))
+      loaded.rotation.y = turn
+      scene.add(loaded)
+      aim(span,pitch,center)
+      draw()
+      const captured = snapshot()
+      oval(x,y+h*(.5+Math.cos(pitch)*center/span),62,10,'#20747b35')
+      g.drawImage(canvas,x-w/2,y)
+      action.stop()
+      loaded.removeFromParent()
+      actor.root.rotation.y = turn
+      actor.pose(...sample(key,tick))
+      scene.add(actor.root)
+      draw()
+      const source = snapshot()
+      actor.root.removeFromParent()
+      let delta = 0
+      for (let k=0;k<source.length;k++) delta += Math.abs(captured[k]-source[k])
+      if (delta>source.length) throw Error(who+' '+key+' 重載前後畫面差距過大')
+    }
+    actor.dispose()
+  }
+  canvas.replaceWith(board)
+}
+
+if (mode === 'head') {
+  picture(384,384,id,-.34,.17,1.16,id === 'bolt' ? 1.01 : id === 'ember' ? .932 : .982)
+} else if (mode === 'motion') {
+  await motionSheet()
+} else if (mode === 'lineup') {
+  const {board,g,text,oval} = sheet(1008,'角色圖鑑','海風浮島競技節')
+  for (const [x,y,r] of [[130,340,130],[520,240,65],[1035,370,120],[1515,202,80]]) {
+    for (const [dx,dy,s] of [[-.75,0,.65],[0,-.3,1],[.81,.06,.55]]) {
+      oval(x+r*dx,y+r*dy,r*s,r*.69*s,'#ebfcfd')
+    }
+  }
   for (const [i,who] of actorIds.entries()) {
     const {name,title:job} = actors[who]
     const x = 280+488*i
