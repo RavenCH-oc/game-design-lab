@@ -114,6 +114,17 @@
 - 每幀 WebGL 繪製命令中位數，雙人精緻 46～47、省電 44，混戰精緻 86、省電 81。平面為零，未計入 Canvas 2D 的成本。請以真機長時間運行確認熱降頻。
 - 桌機和直式各用精緻及省電，依序切 15 個地圖／造型組合兩輪。相同組合回到相同的 GL 物件數。逐一切換畫質與卸載，12 個遊戲 context 中斷前均剩 4 個 texture 和 3 個 framebuffer 未逐項刪除，與相同引擎的 4 個空場景對照一致。所有測量 context 均收到 lost，切 2D 時 3D 畫布已移除。只計 API 建立與刪除差額，沒有推算 GPU 記憶體位元組。[摘要](profile.json) · [逐幀與資源原檔](profile.json.gz)
 
+## 整局與結算
+
+[整局檢查](../../tests/browser-round.mjs)以瀏覽器可控的時間增量推進實際單機頁，每幀最多前進 12 刻。從格擋練習起點讓雙方靜止到 45 秒，分別量桌機 3D 和直式 2D。四次縮圈都檢查預警前一刻、開始警示、塌陷前一刻、塌陷時和塌陷後 8 刻，最後核對第 2,700 刻平手、回看第 2,340 至 2,700 刻及返回原結果。這項測試只看時序和操作，另以真實時鐘量繪製表現。
+
+| [20 秒前一刻的警示](warning.webp) | [20 秒後 8 刻的地面與碎片](shrink.webp) |
+| --- | --- |
+| ![紅色外緣標示下一次會崩落的地面](warning.webp) | ![收縮後顯示縮小的地面與飛散碎片](shrink.webp) |
+
+- 由格擋練習經圖鑑換角後上場，維持練習與固定投擲。切回單挑時恢復選定地圖。七種畫幅檢查[本人落敗原因與建議](counter.webp)，確保未蓋住操作鍵。靜止時不重寫報讀文字。
+- 第一輪直式 2D 的時間到卡片擋住最後的小島。移至畫面下方後，確認[兩人和剩餘地面都可見](timeout.webp)。混戰以勝者和本人的死因為主，死亡清單為席位排序，無法據此推得擊殺者或名次。
+
 ## 首次載入與回退
 
 目的為降低手機首次開場的下載量，並避免沒有 WebGL 的裝置先載入整包繪圖程式。對照 `3435d79` 與 `8224c37`，使用 1280×720 隔離瀏覽器，從各自的 `--online` 主機開新頁。合計 Navigation 與 Resource Timing 的 `encodedBodySize`，單位為 bytes，不含標頭或遊戲連線訊息。各入口一次，favicon 是否重取可帶來 203 bytes 差別。這是內容長度比較，沒有量測跨網路載入秒數。[逐檔長度](loading.csv)
@@ -138,7 +149,7 @@ node games/boomerang/example.ts
 node games/boomerang/replay.mjs --events games/boomerang/trials/arena/replay-kick.json
 node_modules/.bin/vitest.cmd run games/boomerang
 node games/boomerang/play.mjs --build
-node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --review --loading --screens
+node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --review --loading --round --screens
 node games/boomerang/tests/browser.mjs --online --duel-only --stable
 node games/boomerang/tests/browser.mjs --profile
 ```

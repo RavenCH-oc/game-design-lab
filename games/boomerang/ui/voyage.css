@@ -83,6 +83,8 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
 .voyage #banner{border-radius:24px;transform:translate(-50%,-50%);max-width:min(92%,460px);padding:12px 22px;background:#0e2648e8;
   border:2px solid #fff;box-shadow:0 5px #13385799}
 .voyage #banner span{font-size:15px}
+.voyage #counter:not(:empty){display:block;border-top:1px solid #aeebff45;margin-top:8px;padding-top:7px;
+  color:#80ffe4;font-size:15px;font-weight:700;line-height:1.4}
 .voyage #hud{color:#fff;pointer-events:none}
 .voyage:not(.touch) #hud{position:absolute;top:var(--top);left:50%;transform:translateX(-50%);width:min(66%,765px);gap:10px}
 .voyage .side{position:relative;transform:none;background:#0c2847ee;border:2px solid #e1f8ff;color:#52ffda;border-radius:18px;
@@ -224,6 +226,7 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
 .voyage.touch:not(.bottomControls) #survivors span:before{margin-right:3px}
 .voyage.touch #banner{max-width:94%;padding:8px 13px;border-radius:16px}
 .voyage.touch #banner span{font-size:13px}
+.voyage.touch #counter:not(:empty){font-size:12px;padding-top:4px;margin-top:5px}
 .voyage.touch.bottomControls.squad:not(.picking) #field{top:calc(var(--top) + 70px)}
 .voyage.touch #lobby{max-height:calc(100dvh - var(--top) - var(--bottom));margin:auto;
   max-width:calc(100vw - var(--right) - var(--left));left:var(--left);right:var(--right);top:var(--top);bottom:var(--bottom)}

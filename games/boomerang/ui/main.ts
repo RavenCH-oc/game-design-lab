@@ -3,9 +3,10 @@ import { actors, lineup, type Cast } from '../roster.ts'
 import { online } from './online.ts'
 import type { Bot, Event, Input } from '../index.ts'
 import { canStart, createBot, createState, gameInfo, limit, player, settings as c, snapshot, step, view, warning } from '../index.ts'
-import type { Cause, FallKind, Fighter, Mode, RecallReject, Seat, Start, Vec } from '../index.ts'
+import type { FallKind, Fighter, Mode, RecallReject, Seat, Start, Vec } from '../index.ts'
 import { arena } from './arena.ts'
 import { review } from './review.ts'
+import { verdict } from './verdict.ts'
 import { controls, el, target } from './input.ts'
 import { keyName, type Slot } from './bindings.ts'
 import { skill } from './gesture.ts'
@@ -42,10 +43,6 @@ const tips = {
   throw: '瞄準紅方，去程與回程都能得分',
   block: '看準來鏢，在正面揮砍格擋',
   dash: '朝右衝過缺口，落地前接揮砍',
-}
-const causes: Record<Cause, string> = {
-  out: '被去程鏢擊中', back: '被回程鏢擊中', slash: '被揮砍命中',
-  kick: '被踢落浮島', fall: '跌出地面', collapse: '隨地面塌陷', leave: '離席淘汰',
 }
 let seed = classic ? 41 : 42, state = createState(seed), world = snapshot(state)
 let following: Seat | undefined
@@ -328,16 +325,14 @@ function paint(now: number) {
   banner.hidden = net.active || !result && (playing || ready || !panel.hidden || stepping)
   if (!banner.hidden) {
     const champion = !classic && result?.winner ? player(sample,result.winner).pos : undefined
-    const top = champion ? (portrait ? -champion.x : champion.y) < 0.6 ? '77%' : '23%' : ''
+    // 時間到時倖存者都在最後一小塊地面，勿把平手卡蓋在中央。
+    const top = champion ? (portrait ? -champion.x : champion.y) < 0.6 ? '77%' : '23%' :
+      !classic && result?.reason === 'time' ? '79%' : ''
     if (banner.style.top !== top) banner.style.top = top
-    banner.querySelector('strong')!.textContent = result ? result.winner === 'A' ? '勝利' : result.winner ? '落敗' : '平手' : '已暫停'
-    banner.querySelector('span')!.textContent = result ?
-      result.deaths.map(d => {
-        const how = falls[d.id]
-        const prefix = how ? { walk: '步行時', dash: '衝刺時', body: '因互推' }[how] : ''
-        return (world.players.length === 2 && d.id !== 'A' ? '對手' : label(d.id)) + prefix + causes[d.cause]
-      }).join('、') + (result.reason === 'time' ? '　時間到平手' : '')
-      : '按繼續回到戰場'
+    const { title, detail, tip } = verdict(result, world.players.length === 4, classic, falls, label)
+    show('verdict', title)
+    show('outcome', detail)
+    show('counter', tip)
   }
   show('resume', go.textContent!)
   show('lesson', lesson())

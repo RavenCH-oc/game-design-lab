@@ -1,6 +1,6 @@
-import { actors, actorIds, isActor, colors, levels } from '../roster.ts'
+import { actors, actorIds, colors } from '../roster.ts'
 import { gameInfo } from '../core/config.ts'
-import { isMapId } from '../core/maps.ts'
+import { launchQuery, readLaunch } from '../ui/launch.ts'
 import { display } from './display.mjs'
 import { motions, ticksOf } from './motions.mjs'
 import { battlePitch } from './studio.mjs'
@@ -17,7 +17,7 @@ const teams = [...document.querySelectorAll('[data-team]')]
 const cameras = [...document.querySelectorAll('[data-camera]')]
 const poses = []
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-const query = new URLSearchParams(location.search)
+const setup = readLaunch(new URLSearchParams(location.search))
 const state = {
   id:'pip', color:colors.A, action:'idle', tick:0,
   turn:-.32, pitch:.18, zoom:1, mini:false,
@@ -72,12 +72,7 @@ function action(key) {
   play(!reduced.matches)
 }
 function gameUrl(id, fallback = false) {
-  const next = new URLSearchParams({actor:id})
-  if (isMapId(query.get('map'))) next.set('map',query.get('map'))
-  if (query.get('game') === 'royale') next.set('game','royale')
-  if (Object.hasOwn(levels,query.get('level'))) next.set('level',query.get('level'))
-  if (fallback || query.get('view') === '2d') next.set('view','2d')
-  return './?'+next
+  return './?'+launchQuery({...setup, actor:id, flat:fallback || setup.flat})
 }
 function pick(id) {
   state.id = id
@@ -222,8 +217,7 @@ reduced.addEventListener('change',e => { if (e.matches) play(false) })
 document.addEventListener('visibilitychange',() => { last = undefined; points.clear(); request() })
 window.addEventListener('pagehide',dispose)
 window.addEventListener('pageshow',e => { if (e.persisted) boot() })
-const start = query.get('actor')
-state.id = isActor(start) ? start : 'pip'
+state.id = setup.actor
 el('back').href = gameUrl(state.id)
 camera('home')
 team('A')

@@ -2,6 +2,7 @@ import { getMap, isMapId, mapIds, type MapId, type Mode, type Start, type Fighte
 import { colors, isActor, levels, lineup, type ActorId, type Cast, type Level } from '../roster.ts'
 import { el } from './input.ts'
 import { depth } from './depth.ts'
+import { launchQuery, readLaunch, type Game } from './launch.ts'
 
 const routes: Record<MapId,string> = {
   'island-3': '原版雙坑', 'harbor-1': '無坑 · 雙柱', 'grove-1': '無坑 · 錯位柱',
@@ -12,7 +13,7 @@ const select = (id: string) => el<HTMLSelectElement>(id)
 const option = (key: string, value: string) => new Option(value, key)
 const params = new URLSearchParams(location.search)
 export const classic = params.get('classic') === '1'
-const setup = params.get('actor'), locationMap = params.get('map')
+const setup = readLaunch(params)
 export const actorImages = Object.fromEntries([...document.querySelectorAll<HTMLButtonElement>('#picks button')]
   .map(b => [b.dataset.actor!, b.querySelector('img')!.src])) as Record<ActorId, string>
 
@@ -22,8 +23,8 @@ export function deck(touch: boolean, reset: () => void) {
   const mode = select('mode'), start = select('start')
   const detail = select('detail')
   const fx = el<HTMLInputElement>('effects'), vibration = el<HTMLInputElement>('vibration')
-  let actor: ActorId = isActor(setup) ? setup : 'pip'
-  let mapId: MapId = isMapId(locationMap) ? locationMap : 'harbor-1'
+  let actor: ActorId = setup.actor
+  let mapId: MapId = setup.map ?? 'harbor-1'
   const picked = () => [...document.querySelectorAll<HTMLButtonElement>('#picks button')]
   const gallery = el<HTMLAnchorElement>('guide')
   const practice = () => start.value !== 'duel' && start.value !== 'royale'
@@ -43,14 +44,12 @@ export function deck(touch: boolean, reset: () => void) {
   }
   if (!classic) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) fx.checked = false
-    detail.value = params.get('view') === '2d' ? '2d' : touch ? 'low' : 'high'
+    detail.value = setup.flat ? '2d' : touch ? 'low' : 'high'
     el('phoneSetup').prepend(el('setup'))
     el('deck').append(el('actions'))
-    const requested = params.get('level')
     start.add(option('royale', '四人混戰'), 1)
-    const game = params.get('game') === 'royale' ? 'royale' : 'duel'
-    if (requested && Object.hasOwn(levels, requested)) opponents[game] = requested
-    practiceMode(game)
+    if (setup.level) opponents[setup.game] = setup.level
+    practiceMode(setup.game)
     for (const o of mode.options) level.add(option(o.value, o.text))
     for (const id of maps) island.add(option(id, getMap(id).name))
     for (const button of picked()) button.onclick = () => {
@@ -86,10 +85,9 @@ export function deck(touch: boolean, reset: () => void) {
   function sync() {
     if (classic) return
     for (const b of picked()) b.setAttribute('aria-pressed', String(b.dataset.actor === actor))
-    const query = new URLSearchParams({ actor, map: map(), level: difficulty() })
-    if (royale()) query.set('game','royale')
-    if (detail.value === '2d') query.set('view','2d')
-    gallery.href = './gallery.html?' + query
+    gallery.href = './gallery.html?' + launchQuery({
+      actor, map: mapId, game: gameType.value as Game, level: mode.value as Mode, flat: detail.value === '2d',
+    })
     level.value = mode.value
     island.value = map()
     el('mapName').textContent = getMap(map()).name
