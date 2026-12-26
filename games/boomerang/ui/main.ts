@@ -5,6 +5,7 @@ import type { Bot, Event, Input } from '../index.ts'
 import { canStart, createBot, createState, gameInfo, limit, player, settings as c, snapshot, step, view, warning } from '../index.ts'
 import type { FallKind, Fighter, Mode, RecallReject, Seat, Start, Vec } from '../index.ts'
 import { arena } from './arena.ts'
+import { createRoyaleCandidate } from '../ai/royale-candidate.ts'
 import { review } from './review.ts'
 import { verdict } from './verdict.ts'
 import { getMap } from '../core/maps.ts'
@@ -154,9 +155,10 @@ function reset(run: boolean) {
   if (!classic && !net.active) instant.remember(world)
   cast = lobby.cast
   bots = {}
+  const trial = multi && !net.active ? lobby.trial() : undefined
   for (const p of state.players.slice(1)) {
     const strategy = Math.imul(seed + (p.team - 2) * 947, 2654435761)
-    bots[p.id] = createBot(strategy, lobby.mode)
+    bots[p.id] = trial ? createRoyaleCandidate(strategy,trial) : createBot(strategy, lobby.mode)
   }
   stats.begin()
   feedback = undefined
@@ -444,6 +446,7 @@ function menu() {
   pause()
   el<HTMLButtonElement>('step').disabled = !!world.result
   panel.hidden = false
+  el('wideChoice').hidden = net.active || !!world.tick || !lobby.eligible()
   el('examples').hidden = classic || net.active || !!world.tick
   if (!el('examples').hidden) describeCase()
   prefs.refresh()

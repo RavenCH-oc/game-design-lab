@@ -166,7 +166,7 @@ node games/boomerang/example.ts
 node games/boomerang/replay.mjs --events games/boomerang/trials/arena/replay-kick.json
 node_modules/.bin/vitest.cmd run games/boomerang
 node games/boomerang/play.mjs --build
-node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --review --panel --examples --loading --round --screens
+node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --review --royale --panel --examples --loading --round --screens
 node games/boomerang/tests/browser.mjs --online --duel-only --stable
 node games/boomerang/tests/browser.mjs --grace
 node games/boomerang/tests/browser.mjs --profile

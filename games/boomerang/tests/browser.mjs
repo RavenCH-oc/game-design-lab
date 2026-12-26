@@ -3,6 +3,7 @@ import { runBrowser } from './chromium.mjs'
 
 const args = process.argv.slice(2)
 if (args.includes('--loading')) await import('./browser-loading.mjs')
+if (args.includes('--royale')) await import('./browser-royale.mjs')
 if (args.includes('--round')) await import('./browser-round.mjs')
 if (args.includes('--panel')) await import('./browser-panel.mjs')
 if (args.includes('--examples')) await import('./browser-examples.mjs')

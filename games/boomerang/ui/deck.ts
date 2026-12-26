@@ -2,7 +2,7 @@ import { getMap, isMapId, mapIds, type MapId, type Mode, type Start, type Fighte
 import { colors, isActor, levels, lineup, type ActorId, type Cast, type Level } from '../roster.ts'
 import { el } from './input.ts'
 import { depth } from './depth.ts'
-import { launchQuery, readLaunch, type Game } from './launch.ts'
+import { launchQuery, readLaunch, trialLevel, type Game } from './launch.ts'
 
 const routes: Record<MapId,string> = {
   'island-3': '原版雙坑', 'harbor-1': '無坑 · 雙柱', 'grove-1': '無坑 · 錯位柱',
@@ -22,6 +22,8 @@ export function deck(touch: boolean, reset: () => void) {
   const island = select('island'), gameType = select('gameType'), level = select('difficulty')
   const mode = select('mode'), start = select('start')
   const detail = select('detail')
+  const wide = el<HTMLInputElement>('wide')
+  wide.checked = !classic && !!setup.wide
   const fx = el<HTMLInputElement>('effects'), vibration = el<HTMLInputElement>('vibration')
   let actor: ActorId = setup.actor
   let mapId: MapId = setup.map ?? 'harbor-1'
@@ -30,6 +32,8 @@ export function deck(touch: boolean, reset: () => void) {
   const practice = () => start.value !== 'duel' && start.value !== 'royale'
   const royale = () => !classic && gameType.value === 'royale'
   const map = () => classic || practice() ? 'island-3' : mapId
+  const eligible = () => classic ? undefined : trialLevel(gameType.value as Game,mode.value as Mode,map())
+  const trial = () => wide.checked ? eligible() : undefined
   const difficulty = () => Object.hasOwn(levels, mode.value) ? mode.value as Level : 'normal'
   // 雙人和混戰各自記住局前選擇，練習的固定投擲不會帶回下一場。
   const opponents: Record<string, string> = { duel:'normal', royale:'easy', block:'fixed', throw:'still', dash:'still' }
@@ -56,6 +60,7 @@ export function deck(touch: boolean, reset: () => void) {
       const id = button.dataset.actor
       if (isActor(id)) { actor = id; sync(); reset() }
     }
+    wide.onchange = () => { wide.blur(); reset() }
     el('previous').onclick = () => cycle(-1)
     el('next').onclick = () => cycle(1)
     island.onchange = () => {
@@ -84,14 +89,22 @@ export function deck(touch: boolean, reset: () => void) {
   }
   function sync() {
     if (classic) return
+    if (!eligible()) wide.checked = false
+    const lab = trial()
     for (const b of picked()) b.setAttribute('aria-pressed', String(b.dataset.actor === actor))
     gallery.href = './gallery.html?' + launchQuery({
       actor, map: mapId, game: gameType.value as Game, level: mode.value as Mode, flat: detail.value === '2d',
+      wide: lab ? true : undefined,
     })
     level.value = mode.value
     island.value = map()
     el('mapName').textContent = getMap(map()).name
-    el('route').textContent = practice() ? '固定練習場' : routes[map()]
+    el('route').textContent = practice() ? '固定練習場' : lab === 'normal' ? '繞側開場 · 試驗' :
+      lab ? '坑角尋路 · 試驗' : routes[map()]
+    el('wideHint').textContent = [
+      mode.value === 'normal' ? '普通開場先橫移' : '',
+      getMap(map()).holes.length ? '沿坑邊繞路' : '',
+    ].filter(Boolean).join('，') + '。僅單機生效。'
     for (const id of ['next','previous','island']) el<HTMLButtonElement>(id).disabled = practice()
   }
   sync()
@@ -146,7 +159,7 @@ export function deck(touch: boolean, reset: () => void) {
     }
   }
   return {
-    stage, sync, map, actor: () => actor, difficulty, royale, update,
+    stage, sync, map, eligible, trial, actor: () => actor, difficulty, royale, update,
     get cast() { return lineup(actor) },
     get mode() { return mode.value as Mode },
     get effects() { return fx.checked },

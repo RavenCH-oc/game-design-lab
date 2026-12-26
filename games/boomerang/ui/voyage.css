@@ -134,6 +134,9 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
 .voyage #setup h1,.voyage #setup .location{display:none}
 .voyage #setup{margin:12px 0}
 .voyage #setup select{flex:1}
+#panel #wideChoice{min-height:50px;cursor:pointer;color:#80f9e6;gap:10px}
+#wideHint{display:block;margin-top:3px;color:#c5e4f7;font-size:13px;line-height:1.45}
+#wide{flex:none}
 .voyage #examples{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 9px;align-items:center;
   border-radius:12px;background:#0a203a;padding:9px;margin-top:9px}
 #examples b{color:#6bfadd;font-size:14px}
