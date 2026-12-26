@@ -9,7 +9,7 @@ import { extremes, measure } from './label-metrics.mjs'
 const control = process.argv.includes('--labels-control')
 const final = process.argv.includes('--labels-final')
 assert.ok(!(control && final))
-const edition = control ? 'control' : 'final'
+const edition = control ? 'control' : 'aligned'
 const maps = ['harbor-1','grove-1','kiln-1','aurora-1','island-3']
 const selected = maps.flatMap(map => ['2','4'].map(group=>({ map,group })))
 const special = ['kick','double','wipe'].map(group=>({ map:'island-3',group }))
@@ -112,6 +112,10 @@ await runBrowser(false,async ({ page })=>{
     const data = measure(records,before)
     console.log(edition,part,JSON.stringify(data))
     console.log(measure(records,before,'all'),extremes(records))
+    if (!control) for (const s of Object.values(data)) {
+      assert.equal(s.airShift,0)
+      assert.equal(s.collisions,0)
+    }
     if (!control && part==='maps') {
       const base = measure(before)
       const all = x => measure(x,x,'all').all.collisions

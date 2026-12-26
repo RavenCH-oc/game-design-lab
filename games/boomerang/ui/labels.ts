@@ -3,11 +3,11 @@ import type { Camera } from './projection.ts'
 
 export type Label = {
   text: string, color: string, x: number, y: number, width: number, height: number
-  kind: 'actor' | 'blade' | 'guide', at: Vec, side?: number
+  kind: 'actor' | 'blade' | 'flight' | 'guide', at: Vec, side?: number
 }
 
 // 文字 x 在中央，y 在基線。所有距離都以 CSS px 計，與畫布解析度無關。
-const order = { actor:0, guide:1, blade:2 }
+const order = { actor:0, guide:1, blade:2, flight:2 }
 const gap = 3
 
 export function separate(labels: Label[], camera: Camera, depth: boolean) {
@@ -20,7 +20,7 @@ export function separate(labels: Label[], camera: Camera, depth: boolean) {
   })
   const fixed: Label[] = []
   for (const item of labels.slice().sort((a,b)=>order[a.kind]-order[b.kind] || b.y-a.y)) {
-    const blade = item.kind === 'blade'
+    const blade = item.kind === 'blade' || item.kind === 'flight'
     const { x, y, at, width, height } = item
     let best = Infinity
     function tryAt(u: number, v: number, side = 0) {
@@ -50,10 +50,17 @@ export function separate(labels: Label[], camera: Camera, depth: boolean) {
         tryAt(x,p.y+height+gap)
       }
       if (blade) {
-        // 僅當文字會擋到人、鏢或另一段文字時，才考慮把武器提示放到側邊。
-        const space = width/2 + zoom*0.56 + 2
-        for (const sign of [1,-1]) tryAt(at.x+space*sign,at.y+height*0.4,sign)
+        // 飛行與折返的文字須沿鏢心垂線。只有落鏢提示可以移向側邊。
+        if (item.kind === 'blade') {
+          const space = width/2 + zoom*0.56 + 2
+          for (const sign of [1,-1]) tryAt(at.x+space*sign,at.y+height*0.4,sign)
+        }
         tryAt(x,at.y+zoom*0.56+height)
+        // 尋找同一垂線上剛好避開人物和武器的最近空位。
+        for (const p of zones) if (Math.abs(x-p.x)<(width+p.width)/2) {
+          tryAt(x,p.y-p.height/2-1)
+          tryAt(x,p.y+p.height/2+height+1)
+        }
       }
     }
     fixed.push(item)

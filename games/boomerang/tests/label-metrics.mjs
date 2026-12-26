@@ -33,7 +33,7 @@ export function measure(records, base = records, by = 'screen') {
     const prev = base[i]
     assert.deepEqual([screen,map,group,frames.length],[prev.screen,prev.map,prev.group,prev.frames.length])
     const key = by === 'all' ? 'all' : by === 'screen' ? screen : map+'-'+group
-    const s = result[key] ??= { frames:0,labels:0,max:0,collisions:0,pairs:0,moved:0,dx:0,dy:0,actorDx:0,side:0 }
+    const s = result[key] ??= { frames:0,labels:0,max:0,collisions:0,pairs:0,moved:0,dx:0,dy:0,actorDx:0,side:0,air:0,airShift:0 }
     frames.forEach((labels,tick)=>{
       const old = prev.frames[tick]
       const n = overlaps(labels)
@@ -47,6 +47,10 @@ export function measure(records, base = records, by = 'screen') {
         const [before,l,t,width,height] = old[k]
         assert.deepEqual([name,w,h],[before,width,height])
         s.moved += Number(x!==l || y!==t)
+        if (/^(去|回|停)$/.test(name)) {
+          s.air++
+          s.airShift += Number(x!==l)
+        }
         if (x!==l) {
           if (/鏢$|^(去|回|停)$/.test(name)) s.side++
           else s.actorDx = Math.max(s.actorDx,Math.abs(x-l))

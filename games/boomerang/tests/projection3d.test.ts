@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { flight } from './flight.ts'
 import { measurements } from './aim3d.ts'
 import { createState, snapshot, step } from '../index.ts'
 import { dist } from '../core/geometry.ts'
@@ -73,3 +74,10 @@ it('落鏢回岸沿事件折線彈起，兩種投影的鏢身與影子對齊，�
     expect(end).toEqual({x:1,y:1})
   }
 })
+
+it('所有地圖各 24 個投擲方向的飛行鏢字都在原垂線，觸邊才裁切',()=>{
+  const rows=flight()
+  expect(rows.length).toBe(480)
+  for (const key of ['out','hover','back','clipped'] as const) expect(rows.some(r=>r[key]>0)).toBe(true)
+  expect(Math.max(...rows.map(r=>r.maxError))).toBeLessThan(1e-8)
+},15000)

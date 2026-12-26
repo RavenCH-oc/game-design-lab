@@ -266,7 +266,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       const angle = modern || o.predicted ? rotation*0.58 : tick * (back ? -0.58 : 0.58)
       if (!o.depth) boomerang(at, b.phase === 'down' ? -1 : angle, color)
       const down = o.example ? p.id + ' 鏢' : modern && p.id !== 'A' ? '敵鏢' : '拾'
-      label(({ out: '去', hover: '停', back: '回', down })[b.phase], b.pos, color, 0.56, 'blade')
+      label(({ out: '去', hover: '停', back: '回', down })[b.phase], b.pos, color, 0.56, b.phase === 'down' ? 'blade' : 'flight')
       if (o.hitbox) circle(ctx, b.pos, c.blade, '#ff006e', 0.04)
     }
     if (o.hitbox) circle(ctx, pos, c.radius, '#ff006e', 0.04)
