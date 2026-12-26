@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { separate, type Label } from '../ui/labels.ts'
-import { battleFit } from '../ui/projection.ts'
+import { battleFit, screenPoint } from '../ui/projection.ts'
 
 const camera = battleFit({ x:10,y:10,width:1260,height:510 },false,false)
 const z = camera.zoom
@@ -49,5 +49,42 @@ it('四名角色與四把鏢、瞄準文字擠在同一列，原順序與座標�
   expect(marks).toEqual(second)
   for (const [i,p] of marks.entries()) for (const q of marks.slice(i+1)) {
     expect(Math.abs(p.y-q.y)>=16 || Math.abs(p.x-q.x)>=40).toBe(true)
+  }
+})
+
+it('直式上緣停鏢及極靠外的去回程不侵入 HUD，原垂線保留',()=>{
+  const cam=battleFit({x:7,y:95,width:346,height:468.2},true,true)
+  for (const depth of [true,false]) for (const lateral of [3.25,4]) for (const distance of [12,15.6]) {
+    const a=screenPoint(cam,{x:4.8,y:lateral}), b=screenPoint(cam,{x:distance,y:4})
+    const h=a.y-.23*cam.zoom*cam.tilt
+    const name=tag('actor',a.x,h-(depth?1.24:.88)*cam.zoom,11,h)
+    const blade=tag('flight',b.x,b.y+.56*cam.zoom+11,11,b.y)
+    name.height=blade.height=11
+    separate([name,blade],cam,depth)
+    expect(blade.x).toBe(b.x)
+    expect(blade.y).toBe(108)
+  }
+})
+
+it('近身時，自己的名字不會蓋住前後兩個人的頭',()=>{
+  for (const portrait of [true,false]) for (const depth of [true,false]) {
+    const box=portrait?{x:7,y:95,width:346,height:468.2}:{x:15,y:95,width:1250,height:580}
+    const cam=battleFit(box,portrait,portrait)
+    const above=depth?(portrait?1.24:1.34):.88
+    const pair=[{x:0,y:0},portrait?{x:1.15,y:0}:{x:0,y:-1.45}].map((pos,i)=>{
+      const foot=screenPoint(cam,pos)
+      const y=foot.y-.23*cam.tilt*cam.zoom
+      const item=tag('actor',foot.x,y-above*cam.zoom,(portrait?11:16)*(i+1),y)
+      item.height=portrait?11:16
+      return item
+    })
+    separate(pair,cam,depth)
+    for (const p of pair) {
+      expect(p.x).toBe(p.at.x)
+      for (const q of pair) {
+        const center=q.at.y-(depth ? .50*cam.zoom : 0)
+        expect(Math.abs(p.y-p.height/2-center)).toBeGreaterThanOrEqual(.38*cam.zoom+p.height/2)
+      }
+    }
   }
 })

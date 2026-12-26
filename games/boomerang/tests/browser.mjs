@@ -2,6 +2,7 @@
 import { runBrowser } from './chromium.mjs'
 
 const args = process.argv.slice(2)
+if (args.includes('--edges') || args.includes('--edges-control')) await import('./browser-edges.mjs')
 if (args.includes('--scrub') || args.includes('--scrub-control')) await import('./browser-scrub.mjs')
 if (args.includes('--cover') || args.includes('--cover-control')) await import('./browser-cover.mjs')
 if (args.includes('--loading')) await import('./browser-loading.mjs')

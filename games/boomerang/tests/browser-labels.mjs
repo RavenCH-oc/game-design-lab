@@ -9,7 +9,7 @@ import { extremes, measure } from './label-metrics.mjs'
 const control = process.argv.includes('--labels-control')
 const final = process.argv.includes('--labels-final')
 assert.ok(!(control && final))
-const edition = control ? 'control' : 'aligned'
+const edition = control ? 'control' : 'faces'
 const maps = ['harbor-1','grove-1','kiln-1','aurora-1','island-3']
 const selected = maps.flatMap(map => ['2','4'].map(group=>({ map,group })))
 const special = ['kick','double','wipe'].map(group=>({ map:'island-3',group }))

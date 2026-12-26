@@ -17,7 +17,7 @@
 - 立體模型下另用 HUD 呈現鏢的軌跡、去回程標記、碰撞、衝刺落點與白短線。落鏢沿視線抬高，鏢中心與安全岸點使用同一投影。[觸控拖曳](dash.webp)及[雙人連線](duel.webp)都以實際打包頁試玩。
 - 初版短橫窗要捲動才看到準備。改用兩欄[候場與結算](lobby.webp)，明示自己所選造型、各原席、準備與本人死因。360×740 上方保留 47 px，800×360 右邊保留 55 px。小窗橫式和接近方形的視窗依可用空間切換操作盤。24 個視窗從 320×568 至 1440×900，共 1,392 次選角、設定、入房、候場、結算、診斷及回看檢查。核對中心是否真的可點、可用邊界、至少 44 CSS px、場內按鈕不互蓋。可捲動面板另檢查捲到按鈕後可用，高度 360 以上要求候場和結算的準備按鈕在第一屏。這些條件不能排除手指遮擋與實機誤觸。
 - [單機回看](review.webp)保留本人出局或終局前最多六秒，逐刻檢查蓄力至出手、飛鏢和淘汰。實測觸控拖曳、速度選擇、旋轉時暫停、重播、Esc、返回再戰。統計保持原一場，混戰先出局片段不被後續對戰覆寫。回看時不重送輸入。
-- [局前合成戰例](examples.webp)將[地圖研究](../maps/replays/)的 13 份回放逐場以核心重算，核對初態、逐刻事件與末刻公開快照。桌機立體版與直式觸控平面版實際在 `/.proxy/` 開啟晴帆港四席局，首次進入零份戰例，播放時只取指定的一份。第 91 刻 A 格擋成功，第 376 刻 C 勝出。退回第 50 刻、逐刻、回到鉚釘與原圖後正常開始投擲練習。局內面板不提供戰例。第 91 刻也暴露[落鏢提示壓住角色名稱](example-overlap.webp)的問題，依[標籤計畫](labels-plan.md)驗證。十場與三場保留案例共 15,954 個畫面，疊字畫面從 1,516 減到 0。8,592 筆飛行字均留在鏢心垂線。落鏢提示可換側，武器文字仍可能碰到角色，詳見[逐刻數據與反例](labels.md)。
+- [局前合成戰例](examples.webp)將[地圖研究](../maps/replays/)的 13 份回放逐場以核心重算，核對初態、逐刻事件與末刻公開快照。桌機立體版與直式觸控平面版實際在 `/.proxy/` 開啟晴帆港四席局，首次進入零份戰例，播放時只取指定的一份。第 91 刻 A 格擋成功，第 376 刻 C 勝出。退回第 50 刻、逐刻、回到鉚釘與原圖後正常開始投擲練習。局內面板不提供戰例。第 91 刻也暴露[落鏢提示壓住角色名稱](example-overlap.webp)的問題，依[標籤計畫](labels-plan.md)驗證。十場與三場保留案例共 15,954 個畫面，疊字畫面從 1,516 減到 0。8,592 筆飛行字均留在鏢心垂線。落鏢提示可換側，武器文字仍可能碰到角色，詳見[逐刻數據與反例](labels.md)。另以[近身及出界案例](labels.md#飛出場外與貼身的名字)檢查名字遮頭及文字裁切，改善後名字移到腳下的跳動較多，尚待試玩。
 - [慢載入與設定回歸](../../tests/browser-panel.mjs)延後送回戰例，驗證關閉後重開設定、換戰例、調煞車都會取消舊請求，失敗可重試。改鍵期間按核取方塊、展開統計和開戰例後按 D 都不再改寫 W。逐步進入第 57 刻的格擋練習終局，仍可回看、返回與選角。四人[全滅](example-wipe.webp)或本人獨勝時對手欄顯示其餘三席已淘汰，無須推測誰最後陣亡。
 - 角色與浮島另有[三款造型及動作](../cast/README.md)、[五圖縮圈及遮擋](../scenery/README.md)、[地圖幾何與換席](../maps/README.md)、[四檔 AI](../ai/README.md)的原始比較。立體表現不進戰鬥核心。
 
@@ -208,7 +208,7 @@ node games/boomerang/tests/launcher.mjs
 node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --review --royale --panel --examples --loading --round --screens
 node games/boomerang/tests/browser.mjs --online --duel-only --stable
 node games/boomerang/tests/browser.mjs --grace
-node games/boomerang/tests/browser.mjs --cover --scrub
+node games/boomerang/tests/browser.mjs --cover --scrub --edges
 node games/boomerang/tests/browser.mjs --profile
 node games/boomerang/tests/browser.mjs --idle --lifetime
 ```

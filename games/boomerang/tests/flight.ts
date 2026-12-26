@@ -30,6 +30,8 @@ export function flight() {
         const word=({out:'去',hover:'停',back:'回'} as const)[b.phase]
         const words=r.positions.filter(p=>p.text===word)
         assert.equal(words.length,1)
+        const size=Math.max(11,Math.min(16,cam.zoom*.43))
+        assert.ok(words[0]!.y>=cam.area.y+size+2 && words[0]!.y<=cam.area.y+height-4)
         const point=image(b.pos,0.19)
         // 儀器以 12 px 錄製每個字，與正式畫面相同，兩端各留 3 px。
         const expected=Math.max(9,Math.min(width-9,point.x))
