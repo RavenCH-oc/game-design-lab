@@ -51,12 +51,33 @@ function summary() {
       second: second.length, counterWins: count(second, 'W'), noAttack: rows.filter(r => !r.attacks).length,
       variety: rows.filter(r => new Set(r.attacks).size > 1).length, maxRepeat: Math.max(...rows.map(r => r.repeat)) }
   }))
+  console.table(modes.map(mode => {
+    const rows = duels.filter(r => r.mode === mode)
+    const totals = (['throw', 'slash', 'kick', 'dash', 'parry', 'pickup', 'recalled', 'recall'] as const)
+      .map(key => [key, rows.reduce((sum, r) => sum + r[key], 0)])
+    return { mode, ...Object.fromEntries(totals) }
+  }))
   console.table(levels.map(mode => {
     const rows = royale.filter(r => r.mode === mode)
     return { mode, winner: count(rows, 'W'), noWinner: count(rows, 'D'), attacked: rows.filter(r => r.attacks).length,
       began: rows.filter(r => r.active).length, beganAndWon: count(rows.filter(r => r.active), 'W') }
   }))
-  const watch = readPressure().filter(r => r.scenario === 'watch')
+  const pressure = readPressure()
+  assert.equal(pressure.length, 1680)
+  assert.ok(!pressure.some(r => r.illegal))
+  console.table(levels.map(mode => {
+    const rows = pressure.filter(r => r.mode === mode)
+    const survive = (scenario: 'still' | 'watch', p: number) =>
+      seconds(q(rows.filter(r => r.scenario === scenario).map(r => r.out || r.ticks), p))
+    const end = (scenario: 'duel' | 'royale') =>
+      seconds(q(rows.filter(r => r.scenario === scenario).map(r => r.ticks), 0.5))
+    return { mode, still10: survive('still', 0.1), still50: survive('still', 0.5),
+      watch10: survive('watch', 0.1), watch50: survive('watch', 0.5),
+      fixedWins: rows.filter(r => r.scenario === 'fixed' && r.result === 'W').length,
+      duel: end('duel'), royale: end('royale'),
+      allOut: rows.filter(r => r.scenario === 'royale' && r.reason === 'double').length }
+  }))
+  const watch = pressure.filter(r => r.scenario === 'watch')
   console.table(mapIds.map(map => {
     const matches = royale.filter(r => r.map === map && r.seat === 'A')
     const n = (mode: string) => watch.filter(r => r.map === map && r.mode === mode && (r.out || r.ticks) < 126).length
