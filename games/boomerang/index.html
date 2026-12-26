@@ -96,7 +96,13 @@
       <select id="rate" aria-label="播放速度">
         <option value="0.25">¼ 倍</option><option value="0.5" selected>½ 倍</option><option value="1">原速</option>
       </select>
+      <button id="measure" aria-pressed="false" aria-controls="ruling" hidden>判定</button>
       <button id="endReview">返回</button>
+    </div>
+    <div id="ruling" hidden>
+      <button id="owner" aria-label="切換追蹤的鏢">我的鏢</button>
+      <output id="reading"></output>
+      <button id="nearest" title="依序跳到每段有效去回程的最近刻">最近刻</button>
     </div>
   </section>
   <section id="network" hidden>
@@ -146,6 +152,17 @@
       <span>混戰 AI 試驗<small id="wideHint"></small></span>
       <input id="wide" type="checkbox" autocomplete="off">
     </label>
+    <section id="duelLab" class="voyageOnly" hidden>
+      <div><b>單機雙人試驗</b><button id="restoreDuel">還原原版</button></div>
+      <label>傷害界線<select id="radius" autocomplete="off">
+        <option value="A">A　0.49 m · 原版</option><option value="B">B　0.58 m</option><option value="C">C　0.64 m</option>
+      </select></label>
+      <label id="strategyChoice">對手策略<select id="strategy" autocomplete="off">
+        <option value="original">原版</option><option value="commit">候選 · 延後轉向</option>
+      </select></label>
+      <label id="fixedChoice">定點對投 · 晴帆港，種子 42<input type="checkbox" autocomplete="off" id="fixedDuel"></label>
+      <p>雙方以鏢心到對手中心計算，隊色圈只認人。局後按「回看」→「判定」。白點是人，黃點是鏢，紅色命中，灰色停留無傷。試驗局不計入統計。</p>
+    </section>
     <div id="examples" class="voyageOnly" hidden>
       <b>合成戰例</b>
       <select id="example" aria-label="選擇合成戰例">

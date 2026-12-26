@@ -4,6 +4,9 @@ import { runBrowser } from './chromium.mjs'
 
 const probe = `{
   const Base = window.WebSocket
+  const inspect=payload=>{
+    if (['"trial"', '"radius"', '"tactics"', '"flight-1"'].some(key=>payload.includes(key))) seen.localSetting=true
+  }
   const seen = window.seen = { connections:0, actions:[], states:[], turns:0, cancels:0, changes:0 }
   window.addEventListener('resize',()=>{ if (seen.phase==='play') seen.changes++ })
   seen.taps=[]
@@ -16,6 +19,7 @@ const probe = `{
       seen.connections++
       seen.cut = () => this.close()
       this.addEventListener('message',event=>{
+        inspect(event.data)
         const data=JSON.parse(event.data)
         if (data.type==='seat') seen.seat=data.seat
         if (data.type!=='world') return
@@ -38,6 +42,7 @@ const probe = `{
       })
     }
     send(raw){
+      inspect(raw)
       const data=JSON.parse(raw)
       if (data.type==='input') {
         if (data.input.cancel) seen.cancels++
@@ -69,7 +74,20 @@ async function duel(page,pass) {
   const a = await page('/?actor=pip&map=grove-1',1190,720,probe)
   const b = await page('/.proxy/?actor=ember',360,740,probe)
   try {
+    const labEntry = process.argv.includes('--lab-entry')
+    const local = "[document.querySelector('#radius').value,document.querySelector('#strategy').value,document.querySelector('#fixedDuel').checked]"
+    if (labEntry) {
+      await a.send('Page.bringToFront')
+      await a.wait(lit+' && document.body.classList.contains("picking")','單機選角頁')
+      await a.choose('difficulty','master')
+      await a.press('#menu')
+      await a.choose('radius','C')
+      await a.choose('strategy','commit')
+      assert.deepEqual(await a.evaluate(local),['C','commit',false])
+      await a.press('#close')
+    }
     const code = await enter(a,pass)
+    if (labEntry) assert.deepEqual(await a.evaluate(local),['A','original',false])
     assert.ok(code && code.length===6)
     await a.press('#ready')
     await a.wait("document.getElementById('ready').disabled",'房主先確認')
@@ -239,6 +257,10 @@ async function duel(page,pass) {
       await p.send('Page.bringToFront')
       await p.wait("document.body.classList.contains('picking')",'返回單機')
       assert.equal(await p.evaluate("document.querySelector('#password').value.length"),0)
+    }
+    if (labEntry) {
+      for (const client of [a,b]) assert.equal(await client.evaluate('!!seen.localSetting'),false)
+      console.log('單機 C 與候選策略離開後清除，雙端 WS 無本機參數')
     }
     console.log('Chrome 桌機＋手機 D+ 與 B、代理路徑、換角換圖、斷線歸席、轉向、衝刺、近戰、投召、重賽與勝負一致')
   } catch (error) {

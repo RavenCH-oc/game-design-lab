@@ -1,3 +1,5 @@
+import { ruling } from './ruling.ts'
+import type { Passage } from '../index.ts'
 import { practiceAdvice } from './practice.ts'
 import type { Mode, Start } from '../index.ts'
 import type { Event, Snapshot } from '../core/types.ts'
@@ -26,6 +28,7 @@ function caption({ view, events }: { view: Snapshot, events: Event[] }, example:
 // 播放時沿用原相機和繪製程式。回看時鐘獨立，禁止觸發震動、輸入、統計和網路送訊。
 export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly generation: number }, resize: () => void) {
   const recent = new Recap()
+  const judge = ruling(recent,resize)
   let feedback: ReturnType<typeof practiceAdvice>
   let tape = recent
   const watch = el('watch'), bar = el('review'), play = el('playback')
@@ -39,6 +42,7 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
     if (bar.hidden) return
     tape.playing = false
     bar.hidden = true
+    judge.clear()
     document.body.classList.remove('reviewing')
     stage.reset()
     resize()
@@ -48,6 +52,7 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
   }
   function open(clip: Recap) {
     tape = clip
+    judge.open(clip===recent && tape.at(tape.first).view.players.length===2)
     tape.speed = Number(rate.value)
     painted = -1
     bar.hidden = false
@@ -111,7 +116,7 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
       marks = tape.marks()
       painted = t
     }
-    return { view, bounces, marks, now: milliseconds(t), example: tape !== recent }
+    return { view, bounces, marks, reading:judge.frame(), now: milliseconds(t), example: tape !== recent }
   }
 
   return {
@@ -121,7 +126,7 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
     clear() { close(); recent.clear(); feedback = undefined; watch.hidden = true },
     practice(start: Start, mode: Mode) { feedback = practiceAdvice(start,mode,recent) },
     get advice() { return feedback?.tip },
-    remember(view: Snapshot, events?: Event[]) { recent.remember(view, events) },
+    remember(view: Snapshot, events?: Event[], trace?: Passage[]) { recent.remember(view, events, trace) },
     offer(visible: boolean) {
       const hidden = !visible || recent.last <= recent.first
       if (watch.hidden !== hidden) watch.hidden = hidden

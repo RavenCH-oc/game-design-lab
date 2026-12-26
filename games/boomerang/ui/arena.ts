@@ -11,6 +11,7 @@ const ink = '#102539', gold = '#ffda60'
 const tau = Math.PI * 2
 export type Options = {
   marks?: ReviewMarks
+  reading?: import('../core/contact.ts').Passage
   depth?: boolean, example?: boolean, previewOnly?: boolean, target?: Seat, labels?: Partial<Record<Seat,string>>
   online: boolean, hitbox: boolean, trails: boolean, direction: Vec, dash: Vec, active?: Move, canceled: boolean
   launch?: { pos: Vec, fall: boolean }
@@ -328,6 +329,39 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     }
   }
 
+  // 手機上幾公分可能不到兩像素。接近時放大同刻的平面投影，找遠離人和鏢的角落。
+  function magnify(s: Snapshot, sample: NonNullable<Options['reading']>, tone: string) {
+    const { center, blade, distance, radius, phase } = sample
+    if (distance > radius + 0.22) return
+    const { x, y, width, height } = camera.area
+    const edge = Math.min(65, Math.floor(width / 6), Math.floor(height / 4))
+    if (edge < 46) return
+    const points = [center,blade,...s.players.flatMap(p=>[p.pos,p.blade.pos])].map(p=>screenPoint(camera,p))
+    const free = (p:Vec)=>Math.min(...points.map(q=>dist(q,p)))
+    const corners = [x+edge+8,x+width-edge-8].flatMap(cx=>
+      [y+edge+8,y+height-edge-8].map(cy=>({x:cx,y:cy})))
+    const at = corners.sort((a,b)=>free(b)-free(a))[0]!
+    if (free(at)<edge*1.6+zoom) return
+    const scale = (edge-9)/Math.max(1,camera.tilt)/Math.max(distance,radius+0.08)
+    const dot = add(at,project(sub(blade,center),camera),scale)
+    ctx.save()
+    ctx.setTransform(sx,0,0,sy,0,0)
+    circle(ctx,at,edge,'#091f35ee')
+    circle(ctx,at,edge,'#b2ecfa',1.5)
+    if (phase==='hover') ctx.setLineDash([4,4])
+    const r=radius*scale
+    ctx.beginPath()
+    ctx.ellipse(at.x,at.y,camera.portrait?r*camera.tilt:r,camera.portrait?r:r*camera.tilt,0,0,tau)
+    ctx.strokeStyle=tone
+    ctx.lineWidth=1.5
+    ctx.stroke()
+    ctx.setLineDash([])
+    line(ctx,[at,dot],'#ffffffa6',1)
+    circle(ctx,at,3,'#fff')
+    circle(ctx,dot,3,tone)
+    ctx.restore()
+  }
+
   function draw(s: Snapshot, o: Options, traces: Vec[][]) {
     captions.length = 0
     map = getMap(s.mapId)
@@ -396,6 +430,25 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
         ctx.restore()
       }
     } else if (!o.depth) for (const d of s.result?.deaths ?? []) circle(ctx, player(s, d.id).pos, 0.86, gold, 0.14)
+    if (o.reading) {
+      // 平面上同一個接觸分刻，鏢心和角色中心皆為核心回傳的最近點。
+      const { center, blade, phase, radius, reason } = o.reading
+      const tone = phase==='hover' ? '#c6d5e3' : reason==='hit' ? '#ff7555' : '#ffed74'
+      const width = Math.max(0.045,1.6/zoom)
+      ctx.save()
+      if (phase==='hover') ctx.setLineDash([0.12,0.12])
+      circle(ctx,center,radius,ink,width*2.3)
+      circle(ctx,center,radius,tone,width)
+      ctx.setLineDash([])
+      line(ctx,[center,blade],ink,width*2.6)
+      line(ctx,[center,blade],'#fff',width)
+      for (const point of [center,blade]) {
+        circle(ctx,point,width*2.1,ink)
+        circle(ctx,point,width*1.35,point===center ? '#fff' : tone)
+      }
+      ctx.restore()
+      magnify(s,o.reading,tone)
+    }
   }
   return { draw, invert, resize, get camera() { return camera }, get size() { return { w, h } } }
 }

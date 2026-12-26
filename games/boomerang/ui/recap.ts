@@ -1,7 +1,8 @@
+import type { Passage } from '../core/contact.ts'
 import { gameInfo } from '../core/config.ts'
 import type { Event, Seat, Snapshot } from '../core/types.ts'
 
-export type Moment = { view: Snapshot, events: Event[] }
+export type Moment = { view: Snapshot, events: Event[], trace?: Passage[] }
 export const runThreshold = 0.13, stopSeconds = 0.14
 export type ReviewMarks = { stopped: Partial<Record<Seat,number>>, eliminated: Seat[] }
 const capacity = 6 * gameInfo.hz + 1
@@ -41,11 +42,11 @@ export class Recap {
     this.stopped = this.playing = false
   }
 
-  remember(view: Snapshot, events: Event[] = []) {
+  remember(view: Snapshot, events: Event[] = [], trace?: Passage[]) {
     if (this.stopped) return
     const t = view.tick
     if (t !== this.end + 1) throw Error('回看片段必須逐刻加入')
-    this.slots[t % capacity] = { view, events }
+    this.slots[t % capacity] = trace?.length ? { view, events, trace } : { view, events }
     this.start = Math.max(0, t - capacity + 1)
     this.end = t
     this.stopped = !!view.result || !!view.players[0].dead

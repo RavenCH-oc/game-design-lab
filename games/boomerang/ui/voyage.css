@@ -375,3 +375,34 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
   #transport #rate{flex:1.35}
   .voyage.touch.reviewing:not(.bottomControls) #field{bottom:calc(var(--bottom) + 108px)}
 }
+
+/* 單機試驗與回看量尺。診斷開啟才為讀值留出下方空間。 */
+#duelLab{border:1px solid #387987;background:#0a243a;border-radius:14px;padding:7px 11px;margin:10px 0}
+#duelLab>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#duelLab b,#duelLab #restoreDuel{color:#7ff7e4}
+#panel #duelLab label{font-size:14px;min-height:48px;padding:5px 0}
+#duelLab select{font-size:14px;max-width:65%;min-width:0}
+#panel #duelLab p{font-size:13px;line-height:1.5;margin:6px 0}
+#ruling{grid-column:1/-1;display:flex;align-items:center;gap:6px;border-top:1px solid #50718c;padding-top:4px}
+#ruling button,#transport #measure{color:#ffdd70;border:1px solid #b38848;border-radius:12px;padding:0 9px;background:#183755}
+#ruling button:disabled{opacity:.55}
+#transport #measure[aria-pressed=true]{background:#ffdd70;color:#112f46}
+#reading{flex:1;white-space:pre-line;font-size:15px;color:#fff;line-height:1.35;font-weight:700}
+.voyage.measuring.reviewing #field{bottom:calc(var(--bottom) + 125px)}
+.voyage.touch.measuring.reviewing.bottomControls #field{bottom:calc(var(--bottom) + 166px)}
+@media(max-width:900px){
+  #transport :is(button,select),#transport #measure{padding:0 6px;font-size:14px}
+  #ruling button{font-size:13px;padding:0 8px}
+  #reading{font-size:13px}
+}
+@media(max-width:740px){
+  .voyage.touch.measuring.reviewing:not(.bottomControls) #field{bottom:calc(var(--bottom) + 166px)}
+  #transport :is(button,select),#transport #measure{font-size:13px;padding:0 1px;min-width:44px}
+  #transport #rate{min-width:48px}
+}
+@media(max-width:350px) {
+  #transport{gap:2px}
+  .voyage #review{padding-inline:3px}
+  #ruling button{padding:0 4px}
+  #reading{font-size:12px}
+}
