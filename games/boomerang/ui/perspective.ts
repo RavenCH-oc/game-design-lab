@@ -1,6 +1,6 @@
 import type { Input, Seat, Vec } from '../index.ts'
 import type { Update } from '../protocol.ts'
-import { lineup, seatIds } from '../roster.ts'
+import { actors, lineup, seatIds } from '../roster.ts'
 
 const turn = ({ x, y }: Vec) => ({ x: -x, y: -y })
 const reversed = (id: Seat) => id === 'B' || id === 'D'
@@ -8,6 +8,21 @@ const reversed = (id: Seat) => id === 'B' || id === 'D'
 // 對角出生點兩兩對調。真人在自己畫面永遠是 A，世界座標只在右側出生時半轉。
 export function relativeSeat(viewer: Seat, seat: Seat) {
   return seatIds[seatIds.indexOf(viewer) ^ seatIds.indexOf(seat)]!
+}
+
+const reasons = { out:'去程鏢', back:'回程鏢', slash:'揮砍', kick:'踢落', fall:'墜落',
+  collapse:'塌陷', leave:'離席淘汰', time:'時間到', double:'同刻淘汰' }
+// 以原始席位和上一局陣容作結算。先出局者的死因可能與最後一擊不同。
+export function verdict(seat: Seat, m: Pick<Update,'cast'|'finalCast'|'world'|'forfeit'>) {
+  if (m.forfeit) return (seat === m.forfeit ? '落敗' : '勝利') + ' · 斷線棄權'
+  const result = m.world.result
+  if (!result) return ''
+  const winner = result.winner
+  const title = winner === seat ? '勝利' : winner ? '落敗' : '平手'
+  if (m.world.players.length === 2) return title + ' · ' + reasons[result.reason]
+  const fate = result.deaths.find(death => death.id === seat)
+  const name = winner && winner !== seat ? ' · ' + winner + ' ' + actors[(m.finalCast ?? m.cast)[winner]].name + '勝出' : ''
+  return title + ' · ' + reasons[fate?.cause ?? result.reason] + name
 }
 export function outgoing(seat: Seat, input: Input) {
   if (!reversed(seat)) return input

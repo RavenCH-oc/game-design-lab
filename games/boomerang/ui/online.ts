@@ -1,11 +1,12 @@
 import { getMap, isMapId, mapIds, type MapId } from '../core/maps.ts'
-import { actorIds, actors, isActor, levels, seatIds, type ActorId, type Cast, type Level } from '../roster.ts'
+import { actorIds, actors, colors, isActor, levels, seatIds, type ActorId, type Cast, type Level } from '../roster.ts'
 import type { Event, Input, Seat, Snapshot } from '../index.ts'
 import { Presentation } from './presentation.ts'
 import { Diagnostics } from './diagnostics.ts'
 import { modes, defaultMode, type Mode, encode, grace, leaveCode, roomClosedCode, type Setup, version, type Request, type Response, type Update } from '../protocol.ts'
 import { el } from './input.ts'
-import { localView, outgoing, relativeSeat } from './perspective.ts'
+import { localView, outgoing, relativeSeat, verdict } from './perspective.ts'
+import { actorImages } from './deck.ts'
 
 type Hooks = {
   onset: () => number | undefined, enter: () => void, leave: () => void, clear: () => void, consume: () => Input,
@@ -89,7 +90,8 @@ export function online(h: Hooks) {
     }
     send({ type: 'input', match, seq, tick, input: outgoing(seat,input) })
   }
-  function dialog(message: string) {
+  function dialog(message: string, title = '連線對戰') {
+    el('lobbyTitle').textContent = title
     status.textContent = message
     if (!lobby.open) lobby.showModal()
   }
@@ -149,7 +151,19 @@ export function online(h: Hooks) {
         const row = document.createElement('span')
         const status = i >= m.setup.humans ? levels[m.setup.level] + ' AI' :
           m.departed.includes(id) ? '已離席' : !m.connected.includes(id) ? '等待中' : m.ready.includes(id) ? '已準備' : '未準備'
-        row.textContent = id + (seat === id ? ' 你' : '') + ' · ' + actors[m.cast[id]].name + '　' + status
+        const who = id + ' · ' + actors[m.cast[id]].name
+        if (h.current().classic) row.textContent = who + (seat === id ? '（你）' : '') + '　' + status
+        else {
+          const img = new Image(), name = document.createElement('b'), detail = document.createElement('small')
+          img.src = actorImages[m.cast[id]]
+          img.alt = ''
+          name.textContent = who
+          detail.textContent = (seat === id ? '你 · ' : '') + status
+          row.style.setProperty('--tone', colors[relativeSeat(seat,id)])
+          if (i < m.setup.humans && !m.connected.includes(id)) row.className = 'away'
+          if (m.ready.includes(id)) row.className = 'confirmed'
+          row.append(img,name,detail)
+        }
         return row
       }))
     }
@@ -192,14 +206,12 @@ export function online(h: Hooks) {
     ready.hidden = closed
     ready.disabled = m.ready.includes(seat)
     ready.textContent = (ready.disabled ? '已準備' : m.phase === 'end' ? '同意再戰' : '準備') + ' · ' + mode
-    const result = world.result
-    const end = m.forfeit ? (seat === m.forfeit ? '落敗' : '勝利') + ' · 斷線棄權' :
-      result ? (result.winner === 'A' ? '勝利' : result.winner ? '落敗' : '平手') + ' · ' +
-        ({ out:'去程鏢', back:'回程鏢', slash:'揮砍', kick:'踢落', fall:'墜落', collapse:'塌陷', leave:'離席淘汰', time:'時間到', double:'同刻淘汰' })[result.reason] : ''
+    const end = verdict(seat,m)
     dialog('房號 ' + room + ' · 你是 ' + seat + '（青方）\n' +
       (end ? end + '\n' : '') + (closed ? '有人離席，請重新建房' :
         m.connected.length < m.setup.humans ? '等待加入 ' + m.connected.length + ' / ' + m.setup.humans :
-          '準備 ' + m.ready.length + ' / ' + m.setup.humans))
+          '準備 ' + m.ready.length + ' / ' + m.setup.humans),
+      (m.setup.seats === 4 ? '四人混戰' : '雙人對戰') + (end ? ' · 結算' : ''))
   }
   function connect(join: boolean) {
     const url = new URL('./socket', location.href)
@@ -302,7 +314,9 @@ export function online(h: Hooks) {
     active = true
     h.enter()
     document.body.classList.add('linked')
-    const { mapId, level, royale, classic } = h.current()
+    const { actor, mapId, level, royale, classic } = h.current()
+    el<HTMLImageElement>('hostAvatar').src = actorImages[actor]
+    el('hostName').textContent = actors[actor].name + ' · ' + actors[actor].title
     party.value = royale ? '4-4' : '2'
     party.disabled = classic
     netLevel.value = royale ? level : 'easy'

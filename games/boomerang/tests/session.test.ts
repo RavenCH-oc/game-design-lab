@@ -4,10 +4,22 @@ import { decode, defaultSetup, encode, version, type Packet, type Response, type
 import { Room, type Peer } from '../room.ts'
 import { seatIds } from '../roster.ts'
 import { target } from '../ui/input.ts'
-import { localView, outgoing, relativeSeat } from '../ui/perspective.ts'
+import { localView, outgoing, relativeSeat, verdict } from '../ui/perspective.ts'
 
 const setup: Setup = { seats: 4, humans: 4, mapId: 'aurora-1', level: 'hard' }
 const right = { x: 1, y: 0 }
+
+it('個人戰果使用自己的死因，勝者沿用該局造型，不被下一局選角改動',()=>{
+  const world = snapshot(createState(5,'duel','C150','harbor-1',4))
+  const next = { A:'pip', B:'ember', C:'pip', D:'bolt' } as const
+  const update = {world,cast:next,finalCast:{...next,B:'bolt' as const},forfeit:null}
+  expect(verdict('D',update)).toBe('')
+  world.result = {winner:'B',reason:'slash',deaths:[{id:'A',cause:'back'},{id:'C',cause:'out'},{id:'D',cause:'slash'}]}
+  expect(verdict('A',update)).toBe('落敗 · 回程鏢 · B 鉚釘勝出')
+  expect(verdict('C',update)).toBe('落敗 · 去程鏢 · B 鉚釘勝出')
+  expect(verdict('B',update)).toBe('勝利 · 揮砍')
+  expect(verdict('D',update)).toBe('落敗 · 揮砍 · B 鉚釘勝出')
+})
 const none = (): Peer => ({ send() {}, close() {} })
 
 function group(spec = setup, graceMs: 10000 | 30000 = 10000) {

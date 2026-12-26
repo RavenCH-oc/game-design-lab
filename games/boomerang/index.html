@@ -89,10 +89,15 @@
     <button id="meter" aria-controls="metrics" aria-expanded="false">HUD</button><button id="leave">離開</button>
     <output id="metrics" hidden></output>
   </section>
-  <dialog id="lobby">
-    <h2>連線對戰</h2>
+  <dialog id="lobby" aria-labelledby="lobbyTitle">
+    <div class="roomHeading"><img class="voyageOnly" alt="" src="./assets/mark.svg"><h2 id="lobbyTitle">連線對戰</h2></div>
     <p id="connection" role="status">輸入主機顯示的臨時密碼</p>
+    <div id="roomGuide" class="voyageOnly">
+      <img id="hostAvatar" alt="">
+      <div><b id="hostName"></b><small>建房後分享六碼房號。<br>加入只需密碼和房號。</small></div>
+    </div>
     <div id="entry">
+      <input id="password" type="password" autocomplete="off" placeholder="入場密碼" aria-label="入場密碼">
       <label>開房模式<select id="party">
         <option value="2">雙人對戰</option>
         <option value="4-4">四人混戰 · 4 真人</option>
@@ -102,21 +107,19 @@
       </select></label>
       <label id="netLevelRow" hidden>電腦難度<select id="netLevel" aria-label="混戰房電腦難度"></select></label>
       <small id="roomPlan"></small>
-      <input id="password" type="password" autocomplete="off" placeholder="入場密碼" aria-label="入場密碼">
       <button id="create">建立房間</button>
-      <input id="code" autocomplete="off" maxlength="6" placeholder="六碼房號" aria-label="房號">
+      <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" placeholder="六碼房號" aria-label="房號">
       <button id="join">加入房間</button>
     </div>
     <section id="choices" hidden>
       <label>我的角色<select id="netActor"></select></label>
       <label>下一張圖<select id="netMap"></select></label>
-      <label>下一局<select id="syncMode" aria-label="同步模式"></select></label>
+      <label>同步模式<select id="syncMode" aria-label="同步模式"></select></label>
       <button id="original">回 A</button>
     </section>
     <div id="guests" hidden></div>
+    <div class="roomActions"><button id="ready" hidden>準備</button><button id="exit">返回單機</button></div>
     <details id="numbersPanel" hidden><summary>本局連線診斷</summary><pre id="report" hidden></pre></details>
-    <button id="ready" hidden>準備</button>
-    <button id="exit">返回單機</button>
   </dialog>
   <aside id="panel" aria-label="操作與設定" hidden>
     <div class="heading">
