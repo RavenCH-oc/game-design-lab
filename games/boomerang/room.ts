@@ -3,7 +3,7 @@ import { defaultMode, defaultSetup, grace, type Mode, type Packet, type Response
 import { lineup, seatIds, type ActorId, type Cast } from './roster.ts'
 import type { MapId } from './core/maps.ts'
 
-export type Peer = { send: (m: Response) => void, close: () => void }
+export type Peer = { send: (m: Response) => void, close: (reason?: 'released') => void }
 export type RoomOptions = {
   setup?: Setup, mode?: Mode, graceMs?: 10000 | 30000, seed?: number, fixedSeed?: boolean
 }
@@ -100,7 +100,7 @@ export class Room {
     slot.token = this.id()
     slot.clear()
     if (!token && actor) this.cast[seat] = actor
-    old?.close()
+    old?.close('released')
     return seat
   }
   detach(seat: Seat, peer: Peer, now: number, voluntary = false) {
@@ -222,7 +222,7 @@ export class Room {
   dispose() {
     for (const slot of Object.values(this.slots)) {
       slot.clear()
-      slot.peer?.close()
+      slot.peer?.close('released')
       slot.peer = undefined
       slot.token = ''
     }

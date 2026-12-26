@@ -158,6 +158,22 @@ it('出局保留公開視野，未消費的輸入不能復活，仍在房內的�
   expect(room.input('A',packet())).toBe(true)
 })
 
+it('兩個對手交錯時，準星採用實際點投目標的畫面位置', () => {
+  const world = snapshot(createState(7,'duel','C150','harbor-1',4))
+  const [a,b,c] = world.players
+  a.pos = {x:0,y:0}
+  b.pos = {x:1.1,y:0}
+  c!.pos = {x:-1.2,y:0}
+  const sample = snapshot(world)
+  sample.players[0].pos.x = -.2
+  sample.players[1].pos.x = 1.2
+  expect(target(world).id).toBe('B')
+  expect(target(sample).id).toBe('C')
+  expect(target(sample,world)).toBe(sample.players[1])
+  expect(target(sample,world).pos).toEqual({x:1.2,y:0})
+  b.dead='out'
+  expect(target(sample,world).id).toBe('C')
+})
 it('四人點投與按下近戰只看公開敵人，先通視再距離與面向，不靠陣列順序', () => {
   const world = snapshot(createState(7,'duel','C150','harbor-1',4))
   const [a,b,c,d] = world.players

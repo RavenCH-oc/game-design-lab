@@ -189,3 +189,32 @@ it('送出準備後尚未看見新局即退出，明確離席仍須釋放，不�
     await waitFor(()=>service.rooms.size===0,'離席跨過開局邊界，沒有釋放')
   } finally { await stop() }
 },10000)
+
+it('候場解散、正常局後離席與換綁舊席要主動結束，對端不必重試無效保席', async () => {
+  const {party,open,service,stop}=await fixture()
+  try {
+    for (const play of [false,true]) {
+      const [a,b]=await party()
+      if (play) {
+        a!.ready()
+        b!.ready()
+        await waitFor(()=>a!.latest().phase==='play','雙人開局')
+        a!.action(-1)
+        await waitFor(()=>b!.latest().phase==='end','自然終局')
+      }
+      const closed=once(b!.s,'close')
+      a!.leave()
+      expect((await closed)[0]).toBe(4101)
+      expect(service.rooms.size).toBe(0)
+    }
+    const [owner,guest]=await party()
+    const replaced=once(guest!.s,'close')
+    const next=(await open(undefined,undefined,guest!.ticket.room,guest!.ticket.token))!
+    expect((await replaced)[0]).toBe(4101)
+    expect(next.ticket.seat).toBe('B')
+    owner!.ready()
+    next.ready()
+    await waitFor(()=>next.latest().phase==='play','新連線開局')
+    expect(next.latest().connected).toEqual(['A','B'])
+  } finally { await stop() }
+},10000)

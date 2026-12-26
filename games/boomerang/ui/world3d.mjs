@@ -8,6 +8,7 @@ import { settings as c } from '../core/config.ts'
 import { bounds, warning } from '../core/geometry.ts'
 import { getMap } from '../core/maps.ts'
 import { colors } from '../roster.ts'
+import { droppedBlade } from './projection.ts'
 import { actorScale, frameCamera, orthographic, raiseOnRay, pitch } from './ortho.mjs'
 import { particles } from './effects.mjs'
 
@@ -39,7 +40,7 @@ function avatar(id, actor, high, scene) {
   const dash = Array.from({ length: high ? 3 : 1 }, () => disc(root, 0.45, 0.36, color, 0.6, 0.052))
   const glow = disc(ground, 0.8, 0.75, '#f7fcff', 0.65, 0.042)
   let moving = false, stopped = -10
-  function update(p, pose, win, dead, time, options, axes, effects) {
+  function update(p, pose, win, dead, time, options, axes, effects, tick) {
     const { portrait } = axes
     const { pos, stance, blade: b } = p
     const age = pose ? time - pose.time : Infinity
@@ -90,8 +91,13 @@ function avatar(id, actor, high, scene) {
       ghost.material.opacity = 0.54 - i * 0.15
       ghost.scale.setScalar(1 - 0.16 * i)
     })
-    blade.visible = !dead && b.phase !== 'held' && b.phase !== 'down'
-    if (blade.visible) {
+    blade.visible = !dead && b.phase !== 'held'
+    if (blade.visible && b.phase === 'down') {
+      const { center, lift } = droppedBlade(axes, b.pos, tick, options.bounces[id])
+      raiseOnRay(blade.position, center, 0.21 + lift, axes)
+      blade.rotation.y = 0.8 + lift * 1.75
+      blade.scale.setScalar(1.41)
+    } else if (blade.visible) {
       const phase = b.phase === 'back' ? c.outgoing + c.hover - b.age :
         b.phase === 'hover' ? c.outgoing + b.age : b.age
       raiseOnRay(blade.position, b.pos, 0.19, axes)
@@ -134,13 +140,15 @@ export function createStage(canvas, detail) {
       const p = view.players.find(player => player.id === id)
       if (!p) continue
       const pose = (action, duration) => poses.set(id, { action, duration, time })
-      const point = e.type === 'wall' ? p.blade.pos : p.pos
+      // 同刻觸柱又彈回時，事件路徑第一點才是撞擊處。已即刻拾回時只播拾取。
+      const shore = e.type === 'wall' && events.find(v => v.type === 'shore' && v.id === id)
+      const point = e.type === 'wall' ? (shore ? shore.path[0] : p.blade.phase === 'down' ? p.blade.pos : null) : p.pos
       if (e.type === 'death') pose('fall', 0.55)
       if (e.type === 'parry') pose('parry', 0.16)
       if (e.type === 'push') pose('kick', 0.1)
       if (e.type === 'launch') pose('throw', 0.08)
       if (['pickup','recalled','catch'].includes(e.type)) pose('catch', 0.18)
-      if (['death','end','parry','wall','push','pickup','catch','recalled','land'].includes(e.type)) {
+      if (point && ['death','end','parry','wall','push','pickup','catch','recalled','land'].includes(e.type)) {
         fx.burst(e.type === 'end' ? 'win' : e.type, point, colors[id], time)
       }
     }
@@ -173,7 +181,7 @@ export function createStage(canvas, detail) {
     }
     for (const p of view.players) {
       if (!cast.has(p.id)) cast.set(p.id, avatar(p.id, roster[p.id], high, scene))
-      cast.get(p.id).update(p, poses.get(p.id), view.result?.winner === p.id, defeated(p), time, options, axes, effects)
+      cast.get(p.id).update(p, poses.get(p.id), view.result?.winner === p.id, defeated(p), time, options, axes, effects, view.tick)
     }
     fx.paint(time, effects)
     renderer.render(scene, camera)

@@ -223,9 +223,17 @@ function present(events: Event[]) {
 }
 function status(p: Fighter) {
   if (p.dead || world.result?.deaths.some(d => d.id === p.id)) return '已淘汰'
+  if (!classic && world.result) return world.result.winner === p.id ? '勝出' : '平手'
   if (p.dash) return '衝刺中'
   if (p.stance) return { throw: '蓄力中', recall: '召回中', slash: '格擋中', kick: '踢擊中' }[p.stance.kind]
   return { held: '持鏢', out: '去程', hover: '停留', back: '回程', down: '鏢落地' }[p.blade.phase]
+}
+function label(id: Seat) {
+  if (id === 'A') return '你'
+  const actor = cast[id]
+  // 四席可重複選角，名字相同時使用房間原席，換視角後也能指認。
+  const same = world.players.length === 4 && world.players.some(p => p.id !== id && cast[p.id] === actor)
+  return (same ? net.identity(id) + ' ' : '') + actors[actor].name
 }
 function button(id: Slot, p: Fighter) {
   const b = el<HTMLButtonElement>(id), kind = skill(id, p.blade.phase)
@@ -264,17 +272,17 @@ function paint(now: number) {
   const sample = view
   const a = player(sample, 'A'), result = world.result
   const watching = a.dead && !result
-  const b = (watching && sample.players.find(p => p.id === following && !p.dead)) || target(sample)
+  const b = (watching && sample.players.find(p => p.id === following && !p.dead)) || target(sample,world)
   if (watching) following = b.id
   const next = warning(world.tick)
   if (feedback && feedback.until <= world.tick) feedback = undefined
   input.refreshCancel()
   const ready = !world.tick && !running
   const picking = ready && !net.active && !!panel.hidden
-  lobby.update(world, cast, b, ready, net.active, !panel.hidden)
+  lobby.update(world, cast, b, ready, net.active, !panel.hidden, label)
   lobby.showChoices(picking)
   document.body.classList.toggle('fighting', running)
-  const bannerText = watching && running ? '已淘汰 · 跟看' + actors[cast[b.id]].name + '　換人 ›' : ''
+  const bannerText = watching && running ? '已淘汰 · 跟看 ' + label(b.id) + '　換人 ›' : ''
   el('notice').hidden = !bannerText
   if (bannerText) show('notice', bannerText)
   show('aState', status(a)); show('bState', status(b))
@@ -289,15 +297,18 @@ function paint(now: number) {
   el('back').hidden = classic || go.hidden || ready || stepping
   el('online').hidden = go.hidden || (!classic && !ready) || !document.body.hasAttribute('data-online')
   el('advance').hidden = !stepping || !!result || !panel.hidden
-  show('go', result ? '立即再戰' : ready ? start.value === 'duel' ? '開始對戰' : '開始練習' : '繼續')
+  show('go', result ? '立即再戰' : ready ? state.start === 'duel' ? '開始對戰' : '開始練習' : '繼續')
   banner.hidden = net.active || !result && (playing || ready || !panel.hidden || stepping)
   if (!banner.hidden) {
+    const champion = !classic && result?.winner ? player(sample,result.winner).pos : undefined
+    const top = champion ? (portrait ? -champion.x : champion.y) < 0.6 ? '77%' : '23%' : ''
+    if (banner.style.top !== top) banner.style.top = top
     banner.querySelector('strong')!.textContent = result ? result.winner === 'A' ? '勝利' : result.winner ? '落敗' : '平手' : '已暫停'
     banner.querySelector('span')!.textContent = result ?
       result.deaths.map(d => {
         const how = falls[d.id]
         const prefix = how ? { walk: '步行時', dash: '衝刺時', body: '因互推' }[how] : ''
-        return (d.id === 'A' ? '你' : world.players.length === 2 ? '對手' : actors[cast[d.id]].name) + prefix + causes[d.cause]
+        return (world.players.length === 2 && d.id !== 'A' ? '對手' : label(d.id)) + prefix + causes[d.cause]
       }).join('、') + (result.reason === 'time' ? '　時間到平手' : '')
       : '按繼續回到戰場'
   }
@@ -335,7 +346,7 @@ function paint(now: number) {
   const options = { ...guides, bounces, previewOnly: !classic && picking,
     target: view.players.length === 4 && !result && running ? b.id : undefined,
     labels: !classic ? {
-      A: '你', B: actors[cast.B].name, C: actors[cast.C].name, D: actors[cast.D].name,
+      A: '你', B: label('B'), C: label('C'), D: label('D'),
     } : undefined,
     canceled: input.canceled(), online: net.active, hitbox: hitbox && !net.active, trails: trails && !net.active }
   const depth = lobby.stage.draw({ camera: display.camera, size: display.size, view, options, cast, now, effects: lobby.effects })

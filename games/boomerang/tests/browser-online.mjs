@@ -5,6 +5,10 @@ import { runBrowser } from './chromium.mjs'
 const probe = `{
   const Base = window.WebSocket
   const seen = window.seen = { connections:0, actions:[], states:[], turns:0 }
+  seen.taps=[]
+  for (const name of ['pointerdown','pointerup','click','pointercancel']) window.addEventListener(name,e=>{
+    if (seen.phase==='play') seen.taps.push(name+' '+e.target.id+' '+Math.round(e.clientX)+' '+Math.round(e.clientY))
+  },true)
   window.WebSocket = class Socket extends Base {
     constructor(...args){
       super(...args)
@@ -73,6 +77,19 @@ async function duel(page,pass) {
     await b.press('#ready',true)
     await b.wait(fighting,'手機對戰開始')
     await b.frames(5)
+    for (const selector of ['#meter','#leave']) {
+      const r=await b.center(selector)
+      assert.ok(r.active && r.w>=44 && r.h>=44 && r.y-r.h/2>=47 && r.y+r.h/2<=95,
+        selector+' 超出操作帶 '+JSON.stringify(r))
+    }
+    await b.capture('online-360')
+    await b.press('#meter',true)
+    await b.wait("!document.querySelector('#metrics').hidden",'即時 HUD')
+    await b.wait("document.querySelector('#metrics').textContent.includes('TPS')",'等待即時取樣')
+    await b.capture('online-meters')
+    assert.equal(await b.evaluate("document.querySelector('#metrics').getBoundingClientRect().bottom<=124"),true)
+    await b.press('#meter',true)
+    await b.wait("document.querySelector('#metrics').hidden",'收起直式即時 HUD')
     assert.equal(await b.evaluate("document.querySelector('#aFace').src.includes('bolt-')"),true)
     const dash = await b.center('#dash')
     await b.touch('Start',dash)
@@ -82,6 +99,20 @@ async function duel(page,pass) {
     assert.ok(await b.evaluate("seen.actions.find(x=>x.kind==='dash').dir.x < -.99"))
     await b.resize(800,360,2)
     await b.frames()
+    await b.capture('online-800')
+    if (process.argv.includes('--stable')) await b.wait('seen.tick>'+((await b.evaluate('seen.tick'))+36),'轉向後固定 600ms')
+    await b.press('#meter',true)
+    await b.wait("!document.querySelector('#metrics').hidden && document.querySelector('#metrics').textContent.includes('TPS')",'橫式即時 HUD')
+    await b.capture('online-landscape-meters')
+    assert.equal(await b.evaluate("document.querySelector('#metrics').getBoundingClientRect().left>=document.querySelector('#field').getBoundingClientRect().right-1"),true)
+    await b.press('#meter',true)
+    await b.wait("document.querySelector('#metrics').hidden",'收起橫式即時 HUD')
+    const meter = await b.center('#meter')
+    await b.touch('Start',meter)
+    await b.touch('Move',{x:meter.x,y:meter.y+68})
+    await b.touch('End')
+    await b.frames(5)
+    assert.equal(await b.evaluate("document.querySelector('#metrics').hidden"),true)
     await b.wait("!document.querySelector('#skills.aiming') && !document.querySelector('#stick.pressed')",'即時場內轉向')
     await b.press('#melee',true)
     await b.wait("seen.actions.some(x=>x.kind==='slash')",'近戰按下')
@@ -128,6 +159,11 @@ async function duel(page,pass) {
     assert.equal(await b.evaluate("document.querySelector('#connection').textContent.includes('勝利')"),true)
     assert.equal(await a.evaluate("document.querySelector('#connection').textContent.includes('落敗')"),true)
     for (const p of [a,b]) {
+      if (p===b) {
+        await b.wait("document.querySelector('#connection').textContent.includes('房間已關閉')",'正常局後清房通知')
+        assert.equal(await b.evaluate('seen.connections'),2)
+        assert.equal(await b.evaluate("!document.querySelector('#entry').hidden"),true)
+      }
       await p.click('exit')
       await p.send('Page.bringToFront')
       await p.wait("document.body.classList.contains('picking')",'返回單機')
@@ -135,7 +171,7 @@ async function duel(page,pass) {
     }
     console.log('Chrome 桌機＋手機 D+ 與 B、代理路徑、換角換圖、斷線歸席、轉向、衝刺、近戰、投召、重賽與勝負一致')
   } catch (error) {
-    for (const p of [a,b]) console.error(await p.evaluate("[document.body.className,document.hidden,seen.seat,seen.phase,seen.tick,seen.mode,seen.connections,seen.actions,seen.states.slice(-6)]"))
+    for (const p of [a,b]) console.error(await p.evaluate("[document.body.className,document.hidden,seen.seat,seen.phase,seen.tick,seen.mode,seen.connections,seen.actions,seen.states.slice(-6),seen.taps.slice(-12),document.querySelector('#metrics').hidden]"))
     throw error
   } finally { await b.close(); await a.close() }
 }
@@ -172,6 +208,9 @@ async function squad(page,pass) {
     await each(i=>press(i,'ready'))
     await all(fighting+' && seen.tick>8')
     await p.frames(4)
+    assert.ok(await at(0,"document.querySelector('#survivors').textContent.includes('B 鉚釘') && document.querySelector('#survivors').textContent.includes('D 鉚釘')"))
+    assert.ok(await at(1,"document.querySelector('#survivors').textContent.includes('D 鉚釘')"))
+    assert.ok(await at(3,"document.querySelector('#survivors').textContent.includes('B 鉚釘')"))
     await p.capture('online-four',1)
     await each(i=>at(i,`window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyD'}))`))
     await all("seen.lastInput?.move && Math.abs(seen.lastInput.move.x)>.9")

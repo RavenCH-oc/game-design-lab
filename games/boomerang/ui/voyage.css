@@ -197,6 +197,20 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
 .voyage.touch.bottomControls #deck #online{min-width:44px;padding:0 5px;font-size:13px}
 .voyage.touch.bottomControls #go{min-width:80px;font-size:14px}
 .voyage.touch.bottomControls #survivors{top:calc(var(--top) + 48px)}
+.voyage.touch.bottomControls.linked #network{flex-direction:row;gap:3px}
+.voyage.touch.bottomControls.linked #network button{width:44px}
+.voyage.touch.bottomControls.linked #hud{right:calc(var(--right) + 96px)}
+.voyage.touch.bottomControls.linked #metrics{right:0;top:48px}
+.voyage.touch.linked #metrics{font-size:11px;line-height:12px;letter-spacing:-.15px;text-align:center;padding:2px 6px}
+.voyage.touch.bottomControls.linked #metrics{width:max-content;max-width:calc(100vw - var(--right) - var(--left))}
+.voyage.touch.bottomControls.linked.squad #metrics{top:70px}
+.voyage.touch.linked:not(.bottomControls) #metrics{width:var(--fan);font-size:clamp(9px,1.3vw,11px);padding:4px 2px}
+.voyage.touch.linked:not(.bottomControls):has(#metrics:not([hidden])) .hints{top:calc(var(--top) + 108px)}
+.voyage.touch.bottomControls.linked .side :is(b,span){font-size:clamp(10px,3.12vw,12px)}
+.voyage.touch:not(.bottomControls) #survivors{max-width:var(--pad);white-space:nowrap}
+.voyage.touch:not(.bottomControls) #survivors span:before{margin-right:3px}
+.voyage.touch #banner{max-width:94%;padding:8px 13px;border-radius:16px}
+.voyage.touch #banner span{font-size:13px}
 .voyage.touch.bottomControls.squad:not(.picking) #field{top:calc(var(--top) + 70px)}
 .voyage.touch #lobby{max-height:calc(100dvh - var(--top) - var(--bottom));margin:auto;
   max-width:calc(100vw - var(--right) - var(--left));left:var(--left);right:var(--right);top:var(--top);bottom:var(--bottom)}

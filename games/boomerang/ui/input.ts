@@ -1,4 +1,4 @@
-import { launchPreview, player, type Command, type Input, type Move, type RecallReject, type Snapshot, type Vec } from '../index.ts'
+import { launchPreview, player, type Command, type Fighter, type Input, type Move, type RecallReject, type Snapshot, type Vec } from '../index.ts'
 import { dist, dot, wall, length, sub, unit, zero } from '../core/geometry.ts'
 import { assign, defaults, keyName, keys, labels, loadKeys, saveKeys } from './bindings.ts'
 import type { Key } from './bindings.ts'
@@ -72,7 +72,9 @@ export type Observers = {
 }
 
 // 點投和按下近戰都用這個公開候選。先選看得見的最近目標，再以面向和位置打破等距。
-export function target(s: Snapshot) {
+export function target(s: Snapshot, authority = s): Fighter {
+  // 只由最新公開位置選定對象。內插造成近遠排序互換時，準星仍跟著同一席的畫面位置。
+  if (s !== authority) return player(s, target(authority).id)
   if (s.players.length === 2) return player(s, 'B')
   const me = player(s, 'A')
   const cost = (p: typeof me) => {
@@ -120,7 +122,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     const p = player(s,'A')
     if (!drag) return aimed(p)
     const from = drag.kind === 'throw' ? start ?? launch(s,tick).pos : p.pos
-    return aim(drag, invert, tapDash(p,now), sub(target(s).pos,from), p.face)
+    return aim(drag, invert, tapDash(p,now), sub(target(s,world()).pos,from), p.face)
   }
   function dashAim(s = world(), dir?: Vec) {
     if (drag?.slot === 'dash' || pressed.has('direct')) return dir ?? direction(s)

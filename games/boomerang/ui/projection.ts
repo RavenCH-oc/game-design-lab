@@ -65,6 +65,15 @@ export function bouncePoint(path: Vec[], progress: number) {
   return path.at(-1)!
 }
 
+// 兩個畫面共用岸邊短彈的地面投影。拾取範圍仍留在 end，演出不改鏢的位置。
+export function droppedBlade(axes: Axes, end: Vec, tick: number, bounce?: { tick: number, path: Vec[] }) {
+  if (!bounce) return { ground:end, center:end, lift:0 }
+  const t = Math.max(0, Math.min(1, (tick - bounce.tick) / 12))
+  const ground = bouncePoint(bounce.path, t)
+  const lift = t < 1 ? 0.53 * Math.sin(Math.PI * t) : 0
+  return { ground, center: add(ground, unproject({x:0,y:-lift * axes.tilt}, axes)), lift }
+}
+
 // 超出可視區時沿原方向找畫面邊緣，避免逐軸裁切改變畫面中的瞄準角度。
 export function onScreen(camera: Camera, start: Vec, end: Vec, margin: number) {
   const a = screenPoint(camera, start), d = sub(screenPoint(camera, end), a)

@@ -3,9 +3,9 @@ import { actorIds, actors, isActor, levels, seatIds, type ActorId, type Cast, ty
 import type { Event, Input, Seat, Snapshot } from '../index.ts'
 import { Presentation } from './presentation.ts'
 import { Diagnostics } from './diagnostics.ts'
-import { modes, defaultMode, type Mode, encode, grace, leaveCode, type Setup, version, type Request, type Response, type Update } from '../protocol.ts'
+import { modes, defaultMode, type Mode, encode, grace, leaveCode, roomClosedCode, type Setup, version, type Request, type Response, type Update } from '../protocol.ts'
 import { el } from './input.ts'
-import { localView, outgoing } from './perspective.ts'
+import { localView, outgoing, relativeSeat } from './perspective.ts'
 
 type Hooks = {
   onset: () => number | undefined, enter: () => void, leave: () => void, clear: () => void, consume: () => Input,
@@ -27,7 +27,7 @@ export function online(h: Hooks) {
   party.onchange = partySetup
   for (const id of mapIds) map.add(new Option(getMap(id).name, id))
   for (const id of actorIds) role.add(new Option(actors[id].name, id))
-  let graceMs = grace, watching = false
+  let graceMs = grace, watching = false, rejoining = false
   const guests = el('guests'), numbers = el<HTMLDetailsElement>('numbersPanel')
   for (const [id,name] of Object.entries(modes)) select.add(new Option(id+' · '+name,id))
   // 只在帶參數的實驗頁保留斷流前的最後樣本，普通入口保持原版 D+。
@@ -44,6 +44,28 @@ export function online(h: Hooks) {
   let up = 0, down = 0, frames = 0, snapshots = 0, tps = 0, sample = 0
   let rtt: number | undefined, jitter: number | undefined, connection = ''
   let timer = 0, retry = 0, lastMessage = 0, attempt = 0
+  let readings: { fps: number, hz: number, out: number, incoming: number } | undefined
+  function refreshMeter() {
+    if (!readings) return
+    const { fps, hz, out, incoming } = readings
+    const latency = rtt?.toFixed(1) ?? '—', variation = jitter?.toFixed(1) ?? '—'
+    const rates = fps + ' FPS · ' + tps + ' TPS'
+    const traffic = '↑' + out + ' ↓' + incoming + ' B/s'
+    const compact = document.body.matches('.voyage.touch')
+    const right = compact && !document.body.classList.contains('bottomControls')
+    const lines = !compact ? [
+      '模式 ' + mode + ' · ' + connection + ' ' + seat + ' · ' + rates,
+      'RTT ' + latency + ' ms · 抖動 ' + variation + ' ms',hz + ' Hz · ' + traffic,
+    ] : right ? [
+      seat + ' ' + connection + ' · ' + hz + ' Hz',rates,
+      'RTT ' + latency + ' 抖動 ' + variation + ' ms',traffic,
+    ] : [
+      seat + ' ' + connection + ' · ' + rates + ' · ' + hz + ' Hz',
+      'RTT ' + latency + ' 抖動 ' + variation + ' ms · ' + traffic,
+    ]
+    metrics.textContent = lines.join('\n')
+  }
+  window.addEventListener('resize', () => { if (active) requestAnimationFrame(refreshMeter) })
   function send(m: Request) {
     if (socket?.readyState !== WebSocket.OPEN) return
     const raw = encode(m)
@@ -79,11 +101,13 @@ export function online(h: Hooks) {
     clearInterval(timer)
     clearTimeout(retry)
     playing = false
+    readings = undefined
     match = room = token = password.value = ''
     deadline = 0
     suspend()
     graceMs = grace
     watching = false
+    rejoining = false
     choices.hidden = guests.hidden = report.hidden = numbers.hidden = true
     numbers.open = false
     report.textContent = ''
@@ -156,7 +180,9 @@ export function online(h: Hooks) {
       if (finished) report.textContent = stats.summary(now)
     }
     report.hidden = numbers.hidden = playing || !report.textContent
-    h.apply(world, events, fresh, playing, cast)
+    // 同局重接也捨棄先前的跟看、岸邊彈回與短暫粒子，保留該局診斷與輸入序號。
+    h.apply(world, events, fresh || rejoining, playing, cast)
+    rejoining = false
     connection = m.connected.length < m.setup.humans ? '有人離線' : '已連線'
     el('network').hidden = !playing
     if (playing) {
@@ -216,7 +242,13 @@ export function online(h: Hooks) {
         if (playing && !document.hidden) stats.bytes(0,bytes(e.data))
       } else show(m,bytes(e.data))
     }
-    ws.onclose = () => disconnected(ws)
+    ws.onclose = event => {
+      if (socket !== ws) return
+      if (event.code === roomClosedCode) {
+        reset()
+        dialog('房間已關閉或原席已釋放，請重新建房或加入。')
+      } else disconnected(ws)
+    }
   }
   function disconnected(ws: WebSocket) {
     if (socket !== ws) return
@@ -230,6 +262,7 @@ export function online(h: Hooks) {
     ready.hidden = true
     deadline ||= performance.now() + graceMs
     if (token && performance.now() < deadline) {
+      rejoining = true
       dialog('連線中斷，嘗試回到原席…')
       retry = window.setTimeout(() => connect(true), 850)
     } else {
@@ -258,9 +291,8 @@ export function online(h: Hooks) {
       }
       if (token && socket?.readyState === WebSocket.OPEN) send({ type: 'ping', at: now })
       const rate = (n: number) => Math.round(1000 * n / (now - sample))
-      metrics.textContent = '模式 ' + mode + ' · ' + connection + ' ' + seat + ' · ' + rate(frames) + ' FPS · ' + tps + ' TPS\n' +
-        'RTT ' + (rtt?.toFixed(1) ?? '—') + ' ms · 抖動 ' + (jitter?.toFixed(1) ?? '—') + ' ms\n' +
-        rate(snapshots) + ' Hz · ↑' + rate(up) + ' ↓' + rate(down) + ' B/s'
+      readings = { fps:rate(frames), hz:rate(snapshots), out:rate(up), incoming:rate(down) }
+      refreshMeter()
       sample = now
       frames = snapshots = up = down = 0
     }, 1000)
@@ -300,7 +332,30 @@ export function online(h: Hooks) {
   }
   original.onclick = () => choose('A')
   ready.onclick = () => send({ type: 'ready', match, revision })
-  el('meter').onclick = () => { metrics.hidden = !metrics.hidden }
+  const meter = el('meter')
+  function toggleMeter() {
+    metrics.hidden = !metrics.hidden
+    meter.setAttribute('aria-expanded', String(!metrics.hidden))
+  }
+  // 部分觸控裝置在拖曳轉向後只送出指標事件。只認原指在按鈕上點放，避免合成 click 再開關一次。
+  let tap: PointerEvent | undefined, lastTouch = -Infinity
+  meter.onpointerdown = event => {
+    if (event.pointerType === 'touch') tap = event
+    else lastTouch = -Infinity
+  }
+  meter.onpointercancel = () => { tap = undefined }
+  meter.onpointerup = event => {
+    if (event.pointerType !== 'touch' || tap?.pointerId !== event.pointerId) return
+    const start = tap
+    tap = undefined
+    lastTouch = performance.now()
+    if (Math.hypot(event.clientX-start.clientX,event.clientY-start.clientY) <= 10 &&
+        document.elementFromPoint(event.clientX,event.clientY) === meter) toggleMeter()
+  }
+  meter.onclick = event => {
+    if (event.detail && performance.now()-lastTouch < 600) return
+    toggleMeter()
+  }
   document.addEventListener('visibilitychange', () => {
     suspend()
     jitter = rtt = undefined
@@ -310,6 +365,7 @@ export function online(h: Hooks) {
   let next = 0
   return {
     get active() { return active },
+    identity(id: Seat) { return active ? relativeSeat(seat,id) : id },
     get playing() { return playing },
     get holding() { return screen.held },
     submit,

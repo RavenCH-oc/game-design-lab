@@ -1,7 +1,7 @@
 import { bounds, player, preview, settings as c, warning } from '../index.ts'
 import type { Fighter, Move, Seat, Snapshot, Vec } from '../index.ts'
 import { add, dist, sub, unit } from '../core/geometry.ts'
-import { battleFit, bouncePoint, fit, onScreen, project, screenPoint, shotPreview, unproject, worldPoint, type Camera } from './projection.ts'
+import { battleFit, droppedBlade, fit, onScreen, project, screenPoint, shotPreview, unproject, worldPoint, type Camera } from './projection.ts'
 
 import { getMap } from '../core/maps.ts'
 import { colors } from '../roster.ts'
@@ -191,7 +191,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
   }
   function dropped(p: Fighter, o: Options, tick: number) {
     const end = p.blade.pos, color = colors[p.id], bounce = o.bounces[p.id]
-    circle(ctx, end, c.groundPickup, '#072e5399')
+    circle(ctx, end, c.groundPickup, o.depth ? '#072e533b' : '#072e5399')
     circle(ctx, end, c.groundPickup, color, 0.065)
     circle(ctx, end, 0.47 + 0.07 * Math.sin(tick / 6), '#e4ffffb8', 0.055)
     if (p.id === 'A' && dist(p.pos, end) > 1.25) {
@@ -202,10 +202,9 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       line(ctx, arrow, '#96f7ff', 0.1)
     }
     if (!bounce) return end
-    const t = Math.min(1, (tick - bounce.tick) / 12)
-    const ground = bouncePoint(bounce.path, t)
+    const { ground, center } = droppedBlade(camera,end,tick,bounce)
     circle(ctx, ground, 0.23, '#152a40b0')
-    return add(ground, offset(0, -0.53 * Math.sin(Math.PI * t)))
+    return center
   }
   function fighter(p: Fighter, o: Options, tick: number) {
     const color = colors[p.id], pos = p.pos, stance = p.stance
@@ -253,7 +252,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       const at = b.phase === 'down' ? dropped(p, o, tick) : b.pos
       const rotation = back ? c.outgoing+c.hover-b.age : b.phase === 'hover' ? c.outgoing+b.age : b.age
       const angle = o.predicted ? rotation*0.58 : tick * (back ? -0.58 : 0.58)
-      if (!o.depth || b.phase === 'down') boomerang(at, b.phase === 'down' ? -1 : angle, color)
+      if (!o.depth) boomerang(at, b.phase === 'down' ? -1 : angle, color)
       label(({ out: '去', hover: '停', back: '回', down: '拾' })[b.phase], b.pos, color, 0.56)
       if (o.hitbox) circle(ctx, b.pos, c.blade, '#ff006e', 0.04)
     }
@@ -287,14 +286,19 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     if (detailed) label(shot.blocked ? '撞柱' : '折返', pos, color, 0.55)
   }
 
-  function dashGuide(start: Vec, dir: Vec, tick: number) {
+  function dashGuide(start: Vec, dir: Vec, tick: number, transparent: boolean, passive?: Snapshot) {
     const hint = preview(start, dir, tick, map.id)
+    // 只有未按 Q 的被動提示會讓位。指定方向期間保留精確的安全、修正或失足標記。
+    if (transparent && hint.how === 'safe' && passive?.players.some(
+      p => !p.dead && p.blade.phase === 'down' && dist(p.blade.pos,hint.pos) < 0.83)) return
     const color = { fix: gold, safe: '#48ffb0', fall: '#ff4542' }[hint.how]
     const { pos } = onScreen(camera, start, hint.pos, 0.47 * zoom)
     ctx.setLineDash([0.14, 0.15])
     line(ctx, [...hint.path, hint.pos], ink, 0.085)
     ctx.setLineDash([])
-    circle(ctx, pos, 0.43, ink)
+    // 立體武器在 HUD 下層，靠柱時衝刺落點可能蓋住落鏢。保留空心輪廓和提示色。
+    circle(ctx, pos, 0.43, transparent ? '#10253933' : ink)
+    if (transparent) circle(ctx, pos, 0.386, ink, 0.088)
     if (hint.how === 'safe') circle(ctx, pos, 0.27, color, 0.1)
     else if (hint.how === 'fix') {
       const diamond = [offset(0, -1), offset(1, 0), offset(0, 1), offset(-1, 0), offset(0, -1)]
@@ -322,7 +326,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
         arc(a.pos, o.direction, c[o.active], ink, 0.12)
         arc(a.pos, o.direction, c[o.active], gold, 0.06)
       } else if (o.active === 'dash' || (!touch && !o.active)) {
-        if (!a.dash && a.cooldown <= 1) dashGuide(a.pos, o.dash, o.predicted ? o.localTick : s.tick)
+        if (!a.dash && a.cooldown <= 1) dashGuide(a.pos, o.dash, o.predicted ? o.localTick : s.tick, !!o.depth, o.active ? undefined : s)
       }
       if (o.launch && (o.active === 'throw' || a.stance?.kind === 'throw' || (!touch && !o.active))) {
         const dir = a.stance?.kind === 'throw' ? a.stance.dir : o.direction

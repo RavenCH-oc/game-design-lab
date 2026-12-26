@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto'
 import type { IncomingMessage, Server } from 'node:http'
 import type { Duplex } from 'node:stream'
 import { WebSocketServer } from 'ws'
-import { decode, encode, leaveCode, type Mode } from './protocol.ts'
+import { decode, encode, leaveCode, roomClosedCode, type Mode } from './protocol.ts'
 import { Room, type Peer } from './room.ts'
 import type { Seat } from './index.ts'
 
@@ -33,7 +33,11 @@ export function network(server: Server, password: string, options: ServiceOption
       let room: Room | undefined, seat: Seat | undefined
       let start = now(), count = 0, controls = 0, alive = start
       const peer: Peer = {
-        close: () => client.terminate(),
+        close(reason) {
+          if (reason === 'released' && client.readyState === client.OPEN && client.bufferedAmount <= 65536) {
+            client.close(roomClosedCode)
+          } else client.terminate()
+        },
         send(m) {
           if (client.bufferedAmount > 65536) return peer.close()
           if (client.readyState === client.OPEN) client.send(encode(m))
@@ -44,12 +48,13 @@ export function network(server: Server, password: string, options: ServiceOption
         else if (client.readyState === client.OPEN) client.ping()
       }, 2000)
       client.on('pong', () => { alive = now() })
-      client.on('error', peer.close)
+      client.on('error', () => peer.close())
       client.on('close', code => {
         clearInterval(heartbeat)
         if (seat) room?.detach(seat, peer, now(), code === leaveCode)
       })
       client.on('message', (raw, binary) => {
+        if (client.readyState !== client.OPEN) return
         const time = now()
         if (time - start >= 1000) { start = time; count = controls = 0 }
         if (++count > 75 || binary) return peer.close()
@@ -71,7 +76,7 @@ export function network(server: Server, password: string, options: ServiceOption
           }
           room = rooms.get(code)
           seat = room?.attach(peer, time, m.token, m.actor)
-          if (!room || !seat) { failures++; return peer.close() }
+          if (!room || !seat) { failures++; return peer.close(m.token ? 'released' : undefined) }
           peer.send({ type: 'seat', room: code, seat, token: room.slots[seat].token })
           room.publish()
           return

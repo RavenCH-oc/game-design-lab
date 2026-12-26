@@ -4,6 +4,7 @@ import { createState, snapshot, step } from '../index.ts'
 import { dist } from '../core/geometry.ts'
 import { recorder } from './guide-canvas.ts'
 import { projected } from './projection3d.mjs'
+import { droppedBlade, screenPoint } from '../ui/projection.ts'
 
 it('三維正交矩陣、前景小圈、預覽、白線和實際送招同座標，保留 180 度反例',()=>{
   const {matrix,divergence,data}=measurements()
@@ -47,5 +48,28 @@ it('去回程與折返的立體鏢中心、尾跡和文字在橫直式都使用�
       if (mesh.x>20 && mesh.x<cam.area.width-20) expect(Math.abs(label.x-mesh.x)).toBeLessThan(1e-8)
     }
     expect([...phases]).toEqual(['out','hover','back'])
+  }
+})
+
+it('落鏢回岸沿事件折線彈起，兩種投影的鏢身與影子對齊，拾取中心不移動',()=>{
+  const end={x:1,y:1}
+  const bounce={tick:24,path:[{x:-1,y:0},{x:1,y:0},end]}
+  for (const portrait of [false,true]) {
+    const r=recorder(true,portrait,true), cam=r.camera
+    const image=projected(cam,cam.area.width,cam.area.height)
+    for (let i=-3;i<=15;i++) {
+      const {ground,center,lift}=droppedBlade(cam,end,bounce.tick+i,bounce)
+      const expected=screenPoint(cam,ground)
+      expected.y-=lift*cam.zoom*cam.tilt
+      expect(dist(image(center,.21+lift),expected)).toBeLessThan(1e-9)
+      if (i<=0) expect(center).toEqual(bounce.path[0])
+      else if (i>=12) expect(center).toEqual(end)
+      else {
+        expect(lift).toBeGreaterThan(0)
+        expect(i<=8?ground.y:ground.x).toBe(i<=8?0:1)
+      }
+    }
+    expect(droppedBlade(cam,end,30).center).toBe(end)
+    expect(end).toEqual({x:1,y:1})
   }
 })
