@@ -5,7 +5,8 @@ import { getMap, type MapId } from '../core/maps.ts'
 import type { Vec } from '../core/types.ts'
 
 function clear(a: Vec, b: Vec, size: Vec, id?: MapId) {
-  return wall(a, sub(b, a), c.radius, id).time >= 1 && !crossesVoid(a, b, size, id)
+  // 取鏢用的最近站位可恰在柱面，避免浮點誤差把終點誤當成途中障礙。
+  return wall(a, sub(b, a), c.radius, id).time >= 1 - 1e-9 && !crossesVoid(a, b, size, id)
 }
 
 // 在柱的外切多邊形和坑角之間找可步行的折線。只用於選擇行進方向，實際移動仍逐刻結算。

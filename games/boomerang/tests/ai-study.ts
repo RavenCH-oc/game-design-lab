@@ -17,6 +17,8 @@ const suites = {
   recover: { first: 31001, count: 6 },
   opening: { first: 51001, count: 12 },
   engage: { first: 51001, count: 12 },
+  tangent: { first: 51001, count: 12 },
+  channel: { first: 51001, count: 12 },
   refine: { first: 61001, count: 12 },
   check: { first: 71001, count: 12 },
   validate: { first: 81001, count: 12 },

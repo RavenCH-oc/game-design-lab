@@ -109,9 +109,12 @@ function decide(m: Motion, retrieve: boolean, rolls: number[]): Plan {
   if (strike) return { move, aim, action: strike }
   if (danger) return { move, aim }
   if (self.blade.phase === 'down' && !retrieve) {
-    const safe = threats.every(t => dist(t.foe.pos, self.pos) >= 4.2 ||
+    // 引導愈接近完成，可容忍的接近距離愈短。仍須先閃避預計來鏢、斬擊與近身壓力。
+    const progress = self.stance?.kind === 'recall' ? 1 - self.stance.left / c.recall : 0
+    const clearance = 4.2 - progress * (4.2 - c.slash - 0.15)
+    const safe = threats.every(t => dist(t.foe.pos, self.pos) >= clearance ||
       wall(self.pos, sub(t.foe.pos, self.pos), c.radius, world.mapId).time < 1)
-    if (safe || self.stance?.kind === 'recall' && self.stance.left < 10 && near > 2.1) {
+    if (safe) {
       return { move: zero(), aim, action: canStart(self, 'recall') ? { kind: 'recall', dir: aim } : undefined }
     }
   }
