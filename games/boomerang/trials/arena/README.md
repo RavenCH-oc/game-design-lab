@@ -99,6 +99,8 @@
 
 ### 送出、畫面與收到
 
+[兩個可見的 3D 視窗](browser-delay.md)在極光台用真 WS 與人工延遲打完 64 局。8,469 刻與 640 件事件全部能重算。D+ 有 14 局出現揮砍畫面而未收到揮砍事件，B 有 15 局兩者都沒有。這個腳本故意測量格擋時機的邊界。
+
 [局後紀錄](../../ui/exchange.ts)要能分辨按下、看到出招和伺服器接受的差別。真 WS 的[桌機](exchange-desktop.webp)有投擲、撞柱、召回、跌落，[手機](exchange-phone.webp)有拖曳衝刺、落地與暫時斷線。四端另讓 D 出局跟看、A 揮砍、C 離開。D 只有本人的跌落，A 只有自己的揮砍。下一局清空，原房解散後仍能查看已收的局後摘要。
 
 以[核對程式](../../tests/exchange-audit.ts)在原攻防全樣本加上守方紀錄。[合成觀察](exchange.json.gz)每列第一項為原始 CSV 的資料列次，從 1 起算。其後為本地相對時間、來源與文字。9,900 列共 710,365 刻，原表各欄逐列相同。送出與 `bPress`、是否顯示與 `bVisible`、收到動作與 `bConfirm`、成功格擋與 `parry` 皆一致。這裡每條件只送一招或未送，格擋成功另計。實戰多招時不能靠時間強行配對。
@@ -274,6 +276,7 @@ node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --revi
 node games/boomerang/tests/browser.mjs --online --duel-only --stable
 node games/boomerang/tests/browser.mjs --modes
 node games/boomerang/tests/browser.mjs --choices
+node games/boomerang/tests/browser.mjs --verify-delay
 node games/boomerang/tests/browser.mjs --grace
 node games/boomerang/tests/browser.mjs --mixed --taps --repeat-taps
 node games/boomerang/tests/browser.mjs --cover --scrub --edges --motion --practice

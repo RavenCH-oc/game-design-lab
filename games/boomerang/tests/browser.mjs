@@ -2,6 +2,7 @@
 import { runBrowser } from './chromium.mjs'
 
 const args = process.argv.slice(2)
+if (args.includes('--delay') || args.includes('--verify-delay')) await import('./browser-delay.mjs')
 if (args.includes('--static')) await import('./browser-static.mjs')
 if (args.includes('--taps') || args.includes('--taps-control')) await import('./browser-taps.mjs')
 if (args.includes('--edges') || args.includes('--edges-control')) await import('./browser-edges.mjs')
