@@ -88,3 +88,34 @@ it('近身時，自己的名字不會蓋住前後兩個人的頭',()=>{
     }
   }
 })
+
+it('貼住晴帆港燈塔時，撞柱文字沿原垂線避開本人與撞點，不移動名字',()=>{
+  for (const portrait of [false,true]) for (const depth of [false,true]) {
+    const box=portrait?{x:7,y:95,width:346,height:468.2}:{x:119,y:6,width:458,height:346}
+    const cam=battleFit(box,true,portrait), zoom=cam.zoom
+    const foot=screenPoint(cam,{x:-4.76,y:0}), tip=screenPoint(cam,{x:-4.53,y:0})
+    const anchor=foot.y-.23*cam.tilt*zoom
+    const name=tag('actor',foot.x,anchor-(depth?(portrait?1.24:1.34):.88)*zoom,11,anchor)
+    const guide=tag('guide',tip.x,tip.y-.55*zoom,22,tip.y)
+    name.height=guide.height=11
+    const start=name.y
+    separate([guide,name],cam,depth)
+    expect(name.y).toBe(start)
+    expect(guide.x).toBe(tip.x)
+    expect(guide.at).toEqual(tip)
+    expect(guide.y-guide.height).toBeGreaterThanOrEqual(tip.y+.34*zoom)
+    expect(guide.y-guide.height).toBeGreaterThanOrEqual(anchor+(0.38-(depth ? 0.5 : 0))*zoom)
+  }
+})
+
+it('反覆瞄準時，不為了給提示讓位而移動去程鏢或落鏢的字',()=>{
+  for (const kind of ['flight','blade'] as const) {
+    const make=()=>tag(kind,640,265,36,265+.56*z)
+    const alone=make(), together=make(), guide=tag('guide',640,265,38,265+.55*z)
+    separate([alone],camera,true)
+    separate([guide,together],camera,true)
+    expect(together).toEqual(alone)
+    expect(guide.x).toBe(640)
+    expect(Math.abs(guide.y-alone.y)).toBeGreaterThanOrEqual(19)
+  }
+})

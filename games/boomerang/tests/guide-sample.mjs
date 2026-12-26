@@ -37,7 +37,7 @@ export function collect(record,depth) {
     const heads=[],kinds=['guide']
     for (const p of w.players) if (!p.dead) {
       const foot=screenPoint(camera,p.pos)
-      heads.push([p.id,foot.x,foot.y-.23*z*camera.tilt-(depth?.5:0)*z+.38*z,.9*z,.76*z])
+      heads.push([p.id,foot.x,foot.y-.23*z*camera.tilt-(depth ? 0.5 : 0)*z+.38*z,.9*z,.76*z])
       kinds.push('actor')
       if (p.blade.phase!=='held') kinds.push('weapon')
     }

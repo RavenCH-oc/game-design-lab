@@ -7,7 +7,7 @@ export type Label = {
 }
 
 // 文字 x 在中央，y 在基線。所有距離都以 CSS px 計，與畫布解析度無關。
-const order = { actor:0, guide:1, blade:2, flight:2 }
+const order = { actor:0, blade:1, flight:1, guide:2 }
 const gap = 3
 
 export function separate(labels: Label[], camera: Camera, depth: boolean) {
@@ -21,6 +21,7 @@ export function separate(labels: Label[], camera: Camera, depth: boolean) {
   const heads = zones.filter(p=>p.actor)
   // 多個標籤指向同一點時，只按文字行距排開。不同頭部才需要比較各自的安全空間。
   const crowd = heads.some(p=>p.x!==heads[0]!.x || p.y!==heads[0]!.y)
+  const feetOffset = ((depth ? 0.5 : 0) + 0.23*camera.tilt)*zoom
   const fixed: Label[] = []
   for (const item of labels.slice().sort((a,b)=>order[a.kind]-order[b.kind] || b.y-a.y)) {
     const blade = item.kind === 'blade' || item.kind === 'flight'
@@ -46,6 +47,17 @@ export function separate(labels: Label[], camera: Camera, depth: boolean) {
         if (zones.some(p=>Math.abs(u-p.x) < (p.width+width)/2 &&
             Math.abs(v-height/2-p.y) < (p.height+height)/2)) cost += height*6
       }
+      // 出手點接近柱子或目標時，保持文字與標記的距離，避開標記和頭部。
+      if (item.kind === 'guide') {
+        const dy = Math.abs(v-height/2-at.y), limit = Math.max(0.9*zoom+0.7*height,2*height)
+        // 遠離標記時容易被誤認為另一把鏢。密集處仍找不到空位就先維持距離。
+        if (dy > limit) cost += 12*height + 4*(dy-limit)
+        if (dy < 0.34*zoom+height/2) cost += 14*height
+        if (zones.some(p=>Math.abs(u-p.x)<(p.width+width)/2 &&
+            Math.abs(v-height/2-p.y-(p.actor ? feetOffset : 0)) < height/2+(p.actor ? 0.43 : 0.35)*zoom)) cost += 3*height
+        if (heads.some(p=>Math.abs(u-p.x)<(p.width+width)/2 &&
+            Math.abs(v-height/2-p.y)<(p.height+height)/2)) cost += 6*height
+      }
       if (actor && heads.some(p=>Math.abs(u-p.x)<(p.width+width)/2 &&
           Math.abs(v-height/2-p.y)<(p.height+height)/2)) cost += 4*zoom
       if (cost >= best) return
@@ -60,6 +72,15 @@ export function separate(labels: Label[], camera: Camera, depth: boolean) {
       for (const p of fixed) if (Math.abs(x-p.x)<(width+p.width)/2+gap) {
         tryAt(x,p.y-p.height-gap)
         tryAt(x,p.y+height+gap)
+      }
+      if (item.kind === 'guide') {
+        tryAt(x,at.y+0.55*zoom+height)
+        tryAt(x,at.y-0.55*zoom)
+        for (const p of zones) if (Math.abs(p.x-x)<(p.width+width)/2) {
+          tryAt(x,p.y-p.height/2-1)
+          tryAt(x,p.y+p.height/2+height+1)
+          if (p.actor) tryAt(x,p.y+feetOffset+0.43*zoom+height+1)
+        }
       }
       if (actor) {
         // 先試上移一行內及兩個頭部之間，沒有足夠間隙才改放自己腳圈下方。

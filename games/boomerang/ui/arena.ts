@@ -192,7 +192,10 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     const width = ctx.measureText(text).width, pad = width / 2 + 3
     const x = Math.max(box.x + pad, Math.min(box.x + box.width - pad, at.x))
     const top = at.y - above * zoom
-    const y = Math.min(box.y + box.height - 4, top < box.y + size + 2 ? at.y + above * zoom + size : top)
+    // 名字通常在頭頂。瞄準文字優先放在折返或撞柱標記下方，避免來回越過名字。
+    const bottom = at.y + above * zoom + size, limit = box.y + box.height - 4
+    const below = modern && kind === 'guide' && bottom <= limit
+    const y = Math.min(limit, below || top < box.y + size + 2 ? bottom : top)
     const item = { text, x, y, color, width, height:size, kind, at }
     if (modern) captions.push(item)
     else write(item)

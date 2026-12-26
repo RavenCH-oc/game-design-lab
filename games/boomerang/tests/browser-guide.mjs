@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -7,6 +8,9 @@ import { build } from 'vite'
 import { runBrowser, folder } from './chromium.mjs'
 import { overlaps } from './label-metrics.mjs'
 import { mapIds } from '../core/maps.ts'
+import { screenPoint } from '../ui/projection.ts'
+import { replayTimeline } from '../core/engine.ts'
+import { expand } from '../record.ts'
 
 const control=process.argv.includes('--guide-control')
 const special=process.argv.includes('--guide-special')
@@ -16,10 +20,21 @@ const file=tag=>'guide-'+tag+'-'+part+'.json.gz'
 const ids=special?['kick','double','wipe']:mapIds.flatMap(map=>[map+'-2',map+'-4'])
 const sizes=[[1280,720],[360,740],[800,360]]
 
+// 補查腳圈與非持有鏢身。依每列刻數從同一場重播取得公開位置。
+const cache=new Map()
+function timeline(id) {
+  if (!cache.has(id)) {
+    const json=readFileSync(new URL('../trials/maps/replays/'+id+'.json',import.meta.url),'utf8')
+    cache.set(id,replayTimeline(expand(JSON.parse(json))))
+  }
+  return cache.get(id)
+}
+
 function metrics(records) {
-  const counts=()=>({samples:0,pairs:0,covered:0,self:0,marker:0,weapon:0,jumps:0,overlap:0,out:0,far:0})
+  const counts=()=>({samples:0,pairs:0,covered:0,self:0,marker:0,weapon:0,jumps:0,overlap:0,out:0,far:0,feet:0,blades:0})
   const total=counts(), screens={}, distances=[]
-  for (const {screen,camera,rows} of records) {
+  for (const {screen,camera,rows,id} of records) {
+    const clip=timeline(id)
     const s=screens[screen]??=counts()
     const add=k=>{s[k]++;total[k]++}
     const {area,zoom}=camera
@@ -32,6 +47,14 @@ function metrics(records) {
       if (overlaps([guide,heads[0]])) add('self')
       if (overlaps([guide,tip])) add('marker')
       if (overlaps(labels)) add('overlap')
+      const covers=(pos,r)=>{
+        const point=screenPoint(camera,pos)
+        return overlaps([guide,[0,point.x,point.y+zoom*r,zoom*r*2,zoom*r*2]])
+      }
+      for (const p of clip[tick].view.players) if (!p.dead) {
+        if (covers(p.pos,.43)) add('feet')
+        if (p.blade.phase!=='held' && covers(p.blade.pos,.35)) add('blades')
+      }
       if (last && tick===last.tick+1) {
         add('pairs')
         if (Math.abs(offset-last.offset)>1.5*h) add('jumps')
@@ -134,8 +157,23 @@ async function sample(page,code,depth,w,h) {
   } finally { await p.close() }
 }
 
-if (process.argv.includes('--guide-check')) compare(await load('before',false),await load('after',false))
-else {
+if (process.argv.includes('--guide-check')) {
+  const after=await load('after',false)
+  compare(await load('before',false),after)
+  if (!special) {
+    const data=await readFile(join(folder,'..','guide-variants.json.gz'))
+    for (const [tag,edits] of Object.entries(JSON.parse(gunzipSync(data)))) {
+      const variant=structuredClone(after)
+      for (const [i,j,k,x,y] of edits) {
+        const item=variant[i].rows[j].labels[k]
+        item[1]=x
+        item[2]=y
+      }
+      console.log('開發組中間版本',tag)
+      metrics(variant)
+    }
+  }
+} else {
   const lib={entry:fileURLToPath(new URL('./guide-sample.mjs',import.meta.url)),formats:['iife'],name:'guideProbe'}
   const bundle=await build({configFile:false,envFile:false,publicDir:false,logLevel:'error',build:{lib,write:false}})
   const code=bundle[0].output.find(item=>item.type==='chunk').code
