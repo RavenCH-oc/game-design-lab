@@ -8,7 +8,7 @@ import { settings as c } from '../core/config.ts'
 import { bounds, warning } from '../core/geometry.ts'
 import { getMap } from '../core/maps.ts'
 import { colors } from '../roster.ts'
-import { droppedBlade } from './projection.ts'
+import { coverPoints, droppedBlade } from './projection.ts'
 import { actorScale, frameCamera, orthographic, raiseOnRay, pitch } from './ortho.mjs'
 import { particles } from './effects.mjs'
 
@@ -72,7 +72,7 @@ function avatar(id, actor, high, scene) {
     ground.visible = shadow.visible = !dead
     shadow.scale.set(1.1, 1, 0.8)
     shadow.position.set(0.07, 0, -0.045)
-    charge.visible = action === 'throw' || action === 'recall'
+    charge.visible = !dead && !win && (stance?.kind === 'throw' || stance?.kind === 'recall')
     if (charge.visible) {
       charge.material.color.set(action === 'recall' ? '#b867ff' : '#ffde43')
       charge.scale.setScalar(action === 'recall' ? 1.35 - progress * 0.4 : 1 + 0.15 * Math.sin(time * 24))
@@ -174,7 +174,8 @@ export function createStage(canvas, detail) {
       mapId = map.id
     }
     const defeated = p => !!p.dead || !!view.result?.deaths.some(d => d.id === p.id)
-    island.update(bounds(view.tick), warning(view.tick), view.players.filter(p => !defeated(p)).map(p => p.pos), time, axes.portrait, pitch(axes), effects, axes)
+    const targets = coverPoints(axes, view.players.filter(p => !defeated(p)), view.tick, options.bounces)
+    island.update(bounds(view.tick), warning(view.tick), targets, time, axes.portrait, pitch(axes), effects, axes)
     for (const [id, actor] of cast) {
       if (actor.actor !== roster[id] || !view.players.some(p => p.id === id)) {
         actor.dispose()

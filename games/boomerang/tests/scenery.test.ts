@@ -5,7 +5,7 @@ import { ground } from '../core/geometry.ts'
 import { getMap, mapIds, type ArenaMap } from '../core/maps.ts'
 import type { Vec } from '../core/types.ts'
 import { createIsland } from '../scenery/island.mjs'
-import { battleFit } from '../ui/projection.ts'
+import { battleFit, coverPoints, droppedBlade } from '../ui/projection.ts'
 
 type Node = ReturnType<typeof createIsland>['root']
 const first = settings.stages[0]
@@ -247,6 +247,33 @@ it('造型頂點保持 32 位元位置，縮小後的面法線仍與實際三角
     })
     expect(total).toBeGreaterThan(0)
     expect(error).toBeLessThan(.001)
+    island.dispose()
+  }
+})
+
+it('柱體淡化取實際鏢心，彈回過程、地面、飛行與回手分開處理',()=>{
+  const map=getMap('harbor-1')
+  for (const portrait of [false,true]) {
+    const axes=battleFit({ x:0,y:0,width:portrait?360:1280,height:portrait?740:720 },portrait,portrait)
+    const island=createIsland(map)
+    const pillar=mesh(island.root,'pillar')
+    const players=createState(31,'duel','C150',map.id).players
+    const blade=players[0].blade
+    blade.pos=portrait?{x:-2.37,y:0}:{x:-3.45,y:-1.08}
+    for (const phase of ['held','out','hover','back','down','held'] as const) {
+      blade.phase=phase
+      const centers=coverPoints(axes,players,57,{})
+      expect(centers).toHaveLength(phase==='held'?2:3)
+      island.update(first,undefined,centers,1,portrait,portrait?.84:.74)
+      expect(pillar.material.opacity).toBeCloseTo(phase==='held'?1:.18,6)
+    }
+    blade.phase='down'
+    const bounce={tick:50,path:[blade.pos,{x:0,y:-1}]}
+    blade.pos=bounce.path[1]!
+    for (const t of [50,53,56,59,62]) {
+      const centers=coverPoints(axes,players,t,{A:bounce})
+      expect(centers[1]).toEqual(droppedBlade(axes,blade.pos,t,bounce).center)
+    }
     island.dispose()
   }
 })

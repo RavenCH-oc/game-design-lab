@@ -21,6 +21,16 @@
 - [慢載入與設定回歸](../../tests/browser-panel.mjs)延後送回戰例，驗證關閉後重開設定、換戰例、調煞車都會取消舊請求，失敗可重試。改鍵期間按核取方塊、展開統計和開戰例後按 D 都不再改寫 W。逐步進入第 57 刻的格擋練習終局，仍可回看、返回與選角。四人[全滅](example-wipe.webp)或本人獨勝時對手欄顯示其餘三席已淘汰，無須推測誰最後陣亡。
 - 角色與浮島另有[三款造型及動作](../cast/README.md)、[五圖縮圈及遮擋](../scenery/README.md)、[地圖幾何與換席](../maps/README.md)、[四檔 AI](../ai/README.md)的原始比較。立體表現不進戰鬥核心。
 
+### 縮圈後的柱體、塔後的鏢與近戰銜接
+
+五張圖的柱子在縮圈後仍會擋鏢。第一版平面繪製把塔身一起裁掉，現在只有地板和陰影受縮圈裁切。以[打包版測試](../../tests/browser-cover.mjs)讀取[合成回放](../../tests/cover-fixtures.mjs)，在 360×740、800×360、1280×720 各檢查五張圖。五段邊界及四次預警，後八種狀態逐一與初始柱頂的 49 個內點比對。從[裁切](cropped.webp)到[修正](uncropped.webp)，共 288 次比較、14,112 個像素。至少一點不同的柱頂由 78 減到 0，全部不同由 21 減到 0。[修正前](control-cover-pixels.csv)與[修正後](cover-pixels.csv)記錄各柱、方向與時刻。最初讀回會讓 Chrome 改用軟體抗鋸齒，圓弧像素出現非裁切差異，因此兩組都對背景使用 `willReadFrequently`，逐像素精確比較。
+
+立體版原本只檢查角色。晴帆港從左塔上方往下投，或在直式從中央向下投，[撞柱後只剩拾取圈](obscured.webp)。現在以公開鏢心和角色腳下座標決定塔身透明度，岸邊彈回沿用當刻投影。[直式](revealed.webp)、[橫式](revealed-wide.webp)及[召回後還原](restored.webp)維持原柱基和碰撞。兩種畫質與鏡頭下，各有 113／113 條半徑 0.42 m 內的視線先碰到塔身，現在該處不透明度由 1 降至 0.18。
+
+[中心射線試驗](../../tests/cover-rays.mjs)另對全部 12 座實體柱每 5° 取一次撞柱圓周，交叉比對兩種畫質、四種相機俯角和飛行／落地高度。13,824 個條件中，實際打到塔身或葉片的 3,504 個，淡化後不透明度最大 0.262，[逐條紀錄](cover-rays.csv.gz)中 ≥0.5 的由 3,504 降到 0。這是鏢心與塔身幾何相交的估計，無法排除鏢翼、柱基、人物彼此遮擋或同色背景的辨識困難。
+
+[第 28 刻的舊 HUD](chain-before.webp)要到第 31 刻落地才換字，實際第 28 刻就能在衝刺中銜接近戰。[新版](chain-after.webp)當刻改為格擋中或踢擊中，保留衝刺殘影。連線診斷分開記進入衝刺及進入近戰的時間。投擲第九刻離手即關蓄力環，角色繼續收勢。兩項都只改顯示。
+
 ## 同一幀的瞄準與送招
 
 [矩陣與武器投影](../../tests/projection3d.mjs)交叉核對正交相機和 HUD，80 組畫幅／縮放／地圖配置，574,240 次投影。最大差 8.20×10⁻¹³ CSS px，反算世界座標最大差 1.44×10⁻¹⁴ m。量的是數學投影，實際像素還受抗鋸齒、裝置比例及遮擋影響。
@@ -190,17 +200,21 @@ node games/boomerang/tests/launcher.mjs
 node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --review --royale --panel --examples --loading --round --screens
 node games/boomerang/tests/browser.mjs --online --duel-only --stable
 node games/boomerang/tests/browser.mjs --grace
+node games/boomerang/tests/browser.mjs --cover
 node games/boomerang/tests/browser.mjs --profile
 node games/boomerang/tests/browser.mjs --idle --lifetime
 ```
 
 [啟動器回歸](../../tests/launcher.mjs)在 Windows 從測試子目錄執行 `Start.cmd --build`。確認停用原生 TS 時顯示錯誤且不執行安裝，正常連跑兩次沿用套件。另讓 4173 與 4174 處於占用狀態，驗證 `--online` 和 `--check` 改用空埠後可開網頁和圖鑑，只連本次啟動的服務。不自動操控使用者的預設瀏覽器。雙擊、預設瀏覽器和防火牆提示仍需手動驗收。
 
+`--cover` 在測試用頁面把戰例換成指定輸入，遊戲發行檔不含這些資料。重現舊圖可在 `65bf4aa` 的獨立副本帶入新版 `tests/browser.mjs`、`tests/browser-cover.mjs` 和 `tests/cover-fixtures.mjs` 後用 `--cover-control`。`--floor-only` 可只看地板裁切。
+
 `--smoke` 在自建的 `--check` 頁跑舊版 100 項。可加 `--inspect-layout` 另存異常畫幅。截圖與繪製取樣先寫入忽略的 `trials/arena/build/`，對照用 `ready-1440`、`battle-360`、`touch-dash`、`online-360`、`online-four`、`online-classic`、`layout-result-800-360`、`review-portrait`。臨時房號只在測試畫面以六碼範例字串代替。
 
 下列數據重建指令會覆寫同名研究輸出，建議在獨立工作目錄執行。負載組請逐項跑完，避免同時啟動兩個壓測端。`--quick` 只在忽略目錄留下驗機結果。`--cycles` 可單跑重連與再戰。
 
 ```powershell
+node games/boomerang/tests/cover-rays.mjs
 node games/boomerang/tests/aim3d.ts
 node games/boomerang/tests/fairness.ts
 node games/boomerang/tests/exchange-audit.ts

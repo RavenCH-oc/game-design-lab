@@ -1,5 +1,5 @@
 import { expect,it } from 'vitest'
-import { createState } from '../index.ts'
+import { createState, step } from '../index.ts'
 import { Exchange } from '../ui/exchange.ts'
 import { runTrial, type Trial } from './arena-link.ts'
 
@@ -85,4 +85,26 @@ it('限制最近 12 筆並以保留下來的第一筆重新計時',()=>{
   expect(text.match(/收到/g)).toHaveLength(12)
   expect(text).toContain('+0 ms　收到 第 1 刻 召回失敗')
   expect(text).toContain('+110 ms　收到 第 12 刻 召回失敗')
+})
+
+it('衝刺還有三刻時已能看見銜接的揮砍與踢擊，落地不重複記錄',()=>{
+  for (const kind of ['slash','kick'] as const) {
+    let state=createState(525,'block','C150','harbor-1')
+    const trace=new Exchange()
+    for(let t=1;t<=36;t++) {
+      state=step(state,{A:{
+        action:t===1 && kind==='kick' ? {kind:'throw',dir:{x:0,y:-1}} :
+          t===20 ? {kind:'dash',dir:{x:0,y:1}} :
+          t===28 ? {kind,dir:{x:1,y:0}} : undefined,
+      }}).state
+      const self=state.players[0]
+      trace.frame(self,t)
+      if (t===28) {
+        expect(self.dash?.left).toBe(3)
+        expect(self.stance?.kind).toBe(kind)
+        expect(trace.read().rows.at(-1)?.text).toBe(kind==='slash'?'揮砍':'踢擊')
+      }
+    }
+    expect(trace.read().rows.map(row=>row.text)).toEqual(kind==='slash'?['衝刺','揮砍']:['投擲','衝刺','踢擊'])
+  }
 })

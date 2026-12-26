@@ -150,9 +150,11 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       bg.strokeStyle = '#ffe985'; bg.lineWidth = 0.1
       bg.strokeRect(-next.x, -next.y, 2 * next.x, 2 * next.y)
     }
+    // 地板塌陷只裁切地表與投影，圈外的實體柱仍會擋鏢。
+    for (const p of map.pillars) circle(bg, add(p, offset(0.24, 0.23)), c.pillar, '#19446969')
+    bg.restore()
     for (const p of map.pillars) {
       const top = add(p, offset(0, -0.5))
-      circle(bg, add(p, offset(0.24, 0.23)), c.pillar, '#19446969')
       for (let i = 0; i < 8; i++) circle(bg, add(p, offset(0, -i / 16)), c.pillar, i === 0 ? ink : '#284864')
       circle(bg, top, c.pillar, '#4d728d')
       circle(bg, top, c.pillar - 0.05, '#92afbd', 0.08)
@@ -160,7 +162,6 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       circle(bg, top, c.pillar * 0.54, '#506b82')
       line(bg, [add(top, { x: -0.32, y: 0 }), add(top, { x: 0.32, y: 0 })], '#b3d2dd', 0.09)
     }
-    bg.restore()
   }
 
   function arc(p: Vec, dir: Vec, r: number, color: string, width: number) {

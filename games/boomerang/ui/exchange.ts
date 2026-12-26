@@ -8,6 +8,7 @@ type Entry = { at:number, source:keyof typeof sources, text:string }
 export class Exchange {
   private entries: Entry[] = []
   private seen?: Move
+  private dashing = false
   private stopped = false
   private partial = false
 
@@ -23,7 +24,10 @@ export class Exchange {
 
   frame(self: Fighter, at: number) {
     if (this.stopped || self.dead) return
-    const next = self.dash ? 'dash' : self.stance?.kind
+    // 衝刺最後四刻可以接近戰。殘影和近戰扇形會在同一幀出現。
+    if (self.dash && !this.dashing) this.add(at,'frame',moves.dash)
+    this.dashing = !!self.dash
+    const next = self.stance?.kind
     if (next && next!==this.seen) this.add(at,'frame',moves[next])
     this.seen = next
   }
@@ -41,6 +45,7 @@ export class Exchange {
     if (this.stopped) return
     this.partial = true
     this.seen = undefined
+    this.dashing = false
   }
 
   read() {

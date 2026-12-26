@@ -244,7 +244,7 @@ function present(events: Event[]) {
 function status(p: Fighter, result: typeof world.result) {
   if (p.dead || result?.deaths.some(d => d.id === p.id)) return '已淘汰'
   if (!classic && result) return result.winner === p.id ? '勝出' : '平手'
-  if (p.dash) return '衝刺中'
+  if (p.dash && (classic || !p.stance)) return '衝刺中'
   if (p.stance) return { throw: '蓄力中', recall: '召回中', slash: '格擋中', kick: '踢擊中' }[p.stance.kind]
   return { held: '持鏢', out: '去程', hover: '停留', back: '回程', down: '鏢落地' }[p.blade.phase]
 }

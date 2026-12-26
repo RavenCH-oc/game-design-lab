@@ -1,5 +1,5 @@
 import { settings as c } from '../index.ts'
-import type { Vec } from '../index.ts'
+import type { Fighter, Seat, Vec } from '../index.ts'
 import { add, dist, scale, sub, unit, wall } from '../core/geometry.ts'
 
 export type Area = { x: number, y: number, width: number, height: number }
@@ -72,6 +72,18 @@ export function droppedBlade(axes: Axes, end: Vec, tick: number, bounce?: { tick
   const ground = bouncePoint(bounce.path, t)
   const lift = t < 1 ? 0.53 * Math.sin(Math.PI * t) : 0
   return { ground, center: add(ground, unproject({x:0,y:-lift * axes.tilt}, axes)), lift }
+}
+
+// 柱後的活動角色與鏢都需要看得見。岸邊彈回時取同一刻的鏢心，地面拾取圈仍留在終點。
+export function coverPoints(axes: Axes, players: readonly Fighter[], tick: number,
+  bounces: Partial<Record<Seat, { tick: number, path: Vec[] }>>) {
+  const points: Vec[] = []
+  for (const { id, pos, blade } of players) {
+    points.push(pos)
+    if (blade.phase !== 'held') points.push(blade.phase === 'down' && bounces[id] ?
+      droppedBlade(axes, blade.pos, tick, bounces[id]).center : blade.pos)
+  }
+  return points
 }
 
 // 超出可視區時沿原方向找畫面邊緣，避免逐軸裁切改變畫面中的瞄準角度。
