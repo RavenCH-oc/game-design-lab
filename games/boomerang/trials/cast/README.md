@@ -47,6 +47,8 @@
 
 未找到分隔面只表示這項保守檢查不能證明間距，不能當作實際穿模次數。這項檢查也不涵蓋所有連續時間、其他配件或手掌。
 
+[實戰動作測試](../arena/README.md#角色在出手後朝哪裡)另有踢中同時拾鏢的組合。新增加的[持鏢踢擊收勢](clearance-pickup.json)使用同一套 13 × 24 取樣。三款合計 936 組，原握點有 93 組未通過，全在鉚釘，動態握點全數通過。可加 `--pickup` 單獨重測。這個接續姿勢不改變空手才能發動踢擊的規則。
+
 [原始記錄](clearance.json) 的 `fixed` 與 `dynamic` 用進度分子 0 至 12 作鍵，分母為 12。每列依序對應 24 個相位，時間為「相位索引 × 該列週期刻數 ÷ 24 ÷ 60」秒。點號表示通過，`h`、`s`、`b` 分別表示頭部、身體、兩者皆未能證明間距。全數通過的進度列省略。取樣固定，無隨機種子。重跑時可用 `--detail` 查看每組計數，或加 `--write` 更新記錄。
 
 ## 封面與縮圖
@@ -60,6 +62,7 @@
 ```powershell
 node_modules/.bin/vitest.cmd run games/boomerang/tests/cast.test.ts
 node games/boomerang/tests/cast-clearance.mjs --detail
+node games/boomerang/tests/cast-clearance.mjs --pickup --detail
 node games/boomerang/tests/cast-gallery.mjs
 node games/boomerang/tests/cast-capture.mjs
 ```

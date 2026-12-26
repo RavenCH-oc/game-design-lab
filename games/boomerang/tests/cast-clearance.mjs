@@ -9,6 +9,8 @@ import { actorIds } from '../roster.ts'
 const directions = 220
 const clearance = .002
 const progressDivisions = 12, phases = 24, offset = [.058,-.119,.073]
+// 踢中和撿鏢可能在同一刻。圖鑑的空手踢以外，另驗證實戰持鏢收勢。
+const pickup = process.argv.includes('--pickup')
 const rows = []
 const v = new Vector3()
 function separatesFrom(mesh, points) {
@@ -47,7 +49,7 @@ for (const id of actorIds) {
     return head ? (body ? '.' : 's') : (body ? 'h' : 'b')
   }
   for (const [key,motion] of Object.entries(motions)) {
-    if (motion.empty) continue
+    if (pickup ? key !== 'kick' : motion.empty) continue
     const kinds = ['throw','catch','slash','parry'].includes(key) ? [false,true] : [false]
     for (const moving of kinds) {
       const period = moving || key === 'run' ? motions.run : key === 'win' ? motions.win : motions.idle
@@ -89,6 +91,6 @@ if (process.argv.includes('--write')) {
     hz:gameInfo.hz, directions, clearance, offset, progressDivisions, phases,
     frames, fixedMisses:fixed, dynamicMisses:failures, rows,
   }
-  await writeFile(new URL('../trials/cast/clearance.json',import.meta.url),JSON.stringify(report,null,2)+'\n')
+  await writeFile(new URL(pickup?'../trials/cast/clearance-pickup.json':'../trials/cast/clearance.json',import.meta.url),JSON.stringify(report,null,2)+'\n')
 }
 if (failures) process.exitCode = 1

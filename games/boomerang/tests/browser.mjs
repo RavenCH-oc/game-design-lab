@@ -7,6 +7,7 @@ if (args.includes('--taps') || args.includes('--taps-control')) await import('./
 if (args.includes('--edges') || args.includes('--edges-control')) await import('./browser-edges.mjs')
 if (args.includes('--scrub') || args.includes('--scrub-control')) await import('./browser-scrub.mjs')
 if (args.includes('--cover') || args.includes('--cover-control')) await import('./browser-cover.mjs')
+if (args.includes('--motion') || args.includes('--motion-control')) await import('./browser-motion.mjs')
 if (args.includes('--loading')) await import('./browser-loading.mjs')
 if (args.includes('--royale')) await import('./browser-royale.mjs')
 if (args.includes('--round')) await import('./browser-round.mjs')

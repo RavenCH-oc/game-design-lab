@@ -31,12 +31,29 @@
 
 [第 28 刻的舊 HUD](chain-before.webp)要到第 31 刻落地才換字，實際第 28 刻就能在衝刺中銜接近戰。[新版](chain-after.webp)當刻改為格擋中或踢擊中，保留衝刺殘影。連線診斷分開記進入衝刺及進入近戰的時間。投擲第九刻離手即關蓄力環，角色繼續收勢。兩項都只改顯示。
 
+### 角色在出手後朝哪裡
+
+[控制組](before-motion.csv)用 `4e28686` 的遊戲和新測試，[修正組](motion.csv)只改呈現。[五個腳本](../../tests/motion-fixtures.ts)都用種子 7、晴帆港和 C150，以相同物理位置、逐刻事件和戰果，分開比較投擲後的瞄準與近戰原始方向。以皮普 1280×720、鉚釘 360×740、焰尾 800×360 三種配對跑打包版，沒有全交叉。每個腳本從關鍵刻取到收勢末刻，另取一刻確認可轉回新方向。
+
+| 案例 | 取樣的第幾刻 | 畫面不符，修正前 → 後 |
+| --- | --- | --- |
+| 離手後立即看向反面 | 9–13、14 | 15 → 0，共 18 組 |
+| 衝刺接踢當刻命中 | 18–23、25 | 18 → 0，共 21 組 |
+| 第 18 刻起腳，第 20 刻命中 | 20–25、27 | 18 → 0，共 21 組 |
+| 踢中同刻拾回自己的鏢 | 43–48、50 | 15 → 0，共 21 組 |
+| 最後有效刻才格擋成功 | 24–33、34 | 30 → 0，共 33 組 |
+
+[原先背向飛鏢收手](launch-before.webp)，[現在沿離手方向收手](launch-after.webp)。[衝刺原先會吃掉起腳](kick-before.webp)，[現在踢中時同步起腳](kick-after.webp)，收勢仍會被下一招取代。撿鏢不蓋掉踢擊。混戰清除淘汰者的鏢也不演成接鏢。[動作回歸](../../tests/actor-motion.test.ts)另驗證攻擊中重接、換局清除、下一刻衝刺與接鏢後立即揮砍。
+
+[瀏覽器取樣](../../tests/browser-motion.mjs)僅在隔離頁關多重取樣並保留 WebGL 色彩緩衝。改瞄不該影響離手收勢，收勢結束後要能轉身。偏左或偏右出招的近戰，命中動作須有差別，結束且已同向後應完全相同。`expectedDifference` 為 0 時要求兩幅的像素差異數為零，為 1 時要求至少 10 個像素不同。修正後 87 組應不同的實測差異為 740～2,975 個像素，其餘 27 組完全相同。這是針對已知反例的回歸，不能據此估計一般遊戲的發生率或真人辨認成功率。重現舊版可在獨立副本取用新版 `tests/{browser.mjs,browser-motion.mjs,motion-fixtures.ts}`，執行 `--motion-control`。
+
 ### 同一刻的回看能否重建
 
 問題是直接拖到某一刻、從後面倒帶、或先經過前一刻再往前播，結果是否一樣。用本機隔離 Chrome，在同樣的 1280×720 高畫質戰場比對 28 組 PNG 截圖的戰場範圍。每次塌陷測直接跳入第 5 刻、從第 100 刻倒帶、一次略過整段。另取晴帆港兩次急停、全滅、格擋接踢落三刻、四人戰例十刻，涵蓋召回、撞柱、拾鏢、雙人同刻推擊和勝負。每組先用原畫質，再讓同一高畫質模型在測試頁關閉多重取樣。沒有改遊戲品質設定。
 
 - [修正前](scrub-before.webp)倒帶到第 1,205 刻少了碎塊，直接從 1,199 跳到 1,300 反而看到塌陷剛開始。現在用[指定時刻距塌陷的時間](scrub-after.webp)，必要時直接從當前與上段邊界生成碎塊。實際五圖四次塌陷的實例矩陣在跳刻、倒帶、重建和順播下相同。急停姿勢只查前九刻內的公開速度。回看到混戰第 204 刻全滅時，[原本像還站著](wipe-before.webp)，現在[只標示最後兩個出局位置](wipe-after.webp)，不額外推進戰鬥。
 - [舊版逐組資料](before-scrub.csv)及[修正後](scrub.csv)的 `antialias` 為多重取樣開關，`pixels` 為有差異的像素數，`maximum` 和 `absolute` 為色彩各通道最大及加總的絕對差。固定單次取樣要求逐像素相同，有差異的由 15 組降至 0。預設多重取樣下，修正後仍有 13 組可測到色差，最多 6 個像素。全圖各通道差異加總最大從 3,639,766 降至 69，檢查上限為一個像素由黑到白的 765。[獨立重跑一次](scrub-repeat.csv)，多重取樣的色差最大 8 個像素、總差 75，單次取樣仍完全一致。相同路徑另重畫 24 次沒有觀察到差異。其他顯卡與瀏覽器仍須另測。
+- [實戰收勢更新後的重跑](scrub-motion.csv)仍有 8 組多重取樣產生細微色差，最多 12 個像素、總差最大 46，單次取樣 28 組完全相同。
 - [重現腳本](../../tests/browser-scrub.mjs)用 `--scrub`，加 `--scrub-noise` 可只檢查相同路徑。修正前對照為 `ba66433`，在獨立副本帶入新版測試用 `browser.mjs`、`browser-cover.mjs` 和 `browser-scrub.mjs` 後執行 `--scrub-control`。
 
 ## 同一幀的瞄準與送招
@@ -234,7 +251,7 @@ node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --revi
 node games/boomerang/tests/browser.mjs --online --duel-only --stable
 node games/boomerang/tests/browser.mjs --grace
 node games/boomerang/tests/browser.mjs --mixed --taps --repeat-taps
-node games/boomerang/tests/browser.mjs --cover --scrub --edges
+node games/boomerang/tests/browser.mjs --cover --scrub --edges --motion
 node games/boomerang/tests/browser.mjs --profile
 node games/boomerang/tests/browser.mjs --idle --lifetime
 ```

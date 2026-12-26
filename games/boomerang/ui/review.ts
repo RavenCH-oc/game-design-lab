@@ -91,7 +91,7 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
       }
       for (let k = painted + 1; k <= t; k++) {
         const point = tape.at(k)
-        if (point.events.length) stage.react(point.view, point.events, milliseconds(k))
+        if (point.events.length || k === tape.first) stage.react(point.view, point.events, milliseconds(k))
         for (const e of point.events) if (e.type === 'shore') bounces[e.id] = { tick: k, path: e.path }
         for (const p of point.view.players) {
           const bounce = bounces[p.id]

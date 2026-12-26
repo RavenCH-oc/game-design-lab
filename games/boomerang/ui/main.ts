@@ -130,7 +130,7 @@ const net = online({
     }
     if (!running || lost) input.clear()
     input.sync()
-    present(events)
+    present(events, fresh)
   },
 })
 
@@ -212,8 +212,8 @@ function tick() {
     pause()
   }
 }
-function present(events: Event[]) {
-  if (events.length) lobby.stage.react(world, events)
+function present(events: Event[], fresh = false) {
+  if (events.length || fresh) lobby.stage.react(world, events)
   for (const e of events) {
     if (e.type === 'death' && e.id === 'A') lobby.hit()
     if (e.type === 'shore') bounces[e.id] = { tick: world.tick, path: e.path }
