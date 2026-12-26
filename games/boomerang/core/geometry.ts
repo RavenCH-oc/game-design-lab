@@ -14,6 +14,10 @@ export function unit(a: Vec) {
   const n = length(a)
   return n < eps ? zero() : scale(a, 1 / n)
 }
+// 收件與預覽共同保留近單位向量。再次除以幾乎等於 1 的長度會改變切線交點。
+export function inputDirection(a: Vec, n = length(a)) {
+  return Math.abs(n - 1) > 1e-12 ? unit(a) : a
+}
 export function approach(a: Vec, b: Vec, step: number) {
   const d = sub(b, a)
   return length(d) <= step ? b : add(a, unit(d), step)
@@ -124,13 +128,24 @@ export function crossesVoid(a: Vec, end: Vec, b: Vec, mapId?: MapId) {
   return !ground(end, b, mapId) || firstInterval(a, sub(end, a), b, false, mapId) !== Infinity
 }
 
+function blockedShore(a: Vec, d: Vec, end: number, mapId?: MapId) {
+  if (wall(a, d, c.radius, mapId).time >= end - eps) return false
+  // 原圖保留舊回放的接觸時間判定。新配置的柱會在縮圈後貼近外緣，
+  // 回溯滑牆切線時再驗整段最近距離，避免根號消去誤差把擦邊判成穿柱。
+  if (!mapId || mapId === 'island-3') return true
+  return getMap(mapId).pillars.some(center => {
+    const t = Math.max(0, Math.min(end, dot(sub(center, a), d) / dot(d, d)))
+    return dist(add(a, d, t), center) < c.pillar + c.radius - eps
+  })
+}
+
 function shore(path: Vec[], b: Vec, mapId?: MapId) {
   let walked = 0
   for (let i = 1; i < path.length; i++) {
     const a = path[i - 1]!, d = sub(path[i]!, a), len = length(d)
     if (len < eps) continue
     const t = firstInterval(a, d, b, true, mapId)
-    if (wall(a, d, c.radius, mapId).time < Math.min(t, 1) - eps) break
+    if (blockedShore(a, d, Math.min(t, 1), mapId)) break
     if (t !== Infinity) return { pos: add(a, d, t), distance: walked + len * t }
     walked += len
     if (walked > c.dash * c.grace + eps) break
@@ -154,7 +169,7 @@ export function dashStep(path: Vec[], dir: Vec, tick: number, last: boolean, map
 }
 
 export function preview(pos: Vec, direction: Vec, tick: number, mapId?: MapId) {
-  const dir = unit(direction), path = [pos]
+  const dir = inputDirection(direction), path = [pos]
   for (let i = 1; i <= c.duration; i++) {
     const b = bounds(tick + i)
     if (b.tick === tick + i && !inside(path.at(-1)!, b)) {

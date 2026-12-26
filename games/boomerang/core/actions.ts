@@ -1,5 +1,5 @@
 import { buffer, legacyVersion, settings as c } from './config.ts'
-import { length, unit, walkVelocity, zero } from './geometry.ts'
+import { inputDirection, length, walkVelocity, zero } from './geometry.ts'
 import type { Command, Event, Fighter, Frame, Input, Move, RecallReject, RecallStop, State, Vec } from './types.ts'
 
 function record(v: unknown): v is Record<string, unknown> {
@@ -9,7 +9,7 @@ function vector(v: unknown, direction: boolean) {
   if (!record(v) || typeof v.x !== 'number' || typeof v.y !== 'number') return
   const p = { x: v.x, y: v.y }, n = length(p)
   if (!Number.isFinite(n) || n > 1e6 || (direction && n < 1e-9)) return
-  return (direction || n > 1) && Math.abs(n - 1) > 1e-12 ? unit(p) : p
+  return direction || n > 1 ? inputDirection(p, n) : p
 }
 function normalize(v: unknown): Input {
   if (!record(v)) return {}
