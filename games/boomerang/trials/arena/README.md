@@ -114,6 +114,21 @@
 - 每幀 WebGL 繪製命令中位數，雙人精緻 46～47、省電 44，混戰精緻 86、省電 81。平面為零，未計入 Canvas 2D 的成本。請以真機長時間運行確認熱降頻。
 - 桌機和直式各用精緻及省電，依序切 15 個地圖／造型組合兩輪。相同組合回到相同的 GL 物件數。逐一切換畫質與卸載，12 個遊戲 context 中斷前均剩 4 個 texture 和 3 個 framebuffer 未逐項刪除，與相同引擎的 4 個空場景對照一致。所有測量 context 均收到 lost，切 2D 時 3D 畫布已移除。只計 API 建立與刪除差額，沒有推算 GPU 記憶體位元組。[摘要](profile.json) · [逐幀與資源原檔](profile.json.gz)
 
+## 首次載入與回退
+
+目的為降低手機首次開場的下載量，並避免沒有 WebGL 的裝置先載入整包繪圖程式。對照 `3435d79` 與 `8224c37`，使用 1280×720 隔離瀏覽器，從各自的 `--online` 主機開新頁。合計 Navigation 與 Resource Timing 的 `encodedBodySize`，單位為 bytes，不含標頭或遊戲連線訊息。各入口一次，favicon 是否重取可帶來 203 bytes 差別。這是內容長度比較，沒有量測跨網路載入秒數。[逐檔長度](loading.csv)
+
+| 入口 | 原來 | 改後 | 減少 |
+| --- | ---: | ---: | ---: |
+| 3D | 1,002,224 | 254,506 | 74.6% |
+| 2D | 407,585 | 93,471 | 77.1% |
+| 經典介面 | 407,788 | 93,674 | 77.0% |
+| 圖鑑 | 876,469 | 206,910 | 76.4% |
+
+三張選角圖從 252,007 bytes 的 PNG 改用相同模型與鏡頭直接渲染的 34,106 bytes WebP。圖鑑無法顯示模型時，才載入該角色的大 PNG。Three.js 的基礎和繪圖模組獨立建置，拆檔本身略增程式總量，主要節省來自小圖與壓縮。主機只在啟動時為較大的靜態文字預備 gzip，保留未壓縮回應。`--build` 產出的檔案仍是原始格式，其他主機需自行提供壓縮。
+
+[載入檢查](../../tests/browser-loading.mjs)另在遊戲建立繪圖環境時模擬 WebGL 2 不可用，量得 93,471 bytes，與指定平面顯示相同。兩個 2D 入口及此回退組都未下載 3D 程式。確認可開局、重選 3D、重選後載入途中改回 2D 能釋放繪圖環境。另驗證壓縮與原文解碼一致、HEAD、拒收 gzip 以及代理前綴路徑。
+
 ## 重現方式
 
 從庫根執行，先安裝專案鎖定依賴，使用 Node.js 22.18 以上。瀏覽器部分需本機 Chrome 或 Edge 與 WebGL 2。測試只啟動隔離瀏覽器與本機空埠，結束後關閉。原始檔為合成資料。固定相機實驗對應 `892bc93`，網路掃描與定格 `70c0b01`，WS 壓測 `6bfe230`，繪製取樣 `d5c0249`。後續修正的整合案例跟隨本分支測試。
@@ -123,7 +138,7 @@ node games/boomerang/example.ts
 node games/boomerang/replay.mjs --events games/boomerang/trials/arena/replay-kick.json
 node_modules/.bin/vitest.cmd run games/boomerang
 node games/boomerang/play.mjs --build
-node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --review --screens
+node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --review --loading --screens
 node games/boomerang/tests/browser.mjs --online --duel-only --stable
 node games/boomerang/tests/browser.mjs --profile
 ```
