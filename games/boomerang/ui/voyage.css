@@ -377,6 +377,9 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
 }
 
 /* 單機試驗與回看量尺。診斷開啟才為讀值留出下方空間。 */
+.voyage:not(.touch) #panel:has(#duelLab:not([hidden]))>.heading:first-child{
+  position:sticky;top:-16px;background:#0e2036;z-index:1;padding:8px 0
+}
 #duelLab{border:1px solid #387987;background:#0a243a;border-radius:14px;padding:7px 11px;margin:10px 0}
 #duelLab>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #duelLab b,#duelLab #restoreDuel{color:#7ff7e4}
