@@ -13,6 +13,7 @@ export function connectionReport(panel: HTMLElement, stats: string, exchange?: E
   }
   if (info.title) section.append(field('h3',info.title))
   if (info.note) section.append(field('small',info.note))
+  if (info.guard) section.append(field('small',info.guard))
   if (info.rows.length) {
     const list = document.createElement('ol')
     for (const { time,source,name,text } of info.rows) {

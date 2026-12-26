@@ -301,7 +301,7 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
   padding:3px 1px 10px;margin-bottom:9px}
 .exchange h3{font-size:14px;margin:0 0 4px;color:#fff}
 .exchange small,.exchange div{font-size:12px;color:#a6cce2}
-.exchange small{display:block;color:#ffd97e}
+.exchange small{display:block;color:#ffd97e;white-space:pre-line}
 .exchange ol{list-style:none;padding:0;margin:6px 0}
 .exchange li{display:grid;grid-template-columns:5.1em 2.9em minmax(0,1fr);gap:8px;align-items:center;padding:3px 0}
 .exchange li+li{border-top:1px solid #243a4d}

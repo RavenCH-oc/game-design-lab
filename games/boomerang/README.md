@@ -76,6 +76,8 @@ node games/boomerang/play.mjs --online
 
 結算後展開「本局連線診斷」，可看[桌機](trials/arena/exchange-desktop.webp)與[手機](trials/arena/exchange-phone.webp)範例。新版只在這個分頁保留本人最近 12 筆動作和事件，以首筆為 0 ms。「送出」附按下至送招的時間，包含自己拖曳瞄準的時間。「畫面」可能先顯示預測動作。「收到」才有伺服器判定的刻數。想知道剛才是否擋住來鏢，找「收到 … 格擋成功」。切到背景或斷線可能漏記，再戰開局、離開連線或重新整理即清除。
 
+如果本局只揮砍一次就中鏢，紀錄完整時會多一行說明。可比較[揮砍太早結束](trials/arena/guard-desktop.webp)和[畫面已出刀但沒收到揮砍事件](trials/arena/guard-phone.webp)。這項提示只解讀本局，不會改變判定。
+
 ![四個本機測試端在同一場混戰](trials/arena/four-clients.webp)
 
 ## 回復與整合

@@ -14,12 +14,13 @@ function capture(mode:Trial['mode'],exercise:Trial['exercise'],wait:number,attac
   const result=runTrial(trial,true,trace)
   const before=runTrial(trial,true)
   expect(result).toEqual(before)
-  return { text:summary(trace), row:result.row }
+  return { text:summary(trace), row:result.row, guard:trace.read().guard }
 }
 
 it('同一按鍵在兩種模式都只有收到格擋事件才列為格擋成功，正反席位相同',()=>{
   for (const seat of ['A','B'] as const) for (const mode of ['D+','B'] as const) {
-    const { text,row }=capture(mode,'windup',10,seat)
+    const { text,row,guard }=capture(mode,'windup',10,seat)
+    expect(guard).toBe('')
     expect(row.parry).toBe(50)
     expect(text).toContain('送出 揮砍')
     expect(text).toContain('畫面 揮砍')
@@ -31,7 +32,8 @@ it('同一按鍵在兩種模式都只有收到格擋事件才列為格擋成功�
 
 it('格擋太晚時 D+ 先畫，遊戲以第 53 刻去程命中結束，不憑畫面臆測招式生效',()=>{
   for (const mode of ['D+','B'] as const) {
-    const { text,row }=capture(mode,'windup',17)
+    const { text,row,guard }=capture(mode,'windup',17)
+    expect(guard).toBe((mode==='D+'?'畫面已顯示揮砍':'已送出揮砍')+'。\n第 53 刻中鏢前，未收到伺服器的揮砍事件。')
     expect(row.bPress).toBe(49)
     expect(row.bServer).toBe(-1)
     expect(text.includes('畫面 揮砍')).toBe(mode==='D+')
@@ -39,6 +41,30 @@ it('格擋太晚時 D+ 先畫，遊戲以第 53 刻去程命中結束，不憑�
     expect(text).toContain('收到 第 53 刻 中去程鏢')
     expect(text).not.toContain('格擋成功')
     expect(text).not.toMatch(/收到 .*揮砍/)
+  }
+})
+
+it('一刀只有七刻，包含起手刻，正面條件不當作已確認的死因',()=>{
+  for (const cause of ['out','back'] as const) for (const hit of [50,56,57,79]) {
+    const trace=new Exchange()
+    trace.sent('slash',0,0)
+    trace.receive([{type:'action',id:'A',kind:'slash'}],50,20)
+    trace.receive([{type:'death',id:'A',cause}],hit,20+(hit-50)*17)
+    expect(trace.read().guard).toBe(hit>56?'揮砍有效至第 56 刻，第 '+hit+' 刻中鏢。':
+      '第 '+hit+' 刻中鏢時仍在揮砍。\n格擋只保護正面，請檢查來鏢方向。')
+  }
+})
+
+it('斷流、漏掉開頭、多次揮砍、已格擋另一支鏢或其他死因都不猜對應動作',()=>{
+  for (const reason of ['gap','old','many','parry','other','none']) {
+    const trace=new Exchange()
+    if (reason==='gap') trace.gap()
+    if (reason==='old') for(let t=0;t<12;t++) trace.sent('dash',0,t)
+    if (reason==='many') trace.sent('slash',0,25)
+    if (reason!=='none') trace.sent('slash',0,60)
+    if (reason==='parry') trace.receive([{type:'parry',id:'A'}],49,70)
+    trace.receive([{type:'death',id:'A',cause:reason==='other'?'slash':'back'}],50,80)
+    expect(trace.read().guard,reason).toBe('')
   }
 })
 

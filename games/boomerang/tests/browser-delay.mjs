@@ -95,6 +95,7 @@ function link() {
             r.done=true
             r.result=world.result
             r.log=[...el('report').querySelectorAll('.exchange li')].map(li=>li.textContent.trim())
+            r.hint=el('report').querySelector('.exchange small')?.textContent ?? ''
             delete r.zero
           }
         })
@@ -171,6 +172,14 @@ function inspect(plan,a,b,valid) {
   const elapsed=(to,from)=>to===undefined||from===undefined?null:Math.round((to-from)*10)/10
   const response=def.events.find(x=>x.event.type==='action' && x.event.kind==='slash')
   const received=def.delivered.find(x=>x[0]===response?.id)?.[1]
+  if (def.hint!==undefined) {
+    if (parry || !slash) assert.equal(def.hint,'')
+    else if (response) assert.ok(def.hint.includes('揮砍有效至第 '+(response.tick+6)+' 刻'))
+    else {
+      assert.ok(def.hint.includes('未收到伺服器的揮砍事件'))
+      assert.ok(def.hint.includes(shown?'畫面已顯示揮砍':'已送出揮砍'))
+    }
+  }
   return {...plan,attack,gap,parry,shown,issued:!!slash,
     waitMs:elapsed(slash?.[0],def.cue),frameMs:elapsed(frames[0]?.[0],slash?.[0]),
     receiveMs:elapsed(received,slash?.[0]),last:s.tick,winner:a.result.winner}
@@ -185,8 +194,15 @@ for (const attacker of ['A','B']) for (const mode of attacker==='A'?['D+','B']:[
 }
 assert.equal(conditions.length,64)
 const pilot=process.argv.includes('--pilot')
+const guard=process.argv.includes('--guard')
+const checkHints=['A','B'].flatMap(attacker=>[
+  {mode:'D+',rtt:0,wait:300,stall:0,attacker},
+  {mode:'D+',rtt:200,wait:600,stall:0,attacker},
+  {mode:'B',rtt:200,wait:600,stall:0,attacker},
+  {mode:'D+',rtt:150,wait:450,stall:0,attacker},
+])
 const valid=windowOfGuard()
-const trials=pilot?[0,28,38,59,60,63].map(i=>conditions[i]):conditions
+const trials=guard?checkHints:pilot?[0,28,38,59,60,63].map(i=>conditions[i]):conditions
 const results=[], details=[]
 if (process.argv.includes('--verify-delay')) {
   const dir=join(folder,'..')
@@ -233,8 +249,32 @@ if (process.argv.includes('--verify-delay')) {
       details.push({a,b})
       const outcome=row.parry?'格擋':row.gap!==null?'出刀未擋下':row.shown?'僅見揮砍':'未見揮砍'
       console.log(results.length,plan.mode,plan.rtt,plan.stall,plan.attacker,plan.wait,row.gap,outcome,row.frameMs,row.receiveMs)
+      if (guard) {
+        const i=plan.attacker==='A'?1:0
+        const hint=(i?b:a).hint
+        assert.equal(!!hint,plan.wait!==450)
+        console.log('診斷',hint || '格擋成功，無誤判提示')
+        if (hint) {
+          await both("document.getElementById('connection').textContent='合成連線測試';void 0")
+          await at(i,`document.getElementById('numbersPanel').open=true
+            document.getElementById('ready').scrollIntoView({block:'start'})`)
+          await p.frames(5)
+          assert.ok(await at(i,`(()=>{
+            const note=document.querySelector('.exchange small')
+            const box=note.getBoundingClientRect(), start=note.textContent.indexOf('\\n')
+            if (start>0) {
+              const range=new Range()
+              range.setStart(note.firstChild,start+1)
+              range.setEnd(note.firstChild,start+2)
+              if (range.getBoundingClientRect().top-box.top<12) return false
+            }
+            return box.top>=0 && box.bottom<=innerHeight && box.left>=0 && box.right<=innerWidth
+          })()`))
+          await p.capture('guard-'+(i?'phone':'desktop')+'-'+(row.gap!==null?'early':row.shown?'predicted':'sent'))
+        }
+      }
     }
-    if (!pilot) {
+    if (!pilot && !guard) {
       await writeFile(join(folder,'delay.json'),JSON.stringify(results,null,2)+'\n')
       await writeFile(join(folder,'delay-traces.json.gz'),gzipSync(JSON.stringify(details)+'\n'))
     }
