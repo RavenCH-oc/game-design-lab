@@ -7,7 +7,7 @@ import type { FallKind, Fighter, Mode, RecallReject, Seat, Start, Vec } from '..
 import { arena } from './arena.ts'
 import { createRoyaleCandidate } from '../ai/royale-candidate.ts'
 import { review } from './review.ts'
-import { redraw } from './redraw.ts'
+import { redraw, watchResolution } from './redraw.ts'
 import { verdict } from './verdict.ts'
 import { getMap } from '../core/maps.ts'
 import { controls, el, target } from './input.ts'
@@ -502,6 +502,7 @@ function resize() {
   display.resize()
 }
 window.addEventListener('resize', resize)
+watchResolution(display.resize)
 compact.addEventListener('change', resize)
 window.screen.orientation?.addEventListener('change', pause)
 window.addEventListener('orientationchange', pause)

@@ -1,6 +1,7 @@
 import { actors, actorIds, colors } from '../roster.ts'
 import { gameInfo } from '../core/config.ts'
 import { launchQuery, readLaunch } from '../ui/launch.ts'
+import { watchResolution } from '../ui/redraw.ts'
 import { display } from './display.mjs'
 import { motions, ticksOf } from './motions.mjs'
 import { battlePitch } from './studio.mjs'
@@ -213,6 +214,7 @@ function boot() {
   } catch (error) { fallback(error) }
 }
 new ResizeObserver(request).observe(el('viewport'))
+watchResolution(request)
 reduced.addEventListener('change',e => { if (e.matches) play(false) })
 document.addEventListener('visibilitychange',() => { last = undefined; points.clear(); request() })
 window.addEventListener('pagehide',dispose)

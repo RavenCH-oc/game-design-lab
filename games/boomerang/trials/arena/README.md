@@ -131,6 +131,8 @@
 - 每幀 WebGL 繪製命令中位數，雙人精緻 46～47、省電 44，混戰精緻 86、省電 81。平面為零，未計入 Canvas 2D 的成本。請以真機長時間運行確認熱降頻。
 - 桌機和直式各用精緻及省電，依序切 15 個地圖／造型組合兩輪。相同組合回到相同的 GL 物件數。逐一切換畫質與卸載，12 個遊戲 context 中斷前均剩 4 個 texture 和 3 個 framebuffer 未逐項刪除，與相同引擎的 4 個空場景對照一致。所有測量 context 均收到 lost，切 2D 時 3D 畫布已移除。只計 API 建立與刪除差額，沒有推算 GPU 記憶體位元組。[摘要](profile.json) · [逐幀與資源原檔](profile.json.gz)
 
+[選角、停格和切換裝置](idle.md)另量 60 個窗口，選角由每秒約 240 次重畫降為 30 次，停格不重畫，實戰仍每幀繪製。回放中斷 3D 後重建同刻格擋和墜落，測試 225 次切換戰例及 12 次圖鑑往返。另列主執行緒成本和回收後 JS 記憶體仍增加的情況。
+
 ## 整局與結算
 
 [整局檢查](../../tests/browser-round.mjs)以瀏覽器可控的時間增量推進實際單機頁，每幀最多前進 12 刻。從格擋練習起點讓雙方靜止到 45 秒，分別量桌機 3D 和直式 2D。四次縮圈都檢查預警前一刻、開始警示、塌陷前一刻、塌陷時和塌陷後 8 刻，最後核對第 2,700 刻平手、回看第 2,340 至 2,700 刻及返回原結果。這項測試只看時序和操作，另以真實時鐘量繪製表現。
@@ -170,6 +172,7 @@ node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --revi
 node games/boomerang/tests/browser.mjs --online --duel-only --stable
 node games/boomerang/tests/browser.mjs --grace
 node games/boomerang/tests/browser.mjs --profile
+node games/boomerang/tests/browser.mjs --idle --lifetime
 ```
 
 `--smoke` 在自建的 `--check` 頁跑舊版 100 項。可加 `--inspect-layout` 另存異常畫幅。截圖與繪製取樣先寫入忽略的 `trials/arena/build/`，對照用 `ready-1440`、`battle-360`、`touch-dash`、`online-360`、`online-four`、`online-classic`、`layout-result-800-360`、`review-portrait`。臨時房號只在測試畫面以六碼範例字串代替。

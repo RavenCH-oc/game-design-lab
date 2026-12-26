@@ -57,9 +57,10 @@ async function protocol(url) {
     socket.onerror = () => reject(Error('隔離瀏覽器無法啟動'))
   })
   let counter = 0
-  const pending = new Map()
+  const pending = new Map(), snapshots = new Map()
   socket.onmessage = ({ data }) => {
-    const { id, method, params, result, error } = JSON.parse(data)
+    const { id, method, params, result, error, sessionId } = JSON.parse(data)
+    if (method === 'HeapProfiler.addHeapSnapshotChunk') snapshots.get(sessionId)?.push(params.chunk)
     if (method === 'Runtime.exceptionThrown') errors.push(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text)
     if (method === 'Runtime.consoleAPICalled' && params.type === 'error') errors.push(params.args.map(a=>a.value).join(' '))
     if (!id) return
@@ -76,7 +77,25 @@ async function protocol(url) {
     pending.set(id, { resolve, reject, timer })
     socket.send(JSON.stringify({ id,method,params,sessionId }))
   })
-  return { socket, errors, call }
+  // 只在隔離測試頁取各型別的筆數和自身大小。內容、網頁字串和物件關係不寫入檔案。
+  async function heap(sessionId) {
+    const parts = []
+    snapshots.set(sessionId,parts)
+    try {
+      await call('HeapProfiler.takeHeapSnapshot',{reportProgress:false},sessionId)
+      const { snapshot:{ meta }, nodes } = JSON.parse(parts.join(''))
+      const cols=meta.node_fields, key=cols.indexOf('type'), size=cols.indexOf('self_size')
+      const types=meta.node_types[key]
+      const entries=Object.fromEntries(types.map(t=>[t,[0,0]]))
+      for (let i=0;i<nodes.length;i+=cols.length) {
+        const row=entries[types[nodes[i+key]]]
+        row[0]++
+        row[1]+=nodes[i+size]
+      }
+      return entries
+    } finally { snapshots.delete(sessionId) }
+  }
+  return { socket, errors, call, heap }
 }
 
 export async function runBrowser(check, run, { longGrace=false } = {}) {
@@ -154,7 +173,8 @@ export async function runBrowser(check, run, { longGrace=false } = {}) {
       }
       const enableTouch = () => send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5})
       await navigate(path)
-      return {send,resize,evaluate,wait,frames,capture,click,choose,close,navigate,center,mouse,key,touch,press,enableTouch}
+      const heap = () => protocolClient.heap(sessionId)
+      return {send,resize,evaluate,wait,frames,capture,click,choose,close,navigate,center,mouse,key,touch,press,enableTouch,heap}
     }
     await run({page, pass:service.pass, errors, origin})
     if (errors.length) throw Error(errors.slice(0,5).join('\n'))

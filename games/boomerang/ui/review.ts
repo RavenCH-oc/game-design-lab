@@ -28,13 +28,13 @@ function caption({ view, events }: { view: Snapshot, events: Event[] }, example:
 }
 
 // 播放時沿用原相機和繪製程式。回看時鐘獨立，禁止觸發震動、輸入、統計和網路送訊。
-export function review(stage: Pick<Stage, 'reset' | 'react'>, resize: () => void) {
+export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly generation: number }, resize: () => void) {
   const recent = new Recap()
   let tape = recent
   const watch = el('watch'), bar = el('review'), play = el('playback')
   const range = el<HTMLInputElement>('scrub'), rate = el<HTMLSelectElement>('rate')
   const moment = el('moment'), cue = el('cue')
-  let painted = -1
+  let painted = -1, generation = stage.generation
   let bounces: Options['bounces'] = {}
 
   function close() {
@@ -82,6 +82,11 @@ export function review(stage: Pick<Stage, 'reset' | 'react'>, resize: () => void
     const t = view.tick
     const button = tape.playing ? '暫停' : t === tape.last ? '重播' : '播放'
     if (play.textContent !== button) play.textContent = button
+    // 若停格時失去或重建 WebGL，也要從片段重建同刻的格擋、落鏢及墜落。
+    if (generation !== stage.generation) {
+      generation = stage.generation
+      painted = -1
+    }
     if (painted !== t) {
       // 倒帶時清掉未來的火花和姿勢，再從片段起點重建。跨刻播放時也不漏掉中間事件。
       if (painted < tape.first || painted > t) {
