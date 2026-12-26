@@ -22,9 +22,11 @@ export function duelLab(change: () => void) {
   const note=el('planeNote'), intro=note.textContent
   let shown=''
   function reflect(depth:boolean) {
-    const key=plane ? plane+depth : 'off'
+    const key=(plane ?? 'off')+depth
     if (key===shown) return
     shown=key
+    // 純 2D 保留原逐步練習面板。比較中失去 WebGL 仍顯示 P0 提示和退出鍵。
+    el('planes').hidden=!plane && !depth
     el('planeEntry').hidden=!!plane
     el('planeChoices').hidden=!plane
     radius.disabled=strategy.disabled=!!plane
