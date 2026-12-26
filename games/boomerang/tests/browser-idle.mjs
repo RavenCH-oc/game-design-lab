@@ -4,38 +4,7 @@ import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { runBrowser, folder } from './chromium.mjs'
 import { openCase, closeCase, seek } from './browser-examples.mjs'
-
-function hook() {
-  const ctx=CanvasRenderingContext2D.prototype, clear=ctx.resetTransform
-  let paints=0, draws=0
-  ctx.resetTransform=function() {
-    if (this.canvas.id==='board') paints++
-    return clear.call(this)
-  }
-  const gl=WebGL2RenderingContext.prototype
-  for (const name of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced']) {
-    const draw=gl[name]
-    gl[name]=function(...args) {
-      if (this.canvas.id==='depth') draws++
-      return draw.apply(this,args)
-    }
-  }
-  window.measure=duration=>new Promise(resolve=>{
-    const frames=[], states=new Set()
-    let before,first,lastPaint,lastDraw
-    function take(t) {
-      if (first===undefined) first=t
-      if (before!==undefined) frames.push([Number((t-before).toFixed(3)),paints-lastPaint,draws-lastDraw])
-      states.add(document.getElementById('bState').textContent)
-      before=t
-      lastPaint=paints
-      lastDraw=draws
-      if (t-first<duration) requestAnimationFrame(take)
-      else resolve({frames,states:[...states],seconds:(t-first)/1000})
-    }
-    requestAnimationFrame(take)
-  })
-}
+import { hook, metrics } from './paint-probe.mjs'
 
 const control=process.argv.includes('--idle-control')
 const edition=control ? 'control' : 'limited'
@@ -48,12 +17,6 @@ const pick="document.body.classList.contains('picking')"
 const battle="document.body.classList.contains('fighting')"
 const lit="!!document.querySelector('#arena.lit #depth')"
 const rounded=n=>Number(n.toFixed(3))
-
-async function metrics(p) {
-  const {metrics}=await p.send('Performance.getMetrics')
-  const r=Object.fromEntries(metrics.map(({name,value})=>[name,value]))
-  return { task:r.TaskDuration, script:r.ScriptDuration }
-}
 
 async function run(page,settings,pass) {
   const [w,h,dpr,quality,cpu]=settings, mobile=w<900
