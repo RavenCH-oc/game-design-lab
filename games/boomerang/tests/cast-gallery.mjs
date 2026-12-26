@@ -11,7 +11,6 @@ async function shot(p,name) {
   await p.frames()
   const {data} = await p.send('Page.captureScreenshot',{format:'png'})
   await writeFile(new URL(name+'.png',folder),Buffer.from(data,'base64'))
-  return data
 }
 // 僅比較畫布中央，避免按鈕焦點或選取顏色讓換裝、縮放測試誤判。
 async function model(p) {
@@ -50,6 +49,8 @@ await runBrowser(false,async ({page}) => {
   await p.wait('document.querySelector("#frame").textContent.includes("刻")','角色載入')
   assert.equal(await p.evaluate('document.body.classList.contains("fallback")'),false)
   if (await value('play') === '暫停') await p.click('play')
+  const seek = tick => p.evaluate('(()=>{const s=document.getElementById("progress");s.value='+tick+';s.dispatchEvent(new Event("input"))})()')
+  await seek(0)
   await layout(p,1440,900,'gallery-desktop')
   for (const id of Object.keys(actors)) {
     await press('actor',id)
@@ -127,7 +128,7 @@ await runBrowser(false,async ({page}) => {
     assert.equal(await p.evaluate('document.querySelector("#action").value'),key)
   }
   await p.choose('action','throw')
-  await p.evaluate('let slider = document.querySelector("#progress"); slider.value=8;slider.dispatchEvent(new Event("input"))')
+  await seek(8)
   await p.click('step')
   await p.frames()
   assert.equal(await value('frame'),'9 / 14 刻')
@@ -154,6 +155,7 @@ await runBrowser(false,async ({page}) => {
   await q.close()
   const r = await page('/gallery.html?actor=bolt',360,740)
   await r.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
+  await r.wait('document.querySelector("#play").textContent==="播放"','系統偏好變更後暫停')
   await r.navigate('/gallery.html?actor=missing&game=wild&map=missing&level=unknown&view=x')
   await r.wait("document.querySelector('#join').search==='?actor=pip'",'未知參數略過')
   await r.choose('action','throw')

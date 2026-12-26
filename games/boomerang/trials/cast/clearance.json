@@ -1,0 +1,644 @@
+{
+  "schema": 1,
+  "gameVersion": "island-3",
+  "threeRevision": "188",
+  "hz": 60,
+  "directions": 220,
+  "clearance": 0.002,
+  "offset": [
+    0.058,
+    -0.119,
+    0.073
+  ],
+  "progressDivisions": 12,
+  "phases": 24,
+  "frames": 13104,
+  "fixedMisses": 5067,
+  "dynamicMisses": 0,
+  "rows": [
+    {
+      "id": "pip",
+      "key": "idle",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {},
+      "dynamic": {}
+    },
+    {
+      "id": "pip",
+      "key": "run",
+      "moving": false,
+      "ticks": 26,
+      "fixed": {
+        "0": "..............hhhhhhhh..",
+        "1": "..............hhhhhhhh..",
+        "2": "..............hhhhhhhh..",
+        "3": "..............hhhhhhhh..",
+        "4": "..............hhhhhhhh..",
+        "5": "..............hhhhhhhh..",
+        "6": "..............hhhhhhhh..",
+        "7": "..............hhhhhhhh..",
+        "8": "..............hhhhhhhh..",
+        "9": "..............hhhhhhhh..",
+        "10": "..............hhhhhhhh..",
+        "11": "..............hhhhhhhh..",
+        "12": "..............hhhhhhhh.."
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "pip",
+      "key": "stop",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {},
+      "dynamic": {}
+    },
+    {
+      "id": "pip",
+      "key": "throw",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {},
+      "dynamic": {}
+    },
+    {
+      "id": "pip",
+      "key": "throw",
+      "moving": true,
+      "ticks": 26,
+      "fixed": {},
+      "dynamic": {}
+    },
+    {
+      "id": "pip",
+      "key": "catch",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {
+        "0": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "1": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "2": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "3": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "4": "..hhhh......hhhhhh......",
+        "5": ".............hhhh......."
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "pip",
+      "key": "catch",
+      "moving": true,
+      "ticks": 26,
+      "fixed": {
+        "0": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "1": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "2": "hhhhhhhh.hhhhhhhhhhhhhhh",
+        "3": "hhhhhh......hhhhhhhhh..h",
+        "4": ".............hhhhhh.....",
+        "5": "..............hhhh......"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "pip",
+      "key": "slash",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {
+        "0": "ssssssssssssssssssssssss",
+        "1": "ssssssssssssssssssssssss",
+        "2": "ssssssssssssssssssssssss",
+        "3": "ssssssssssssssssssssssss",
+        "4": "ssssssssssssssssssssssss",
+        "5": "ssssssssssssssssssssssss",
+        "6": "ssssssssssssssssssssssss",
+        "7": "ssssssssssssssssssssssss",
+        "8": "ssssssssssssssssssssssss",
+        "9": "ssssssssssssssssssssssss",
+        "10": "ssssssssssssssssssssssss",
+        "11": "ssssssssssssssssssssssss",
+        "12": "ssssssssssssssssssssssss"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "pip",
+      "key": "slash",
+      "moving": true,
+      "ticks": 26,
+      "fixed": {
+        "0": "ssssssssssssssssssssssss",
+        "1": "ssssssssssssssssssssssss",
+        "2": "ssssssssssssssssssssssss",
+        "3": "ssssssssssssssssssssssss",
+        "4": "ssssssssssssssssssssssss",
+        "5": "ssssssssssssssssssssssss",
+        "6": "ssssssssssssssssssssssss",
+        "7": "ssssssssssssssssssssssss",
+        "8": "ssssssssssssssssssssssss",
+        "9": "ssssssssssssssssssssssss",
+        "10": "ssssssssssssssssssssssss",
+        "11": "ssssssssssssssssssssssss",
+        "12": "ssssssssssssssssssssssss"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "pip",
+      "key": "parry",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {
+        "0": "hhhhhhhhhhhhhhh.hhhhhhhh",
+        "1": "......hhhhhh......hhhhhh",
+        "2": "........hhh..........h..",
+        "10": "........hhh..........h..",
+        "11": "......hhhhhh......hhhhhh",
+        "12": "hhhhhhhhhhhhhhh.hhhhhhhh"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "pip",
+      "key": "parry",
+      "moving": true,
+      "ticks": 26,
+      "fixed": {},
+      "dynamic": {}
+    },
+    {
+      "id": "pip",
+      "key": "dash",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {},
+      "dynamic": {}
+    },
+    {
+      "id": "pip",
+      "key": "fall",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {
+        "10": ".............hhhh.......",
+        "11": "..hhhh.....hhhhhhh......",
+        "12": "hhhhhhhhhhhhhhhhhhhh...."
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "pip",
+      "key": "win",
+      "moving": false,
+      "ticks": 75,
+      "fixed": {
+        "0": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "1": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "2": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "3": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "4": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "5": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "6": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "7": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "8": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "9": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "10": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "11": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "12": "hhhhhhhhhhhhhhhhhhhhhhhh"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "bolt",
+      "key": "idle",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {},
+      "dynamic": {}
+    },
+    {
+      "id": "bolt",
+      "key": "run",
+      "moving": false,
+      "ticks": 26,
+      "fixed": {
+        "0": ".............hhhhhhhhhhh",
+        "1": ".............hhhhhhhhhhh",
+        "2": ".............hhhhhhhhhhh",
+        "3": ".............hhhhhhhhhhh",
+        "4": ".............hhhhhhhhhhh",
+        "5": ".............hhhhhhhhhhh",
+        "6": ".............hhhhhhhhhhh",
+        "7": ".............hhhhhhhhhhh",
+        "8": ".............hhhhhhhhhhh",
+        "9": ".............hhhhhhhhhhh",
+        "10": ".............hhhhhhhhhhh",
+        "11": ".............hhhhhhhhhhh",
+        "12": ".............hhhhhhhhhhh"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "bolt",
+      "key": "stop",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {},
+      "dynamic": {}
+    },
+    {
+      "id": "bolt",
+      "key": "throw",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {
+        "11": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "12": "hhhhhhhhhhhhhhhhhhhhhhhh"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "bolt",
+      "key": "throw",
+      "moving": true,
+      "ticks": 26,
+      "fixed": {
+        "11": "hhhhhh......hhhhhhhhhhhh",
+        "12": "hhhhhhhhhhhhhhhhhhhhhhhh"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "bolt",
+      "key": "catch",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {
+        "0": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "1": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "2": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "3": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "4": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "5": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "6": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "7": "hhhhhhh....hhhhhhhh.....",
+        "8": "..hhh........hhhhh......"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "bolt",
+      "key": "catch",
+      "moving": true,
+      "ticks": 26,
+      "fixed": {
+        "0": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "1": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "2": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "3": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "4": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "5": "hhhhhhhh..hhhhhhhhhhhhhh",
+        "6": "hhhhh......hhhhhhhhhhhhh",
+        "7": ".............hhhhhhh....",
+        "8": "..............hhhh......"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "bolt",
+      "key": "slash",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {
+        "3": "....................hh.h",
+        "4": ".h....h..hh.......h..hh.",
+        "5": "...h....hh.......h..hhhh",
+        "6": "h......hhhhh.......hhhhh",
+        "7": "hh....hhhhhhh.....hhhhhh",
+        "8": "hhh.hhhhhhhhh....hhhhhhh",
+        "9": "hhhhhhhhhhhhhhh.hhhhhhhh",
+        "10": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "11": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "12": "hhhhhhhhhhhhhhhhhhhhhhhh"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "bolt",
+      "key": "slash",
+      "moving": true,
+      "ticks": 26,
+      "fixed": {},
+      "dynamic": {}
+    },
+    {
+      "id": "bolt",
+      "key": "parry",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {
+        "0": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "1": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "2": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "3": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "4": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "5": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "6": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "7": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "8": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "9": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "10": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "11": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "12": "hhhhhhhhhhhhhhhhhhhhhhhh"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "bolt",
+      "key": "parry",
+      "moving": true,
+      "ticks": 26,
+      "fixed": {
+        "0": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "1": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "2": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "3": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "4": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "5": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "6": "hhh.hhhhhhhhhhhhhhhhhhhh",
+        "7": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "8": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "9": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "10": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "11": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "12": "hhhhhhhhhhhhhhhhhhhhhhhh"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "bolt",
+      "key": "dash",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {},
+      "dynamic": {}
+    },
+    {
+      "id": "bolt",
+      "key": "fall",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {
+        "6": "...............h........",
+        "7": "..hhh.........hhh.......",
+        "8": ".hhhhh......hhhhhh......",
+        "9": "hhhhhhhh...hhhhhhhh.....",
+        "10": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "11": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "12": "hhhhhhhhhhhhhhhhhhhhhhhh"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "bolt",
+      "key": "win",
+      "moving": false,
+      "ticks": 75,
+      "fixed": {
+        "0": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "1": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "2": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "3": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "4": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "5": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "6": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "7": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "8": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "9": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "10": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "11": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "12": "hhhhhhhhhhhhhhhhhhhhhhhh"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "ember",
+      "key": "idle",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {},
+      "dynamic": {}
+    },
+    {
+      "id": "ember",
+      "key": "run",
+      "moving": false,
+      "ticks": 26,
+      "fixed": {
+        "0": ".............hhhhhhhhhh.",
+        "1": ".............hhhhhhhhhh.",
+        "2": ".............hhhhhhhhhh.",
+        "3": ".............hhhhhhhhhh.",
+        "4": ".............hhhhhhhhhh.",
+        "5": ".............hhhhhhhhhh.",
+        "6": ".............hhhhhhhhhh.",
+        "7": ".............hhhhhhhhhh.",
+        "8": ".............hhhhhhhhhh.",
+        "9": ".............hhhhhhhhhh.",
+        "10": ".............hhhhhhhhhh.",
+        "11": ".............hhhhhhhhhh.",
+        "12": ".............hhhhhhhhhh."
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "ember",
+      "key": "stop",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {},
+      "dynamic": {}
+    },
+    {
+      "id": "ember",
+      "key": "throw",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {
+        "12": "...h..........hhh.....hh"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "ember",
+      "key": "throw",
+      "moving": true,
+      "ticks": 26,
+      "fixed": {},
+      "dynamic": {}
+    },
+    {
+      "id": "ember",
+      "key": "catch",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {
+        "0": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "1": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "2": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "3": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "4": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "5": "hhhhhhhhh..hhhhhhhhhhhhh",
+        "6": "hhhhhhh......hhhhhh.....",
+        "7": "..hhh..........h........"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "ember",
+      "key": "catch",
+      "moving": true,
+      "ticks": 26,
+      "fixed": {
+        "0": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "1": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "2": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "3": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "4": "hhhhhhhh.h.hhhhhhhhhhhhh",
+        "5": "hhhhhh......hhhhhhhhh.hh",
+        "6": "..............hhhh......"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "ember",
+      "key": "slash",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {
+        "0": "sbbsssbbbbssssssssbbbbbs",
+        "1": "ssbbbbbbbbbsssssssbsbbbb",
+        "2": "bsssssssbbsbbssssbsbbbbb",
+        "3": "bbssssbbbbbbssbbssbbbbbb",
+        "4": "bbbbbbbbbbbbbssssbbbbbbb",
+        "5": "bbbbbbbbbbbbbbbbbbbbbbbb",
+        "6": "bbbbbbbbbbbbbbbbbbbbbbbb",
+        "7": "bbbbbbbbbbbbbbbbbbbbbbbb",
+        "8": "bbbbbbbbbbbbbbbbbbbbbbbb",
+        "9": "bbbbbbbbbbbbbbbbbbbbbbbb",
+        "10": "bbbbbbbbbbbbbbbbbbbbbbbb",
+        "11": "bbbbbbbbbbbbbbbbbbbbbbbb",
+        "12": "bbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "ember",
+      "key": "slash",
+      "moving": true,
+      "ticks": 26,
+      "fixed": {
+        "0": "ssssssssssssssssssssssss",
+        "1": "ssssssssssssssssssssssss",
+        "2": "ssssssssssssssssssssssss",
+        "3": "ssssssssssssssssssssssss",
+        "4": "ssssssssssssssssssssssss",
+        "5": "ssssssssssssssssssssssss",
+        "6": "ssssssssssssssssssssssss",
+        "7": "ssssssssssssssssssssssss",
+        "8": "ssssssssssssssssssssssss",
+        "9": "ssssssssssssssssssssssss",
+        "10": "ssssssssssssssssssssssss",
+        "11": "ssssssssssssssssssssssss",
+        "12": "ssssssssssssssssssssssss"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "ember",
+      "key": "parry",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {
+        "0": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "1": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "2": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "3": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "4": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "5": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "6": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "7": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "8": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "9": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "10": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "11": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "12": "hhhhhhhhhhhhhhhhhhhhhhhh"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "ember",
+      "key": "parry",
+      "moving": true,
+      "ticks": 26,
+      "fixed": {
+        "0": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "1": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "2": "hh...hhhhhhhhhhhhhhhhhhh",
+        "3": ".......hhhhhh....hhhhhhh",
+        "4": ".......hhhhh.......hhhh.",
+        "5": "........hhh.........hhh.",
+        "6": "........hhh.........hhh.",
+        "7": "........hhh.........hhh.",
+        "8": ".......hhhhh.......hhhh.",
+        "9": ".......hhhhhh....hhhhhhh",
+        "10": "hh...hhhhhhhhhhhhhhhhhhh",
+        "11": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "12": "hhhhhhhhhhhhhhhhhhhhhhhh"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "ember",
+      "key": "dash",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {},
+      "dynamic": {}
+    },
+    {
+      "id": "ember",
+      "key": "fall",
+      "moving": false,
+      "ticks": 222,
+      "fixed": {
+        "11": "hhhhhh........hhhh......",
+        "12": "hhhhhhhh...hhhhhhhhhhhhh"
+      },
+      "dynamic": {}
+    },
+    {
+      "id": "ember",
+      "key": "win",
+      "moving": false,
+      "ticks": 75,
+      "fixed": {
+        "0": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "1": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "2": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "3": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "4": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "5": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "6": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "7": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "8": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "9": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "10": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "11": "hhhhhhhhhhhhhhhhhhhhhhhh",
+        "12": "hhhhhhhhhhhhhhhhhhhhhhhh"
+      },
+      "dynamic": {}
+    }
+  ]
+}

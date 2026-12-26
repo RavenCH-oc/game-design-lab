@@ -212,6 +212,7 @@ function boot() {
   } catch (error) { fallback(error) }
 }
 new ResizeObserver(request).observe(el('viewport'))
+reduced.addEventListener('change',e => { if (e.matches) play(false) })
 document.addEventListener('visibilitychange',() => { last = undefined; points.clear(); request() })
 window.addEventListener('pagehide',dispose)
 window.addEventListener('pageshow',e => { if (e.persisted) boot() })

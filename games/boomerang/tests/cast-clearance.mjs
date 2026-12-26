@@ -1,5 +1,6 @@
 // 只檢查視覺模型。若能找到一個方向使兩側所有頂點分開，整片三角網格也不會相交。
-import { Matrix4, Vector3 } from 'three'
+import { writeFile } from 'node:fs/promises'
+import { Matrix4, REVISION, Vector3 } from 'three'
 import { createActor } from '../cast/actors.mjs'
 import { motions } from '../cast/motions.mjs'
 import { gameInfo } from '../core/config.ts'
@@ -7,6 +8,8 @@ import { actorIds } from '../roster.ts'
 
 const directions = 220
 const clearance = .002
+const progressDivisions = 12, phases = 24, offset = [.058,-.119,.073]
+const rows = []
 const v = new Vector3()
 function separatesFrom(mesh, points) {
   const pos = mesh.geometry.getAttribute('position')
@@ -39,24 +42,37 @@ for (const id of actorIds) {
   const points = blade.geometry.getAttribute('position')
   const face = separatesFrom(shape('Head'),points)
   const chest = separatesFrom(shape('Spine'),points)
+  function probe() {
+    const head = face(blade), body = chest(blade)
+    return head ? (body ? '.' : 's') : (body ? 'h' : 'b')
+  }
   for (const [key,motion] of Object.entries(motions)) {
     if (motion.empty) continue
     const kinds = ['throw','catch','slash','parry'].includes(key) ? [false,true] : [false]
     for (const moving of kinds) {
       const period = moving || key === 'run' ? motions.run : key === 'win' ? motions.win : motions.idle
+      const record = { id,key,moving,ticks:period.ticks,fixed:{},dynamic:{} }
       let count = 0, baseline = 0
-      for (let p=0; p<=12; p++) {
-        for (let i=0; i<24; i++) {
-          actor.pose(key,p/12,i/24*period.ticks/gameInfo.hz,true,moving)
+      for (let p=0; p<=progressDivisions; p++) {
+        let previous = '', current = ''
+        for (let i=0; i<phases; i++) {
+          actor.pose(key,p/progressDivisions,i/phases*period.ticks/gameInfo.hz,true,moving)
           actor.root.updateMatrixWorld()
-          if (!face(blade) || !chest(blade)) count++
+          const a = probe()
+          current += a
+          if (a !== '.') count++
           // 同一幀固定在第一版拳套握點，身體、手臂角度與鏢的轉向都保持相同。
-          grip.position.set(.058,-.119,.073)
+          grip.position.fromArray(offset)
           grip.updateMatrixWorld()
-          if (!face(blade) || !chest(blade)) baseline++
+          const b = probe()
+          previous += b
+          if (b !== '.') baseline++
           frames++
         }
+        if (/[^.]/.test(previous)) record.fixed[p] = previous
+        if (/[^.]/.test(current)) record.dynamic[p] = current
       }
+      rows.push(record)
       if (process.argv.includes('--detail') || count) {
         console.log(id,key,moving ? '移動' : '標準','未通過',baseline,'→',count)
       }
@@ -67,4 +83,12 @@ for (const id of actorIds) {
   actor.dispose()
 }
 console.log('持鏢姿勢',frames,'組，固定握點未通過',fixed,'組，動態握點未通過',failures,'組')
+if (process.argv.includes('--write')) {
+  const report = {
+    schema:1, gameVersion:gameInfo.version, threeRevision:REVISION,
+    hz:gameInfo.hz, directions, clearance, offset, progressDivisions, phases,
+    frames, fixedMisses:fixed, dynamicMisses:failures, rows,
+  }
+  await writeFile(new URL('../trials/cast/clearance.json',import.meta.url),JSON.stringify(report,null,2)+'\n')
+}
 if (failures) process.exitCode = 1

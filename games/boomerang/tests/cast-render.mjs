@@ -108,8 +108,12 @@ async function motionSheet() {
       draw()
       const source = snapshot()
       actor.root.removeFromParent()
-      let delta = 0
-      for (let k=0;k<source.length;k++) delta += Math.abs(captured[k]-source[k])
+      let delta = 0, coverage = 0
+      for (let k=0;k<source.length;k++) {
+        delta += Math.abs(captured[k]-source[k])
+        if (k%4===3 && captured[k]>128) coverage++
+      }
+      if (coverage<w*h*.08) throw Error(who+' '+key+' 重載模型未入鏡')
       if (delta>source.length) throw Error(who+' '+key+' 重載前後畫面差距過大')
     }
     actor.dispose()
