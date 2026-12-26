@@ -42,6 +42,13 @@ node games/boomerang/play.mjs --online
 - 在主機列出的網址後加 `gallery.html` 可直接看圖鑑。遊戲網址可加 `?actor=ember&map=aurora-1&game=royale&level=easy`。角色代號為 `pip`、`bolt`、`ember`，地圖見[地圖資料](core/maps.ts)。難度為 `easy`、`normal`、`hard`、`master`。另可用 `sparring`、`fixed`、`still` 選陪練、固定投擲、靜止作比較。
 - 要直接選好練習，在網址後加 `?game=throw`、`?game=block` 或 `?game=dash`。進出圖鑑能帶回目前玩法和對手，練習期間固定使用舊圖。回到一般對戰會用先前挑選的地圖。
 
+### 練防守與越坑
+
+三種練習都可在上方開[「¼ 慢練」](trials/arena/practice-phone.webp)，同一分頁的練習共用速度。一般對戰和混戰另記速度，連線只用正常速度。慢練只拉長操作時間，出招與命中仍用原本刻數。
+
+- **格擋練習**選「固定投擲」。先站著等來鏢到場中央，桌機朝對手按右鍵，手機點「揮砍」。[格擋成功](trials/arena/practice-parry.webp)後趁對方召回，立刻朝他投鏢。原地吃到第一鏢時，戰果會分辨[早了幾刻](trials/arena/practice-early.webp)或方向不對。「回看」可看[建議揮砍時機](trials/arena/practice-review.webp)，是下次重試的起手建議。
+- **衝刺練習**選「靜止」。桌機把游標放在對手身上，按左 Shift 後立刻接右鍵。手機不推搖桿，點放「衝刺」後立刻點「揮砍」。衝刺尾段才能出刀，稍早送出的動作會先進緩衝。等落地才揮砍有可能先被擠進坑裡。
+
 ## 操作
 
 | 動作 | 鍵鼠 | 觸控 |

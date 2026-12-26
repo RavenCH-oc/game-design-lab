@@ -47,10 +47,15 @@ function measure(phase,selectors,modal) {
     }
   }
   if (parent) parent.scrollTo(0,0)
-  if (phase==='選角') {
+  if (phase==='選角' || phase==='練習') {
     const title=rect(document.querySelector('#title')), island=rect(document.querySelector('#harbor'))
     if (title.right>island.x+1 && title.bottom>island.y+1 && title.top<island.bottom) bad.push(['標題與地圖交疊'])
-    if (document.getElementById('go').textContent!=='開始對戰') bad.push(['混戰開始文字'])
+    if (phase==='選角' && document.getElementById('go').textContent!=='開始對戰') bad.push(['混戰開始文字'])
+    if (phase==='練習') {
+      const route=rect(document.getElementById('route')), pace=rect(document.getElementById('pace'))
+      if (route.right>pace.left || route.height>20 || route.bottom>island.bottom) bad.push(['練習提示溢出'])
+      if (document.getElementById('go').textContent!=='開始練習') bad.push(['練習開始文字'])
+    }
   }
   return bad
 }
@@ -100,6 +105,13 @@ await runBrowser(false,async ({page,pass})=>{
     await inspect('診斷','result-detail',['#numbersPanel summary','#ready','#exit'],'#lobby')
     assert.equal(await p.evaluate("document.querySelector('#watch').hidden"),true)
     await p.click('exit')
+    await p.wait("document.body.classList.contains('picking')",'離開連線回到選角')
+    await p.choose('gameType','block')
+    await p.wait("!document.querySelector('#pace').hidden",'選擇練習速度')
+    await p.frames()
+    await p.press('#pace')
+    await inspect('練習','practice',[...buttons.filter(k=>!['#previous','#island','#next'].includes(k)),'#pace'])
+    await p.press('#pace')
     await p.resize(800,360)
     await p.choose('gameType','throw')
     await p.frames(5)

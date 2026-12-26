@@ -1,3 +1,5 @@
+import { practiceAdvice } from './practice.ts'
+import type { Mode, Start } from '../index.ts'
 import type { Event, Snapshot } from '../core/types.ts'
 import type { Options } from './arena.ts'
 import type { Stage } from './world3d.mjs'
@@ -24,6 +26,7 @@ function caption({ view, events }: { view: Snapshot, events: Event[] }, example:
 // 播放時沿用原相機和繪製程式。回看時鐘獨立，禁止觸發震動、輸入、統計和網路送訊。
 export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly generation: number }, resize: () => void) {
   const recent = new Recap()
+  let feedback: ReturnType<typeof practiceAdvice>
   let tape = recent
   const watch = el('watch'), bar = el('review'), play = el('playback')
   const range = el<HTMLInputElement>('scrub'), rate = el<HTMLSelectElement>('rate')
@@ -98,7 +101,8 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
           if (bounce && (p.blade.phase !== 'down' || k - bounce.tick >= 12)) delete bounces[p.id]
         }
       }
-      let note = ''
+      const rangeHint = tape === recent && feedback?.window
+      let note = rangeHint && rangeHint.first <= t && t < rangeHint.last && !tape.at(t).events.length ? '建議揮砍' : ''
       for (let k = t; k >= Math.max(tape.first, t - 17) && !note; k--) note = caption(tape.at(k),tape !== recent)
       moment.textContent = '第 ' + t + ' 刻'
       cue.textContent = note || (milliseconds(t) / 1000).toFixed(2) + ' 秒'
@@ -114,7 +118,9 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
     frame, open,
     get active() { return !bar.hidden },
     pause() { tape.playing = false },
-    clear() { close(); recent.clear(); watch.hidden = true },
+    clear() { close(); recent.clear(); feedback = undefined; watch.hidden = true },
+    practice(start: Start, mode: Mode) { feedback = practiceAdvice(start,mode,recent) },
+    get advice() { return feedback?.tip },
     remember(view: Snapshot, events?: Event[]) { recent.remember(view, events) },
     offer(visible: boolean) {
       const hidden = !visible || recent.last <= recent.first

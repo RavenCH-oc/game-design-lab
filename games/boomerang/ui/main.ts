@@ -52,6 +52,12 @@ const tips = {
 let seed = classic ? 41 : 42, state = createState(seed), world = snapshot(state)
 let following: Seat | undefined
 let cast: Cast = lineup(), bots: Partial<Record<Seat, Bot>> = {}
+const speeds = { match:false, practice:false }
+function setSpeed(value?: boolean) {
+  const group = !classic && state.start !== 'duel' ? 'practice' : 'match'
+  slow = speeds[group] = value ?? speeds[group]
+  for (const id of ['slow','pace']) el(id).setAttribute('aria-pressed',String(slow))
+}
 let playing = false, slow = false, hitbox = false, trails = false, stepping = false
 let traces: Vec[][] = []
 let bounces: Partial<Record<Seat, { tick: number, path: Vec[] }>> = {}
@@ -63,6 +69,8 @@ const introduced = new Set<Start | 'royale'>()
 function lesson() {
   if (world.players.length === 4) return '最後一人勝出 · 金色準星是點投目標'
   if (net.active) return touch ? '左手滑動，右手點投或拖放' : tips.duel
+  if (!classic && state.start === 'block' && lobby.mode === 'fixed') return '原地等鏢到中線，朝對手揮砍'
+  if (!classic && state.start === 'dash') return '朝對手衝刺，衝出就接揮砍'
   if (portrait && state.start === 'dash') return '朝上衝過缺口，落地前接揮砍'
   if (touch && state.start === 'duel') return '左手滑動，右手點投或拖放'
   return tips[state.start]
@@ -158,6 +166,7 @@ function reset(run: boolean) {
     mapId === 'island-3' && !multi ? undefined : mapId, multi ? 4 : 2)
   world = snapshot(state)
   if (!classic && !net.active) instant.remember(world)
+  setSpeed()
   cast = lobby.cast
   bots = {}
   const trial = multi && !net.active ? lobby.trial() : undefined
@@ -208,6 +217,7 @@ function tick() {
   input.sync(state.pending.A?.command.kind)
   present(next.events)
   if (state.result) {
+    if (!classic && state.start !== 'duel') instant.practice(state.start,lobby.mode)
     stepping = false
     pause()
   }
@@ -353,7 +363,7 @@ function paint(now: number) {
     const { title, detail, tip } = verdict(result, world.players.length === 4, classic, falls, label)
     show('verdict', title)
     show('outcome', detail)
-    show('counter', tip)
+    show('counter', instant.advice ?? tip)
   }
   show('resume', go.textContent!)
   show('lesson', lesson())
@@ -487,7 +497,8 @@ function flag(id: string, change: (value: boolean) => void) {
     change(value)
   }
 }
-flag('slow', v => { slow = v })
+flag('slow', setSpeed)
+flag('pace', setSpeed)
 flag('trails', v => {
   trails = v
   if (!v) traces = Array.from({ length: 8 }, () => [])

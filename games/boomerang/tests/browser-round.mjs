@@ -26,18 +26,18 @@ function timing() {
 
 const stage = "document.querySelector('#stage').textContent"
 const lit = "!!document.querySelector('#arena.lit')"
-const read = (p,id)=>p.evaluate("document.getElementById('"+id+"').textContent")
-const source = '('+timing.toString()+')()'
-async function waitSetup(p) {
+export const read = (p,id)=>p.evaluate("document.getElementById('"+id+"').textContent")
+export const source = '('+timing.toString()+')()'
+export async function waitSetup(p) {
   await p.wait("document.body.classList.contains('picking') && !document.querySelector('#go').hidden",'選擇玩法')
 }
-async function start(p) {
+export async function start(p,speed=1) {
   await p.evaluate('begin()')
   await p.wait("document.body.classList.contains('fighting')",'開局')
   let tick=0
   return async goal=>{
     assert.ok(goal>tick)
-    await p.evaluate('advanceTicks('+(goal-tick)+','+gameInfo.hz+')')
+    await p.evaluate('advanceTicks('+((goal-tick)/speed)+','+gameInfo.hz+')')
     tick=goal
     await p.frames(2)
   }
@@ -142,7 +142,7 @@ async function practice(page) {
   } finally { await p.close() }
 }
 
-await runBrowser(false,async ({page})=>{
+if (process.argv.includes('--round')) await runBrowser(false,async ({page})=>{
   await practice(page)
   await shrink(page,false)
   await shrink(page,true)

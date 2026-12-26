@@ -2,6 +2,7 @@ import { getMap, isMapId, mapIds, type MapId, type Mode, type Start, type Fighte
 import { colors, isActor, levels, lineup, type ActorId, type Cast, type Level } from '../roster.ts'
 import { el } from './input.ts'
 import { depth } from './depth.ts'
+import { route } from './practice.ts'
 import { initialOpponents, launchQuery, readLaunch, trialLevel, type Game } from './launch.ts'
 
 const routes: Record<MapId,string> = {
@@ -99,13 +100,17 @@ export function deck(touch: boolean, reset: () => void) {
     level.value = mode.value
     island.value = map()
     el('mapName').textContent = getMap(map()).name
-    el('route').textContent = practice() ? '固定練習場' : lab === 'normal' ? '繞側開場 · 試驗' :
+    el('route').textContent = practice() ? route(start.value as Start,mode.value as Mode) : lab === 'normal' ? '繞側開場 · 試驗' :
       lab ? '坑角尋路 · 試驗' : routes[map()]
     el('wideHint').textContent = [
       mode.value === 'normal' ? '普通開場先橫移' : '',
       getMap(map()).holes.length ? '沿坑邊繞路' : '',
     ].filter(Boolean).join('，') + '。僅單機生效。'
-    for (const id of ['next','previous','island']) el<HTMLButtonElement>(id).disabled = practice()
+    const drill = practice()
+    for (const id of ['next','previous','island']) el<HTMLButtonElement>(id).disabled = drill
+    el('next').hidden = el('previous').hidden = drill
+    el('pace').hidden = !drill
+    el('harbor').setAttribute('aria-label',drill ? '練習提示與速度' : '選擇地圖')
   }
   sync()
   const stage = depth(el('arena'), detail, el('renderNote'), sync)

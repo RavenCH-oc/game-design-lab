@@ -11,6 +11,7 @@ if (args.includes('--motion') || args.includes('--motion-control')) await import
 if (args.includes('--loading')) await import('./browser-loading.mjs')
 if (args.includes('--royale')) await import('./browser-royale.mjs')
 if (args.includes('--round')) await import('./browser-round.mjs')
+if (args.includes('--practice')) await import('./browser-practice.mjs')
 if (args.includes('--panel')) await import('./browser-panel.mjs')
 if (args.includes('--examples')) await import('./browser-examples.mjs')
 if (args.some(a=>['--labels','--labels-control','--labels-final'].includes(a))) await import('./browser-labels.mjs')

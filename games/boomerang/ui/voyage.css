@@ -43,6 +43,12 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
 .voyage.picking #harbor{display:flex}
 #harbor button{background:none;border:none;font:700 32px/1 system-ui;padding-bottom:5px;color:var(--gold)}
 #harbor button:disabled{opacity:0.25;cursor:default}
+#harbor:has(#pace:not([hidden])){padding-left:12px}
+#harbor #pace{min-width:68px;margin-left:4px;padding:0 7px;font:900 15px/1 system-ui;white-space:nowrap;
+  color:#91fff0;border:2px solid #5acfc9;border-radius:24px;background:#114858}
+#harbor #pace[aria-pressed=true]{color:#102844;background:#ffda55;border-color:#fff0ad}
+#harbor #pace[aria-pressed=true]::before{content:'✓ ';font-size:12px}
+.voyage.touch #harbor #pace{font-size:13px;min-width:65px;padding:0 5px}
 #harbor label{position:relative;display:flex;flex-direction:column;align-items:center;min-width:128px;line-height:1.15}
 #harbor label{min-height:44px;justify-content:center}
 #harbor label:focus-within{outline:2px solid white}
