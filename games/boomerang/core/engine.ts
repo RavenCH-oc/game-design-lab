@@ -1,3 +1,4 @@
+import { flightVersion, isTrial, type DuelTrial, type Passage } from './contact.ts'
 import { arenaVersion, settings as c, defaultBrake, gameInfo, island2Version, isBrake, legacyVersion, limit, type Brake, type Start } from './config.ts'
 import { bounds, crossesVoid, dashStep, dist, ground, inside, length, scale, slide, sub, unit, zero } from './geometry.ts'
 import { finish, hold, interrupt, normalizeFrame, prepare } from './actions.ts'
@@ -38,9 +39,19 @@ export function createState(seed: number, start: Start = 'duel', brake: Brake = 
   return state
 }
 
-export function snapshot({ tick, brake, players, result, mapId }: Snapshot): Snapshot {
+// 單機明示試驗入口。舊入口、四席與連線房間不接受此設定。
+export function createTrial(seed: number, start: Start, brake: Brake, mapId: MapId, trial: DuelTrial): State {
+  if (!isTrial(trial) || !isMapId(mapId)) throw Error('單機試驗參數錯誤')
+  const state = createState(seed,start,brake,mapId)
+  state.version = flightVersion
+  state.trial = { radius:trial.radius, tactics:trial.tactics }
+  return state
+}
+
+export function snapshot({ tick, brake, players, result, mapId, trial }: Snapshot): Snapshot {
   const world: Snapshot = { tick, brake, players, result }
   if (mapId !== undefined) world.mapId = mapId
+  if (trial) world.trial = trial
   return structuredClone(world)
 }
 export function view(s: Snapshot, self: Seat): View {
@@ -77,9 +88,12 @@ function separate(a: Fighter, b: Fighter, push: (p: Fighter, d: Vec) => void) {
   }
 }
 
-export function step(previous: State, input?: unknown, leaving: readonly Seat[] = []): { state: State, events: Event[], frame: Frame } {
+export function step(previous: State, input?: unknown, leaving: readonly Seat[] = [], trace?: Passage[]): { state: State, events: Event[], frame: Frame } {
   const s = structuredClone(previous), events: Event[] = []
   const royale = s.players.length === 4
+  if (s.version === flightVersion ? royale || !isTrial(s.trial) || !isMapId(s.mapId) : s.trial !== undefined) {
+    throw Error('試驗版本或席位不符')
+  }
   const frame = normalizeFrame(input, royale ? 4 : 2)
   if (s.result) return { state: s, events, frame }
   if (!Array.isArray(leaving) || (leaving.length && !royale) || leaving.some(id => !seats.includes(id))) {
@@ -127,7 +141,7 @@ export function step(previous: State, input?: unknown, leaving: readonly Seat[] 
   // 雙人舊版在塌陷終局刻仍檢查另一人的鏢。混戰則不讓已塌陷的席位擋住追擊。
   const targets = royale ? active : living
   for (const p of active) {
-    const hit = fly(p, targets, before, events, mapId)
+    const hit = fly(p, targets, before, events, mapId, s.trial?.radius, royale ? undefined : trace)
     if (!hit) continue
     for (const id of hit.targets) kill(id, hit.phase)
     if (royale) p.blade.phase = 'down'
@@ -235,6 +249,13 @@ function checkRoster(frame: Frame, count: 2 | 4) {
 export function recordReplay(state: State, frames: Frame[]): Replay {
   if (frames.length !== state.tick) throw Error('操作數與刻數不符')
   const { version, brake, seed, start } = state
+  if (version === flightVersion) {
+    const { mapId, trial } = state
+    if (!isTrial(trial) || !isMapId(mapId) || state.players.length !== 2) throw Error('試驗回放格式錯誤')
+    for (const frame of frames) checkRoster(frame,2)
+    return { version, brake, seed, start, frames, mapId, seats:2, trial:{...trial} }
+  }
+  if (state.trial !== undefined) throw Error('舊版不能記錄試驗')
   if (version === arenaVersion) {
     const { mapId, players } = state
     if (!isMapId(mapId) || (players.length !== 2 && players.length !== 4)) throw Error('回放場地或席位錯誤')
@@ -259,7 +280,10 @@ export function replayTimeline(record: Replay) {
 
 function runReplay(record: Replay, views?: Snapshot[]) {
   const { version, brake, frames } = record
-  const valid = version === arenaVersion ?
+  if (version !== flightVersion && Object.hasOwn(record,'trial')) throw Error('回放版本不接受試驗')
+  const valid = version === flightVersion ?
+    isTrial(record.trial) && isBrake(brake) && isMapId(record.mapId) && record.seats === 2 :
+    version === arenaVersion ?
     isBrake(brake) && isMapId(record.mapId) && (record.seats === 2 || record.seats === 4) :
     !Object.hasOwn(record, 'mapId') && !Object.hasOwn(record, 'seats') &&
     (version === legacyVersion ? !Object.hasOwn(record, 'brake') :
@@ -269,13 +293,14 @@ function runReplay(record: Replay, views?: Snapshot[]) {
   }
   let s = createState(record.seed, record.start, version === legacyVersion ? 'A48' : brake, record.mapId, record.seats)
   s.version = version
+  if (record.version === flightVersion) s.trial = { ...record.trial }
   views?.push(snapshot(s))
   const events: Event[][] = []
   for (const frame of record.frames) {
     if (s.result) throw Error('終局後有多餘動作')
     if (version !== arenaVersion) checkDuel(frame)
     const next = step(s, frame, version === arenaVersion ? frame?.leaving : undefined)
-    if (version === arenaVersion && !sameAction(frame, next.frame)) throw Error('回放操作與存活席位或正規化格式不符')
+    if ((version === arenaVersion || version === flightVersion) && !sameAction(frame, next.frame)) throw Error('回放操作與存活席位或正規化格式不符')
     s = next.state
     events.push(next.events)
     views?.push(snapshot(s))

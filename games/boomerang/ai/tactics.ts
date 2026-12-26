@@ -50,6 +50,12 @@ function objective(self: Fighter, target: Threat, world: Snapshot, level: Profil
     return { goal: add(goal, sub(foe.blade.pos, goal), 0.26 * level.punish), distance: 0.47, retrieve: false }
   }
   if (!armed && kickOut(pos, goal, tick, mapId)) return { goal, distance: 0.9, retrieve: false }
+  // 持鏢者還能突進時留橫移空間。對方已交刀則等有效幀結束再逼近。
+  if (level.spacing && armed && armedAt===0) {
+    if (foe.stance?.kind==='slash') return { goal, distance:2.15, retrieve:false }
+    if (foe.recovery > level.delay + 4) return { goal, distance:0.78, retrieve:false }
+    return { goal, distance:foe.cooldown<=level.interval ? 3.15 : 2.05, retrieve:false }
+  }
   const distance = opening ? 0.78 : 1.05 + (armed ? 1.18 : 2.55) * level.bait
   return { goal, distance, retrieve: false }
 }
@@ -89,9 +95,32 @@ function decide(m: Motion, retrieve: boolean, rolls: Rolls): Plan {
   const { foe } = target
   const near = dist(foe.pos, self.pos)
   const natural = pathFor(m, m.move)
-  const alert = intercept(threats, natural, level.delay, world.mapId)
+  const alert = intercept(threats, natural, level.delay, world.mapId, world.trial?.radius)
   const aim = unit(sub(foe.pos, self.pos))
   const { move, path, best } = chooseWalk(m)
+  // 刀不擋刀。已看到衝刺才側閃，對手出刀後不往尚有效的扇區內衝。
+  const readyBlade = foe.blade.phase==='held' && foe.stance?.kind!=='throw'
+  const liveSlash = foe.stance?.kind==='slash'
+  if (level.spacing && readyBlade && canStart(self,'dash') && (foe.dash || liveSlash)) {
+    const closing = target.path.slice(1, c.duration+1).some(q=>dist(self.pos,q)<c.slash+0.6)
+    if (closing) {
+      const dir = chooseDash(m,aim,true)
+      if (dir) return { move:zero(), aim, action:{kind:'dash',dir} }
+    }
+  }
+  // 持鏢者一直追到安全距離內，趁側移仍有速度時用直投逼他改道。
+  // 若對方已能立刻出刀，投擲前搖來不及，改用衝刺拉出反打角度。
+  if (level.spacing && readyBlade && !foe.dash && !liveSlash && foe.recovery<=level.delay &&
+      dot(foe.vel,aim)<-2 && alert.urgent===Infinity) {
+    if (near>=2.68 && near<=3.45 && canStart(self,'throw')) {
+      const dir=shot(m,move,(2*rolls.error-1)*level.aimError)
+      if (dir) return { move,aim:dir,action:{kind:'throw',dir} }
+    }
+    if (near<2.35 && canStart(self,'dash')) {
+      const dir=chooseDash(m,aim,true)
+      if (dir) return {move:zero(),aim,action:{kind:'dash',dir}}
+    }
+  }
   const strike = melee(m, path)
   if (strike && (alert.urgent === Infinity || strike.kind === 'slash' &&
     alert.aim && dot(strike.dir, alert.aim) > Math.cos(c.arc))) return { move, aim, action: strike }
@@ -101,7 +130,7 @@ function decide(m: Motion, retrieve: boolean, rolls: Rolls): Plan {
   const danger = alert.urgent <= level.delay + level.interval + 5 || best > 15
   const escape = danger || (!strike && target.armedAt === 0 &&
     (self.blade.phase !== 'held' || self.recovery > level.interval + 3) && near < 2.35)
-  const punish = self.blade.phase === 'held' && self.recovery <= c.duration && near > 1.8 &&
+  const punish = (!level.spacing || !liveSlash) && self.blade.phase === 'held' && self.recovery <= c.duration && near > 1.8 &&
     near <= c.dash + 1 && (target.armedAt > level.horizon || foe.recovery >= c.duration)
   if (canStart(self, 'dash') && (escape || punish) && rolls.dash < level.dash) {
     const dir = chooseDash(m, unit(sub(target.path[c.duration]!, self.pos)), escape)
@@ -120,7 +149,8 @@ function decide(m: Motion, retrieve: boolean, rolls: Rolls): Plan {
     }
   }
   if (canStart(self, 'throw') && near < level.range && near > 1.6 + 1.2 * level.bait &&
-    rolls.shot < level.throwChance) {
+    rolls.shot < level.throwChance && !(level.spacing && readyBlade &&
+      (foe.dash || (foe.cooldown<=level.delay && near<4.75 && foe.recovery<=c.duration)))) {
     const dir = shot(m, move, (2 * rolls.error - 1) * level.aimError)
     if (dir) return { move, aim: dir, action: { kind: 'throw', dir } }
   }
@@ -167,6 +197,8 @@ export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = pr
       const threats = world.players.filter(q => q.id !== id && !q.dead)
         .sort((a, b) => targetCost(self, a, world, focus) - targetCost(self, b, world, focus) ||
           byBearing(self, a, b)).map(q => forecast(q, level.horizon, world))
+      // 困難只精看即將到來的前幾段，保持落地規劃所需的完整移動窗口。
+      if (level.flightSight) for (const t of threats) t.rays.length = Math.min(t.rays.length,level.flightSight+1)
       const target = threats[0]
       if (!target) return {}
       focus = target.foe.id

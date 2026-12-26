@@ -1,3 +1,4 @@
+import type { DuelTrial, flightVersion } from './contact.ts'
 import type { arenaVersion, Brake, gameInfo, island2Version, legacyVersion, Start } from './config.ts'
 import type { MapId } from './maps.ts'
 
@@ -41,16 +42,18 @@ export type Event =
   | { type: 'death', id: Seat, cause: Cause, fallKind?: FallKind }
   | { type: 'end', result: Result }
 export type Snapshot = {
+  trial?: DuelTrial
   tick: number, brake: Brake, mapId?: MapId, players: [Fighter, Fighter, ...Fighter[]], result: Result | null
 }
 export type View = { self: Seat, world: Snapshot }
 export type Pending = { command: Command, until: number }
 export type State = Snapshot & {
-  seed: number, start: Start, version: typeof gameInfo.version | typeof island2Version | typeof legacyVersion | typeof arenaVersion
+  seed: number, start: Start, version: typeof gameInfo.version | typeof island2Version | typeof legacyVersion | typeof arenaVersion | typeof flightVersion
   pending: Partial<Record<Seat, Pending>>
   paths: Record<DuelSeat, Vec[]> & { C?: Vec[], D?: Vec[] }
 }
 export type Replay = { seed: number, start: Start, frames: Frame[] } & (
+  { version: typeof flightVersion, trial: DuelTrial, brake: Brake, mapId: MapId, seats: 2 } |
   { version: typeof arenaVersion, brake: Brake, mapId: MapId, seats: 2 | 4 } |
   { version: typeof gameInfo.version | typeof island2Version, brake: Brake, mapId?: never, seats?: never } |
   { version: typeof legacyVersion, brake?: never, mapId?: never, seats?: never }

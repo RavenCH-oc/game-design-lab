@@ -1,4 +1,5 @@
 import { gameInfo, settings as c } from '../core/config.ts'
+import { radii } from '../core/contact.ts'
 import { flight } from '../core/combat.ts'
 import { add, bounds, crossesVoid, dashStep, dist, dot, ground, scale, slide, sub, sweep, unit, wall } from '../core/geometry.ts'
 import type { MapId } from '../core/maps.ts'
@@ -60,7 +61,7 @@ export function forecast(foe: Fighter, horizon: number, world: Snapshot): Threat
 }
 
 // 預計會先穿過身體的來鏢才值得提前揮刀，避免對手從身後掠過或已撞牆還白等冷卻。
-export function intercept(threats: Threat[], path: Vec[], delay: number, mapId?: MapId) {
+export function intercept(threats: Threat[], path: Vec[], delay: number, mapId?: MapId, radius: number = radii.A) {
   let urgent = Infinity, aim: Vec | undefined
   for (const { rays } of threats) {
     let direction: Vec | undefined
@@ -77,7 +78,7 @@ export function intercept(threats: Threat[], path: Vec[], delay: number, mapId?:
           }
         }
       }
-      if (sweep(ray.from, relative, old, c.radius + c.blade + 0.07) < ray.until) {
+      if (sweep(ray.from, relative, old, radius + 0.07) < ray.until) {
         urgent = i
         aim = direction
         break

@@ -1,3 +1,5 @@
+import { radii } from './core/contact.ts'
+import { duelProfiles } from './ai/profiles.ts'
 import { settings as c } from './core/config.ts'
 import { canStart } from './core/actions.ts'
 import { player } from './core/engine.ts'
@@ -14,10 +16,10 @@ const directions = Array.from({ length: 24 }, (_, i) => ({
   x: Math.cos(i * Math.PI / 12), y: Math.sin(i * Math.PI / 12),
 }))
 
-function danger(p: Fighter, enemy: Fighter) {
+function danger(p: Fighter, enemy: Fighter, radius: number = radii.A) {
   const b = enemy.blade
   if (b.phase !== 'out' && b.phase !== 'back') return false
-  return sweep(b.pos, scale(b.dir, baseline.dodge), p.pos, c.radius + c.blade + 0.25) !== Infinity
+  return sweep(b.pos, scale(b.dir, baseline.dodge), p.pos, radius + 0.25) !== Infinity
 }
 
 // 從可走扇區選短程目標。以固定偏側繞柱，避免在正中央來回換邊。
@@ -41,7 +43,16 @@ function steer(p: Fighter, enemy: Fighter, goal: Vec, tick: number, side: number
 }
 
 export function createBot(seed = 0, mode: Mode = 'sparring', brakeCheck = baseline.brakeCheck): Bot {
-  if (mode !== 'sparring' && mode !== 'still' && mode !== 'fixed') return tacticalBot(seed, mode)
+  if (mode !== 'sparring' && mode !== 'still' && mode !== 'fixed') {
+    const original = tacticalBot(seed,mode)
+    if (mode !== 'hard' && mode !== 'master') return original
+    let candidate: Bot | undefined
+    return sight => {
+      if (sight.world.players.length !== 2 || sight.world.trial?.tactics !== 'commit') return original(sight)
+      candidate ??= tacticalBot(seed,mode,duelProfiles[mode])
+      return candidate(sight)
+    }
+  }
   let rng = seed >>> 0
   function random() {
     rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0
@@ -70,7 +81,7 @@ export function createBot(seed = 0, mode: Mode = 'sparring', brakeCheck = baseli
       const error = (2 * random() - 1) * baseline.error
       const lead = add(vec, enemy.vel, Math.min(0.27, distance / 17))
       const dir = unit(add(lead, { x: -lead.y, y: lead.x }, error))
-      const dodge = danger(p, enemy), down = p.blade.phase === 'down'
+      const dodge = danger(p, enemy,world.trial?.radius), down = p.blade.phase === 'down'
       const retrieving = down && ground(p.blade.pos, bounds(tick), mapId) && dist(p.pos, p.blade.pos) < 3
         && wall(p.pos, sub(p.blade.pos, p.pos), c.radius, mapId).time === Infinity
         && !crossesVoid(p.pos, p.blade.pos, bounds(tick), mapId)

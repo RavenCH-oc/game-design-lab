@@ -2,6 +2,7 @@ export const levels = ['easy', 'normal', 'hard', 'master'] as const
 export type Difficulty = typeof levels[number]
 
 export type Profile = {
+  spacing?: boolean, flightSight?: number,
   interval: number, delay: number, horizon: number, directions: number,
   range: number, aimError: number, lead: number, throwChance: number,
   parry: number, dodge: number, punish: number, bait: number, dash: number,
@@ -31,4 +32,11 @@ export const profiles: Record<Difficulty, Profile> = {
     range: 6.6, aimError: 0.025, lead: 0.74, throwChance: 0.14,
     parry: 1, dodge: 1, punish: 1, bait: 1, dash: 1, pace: 1, scout: 0, stagger: false, patience: 72,
   },
+}
+
+// 僅單機試驗使用。觀察後沿用前一計畫到延遲結束，移動方向在下次計畫前不改。
+export const duelProfiles: Record<'hard'|'master',Profile> = {
+  hard: { ...profiles.hard, interval:7, delay:3, horizon:16, directions:12, dodge:0.8, parry:0.65, flightSight:11 },
+  master: { ...profiles.master, interval:5, delay:2, horizon:15, directions:14, dodge:0.95,
+    parry:0.87, spacing:true },
 }

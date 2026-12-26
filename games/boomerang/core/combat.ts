@@ -1,3 +1,4 @@
+import { damageTime, passage, radii, type Passage } from './contact.ts'
 import { gameInfo, settings as c } from './config.ts'
 import { add, dist, dot, length, scale, sub, sweep, unit, wall } from './geometry.ts'
 import { hold } from './actions.ts'
@@ -28,10 +29,14 @@ export function flight(b: Blade, target: Vec) {
 
 // 每鏢先找整個場上的最早接觸。不能照敵人順序逐一推進同一把鏢。
 export function fly(p: Fighter, players: readonly Fighter[], before: ReadonlyMap<Seat, Vec>,
-  events: Event[], mapId?: MapId) {
+  events: Event[], mapId?: MapId, radius: number = radii.A, trace?: Passage[]) {
   const b = p.blade, phase = b.phase
   if (phase === 'down' || phase === 'held') return null
   if (phase === 'hover') {
+    if (trace && players.length === 2) {
+      const enemy = players.find(q=>q.id !== p.id)!, start = before.get(enemy.id)!
+      trace.push(passage(p.id,phase,'hover',b.pos,{x:0,y:0},start,sub(enemy.pos,start),radius,1))
+    }
     if (++b.age === c.hover) { b.phase = 'back'; b.age = 0 }
     return null
   }
@@ -46,7 +51,7 @@ export function fly(p: Fighter, players: readonly Fighter[], before: ReadonlyMap
     if (p.id === enemy.id) continue
     const enemyFrom = before.get(enemy.id)!
     const relative = sub(delta, sub(enemy.pos, enemyFrom))
-    const hit = sweep(b.pos, relative, enemyFrom, c.radius + c.blade)
+    const hit = damageTime(b.pos, relative, enemyFrom, radius)
     impact = Math.min(impact, hit)
     const contact = { id: enemy.id, hit, parry: Infinity }
     contacts.push(contact)
@@ -62,6 +67,12 @@ export function fly(p: Fighter, players: readonly Fighter[], before: ReadonlyMap
     }
   }
   const first = Math.min(rock, block, caught, impact)
+  if (trace && players.length === 2) {
+    const enemy = players.find(q=>q.id !== p.id)!, start = before.get(enemy.id)!
+    const reason = first === Infinity ? 'clear' : first === rock ? 'wall' : first === block ? 'parry' :
+      first === caught ? 'catch' : 'hit'
+    trace.push(passage(p.id,phase,reason,b.pos,delta,start,sub(enemy.pos,start),radius,Math.min(1,first)))
+  }
   b.pos = add(b.pos, delta, Math.min(1, first))
   if (first !== Infinity) {
     // 多個目標沿斜向鏡射時，數學上同時的根可能相差末幾位。雙人保持歷史的精確比較。

@@ -1,3 +1,4 @@
+import { radii } from '../core/contact.ts'
 import { gameInfo, settings as c } from '../core/config.ts'
 import { bounds, crossesVoid, dashStep, dist, dot, ground, length, scale, slide, sub, sweep, unit, walkVelocity, wall, zero } from '../core/geometry.ts'
 import type { Fighter, Snapshot, Vec } from '../core/types.ts'
@@ -69,7 +70,7 @@ function risk(m: Motion, path: Vec[]) {
       const ray = rays[t]
       if (ray && dodge) {
         const relative = sub(ray.delta, sub(q, old))
-        if (sweep(ray.from, relative, old, c.radius + c.blade + 0.065) < ray.until) {
+        if (sweep(ray.from, relative, old, (world.trial?.radius ?? radii.A) + 0.065) < ray.until) {
           score += 20 + level.horizon - t
           damage = true
           break
@@ -112,7 +113,7 @@ function cost(m: Motion, dir: Vec, path: Vec[]) {
   const b = self.blade
   if (b.phase === 'back' || b.phase === 'hover') {
     const delta = sub(end, b.pos)
-    if (sweep(b.pos, delta, target.path[level.horizon]!, c.radius + c.blade) <
+    if (sweep(b.pos, delta, target.path[level.horizon]!, world.trial?.radius ?? radii.A) <
       Math.min(1, wall(b.pos, delta, c.blade, world.mapId).time)) threat -= level.punish * 0.8
   }
   return seek + motion + center + threat
