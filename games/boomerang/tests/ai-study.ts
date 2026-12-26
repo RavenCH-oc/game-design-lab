@@ -14,7 +14,9 @@ const suites = {
   mix: { first: 31001, count: 6 },
   gate: { first: 31001, count: 6 },
   recover: { first: 31001, count: 6 },
-  explore: { first: 41001, count: 12 },
+  opening: { first: 51001, count: 12 },
+  refine: { first: 61001, count: 12 },
+  check: { first: 71001, count: 12 },
   validate: { first: 81001, count: 12 },
   confirm: { first: 91001, count: 12 },
 } as const

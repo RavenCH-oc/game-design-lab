@@ -128,6 +128,7 @@ export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = pr
     return rng / 4294967296
   }
   let side = random() < 0.5 ? -1 : 1, turnAt = 75 + random() * 75
+  let scoutUntil = Math.round(level.scout * (0.72 + (rng >>> 0) / 4294967296 * 0.56))
   let focus: Seat | undefined
   let move = zero(), aim = zero()
   let pending: { at: number, next: Plan } | undefined
@@ -144,12 +145,24 @@ export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = pr
       const target = threats[0]
       if (!target) return {}
       focus = target.foe.id
-      const intent = objective(self, target, world, level)
-      const goal = route(self.pos, intent.goal, move, tick, side, mapId)
-      const distance = goal === intent.goal ? intent.distance : 0
-      const motion: Motion = { world, self, target, threats, level, move, goal, distance, side, dodge: random() < level.dodge }
-      const next = decide(motion, intent.retrieve, [random(), random(), random(), random()])
-      pending = { at: tick + level.delay, next }
+      // 開場先側移觀察。任何一人出招或近身都會結束試探，不靠延遲時鐘讓招。
+      if (threats.some(t => t.foe.stance || t.foe.dash || t.foe.blade.phase !== 'held' ||
+        dist(t.foe.pos, self.pos) < 3.4)) scoutUntil = 0
+      const dodge = random() < level.dodge
+      const rolls = [random(), random(), random(), random()]
+      if (tick < scoutUntil) {
+        const aim = unit(sub(target.foe.pos, self.pos))
+        const goal = add(add(self.pos, { x: -aim.y, y: aim.x }, 2 * side), aim, 0.5)
+        const patrol = chooseWalk({ world, self, target, threats, level, move, goal, distance: 0, side, dodge: true })
+        pending = { at: tick + level.delay, next: { move: patrol.move, aim } }
+      } else {
+        const intent = objective(self, target, world, level)
+        const goal = route(self.pos, intent.goal, move, tick, side, mapId)
+        const distance = goal === intent.goal ? intent.distance : 0
+        const motion: Motion = { world, self, target, threats, level, move, goal, distance, side, dodge }
+        const next = decide(motion, intent.retrieve, rolls)
+        pending = { at: tick + level.delay, next }
+      }
     }
     let action: Command | undefined
     if (pending && tick >= pending.at) {

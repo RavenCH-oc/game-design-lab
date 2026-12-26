@@ -1,5 +1,5 @@
 import { gameInfo, settings as c } from '../core/config.ts'
-import { add, bounds, crossesVoid, dashStep, dist, dot, ground, length, scale, slide, sub, sweep, unit, walkVelocity, wall, zero } from '../core/geometry.ts'
+import { bounds, crossesVoid, dashStep, dist, dot, ground, length, scale, slide, sub, sweep, unit, walkVelocity, wall, zero } from '../core/geometry.ts'
 import type { Fighter, Snapshot, Vec } from '../core/types.ts'
 import type { Threat } from './forecast.ts'
 import type { Profile } from './profiles.ts'
@@ -114,7 +114,9 @@ export function chooseWalk(m: Motion) {
   const origin = Math.atan2(axis.y, axis.x)
   for (let i = 0; i <= m.level.directions; i++) {
     const angle = origin + i * Math.PI * 2 / m.level.directions
-    const dir = i === m.level.directions ? zero() : { x: Math.cos(angle), y: Math.sin(angle) }
+    const dir = i === m.level.directions ? zero() : {
+      x: m.level.pace * Math.cos(angle), y: m.level.pace * Math.sin(angle),
+    }
     const trial = pathFor(m, dir)
     const score = cost(m, dir, trial)
     if (score < best) { move = dir; best = score; path = trial }
