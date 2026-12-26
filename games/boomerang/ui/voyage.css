@@ -19,7 +19,8 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
 .voyage:not(.touch) #field{inset:calc(var(--top) + 68px) var(--right) calc(var(--bottom) + 62px) var(--left)}
 .voyage.picking:not(.touch) #field{inset:calc(var(--top) + 55px) var(--right) calc(var(--bottom) + 115px) var(--left)}
 .voyage #quick{position:absolute;display:flex;gap:10px;top:var(--top);right:var(--right);align-items:center;z-index:2}
-.voyage.picking #quick{left:var(--left)}
+.voyage.picking #quick{left:var(--left);pointer-events:none}
+.voyage.picking #quick :is(a,button){pointer-events:auto}
 .voyage.linked #quick{display:none}
 .voyage #title{margin-right:auto;color:white;font-size:clamp(23px,2.5vw,36px);line-height:1;letter-spacing:1px;
   font-weight:1000;white-space:nowrap;transform:skewX(-9deg);paint-order:stroke fill;-webkit-text-stroke:5px var(--ink);
@@ -43,6 +44,7 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
 #harbor button{background:none;border:none;font:700 32px/1 system-ui;padding-bottom:5px;color:var(--gold)}
 #harbor button:disabled{opacity:0.25;cursor:default}
 #harbor label{position:relative;display:flex;flex-direction:column;align-items:center;min-width:128px;line-height:1.15}
+#harbor label{min-height:44px;justify-content:center}
 #harbor label:focus-within{outline:2px solid white}
 #harbor label span{font-weight:900;font-size:19px;letter-spacing:0.08em}
 #harbor label small{color:#a9daed;font-size:12px;margin-top:2px;letter-spacing:0.08em}
@@ -75,6 +77,7 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
 .voyage #go,.voyage #ready{border:2px solid #fff0a6;border-radius:17px;background:linear-gradient(#ffdf63,#ffbd31);color:#102844;
   font-weight:1000;box-shadow:0 4px #bb731c,0 7px #092341;font-style:normal;min-width:162px;height:59px;font-size:22px;letter-spacing:.045em}
 .voyage #go:hover,.voyage #ready:hover{filter:brightness(1.07)}
+.voyage #back{background:#102b47;border:2px solid #def8ff;border-radius:14px;box-shadow:0 4px #16426766}
 .voyage #online{border:2px solid #46f2da;background:#114858;color:#75fce3;border-radius:16px;font-size:17px;height:58px;min-width:80px}
 .voyage #online:hover{background:#116668}
 .voyage #banner{border-radius:24px;transform:translate(-50%,-50%);max-width:min(92%,460px);padding:12px 22px;background:#0e2648e8;
@@ -99,11 +102,15 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
 #survivors{top:calc(var(--top) + 69px);display:flex;gap:12px;color:white}
 #survivors span:before{content:'';display:inline-block;width:9px;height:9px;background:var(--tone);border-radius:50%;margin-right:5px}
 #survivors .out{opacity:.5;text-decoration:line-through}
-#notice{bottom:calc(var(--bottom) + 76px);color:#ffdb6e}
+#notice{bottom:calc(var(--bottom) + 76px);color:#ffdb6e;pointer-events:auto;border:2px solid #ffdc63;z-index:1}
+.voyage #notice:active{transform:translate(-50%,2px)}
+.voyage.spectating #hint{display:none}
 .voyage:not(.touch).squad:not(.picking) #field{top:calc(var(--top) + 98px)}
 .voyage:not(.touch) footer{position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);justify-content:center;
   width:max-content;max-width:95%;min-height:58px;gap:18px;pointer-events:none}
-.voyage footer #actions{pointer-events:auto}
+.voyage footer #actions{pointer-events:none}
+.voyage footer #actions button{pointer-events:auto}
+.voyage:not(.fighting) #docks{display:none}
 .voyage.linked #actions,.voyage .hints:has(#tip:empty):has(#hint:empty){display:none}
 .voyage .hints{background:#0c2949ed;padding:7px 20px;border-radius:18px;text-align:center;gap:1px;box-shadow:0 4px #17456d33}
 .voyage .hints strong{font-size:16px}
@@ -173,6 +180,9 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
 .voyage.touch .clock strong{font-size:25px}
 .voyage.touch #survivors{font-size:11px;gap:5px;padding:3px 6px}
 .voyage.touch #notice{bottom:var(--bottom)}
+.voyage.touch:not(.bottomControls) #notice{left:auto;right:var(--right);transform:none;font-size:12px;padding-inline:5px}
+.voyage.touch:not(.bottomControls) #back{position:absolute;top:54px;right:0;width:92px;padding:0 5px;font-size:14px}
+.voyage.touch:not(.bottomControls):has(#notice:not([hidden])) .hints{right:var(--right);top:calc(var(--top) + 100px)}
 .voyage.touch:not(.bottomControls).picking #field{inset:calc(var(--top) + 46px) var(--right) calc(var(--bottom) + 81px) var(--left)}
 .voyage.touch:not(.bottomControls) #harbor{left:46%}
 .voyage.touch:not(.bottomControls) #survivors{left:var(--left);transform:none;top:calc(var(--top) + 117px);display:grid;grid-template-columns:auto auto}

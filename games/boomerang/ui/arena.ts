@@ -334,7 +334,9 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
         if (!o.launch.fall) throwGuide(start, dir, o.active === 'throw' || a.stance?.kind === 'throw')
       }
     }
-    for (const p of s.players) if (!p.dead) fighter(p, o, s.tick)
+    for (const p of s.players) {
+      if (!p.dead && !(o.depth && s.result?.deaths.some(d => d.id === p.id))) fighter(p, o, s.tick)
+    }
     if (!s.result && !a.dead && !o.canceled && !o.previewOnly && o.command) {
       const origin = o.launch && (!o.active || o.active === 'throw') ? o.launch.pos : a.pos
       const mark = [add(origin,o.command,0.74),add(origin,o.command,1.12)]

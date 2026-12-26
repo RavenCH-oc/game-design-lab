@@ -26,7 +26,7 @@ export function deck(touch: boolean, reset: () => void) {
   let mapId: MapId = isMapId(locationMap) ? locationMap : 'harbor-1'
   const picked = () => [...document.querySelectorAll<HTMLButtonElement>('#picks button')]
   const gallery = el<HTMLAnchorElement>('guide')
-  const practice = () => start.value !== 'duel'
+  const practice = () => start.value !== 'duel' && start.value !== 'royale'
   const royale = () => !classic && gameType.value === 'royale'
   const map = () => classic || practice() ? 'island-3' : mapId
   const difficulty = () => Object.hasOwn(levels, mode.value) ? mode.value as Level : 'normal'
@@ -35,8 +35,11 @@ export function deck(touch: boolean, reset: () => void) {
     detail.value = params.get('view') === '2d' ? '2d' : touch ? 'low' : 'high'
     el('phoneSetup').prepend(el('setup'))
     el('deck').append(el('actions'))
-    mode.value = 'normal'
+    const requested = params.get('level')
+    mode.value = requested && Object.hasOwn(levels, requested) ? requested : 'normal'
     gameType.value = params.get('game') === 'royale' ? 'royale' : 'duel'
+    start.add(option('royale', '四人混戰'), 1)
+    start.value = gameType.value
     if (royale() && !isMapId(locationMap)) mapId = 'aurora-1'
     for (const o of mode.options) level.add(option(o.value, o.text))
     for (const id of maps) island.add(option(id, getMap(id).name))
@@ -58,7 +61,7 @@ export function deck(touch: boolean, reset: () => void) {
     }
     gameType.onchange = () => {
       const selected = gameType.value
-      start.value = selected === 'royale' ? 'duel' : selected
+      start.value = selected
       if (practice()) mode.value = start.value === 'block' ? 'fixed' : 'still'
       else if (!Object.hasOwn(levels, mode.value)) mode.value = 'normal'
       gameType.blur()
@@ -75,7 +78,10 @@ export function deck(touch: boolean, reset: () => void) {
   function sync() {
     if (classic) return
     for (const b of picked()) b.setAttribute('aria-pressed', String(b.dataset.actor === actor))
-    gallery.href = './gallery.html?actor=' + actor
+    const query = new URLSearchParams({ actor, map: map(), level: difficulty() })
+    if (royale()) query.set('game','royale')
+    if (detail.value === '2d') query.set('view','2d')
+    gallery.href = './gallery.html?' + query
     level.value = mode.value
     island.value = map()
     el('mapName').textContent = getMap(map()).name
@@ -84,6 +90,7 @@ export function deck(touch: boolean, reset: () => void) {
   }
   sync()
   const stage = depth(el('arena'), detail, el('renderNote'))
+  detail.addEventListener('change', sync)
   const bodies = document.body.classList
   const aFace = el<HTMLImageElement>('aFace'), bFace = el<HTMLImageElement>('bFace')
   const teammates = el('survivors')
@@ -104,6 +111,7 @@ export function deck(touch: boolean, reset: () => void) {
       last = row
       el('hud').querySelector('.cyan b')!.textContent = '你'
       el('hud').querySelector('.red b')!.textContent = multi ? actors[cast[other.id]].name : linked ? '對手' : 'AI'
+      el('board').setAttribute('aria-label', getMap(current).name + (multi ? '，青色是你，金色準星是點投目標' : '，青色是你，紅色是對手'))
       el('hud').style.setProperty('--foe', colors[other.id])
       teammates.replaceChildren(...world.players.map(p => {
         const item = document.createElement('span')
@@ -120,7 +128,7 @@ export function deck(touch: boolean, reset: () => void) {
     get mode() { return mode.value as Mode },
     get effects() { return fx.checked },
     hit() { if (!classic && vibration.checked && document.hasFocus()) navigator.vibrate?.(45) },
-    practice(start: Start) { gameType.value = start },
+    practice(start: Start | 'royale') { gameType.value = start },
     showChoices(show: boolean) {
       if (classic) return
       const parent = show ? el('deck') : document.querySelector('footer')!

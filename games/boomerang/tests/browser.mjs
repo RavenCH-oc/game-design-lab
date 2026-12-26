@@ -2,6 +2,8 @@
 import { runBrowser } from './chromium.mjs'
 
 const args = process.argv.slice(2)
+if (args.includes('--battle')) await import('./browser-battle.mjs')
+if (args.includes('--online')) await import('./browser-online.mjs')
 if (args.includes('--smoke')) {
   await runBrowser(true, async ({ page }) => {
     const smoke = await page('/tests/smoke.html',1320,980)

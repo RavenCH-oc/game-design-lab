@@ -124,9 +124,9 @@ export async function runBrowser(check, run) {
         await wait("document.readyState==='complete' && location.origin===" + JSON.stringify(origin),'載入遊戲')
       }
       const frames = (n=3) => evaluate('new Promise(resolve=>{let i='+n+'; function f(){if(--i<=0)resolve(true); else requestAnimationFrame(f)} requestAnimationFrame(f)})')
-      const capture = async name => {
+      const capture = async (name,settle=3) => {
         if (!/^[a-z0-9-]+$/i.test(name)) throw Error('圖片名稱無效')
-        await frames()
+        if (settle) await frames(settle)
         const { data } = await send('Page.captureScreenshot',{format:'webp',quality:94})
         await writeFile(join(folder,name+'.webp'),Buffer.from(data,'base64'))
       }
@@ -134,8 +134,26 @@ export async function runBrowser(check, run) {
       const choose = (id,value) => evaluate('(()=>{const el=document.getElementById('+JSON.stringify(id)+');el.value='+
         JSON.stringify(value)+';el.dispatchEvent(new Event("change",{bubbles:true}))})()')
       const close = () => call('Target.closeTarget',{targetId})
+      const center = selector => evaluate(`(()=>{
+        const el=document.querySelector(${JSON.stringify(selector)})
+        const r=el.getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2
+        const top=document.elementFromPoint(x,y)
+        return { x,y,w:r.width,h:r.height,active:el.contains(top),hit:top?.id || top?.tagName }
+      })()`)
+      const mouse = (type,x,y,button='none') => send('Input.dispatchMouseEvent',{type,x,y,button,clickCount:button==='none'?0:1})
+      const key = (code,down) => send('Input.dispatchKeyEvent',{type:down?'keyDown':'keyUp',code})
+      const touch = (type,...points) => send('Input.dispatchTouchEvent',{
+        type:'touch'+type,touchPoints:points.map(({x,y,id=1})=>({x,y,id})),
+      })
+      async function press(selector,mobile=false) {
+        const b = await center(selector)
+        if (!b.active) throw Error('按鈕被遮住或點不到 '+selector)
+        if (mobile) { await touch('Start',b); await touch('End') }
+        else { await mouse('mousePressed',b.x,b.y,'left'); await mouse('mouseReleased',b.x,b.y,'left') }
+      }
+      const enableTouch = () => send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5})
       await navigate(path)
-      return {send,resize,evaluate,wait,frames,capture,click,choose,close,navigate}
+      return {send,resize,evaluate,wait,frames,capture,click,choose,close,navigate,center,mouse,key,touch,press,enableTouch}
     }
     await run({page, pass:service.pass, errors, origin})
     if (errors.length) throw Error(errors.slice(0,5).join('\n'))

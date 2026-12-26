@@ -164,7 +164,7 @@ export function createStage(canvas, detail) {
       mapId = map.id
     }
     const defeated = p => !!p.dead || !!view.result?.deaths.some(d => d.id === p.id)
-    island.update(bounds(view.tick), warning(view.tick), view.players.filter(p => !defeated(p)).map(p => p.pos), time, axes.portrait, pitch(axes), effects)
+    island.update(bounds(view.tick), warning(view.tick), view.players.filter(p => !defeated(p)).map(p => p.pos), time, axes.portrait, pitch(axes), effects, axes)
     for (const [id, actor] of cast) {
       if (actor.actor !== roster[id] || !view.players.some(p => p.id === id)) {
         actor.dispose()

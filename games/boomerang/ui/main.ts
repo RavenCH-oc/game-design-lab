@@ -45,7 +45,8 @@ const causes: Record<Cause, string> = {
   out: '被去程鏢擊中', back: '被回程鏢擊中', slash: '被揮砍命中',
   kick: '被踢落浮島', fall: '跌出地面', collapse: '隨地面塌陷', leave: '離席淘汰',
 }
-let seed = 41, state = createState(seed), world = snapshot(state)
+let seed = classic ? 41 : 42, state = createState(seed), world = snapshot(state)
+let following: Seat | undefined
 let cast: Cast = lineup(), bots: Partial<Record<Seat, Bot>> = {}
 let playing = false, slow = false, hitbox = false, trails = false, stepping = false
 let traces: Vec[][] = []
@@ -54,7 +55,7 @@ let falls: Partial<Record<Seat, FallKind>> = {}
 let feedback: { tone: 'good' | 'bad', message: string, until: number } | undefined
 let last = 0, accumulated = 0
 let note = '', until = 0, tipUntil = 0
-const introduced = new Set<Start>()
+const introduced = new Set<Start | 'royale'>()
 function lesson() {
   if (world.players.length === 4) return '最後一人勝出 · 金色準星是點投目標'
   if (net.active) return touch ? '左手滑動，右手點投或拖放' : tips.duel
@@ -63,8 +64,9 @@ function lesson() {
   return tips[state.start]
 }
 function introduce() {
-  if (!touch || introduced.has(state.start)) return
-  introduced.add(state.start)
+  const key = lobby.royale() ? 'royale' : state.start
+  if (!touch || introduced.has(key)) return
+  introduced.add(key)
   tipUntil = performance.now() + 4200
 }
 
@@ -107,6 +109,7 @@ const net = online({
     const lost = !world.players[0].dead && current.players[0].dead
     world = current
     if (fresh) {
+      following = undefined
       lobby.stage.reset()
       feedback = undefined
       falls = {}
@@ -135,7 +138,10 @@ function reset(run: boolean) {
   lobby.sync()
   lobby.stage.reset()
   const mapId = lobby.map(), multi = lobby.royale()
-  state = createState(++seed, start.value as Start, prefs.brake,
+  // 局前切換造型和畫質不應偷偷改變對局，重開已進行的局才換種子。
+  if (classic || state.tick) seed = (seed + 1) >>> 0
+  following = undefined
+  state = createState(seed, multi ? 'duel' : start.value as Start, prefs.brake,
     mapId === 'island-3' && !multi ? undefined : mapId, multi ? 4 : 2)
   world = snapshot(state)
   cast = lobby.cast
@@ -216,7 +222,7 @@ function present(events: Event[]) {
   })
 }
 function status(p: Fighter) {
-  if (p.dead) return '已淘汰'
+  if (p.dead || world.result?.deaths.some(d => d.id === p.id)) return '已淘汰'
   if (p.dash) return '衝刺中'
   if (p.stance) return { throw: '蓄力中', recall: '召回中', slash: '格擋中', kick: '踢擊中' }[p.stance.kind]
   return { held: '持鏢', out: '去程', hover: '停留', back: '回程', down: '鏢落地' }[p.blade.phase]
@@ -247,11 +253,19 @@ function button(id: Slot, p: Fighter) {
   if (b.disabled !== !kind) b.disabled = !kind
   b.style.setProperty('--fill', !kind ? '0%' : wait > 1 ? (1 - wait / total) * 100 + '%' : '100%')
 }
+el('notice').onclick = () => {
+  const live = world.players.filter(p => !p.dead)
+  const i = live.findIndex(p => p.id === following)
+  following = live[(i + 1) % live.length]?.id
+}
 function paint(now: number) {
   const running = net.active ? net.playing : playing
   const { view, localTick, predicted } = net.draw(world)
   const sample = view
-  const a = player(sample, 'A'), b = target(sample), result = world.result
+  const a = player(sample, 'A'), result = world.result
+  const watching = a.dead && !result
+  const b = (watching && sample.players.find(p => p.id === following && !p.dead)) || target(sample)
+  if (watching) following = b.id
   const next = warning(world.tick)
   if (feedback && feedback.until <= world.tick) feedback = undefined
   input.refreshCancel()
@@ -260,7 +274,7 @@ function paint(now: number) {
   lobby.update(world, cast, b, ready, net.active, !panel.hidden)
   lobby.showChoices(picking)
   document.body.classList.toggle('fighting', running)
-  const bannerText = a.dead && !result ? '你已淘汰 · 跟看中　' + world.players.filter(p => !p.dead).length + ' 人存活' : ''
+  const bannerText = watching && running ? '已淘汰 · 跟看' + actors[cast[b.id]].name + '　換人 ›' : ''
   el('notice').hidden = !bannerText
   if (bannerText) show('notice', bannerText)
   show('aState', status(a)); show('bState', status(b))
@@ -272,6 +286,7 @@ function paint(now: number) {
   if (touch && !a.dead) for (const id of ['throw', 'melee', 'dash'] as const) button(id, world.players[0])
   show('pause', touch ? '' : playing ? 'Ⅱ' : '▷')
   go.hidden = playing || !panel.hidden || net.active
+  el('back').hidden = classic || go.hidden || ready || stepping
   el('online').hidden = go.hidden || (!classic && !ready) || !document.body.hasAttribute('data-online')
   el('advance').hidden = !stepping || !!result || !panel.hidden
   show('go', result ? '立即再戰' : ready ? start.value === 'duel' ? '開始對戰' : '開始練習' : '繼續')
@@ -306,7 +321,8 @@ function paint(now: number) {
   const different = guides.command && dist(active === 'dash' ? guides.dash : direction, guides.command) > 0.1
   const cue = different ? '方向有偏差，依白短線' : guides.command ? '白短線為送招方向' : ''
   const suffix = cue ? ' · ' + cue : ''
-  show('tip', touch && !running ? '' : input.canceled() ? '放開取消' : input.arming() ? '停留後放開取消' :
+  show('tip', touch && !running ? '' : watching ? world.players.filter(p => !p.dead).length + ' 人存活' :
+    input.canceled() ? '放開取消' : input.arming() ? '停留後放開取消' :
     result ? net.active || world.players.length > 2 ? '本局結束' : '到設定查看本頁統計' : stepping ? '第 ' + world.tick + ' 刻' :
     a.stance?.kind === 'recall' ? '召回中 · 回中再推可退出' :
     feedback ? feedback.message : next ? '紅區即將塌陷，快往內移動' :
@@ -316,7 +332,7 @@ function paint(now: number) {
     until > world.tick ? note : a.blade.phase === 'down' ? '沿箭頭拾鏢或按下召回' :
     cue || (touch && performance.now() > tipUntil ? '' : lesson()))
   const options = { ...guides, bounces, previewOnly: !classic && picking,
-    target: view.players.length === 4 && !a.dead && !result && running ? b.id : undefined,
+    target: view.players.length === 4 && !result && running ? b.id : undefined,
     labels: !classic ? {
       A: '你', B: actors[cast.B].name, C: actors[cast.C].name, D: actors[cast.D].name,
     } : undefined,
@@ -345,11 +361,11 @@ function menu() {
   panel.scrollTop = 0
 }
 go.onclick = el('resume').onclick = toggle
-el('pause').onclick = () => touch ? menu() : toggle
-el('reset').onclick = () => reset(false)
+el('pause').onclick = () => touch ? menu() : toggle()
+el('back').onclick = el('reset').onclick = () => reset(false)
 start.onchange = () => {
-  lobby.practice(start.value as Start)
-  mode.value = start.value === 'duel' ? classic ? 'sparring' : 'normal' : start.value === 'block' ? 'fixed' : 'still'
+  lobby.practice(start.value as Start | 'royale')
+  mode.value = start.value === 'duel' || start.value === 'royale' ? classic ? 'sparring' : 'normal' : start.value === 'block' ? 'fixed' : 'still'
   start.blur()
   reset(false)
 }

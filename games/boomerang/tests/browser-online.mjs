@@ -1,0 +1,218 @@
+// 隔離 Chrome。只觀察頁面收發的公開狀態與操作，不讀席位憑證、歷史或瀏覽器資料。
+import assert from 'node:assert/strict'
+import { runBrowser } from './chromium.mjs'
+
+const probe = `{
+  const Base = window.WebSocket
+  const seen = window.seen = { connections:0, actions:[], states:[], turns:0 }
+  window.WebSocket = class Socket extends Base {
+    constructor(...args){
+      super(...args)
+      seen.connections++
+      seen.cut = () => this.close()
+      this.addEventListener('message',event=>{
+        const data=JSON.parse(event.data)
+        if (data.type==='seat') seen.seat=data.seat
+        if (data.type!=='world') return
+        if (data.phase==='play' && seen.phase!=='play') seen.turns++
+        seen.phase=data.phase
+        seen.mode=data.mode
+        seen.tick=data.world.tick
+        seen.map=data.world.mapId
+        seen.setup=data.setup
+        seen.cast=data.cast
+        seen.ack=data.ack
+        seen.connected=data.connected.length
+        if (data.phase==='play' && seen.connected<data.setup.humans) seen.disconnected=true
+        seen.states.push(...data.events.map(e=>e.event.type))
+      })
+    }
+    send(raw){
+      const data=JSON.parse(raw)
+      if (data.type==='input') {
+        if (data.input.action) seen.actions.push(data.input.action)
+        seen.lastInput=data.input
+        seen.sent=data.seq
+      }
+      return super.send(raw)
+    }
+  }
+}`
+const lit = "document.querySelector('#arena.lit #depth')?.width>300"
+const fighting = "document.body.classList.contains('fighting') && !document.querySelector('#lobby').open"
+const end = "seen.phase==='end' && document.querySelector('#lobby').open"
+async function enter(p,pass,room,party='2') {
+  await p.send('Page.bringToFront')
+  await p.wait(lit+' && document.body.classList.contains("picking")','選角頁')
+  await p.press('#online')
+  await p.wait("document.querySelector('#lobby').open",'開啟連線')
+  if (!room) await p.choose('party',party)
+  await p.evaluate("document.getElementById('password').value="+JSON.stringify(pass)+";void 0")
+  if (room) await p.evaluate("document.getElementById('code').value="+JSON.stringify(room)+";void 0")
+  await p.press(room ? '#join' : '#create')
+  await p.wait("seen.phase==='lobby' && !document.querySelector('#ready').hidden",'等待入房')
+  return p.evaluate("document.querySelector('#connection').textContent.match(/[A-F0-9]{6}/)?.[0]")
+}
+
+async function duel(page,pass) {
+  const a = await page('/?actor=pip&map=grove-1',1190,720,probe)
+  const b = await page('/.proxy/?actor=ember',360,740,probe)
+  try {
+    const code = await enter(a,pass)
+    assert.ok(code && code.length===6)
+    await b.enableTouch()
+    await enter(b,pass,code)
+    await a.wait("seen.connected===2 && seen.cast.B==='ember'",'雙端辨識造型')
+    assert.deepEqual(await b.evaluate("[seen.seat,seen.map,seen.mode,document.querySelector('#netActor').value,document.querySelector('#netMap').disabled]"),
+      ['B','grove-1','D+','ember',true])
+    await b.choose('netActor','bolt')
+    await a.wait("seen.cast.B==='bolt'",'換角送達')
+    await a.choose('netMap','harbor-1')
+    await b.wait("seen.map==='harbor-1'",'換圖送達')
+    await a.click('ready')
+    await b.press('#ready',true)
+    await b.wait(fighting,'手機對戰開始')
+    await b.frames(5)
+    assert.equal(await b.evaluate("document.querySelector('#aFace').src.includes('bolt-')"),true)
+    const dash = await b.center('#dash')
+    await b.touch('Start',dash)
+    await b.touch('Move',{x:dash.x,y:dash.y-64})
+    await b.touch('End')
+    await a.wait("seen.states.includes('land')",'B 席直式拖放衝刺')
+    assert.ok(await b.evaluate("seen.actions.find(x=>x.kind==='dash').dir.x < -.99"))
+    await b.resize(800,360,2)
+    await b.frames()
+    await b.wait("!document.querySelector('#skills.aiming') && !document.querySelector('#stick.pressed')",'即時場內轉向')
+    await b.press('#melee',true)
+    await b.wait("seen.actions.some(x=>x.kind==='slash')",'近戰按下')
+    const tick = await b.evaluate('seen.tick')
+    await b.evaluate("seen.cut()")
+    await a.wait("seen.connected===1",'對手斷線不暫停')
+    await b.wait("seen.connections===2 && seen.connected===2 && seen.tick>"+tick+" && "+fighting,'回到場上')
+    assert.deepEqual(await b.evaluate("[seen.seat,seen.cast.B,seen.map,seen.mode]"),['B','bolt','harbor-1','D+'])
+    await b.wait(lit,'重連後的實體場景')
+    await a.send('Page.bringToFront')
+    await a.wait(fighting,'桌機對戰繼續')
+    await a.frames(5)
+    assert.equal(await a.evaluate("document.querySelector('#bFace').src.includes('bolt-')"),true)
+    await a.mouse('mouseMoved',980,350)
+    await a.mouse('mousePressed',980,350,'left')
+    await a.mouse('mouseReleased',980,350,'left')
+    await b.wait("seen.states.includes('wall')",'桌機投擲撞柱')
+    await a.wait("document.querySelector('#aState').textContent==='鏢落地'",'自己顯示落鏢')
+    await a.capture('online-dplus-wall')
+    await a.mouse('mousePressed',980,350,'left')
+    await a.mouse('mouseReleased',980,350,'left')
+    await b.wait("seen.states.includes('recalled')",'遠端看見召回')
+    await a.key('KeyA',true)
+    await a.wait(end,'首局完成')
+    await a.key('KeyA',false)
+    await b.wait(end,'兩端皆顯示終局')
+    assert.deepEqual(await a.evaluate("seen.actions.map(a=>a.kind)"),['throw','recall'])
+    await b.click('ready')
+    await a.wait("document.querySelector('#guests').textContent.includes('已準備')",'對手同意再戰')
+    await a.choose('syncMode','B')
+    await b.wait("seen.mode==='B' && !document.querySelector('#ready').disabled",'清除舊版準備')
+    await a.choose('netMap','kiln-1')
+    await b.wait("seen.setup.mapId==='kiln-1'",'次局改圖')
+    assert.equal(await b.evaluate('seen.map'),'harbor-1')
+    await b.click('ready')
+    await a.press('#ready')
+    await a.wait(fighting+" && seen.turns===2 && seen.map==='kiln-1'",'B 重賽換圖')
+    await a.wait(lit,'次局場景')
+    await a.frames(4)
+    await a.key('KeyQ',true)
+    await a.mouse('mouseMoved',42,350)
+    await a.key('KeyQ',false)
+    await b.wait(end+" && seen.turns===2",'B 終局')
+    assert.equal(await b.evaluate("document.querySelector('#connection').textContent.includes('勝利')"),true)
+    assert.equal(await a.evaluate("document.querySelector('#connection').textContent.includes('落敗')"),true)
+    for (const p of [a,b]) {
+      await p.click('exit')
+      await p.send('Page.bringToFront')
+      await p.wait("document.body.classList.contains('picking')",'返回單機')
+      assert.equal(await p.evaluate("document.querySelector('#password').value.length"),0)
+    }
+    console.log('Chrome 桌機＋手機 D+ 與 B、代理路徑、換角換圖、斷線歸席、轉向、衝刺、近戰、投召、重賽與勝負一致')
+  } catch (error) {
+    for (const p of [a,b]) console.error(await p.evaluate("[document.body.className,document.hidden,seen.seat,seen.phase,seen.tick,seen.mode,seen.connections,seen.actions,seen.states.slice(-6)]"))
+    throw error
+  } finally { await b.close(); await a.close() }
+}
+
+async function squad(page,pass) {
+  // 四個各自有 WebGL、UI 和 WS 的同源 iframe，讓所有渲染迴圈一起前進。
+  const p = await page('/assets/THREE-LICENSE.txt',1600,800,probe)
+  const each = fn => Promise.all([0,1,2,3].map(i=>fn(i)))
+  const at = (i,expr) => p.evaluate('frames['+i+'].eval('+JSON.stringify(expr)+')')
+  const all = expr => p.wait('[...document.querySelectorAll("iframe")].every(e=>e.contentWindow.eval('+JSON.stringify(expr)+'))','四個嵌入畫面 '+expr.slice(0,56))
+  const press = (i,id) => at(i,"document.getElementById('"+id+"').click()")
+  try {
+    await p.evaluate(`document.body.innerHTML='';document.body.style='margin:0;display:grid;grid-template-columns:800px 800px'
+      for (const actor of ['pip','bolt','ember','bolt']) {
+        const f=document.createElement('iframe')
+        f.style='width:800px;height:400px;border:none'
+        f.src='/.proxy/?game=royale&level=easy&actor='+actor
+        document.body.append(f)
+      }`)
+    await p.wait("[...document.querySelectorAll('iframe')].filter(e=>e.contentDocument.querySelector('#arena.lit')).length===4",'四端載入')
+    await all("document.body.classList.contains('picking') && seen.connections===0")
+    await each(i=>press(i,'online'))
+    await each(i=>at(i,"document.getElementById('password').value="+JSON.stringify(pass)+";void 0"))
+    await press(0,'create')
+    await p.wait("frames[0].seen.phase==='lobby'",'四人開房')
+    const code=await at(0,"document.querySelector('#connection').textContent.match(/[A-F0-9]{6}/)[0]")
+    for (let i=1;i<4;i++) {
+      await at(i,"document.querySelector('#code').value="+JSON.stringify(code)+";void 0")
+      await press(i,'join')
+      await p.wait("frames["+i+"].seen.phase==='lobby'",'混戰加入')
+    }
+    await all("seen.connected===4 && seen.setup.humans===4 && seen.map==='aurora-1'")
+    assert.deepEqual(await each(i=>at(i,'seen.seat')),['A','B','C','D'])
+    await each(i=>press(i,'ready'))
+    await all(fighting+' && seen.tick>8')
+    await p.frames(4)
+    await p.capture('online-four',1)
+    await each(i=>at(i,`window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyD'}))`))
+    await all("seen.lastInput?.move && Math.abs(seen.lastInput.move.x)>.9")
+    await each(i=>at(i,`window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyD'}))`))
+    await all("seen.lastInput?.move?.x===0")
+    await at(2,'seen.cut()')
+    await p.wait("[0,1,3].every(i=>frames[i].seen.disconnected)",'另外三端都收到斷線狀態')
+    await p.wait("frames[2].seen.connections===2",'原 C 席重新連線')
+    await all("seen.connected===4 && seen.tick>30 && !document.querySelector('#lobby').open")
+    assert.equal(await at(2,'seen.seat'),'C')
+    await press(1,'leave')
+    await p.wait("frames[0].seen.connected===3 && frames[0].seen.states.includes('death')",'B 離席其餘三人繼續')
+    await p.wait("frames[1].document.body.classList.contains('picking')",'B 回到單機')
+    await at(3,"window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyA'}))")
+    await p.wait("!frames[3].document.querySelector('#notice').hidden",'D 出局跟看')
+    const ack = await at(3,'seen.sent')
+    await at(3,"window.dispatchEvent(new KeyboardEvent('keydown',{code:'ShiftLeft'}))")
+    await p.frames(6)
+    assert.equal(await at(3,'seen.sent'),ack)
+    await press(2,'leave')
+    await p.wait("frames[0].seen.phase==='end' && frames[3].seen.phase==='end'",'A 勝出')
+    assert.equal(await at(0,"document.querySelector('#ready').hidden && document.querySelector('#connection').textContent.includes('勝利')"),true)
+    await press(0,'exit')
+    await press(3,'exit')
+    await all("document.body.classList.contains('picking')")
+    await press(0,'online')
+    await at(0,"document.querySelector('#password').value="+JSON.stringify(pass)+";document.querySelector('#party').value='4-1'")
+    await press(0,'create')
+    await p.wait("frames[0].seen.setup.humans===1",'混合房')
+    assert.equal(await at(0,"document.querySelectorAll('#guests span').length"),4)
+    await press(0,'ready')
+    await p.wait("frames[0].seen.phase==='play' && frames[0].seen.tick>40 && frames[0].seen.setup.seats===4",'混合房三個 AI 運作')
+    await press(0,'leave')
+    await all("document.body.classList.contains('picking')")
+    console.log('Chrome 四個 iframe 同場真 WS、四席輸入、重連、離場淘汰、出局跟看與一人三 AI 通過')
+  } catch (error) {
+    console.error(await each(i=>at(i,"[document.body.className,seen.seat,seen.phase,seen.tick,seen.connections,seen.states.slice(-6)]").catch(()=>null)))
+    throw error
+  } finally { await p.close() }
+}
+await runBrowser(false,async({page,pass})=>{
+  if (!process.argv.includes('--squad-only')) await duel(page,pass)
+  if (!process.argv.includes('--duel-only')) await squad(page,pass)
+})
