@@ -99,7 +99,11 @@ export class Room {
     slot.deadline = Infinity
     slot.token = this.id()
     slot.clear()
-    if (!token && actor) this.cast[seat] = actor
+    if (!token && actor && this.cast[seat] !== actor) {
+      this.cast[seat] = actor
+      // 房主入場才建立第一份方案。後到席位若帶入不同造型，原有確認和在途準備都失效。
+      if (seat !== 'A') this.revise()
+    }
     old?.close('released')
     return seat
   }

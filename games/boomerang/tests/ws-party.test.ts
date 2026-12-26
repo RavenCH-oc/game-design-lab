@@ -79,6 +79,31 @@ async function fixture() {
   return { open, party, stop, service }
 }
 
+it('真 WS 房主先準備後新席帶入不同造型，撤銷舊確認並拒絕過期的準備', async () => {
+  const { open, stop } = await fixture()
+  try {
+    const a = (await open(undefined,'bolt'))!
+    const { revision, match } = a.latest()
+    a.ready()
+    await waitFor(()=>a.latest().ready.includes('A'),'房主提前確認')
+    const b = (await open(undefined,'ember',a.ticket.room))!
+    await waitFor(()=>a.latest().connected.length===2,'等待新席帶入選角')
+    for (const peer of [a,b]) {
+      expect(peer.latest()).toMatchObject({ revision:revision+1,ready:[],cast:{A:'bolt',B:'ember'} })
+    }
+    const before = a.updates.length
+    a.send({ type:'ready',match,revision })
+    a.send({ type:'sync',match })
+    await waitFor(()=>a.updates.length > before,'核對過時的準備沒有生效')
+    expect(a.latest().ready).toEqual([])
+    b.ready()
+    await waitFor(()=>a.latest().ready.includes('B') || a.latest().phase==='play','新席確認更新後的方案')
+    expect(a.latest()).toMatchObject({ phase:'lobby',ready:['B'] })
+    a.ready()
+    await waitFor(()=>b.latest().phase==='play','房主重新確認後開局')
+  } finally { await stop() }
+})
+
 it('真 WS 預設 D+ 兩席與四席隔房，換角、保席、旁觀、離席、重賽、不同地圖和回放', async () => {
   const { open, party, stop, service } = await fixture()
   try {
@@ -88,10 +113,11 @@ it('真 WS 預設 D+ 兩席與四席隔房，換角、保席、旁觀、離席�
     expect(group.map(c=>c.ticket.seat)).toEqual(seatIds)
     expect([host.latest().mode,host.latest().graceMs,a.latest().mode]).toEqual(['D+',30000,'D+'])
     expect([host.latest().world.mapId,b.latest().world.mapId]).toEqual(['aurora-1','harbor-1'])
+    expect(group.every(c=>c.latest().revision===2 && c.latest().cast.C==='pip' && c.latest().cast.D==='bolt')).toBe(true)
     host.send({ type:'map',mapId:'kiln-1',match:host.latest().match })
     d.send({ type:'actor',actor:'pip',match:d.latest().match })
     a.send({ type:'select',mode:'B',match:a.latest().match })
-    await waitFor(()=>group.every(x=>x.latest().revision===2) && duel.every(x=>x.latest().mode==='B'),'同步房間方案')
+    await waitFor(()=>group.every(x=>x.latest().revision===4) && duel.every(x=>x.latest().mode==='B'),'同步房間方案')
     expect(group.every(c=>c.latest().cast.D==='pip' && c.latest().world.mapId==='kiln-1')).toBe(true)
     expect(b.latest().world.mapId).toBe('harbor-1')
     for (const c of [...duel,...group]) c.ready()

@@ -97,6 +97,32 @@ it('兩席預設 D+，準備只對目前方案有效，終局可換場與角色�
   expect(room.attach(none(),300)).toBeUndefined()
 })
 
+it('新席沿用預設造型不改方案，帶入不同造型要重按，重連保留原身份及他席確認', () => {
+  let id = 0
+  const room = new Room(0, () => String(++id), { setup })
+  expect(room.attach(none(),0,undefined,'bolt')).toBe('A')
+  expect(room.revision).toBe(0)
+  room.ready('A',room.match,0)
+  expect(room.attach(none(),1,undefined,'bolt')).toBe('B')
+  expect(room.slots.A.ready).toBe(true)
+  room.ready('B',room.match,0)
+  expect(room.attach(none(),2,undefined,'pip')).toBe('C')
+  expect(room.revision).toBe(1)
+  for (const seat of room.humans) {
+    room.ready(seat,room.match,0)
+    expect(room.slots[seat].ready).toBe(false)
+  }
+  room.ready('B',room.match,1)
+  room.detach('C',room.slots.C.peer!,3)
+  expect(room.attach(none(),4,room.slots.C.token,'ember')).toBe('C')
+  expect(room.cast.C).toBe('pip')
+  expect(room.revision).toBe(1)
+  expect(room.slots.B.ready).toBe(true)
+  expect(room.attach(none(),5,undefined,'ember')).toBe('D')
+  expect(room.revision).toBe(2)
+  expect(room.slots.B.ready).toBe(false)
+})
+
 it('公開整包在無事件時仍能重建四個視角，鏡像操作可逆，原包不變', () => {
   const { room, messages, start, packet } = group()
   room.actor('D',room.match,'bolt')
