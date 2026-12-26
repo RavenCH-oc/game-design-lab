@@ -98,15 +98,16 @@ async function protocol(url) {
   return { socket, errors, call, heap }
 }
 
-export async function runBrowser(check, run, { longGrace=false } = {}) {
+export async function runBrowser(check, run, { longGrace=false, staticPort } = {}) {
   if (!browser) throw Error('本機需要 Chrome 或 Edge')
   const temp = await realpath(tmpdir())
   const profile = await mkdtemp(join(temp,'boomerang-browser-'))
   let service, chrome, protocolClient
   await mkdir(folder,{recursive:true})
   try {
-    service = await launchGame(check,longGrace)
-    if (!check && !service.pass) throw Error('遊戲未顯示臨時入場密碼')
+    // 靜態版測試改連同一測試建立的回送埠，整個流程不啟動遊戲伺服器。
+    service = staticPort ? {port:staticPort} : await launchGame(check,longGrace)
+    if (!staticPort && !check && !service.pass) throw Error('遊戲未顯示臨時入場密碼')
     const origin = 'http://127.0.0.1:' + service.port
     chrome = spawn(browser,[
       '--headless','--disable-background-networking','--disable-extensions','--no-first-run',

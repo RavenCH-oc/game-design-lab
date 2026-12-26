@@ -2,6 +2,7 @@
 import { runBrowser } from './chromium.mjs'
 
 const args = process.argv.slice(2)
+if (args.includes('--static')) await import('./browser-static.mjs')
 if (args.includes('--taps') || args.includes('--taps-control')) await import('./browser-taps.mjs')
 if (args.includes('--edges') || args.includes('--edges-control')) await import('./browser-edges.mjs')
 if (args.includes('--scrub') || args.includes('--scrub-control')) await import('./browser-scrub.mjs')

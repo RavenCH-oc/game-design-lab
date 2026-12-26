@@ -213,6 +213,12 @@
 
 [載入檢查](../../tests/browser-loading.mjs)另在遊戲建立繪圖環境時模擬 WebGL 2 不可用，量得 93,471 bytes，與指定平面顯示相同。兩個 2D 入口及此回退組都未下載 3D 程式。確認可開局、重選 3D、重選後載入途中改回 2D 能釋放繪圖環境。另驗證壓縮與原文解碼一致、HEAD、拒收 gzip 以及代理前綴路徑。
 
+### 子目錄中的獨立試玩包
+
+[`f4bced9` 的後續載入量測](loading-snapshot.csv)包含近身避讓、連線診斷和新增觸控處理。首次傳輸的 3D、平面、經典、圖鑑分別為 261,717、100,485、100,688、208,388 bytes。關閉 WebGL 後首次傳輸同樣為 100,485 bytes。這是本機主機壓縮的結果，檔案大小和靜態主機的實際傳輸量不同。
+
+[靜態版檢查](../../tests/browser-static.mjs)只讀取 `play.mjs --build` 的輸出，掛在本機的 `/samples/arena/v4/`，以內容安全政策限制同源載入。這個版本共有 39 份檔案，原始大小 1,498,356 bytes。先確認離線入口沒有連線按鈕、沒有先載戰例，進圖鑑選角，模擬 WebGL 中斷後逐款核對 384 px 大圖、切到平面遊戲的連結與重試。回到 3D 後保留玩法、地圖、角色及試驗選項。再播全 13 場戰例及單機點投至勝利，檢查平面與經典入口。實際取得 38 份檔案，沒有缺檔。另核對剩下一份 Three.js 授權原文和打包前的合成戰例內容。這是多層相對路徑測試，仍需在實際容器檢查資源與連線轉接。
+
 ## 重現方式
 
 從庫根執行，先安裝專案鎖定依賴，使用 Node.js 22.18 以上。瀏覽器部分需本機 Chrome 或 Edge 與 WebGL 2。測試只啟動隔離瀏覽器與本機空埠，結束後關閉。原始檔為合成資料。固定相機實驗對應 `892bc93`，網路掃描與定格 `70c0b01`，WS 壓測 `6bfe230`，繪製取樣 `d5c0249`。後續修正的整合案例跟隨本分支測試。
@@ -223,6 +229,7 @@ node games/boomerang/replay.mjs --events games/boomerang/trials/arena/replay-kic
 node_modules/.bin/vitest.cmd run games/boomerang
 node games/boomerang/play.mjs --build
 node games/boomerang/tests/launcher.mjs
+node games/boomerang/tests/browser.mjs --static
 node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --review --royale --panel --examples --loading --round --screens
 node games/boomerang/tests/browser.mjs --online --duel-only --stable
 node games/boomerang/tests/browser.mjs --grace
