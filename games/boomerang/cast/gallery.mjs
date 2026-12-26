@@ -1,5 +1,6 @@
-import { actors, actorIds, isActor, colors } from '../roster.ts'
+import { actors, actorIds, isActor, colors, levels } from '../roster.ts'
 import { gameInfo } from '../core/config.ts'
+import { isMapId } from '../core/maps.ts'
 import { display } from './display.mjs'
 import { motions, ticksOf } from './motions.mjs'
 import { battlePitch } from './studio.mjs'
@@ -38,8 +39,9 @@ function paint(now) {
   }
   last = now
   const tick = Math.floor(state.tick)
-  el('progress').value = tick
-  el('frame').textContent = tick+' / '+count+' 刻'
+  if (Number(el('progress').value) !== tick) el('progress').value = tick
+  const frame = tick+' / '+count+' 刻'
+  if (el('frame').textContent !== frame) el('frame').textContent = frame
   try { stage.paint(state) }
   catch (error) { fallback(error) }
   if (playing) request()
@@ -63,14 +65,22 @@ function action(key) {
   for (const button of poses) button.setAttribute('aria-pressed',button.dataset.motion === key)
   play(!reduced.matches)
 }
+function gameUrl(id, fallback = false) {
+  const next = new URLSearchParams({actor:id})
+  if (isMapId(query.get('map'))) next.set('map',query.get('map'))
+  if (query.get('game') === 'royale') next.set('game','royale')
+  if (Object.hasOwn(levels,query.get('level'))) next.set('level',query.get('level'))
+  if (fallback || query.get('view') === '2d') next.set('view','2d')
+  return './?'+next
+}
 function pick(id) {
   state.id = id
   const {name,title} = actors[id]
   el('name').textContent = name
   el('role').textContent = title
   el('number').textContent = '0'+(actorIds.indexOf(id)+1)
-  el('join').href = './?actor='+id+(stage ? '' : '&view=2d')
-  el('join').textContent = '選用'+name+'上場'
+  el('join').href = gameUrl(id,!stage)
+  el('join').textContent = '用'+name+'上場'
   for (const button of choices) {
     const selected = button.dataset.actor === id
     button.setAttribute('aria-pressed',selected)
@@ -80,7 +90,8 @@ function pick(id) {
 }
 function camera(key) {
   if (angles[key]) {
-    ;[state.turn,state.pitch] = angles[key]
+    state.turn = angles[key][0]
+    state.pitch = angles[key][1]
     state.zoom = 1
   }
   state.mini = key === 'phone'
@@ -206,6 +217,7 @@ window.addEventListener('pagehide',dispose)
 window.addEventListener('pageshow',e => { if (e.persisted) boot() })
 const start = query.get('actor')
 state.id = isActor(start) ? start : 'pip'
+el('back').href = gameUrl(state.id)
 camera('home')
 team('A')
 action('idle')

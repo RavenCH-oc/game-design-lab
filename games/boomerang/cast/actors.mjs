@@ -140,22 +140,29 @@ export function createActor(id, color = mint) {
         s*.19,s*(.13+.1*stop+.23*dash+.23*jump+.44*fall))
       foot.rotation.set(bend*.89+.49*Math.abs(swing)+.91*dash-.12*knee+.34*stop*s,0,-s*.13)
       const pitch = -.18-.14*s+(walking ? swing*.86 : 0)+.31*dash+.35*stop
-        + (left ? wind*.54-1.26*fling-grab*1.13-1.18*guard-1.06*slash-1.65*recall :
-          -1.39*wind+.38*fling-1.16*guard-.93*recall+.42*slash)
-      const wide = .41+.026*breath+.2*dash+.46*stop+.62*kick+1.82*fall
-        + win*(1.76+.17*breath) + (left ? 1.18*wind-.26*slash-.43*guard : .31*fling-.4*guard)
+        + (left ? wind*.54-1.26*fling-grab*1.13-.98*guard-1.06*slash-1.65*recall :
+          -1.39*wind+.38*fling-1.46*guard-.93*recall+.42*slash)
+      const wide = .41+.026*breath+.2*dash+.46*stop+.62*kick+(left ? 1.52 : 1.82)*fall
+        + win*(left ? 1.5+.03*breath : 1.76+.17*breath)
+        + (left ? 1.18*wind-.26*slash-.43*guard : .31*fling-.4*guard)
+      arm.position.z = guard * (left ? .068 : .038)
       arm.rotation.set(pitch, left ? -.2*slash-.24*guard : .33*guard, s*wide)
       hand.rotation.set(-.54-(walking ? .38 : 0)+.37*dash+.41*guard+.37*fling-.13*grab+.5*fall,0,0)
     }
     hips.position.y = action === 'fall' ? .32+.18*sin(fall*Math.PI)-1.55*fall**3 :
       stand()+.18*jump+.095*ease((Math.abs(stride)-.62)/.38)+.015*dash
-    // 掌心跟著前臂走。獨立補償手肘屈伸，讓擋鏢立刃與揮砍平刃有不同剪影。
-    wrist.set(1.07+.44*guard-.93*slash-.47*dash-.47*wind,
-      -.12+.21*guard+Math.PI*slash+.94*dash+.53*wind,
-      -1.13+.066*breath+.81*guard+1.13*slash+.54*wind+.43*win,'ZXY')
+    // 握點沿拳套外緣移動，抬手時立刃避開大頭盔，擋鏢與平揮改握在掌心前緣。
+    wrist.set(1.16+.67*guard-1.12*slash-.65*dash-.11*wind,
+      -.21+.29*guard+3.23*slash-.64*wind,
+      -1.27+.051*breath+1.15*guard+1.27*slash+.22*wind-.12*dash+.05*win,'ZXY')
     const { arm, hand } = limbs[1]
     socket.quaternion.multiplyQuaternions(arm.quaternion,hand.quaternion).invert()
-      .multiply(angle.setFromEuler(wrist))
+    const pad = id === 'bolt' ? .026*(win+grab)+.008*run : 0
+    socket.position.set(.087+.009*run-.132*guard-.039*slash+pad,.04+.016*wind-.038*guard-.042*slash,
+      .048+.051*guard+.054*slash).applyQuaternion(socket.quaternion)
+    socket.position.y -= .119
+    socket.position.z += .006
+    socket.quaternion.multiply(angle.setFromEuler(wrist))
     socket.visible = held
   }
   pose()
