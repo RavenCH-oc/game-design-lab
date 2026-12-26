@@ -5,7 +5,7 @@ export type Profile = {
   interval: number, delay: number, horizon: number, directions: number,
   range: number, aimError: number, lead: number, throwChance: number,
   parry: number, dodge: number, punish: number, bait: number, dash: number,
-  pace: number, scout: number, stagger: boolean, patience: number,
+  pace: number, scout: number, royaleScout?: number, stagger: boolean, patience: number,
 }
 
 // 每次觀察後等 delay 刻才採用計畫。horizon 與 directions 固定搜尋量，不讀計時器。
@@ -18,7 +18,8 @@ export const profiles: Record<Difficulty, Profile> = {
   normal: {
     interval: 10, delay: 5, horizon: 18, directions: 12,
     range: 6.1, aimError: 0.13, lead: 0.48, throwChance: 0.53,
-    parry: 0.4, dodge: 0.6, punish: 0.4, bait: 0.15, dash: 0.35, pace: 0.8, scout: 45, stagger: false, patience: 0,
+    parry: 0.4, dodge: 0.6, punish: 0.4, bait: 0.15, dash: 0.35, pace: 0.8, scout: 45, royaleScout: 69,
+    stagger: false, patience: 0,
   },
   hard: {
     interval: 6, delay: 3, horizon: 17, directions: 16,

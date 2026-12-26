@@ -145,7 +145,8 @@ export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = pr
     return rng / 4294967296
   }
   let side = random() < 0.5 ? -1 : 1, turnAt = 75 + random() * 75
-  let scoutUntil = Math.round(level.scout * (0.72 + (rng >>> 0) / 4294967296 * 0.56))
+  const scoutScale = 0.72 + rng / 4294967296 * 0.56
+  let scoutUntil: number | undefined
   let focus: Seat | undefined
   let move = zero(), aim = zero()
   let pending: { at: number, next: Plan } | undefined
@@ -164,6 +165,8 @@ export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = pr
       if (!target) return {}
       focus = target.foe.id
       // 開場先側移觀察。任何一人出招或近身都會結束試探，不靠延遲時鐘讓招。
+      const scout = world.players.length === 4 ? level.royaleScout ?? level.scout : level.scout
+      scoutUntil ??= Math.round(scout * scoutScale)
       if (threats.some(t => t.foe.stance || t.foe.dash || t.foe.blade.phase !== 'held' ||
         dist(t.foe.pos, self.pos) < 3.4)) scoutUntil = 0
       const dodge = random() < level.dodge

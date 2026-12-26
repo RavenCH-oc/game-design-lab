@@ -84,7 +84,7 @@ export function createBot(seed = 0, mode: Mode = 'sparring', brakeCheck = baseli
       else if (dodge && canStart(p, 'dash') && length(next)) action = { kind: 'dash', dir: next }
       else if (down && !retrieving && canStart(p, 'recall')) action = { kind: 'recall', dir: toward }
       else if (canStart(p, 'throw') && distance < baseline.throwRange &&
-        wall(p.pos, scale(dir, distance), c.blade).time === Infinity && random() > 0.24) {
+        wall(p.pos, scale(dir, distance), c.blade, mapId).time === Infinity && random() > 0.24) {
         action = { kind: 'throw', dir }
       }
       if (!dodge && (action?.kind === 'recall' || p.stance?.kind === 'recall')) next = zero()

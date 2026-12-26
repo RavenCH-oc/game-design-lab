@@ -10,14 +10,13 @@ import { firstObservation } from '../ai/tactics.ts'
 import { dist, length } from '../core/geometry.ts'
 
 const suites = {
-  refine: { first: 61001, count: 12 },
-  validate: { first: 81001, count: 12 },
+  recheck: { first: 61001, count: 12 },
   confirm: { first: 91001, count: 12 },
 } as const
 const suite = process.argv[2] as keyof typeof suites
 if (!Object.hasOwn(suites, suite)) throw Error('請指定研究組別 ' + Object.keys(suites).join(' / '))
 const { first, count } = suites[suite]
-const sampled = suite === 'validate' || suite === 'confirm'
+const sampled = suite === 'confirm'
 const dir = new URL('../trials/ai/dist/' + suite + '/', import.meta.url)
 mkdirSync(dir, { recursive: true })
 const modes = [...levels, 'sparring'] as const

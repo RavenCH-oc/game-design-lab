@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { canStart, createBot, createState, limit, mapIds, player, recordReplay, replay, step, view,
   type Difficulty, type Event, type Frame, type Input, type Seat, type State } from '../index.ts'
 import { levels, profiles } from '../ai/profiles.ts'
+import { tacticalBot } from '../ai/tactics.ts'
 import { length } from '../core/geometry.ts'
 
 function freeze(value: object) {
@@ -139,6 +140,36 @@ it('明示地圖的舊陪練閃避時不併送站定召回', () => {
     if (i === 5) expect(length(input.move!)).toBeGreaterThan(0)
     expect(input.action).toBeUndefined()
   }
+})
+
+it('舊陪練沿同一條射線投擲時依當前地圖判柱，浮島可通過，極光台受阻', () => {
+  for (const map of [undefined, 'island-3', 'aurora-1'] as const) {
+    const s = createState(42, 'duel', 'C150', map)
+    s.players[0].pos = { x: -6.5, y: 2.15 }
+    s.players[1].pos = { x: -2, y: 2.15 }
+    const ai = createBot(1, 'sparring')
+    for (s.tick = 0; s.tick < 5; s.tick++) ai(view(s, 'A'))
+    expect(ai(view(s, 'A')).action?.kind).toBe(map === 'aurora-1' ? undefined : 'throw')
+  }
+})
+
+it('普通僅在四人模式延長側移試探，近身立即結束，出招仍遵守延遲', () => {
+  for (const seats of [2, 4] as const) {
+    const s = createState(42, 'duel', 'C150', 'harbor-1', seats)
+    const ai = createBot(1, 'normal')
+    const control = tacticalBot(1, 'normal', { ...profiles.normal, royaleScout: 45 })
+    let diff = 0
+    for (s.tick = 0; s.tick < 90; s.tick++) {
+      if (JSON.stringify(ai(view(s, 'A'))) !== JSON.stringify(control(view(s, 'A')))) diff++
+    }
+    expect(diff > 0).toBe(seats === 4)
+  }
+  const s = createState(42, 'duel', 'C150', 'harbor-1', 4)
+  const a = s.players[0]
+  player(s, 'C').pos = { x: a.pos.x + 1, y: a.pos.y }
+  const ai = createBot(1, 'normal')
+  for (s.tick = 0; s.tick < profiles.normal.delay; s.tick++) expect(ai(view(s, 'A')).action).toBeUndefined()
+  expect(ai(view(s, 'A')).action?.kind).toBe('slash')
 })
 
 it('等距的兩名對手互換席位再反轉陣列，選敵和招式方向仍跟著場上位置', () => {

@@ -24,6 +24,7 @@ type Scenario = (typeof cases)[number]
 
 function trial(mode: Difficulty, scenario: Scenario, map: typeof mapIds[number], serial: number, round: number) {
   const level = { ...profiles[mode] }
+  if (suite !== 'confirm') delete level.royaleScout
   if (!plan.pace) level.pace = 1
   if (!plan.scout) level.scout = 0
   if (plan.first === 41001 && suite !== 'engage') level.stagger = false
