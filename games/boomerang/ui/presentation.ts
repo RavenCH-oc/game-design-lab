@@ -153,12 +153,20 @@ export class Presentation {
   private offset = zero()
   private corrected = 0
   private lastDraw = -Infinity
+  private lastSample?: Snapshot
+  private holdOnGap: boolean
+  held = false
+  constructor(holdOnGap = false) {
+    this.holdOnGap = holdOnGap
+  }
   lag = 0
   localTick = 0
   // 僅供診斷，區分未套偏移的預測差與實際消退、立即套用的修正量。
   correction?: { raw: number, applied: number }
   get pending() { return this.history.length }
   reset() {
+    this.held = false
+    this.lastSample = undefined
     this.correction = undefined
     this.buffer = []
     this.history = []
@@ -247,8 +255,16 @@ export class Presentation {
     return error
   }
   draw(now: number, fallback: Snapshot) {
-    this.localTick = fallback.tick
     const latest = this.buffer.at(-1)
+    // 僅供短斷流對照。在前景持續繪製時最多多留 120 ms，既不延伸運動也不推算命中。
+    this.held = false
+    if (this.holdOnGap && this.lastSample && this.mode === 'D+' && latest && !fallback.result &&
+        now-this.received > 200 && now-this.received <= 320 && now-this.lastDraw <= 100) {
+      this.held = true
+      this.lastDraw = now
+      return this.lastSample
+    }
+    this.localTick = fallback.tick
     if (!latest || this.mode === 'A' || this.mode === 'B') return fallback
     if (now-this.received > 200 || (this.lastDraw >= 0 && now-this.lastDraw > 200)) {
       this.reset()
@@ -265,6 +281,8 @@ export class Presentation {
     const self = this.local(latest,now)
     // 已離手的鏢沿用遠端公開軌跡，預測不決定離手、拾取或命中。
     if (self.blade.phase !== 'held') self.blade = view.players[0].blade
-    return { ...view, players: [self,view.players[1], ...view.players.slice(2)] as Snapshot['players'] }
+    const sample = { ...view, players: [self,view.players[1], ...view.players.slice(2)] as Snapshot['players'] }
+    if (this.holdOnGap && this.mode === 'D+') this.lastSample = sample
+    return sample
   }
 }

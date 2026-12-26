@@ -323,6 +323,7 @@ function paint(now: number) {
   const suffix = cue ? ' · ' + cue : ''
   show('tip', touch && !running ? '' : watching ? world.players.filter(p => !p.dead).length + ' 人存活' :
     input.canceled() ? '放開取消' : input.arming() ? '停留後放開取消' :
+    net.holding ? '等待更新 · 操作仍會送出' :
     result ? net.active || world.players.length > 2 ? '本局結束' : '到設定查看本頁統計' : stepping ? '第 ' + world.tick + ' 刻' :
     a.stance?.kind === 'recall' ? '召回中 · 回中再推可退出' :
     feedback ? feedback.message : next ? '紅區即將塌陷，快往內移動' :

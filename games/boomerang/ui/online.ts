@@ -30,7 +30,9 @@ export function online(h: Hooks) {
   let graceMs = grace, watching = false
   const guests = el('guests'), numbers = el<HTMLDetailsElement>('numbersPanel')
   for (const [id,name] of Object.entries(modes)) select.add(new Option(id+' · '+name,id))
-  const screen = new Presentation()
+  // 只在帶參數的實驗頁保留斷流前的最後樣本，普通入口保持原版 D+。
+  const holdOnGap = new URLSearchParams(location.search).get('hold') === '1'
+  const screen = new Presentation(holdOnGap)
   let revision = 0, mode: Mode = defaultMode, stats = new Diagnostics(mode)
   function suspend() {
     screen.reset()
@@ -129,7 +131,7 @@ export function online(h: Hooks) {
     }
     if (fresh || el('meter').dataset.mode !== mode) {
       el('meter').dataset.mode = mode
-      el('meter').textContent = mode + ' HUD'
+      el('meter').textContent = mode + (holdOnGap && mode === 'D+' ? ' 實驗' : ' HUD')
     }
     snapshots++
     tick = m.world.tick
@@ -304,10 +306,12 @@ export function online(h: Hooks) {
     jitter = rtt = undefined
     if (!document.hidden && match) send({ type: 'sync', match })
   })
+  if (holdOnGap) window.addEventListener('blur', suspend)
   let next = 0
   return {
     get active() { return active },
     get playing() { return playing },
+    get holding() { return screen.held },
     submit,
     draw(world: Snapshot) {
       if (!playing || document.hidden) return { view:world, localTick:world.tick, predicted:false }
