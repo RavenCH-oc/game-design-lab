@@ -3,7 +3,7 @@ import { actorIds, actors, isActor, levels, seatIds, type ActorId, type Cast, ty
 import type { Event, Input, Seat, Snapshot } from '../index.ts'
 import { Presentation } from './presentation.ts'
 import { Diagnostics } from './diagnostics.ts'
-import { modes, defaultMode, type Mode, encode, grace, type Setup, version, type Request, type Response, type Update } from '../protocol.ts'
+import { modes, defaultMode, type Mode, encode, grace, leaveCode, type Setup, version, type Request, type Response, type Update } from '../protocol.ts'
 import { el } from './input.ts'
 import { localView, outgoing } from './perspective.ts'
 
@@ -69,10 +69,11 @@ export function online(h: Hooks) {
     status.textContent = message
     if (!lobby.open) lobby.showModal()
   }
-  function reset() {
+  function reset(leaving = false) {
     const old = socket
     socket = undefined
-    old?.close()
+    if (leaving && old?.readyState === WebSocket.OPEN) old.close(leaveCode)
+    else old?.close()
     clearInterval(timer)
     clearTimeout(retry)
     playing = false
@@ -90,7 +91,7 @@ export function online(h: Hooks) {
   }
   function exit() {
     if (match) send({ type: 'leave', match })
-    reset()
+    reset(true)
     lobby.close()
     active = false
     document.body.classList.remove('linked')

@@ -4,6 +4,8 @@ import { isMapId, type MapId } from './core/maps.ts'
 import { isActor, levels, type ActorId, type Cast, type Level } from './roster.ts'
 
 export const version = 4
+// 同一條測試 WS 的明確離場。即使 ready 剛換局號，也只撤銷本連線擁有的席位。
+export const leaveCode = 4100
 export const defaultMode: Mode = 'D+'
 export type Setup = { mapId: MapId, seats: 2 | 4, humans: 1 | 2 | 3 | 4, level: Level }
 export const defaultSetup: Readonly<Setup> = { mapId: 'harbor-1', seats: 2, humans: 2, level: 'normal' }

@@ -4,7 +4,7 @@ import { once } from 'node:events'
 import { setTimeout as delay } from 'node:timers/promises'
 import { WebSocket } from 'ws'
 import { type Seat, recordReplay, replay } from '../index.ts'
-import { encode, type Request, type Setup, type Update, type Response } from '../protocol.ts'
+import { encode, leaveCode, type Request, type Setup, type Update, type Response } from '../protocol.ts'
 import { type ActorId, seatIds } from '../roster.ts'
 import { network } from '../server.ts'
 import { outgoing } from '../ui/perspective.ts'
@@ -172,5 +172,20 @@ it('以已連線端模擬傳送佇列超過上限，只斷慢端，對手仍可�
     await waitFor(()=>group[1]!.latest().connected.length===1 && group[1]!.latest().world.tick>9,'保護正常端')
     expect(group[1]!.latest().connected).toEqual(['B'])
     expect(service.ws.clients.size).toBe(1)
+  } finally { await stop() }
+},10000)
+
+it('送出準備後尚未看見新局即退出，明確離席仍須釋放，不誤用重連寬限', async () => {
+  const {party,stop,service}=await fixture()
+  try {
+    const [a]=await party({...spec,humans:1})
+    const room=service.rooms.get(a!.ticket.room)!
+    const original=a!.latest().match
+    a!.ready()
+    a!.leave()
+    a!.s.close(leaveCode)
+    await waitFor(()=>service.ws.clients.size===0,'連線未關閉')
+    expect(room.match).not.toBe(original)
+    await waitFor(()=>service.rooms.size===0,'離席跨過開局邊界，沒有釋放')
   } finally { await stop() }
 },10000)

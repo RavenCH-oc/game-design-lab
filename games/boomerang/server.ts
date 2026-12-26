@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto'
 import type { IncomingMessage, Server } from 'node:http'
 import type { Duplex } from 'node:stream'
 import { WebSocketServer } from 'ws'
-import { decode, encode, type Mode } from './protocol.ts'
+import { decode, encode, leaveCode, type Mode } from './protocol.ts'
 import { Room, type Peer } from './room.ts'
 import type { Seat } from './index.ts'
 
@@ -45,9 +45,9 @@ export function network(server: Server, password: string, options: ServiceOption
       }, 2000)
       client.on('pong', () => { alive = now() })
       client.on('error', peer.close)
-      client.on('close', () => {
+      client.on('close', code => {
         clearInterval(heartbeat)
-        if (seat) room?.detach(seat, peer, now())
+        if (seat) room?.detach(seat, peer, now(), code === leaveCode)
       })
       client.on('message', (raw, binary) => {
         const time = now()
