@@ -323,8 +323,9 @@ function paintReview(at: number) {
 function paint(now: number) {
   if (instant.active) return paintReview(now)
   const preview = !classic && !net.active && !world.tick && !playing && panel.hidden
-  if (!drawFrame(preview ? 'preview' : 'live',world,display.camera,lobby.stage.generation,now)) return
   const running = net.active ? net.playing : playing
+  const cadence = classic || running ? 'live' : preview ? 'preview' : 'idle'
+  if (!drawFrame(cadence,world,display.camera,lobby.stage.generation,now)) return
   const { view, localTick, predicted } = net.draw(world)
   const sample = view
   const a = player(sample, 'A'), result = world.result

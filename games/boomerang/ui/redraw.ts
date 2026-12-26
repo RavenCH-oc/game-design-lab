@@ -24,20 +24,23 @@ export function watchResolution(paint: () => void) {
   sync()
 }
 
-// 只對局前選角及逐刻回看省去重複繪製。實戰每幀照常走原本路徑。
+// 實戰與跟看每幀照常繪製。結算、暫停和候場先保留一秒完整動畫，再限制背景重繪。
 // 視窗調整會重建相機，WebGL 啟用、換畫質或回退會改變 generation。
+type Resting = 'preview' | 'review' | 'idle'
 export function redraw() {
   let lastView: Snapshot | undefined, lastCamera: Camera | undefined
-  let lastMode: 'preview' | 'review' | undefined
-  let lastGeneration = 0, next = 0
-  return (mode: 'preview' | 'review' | 'live', view: Snapshot, camera: Camera, generation: number, time: number) => {
+  let lastMode: Resting | undefined
+  let lastGeneration = 0, next = 0, since = 0
+  return (mode: Resting | 'live', view: Snapshot, camera: Camera, generation: number, time: number) => {
     if (mode === 'live') {
       lastView = lastCamera = lastMode = undefined
       return true
     }
     const same = lastMode === mode && lastView === view && lastCamera === camera && lastGeneration === generation
-    if (same && (mode === 'review' || time+0.25 < next)) return false
-    next = (same && time-next < interval ? next : time) + interval
+    if (!same) since = time
+    const animating = mode === 'idle' && time-since < 1000
+    if (same && (mode === 'review' || !animating && time+0.25 < next)) return false
+    next = animating ? time : (same && time-next < interval ? next : time) + interval
     lastMode = mode
     lastView = view
     lastCamera = camera
