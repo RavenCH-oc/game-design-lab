@@ -7,8 +7,8 @@ import { mapIds, getMap } from '../index.ts'
 export function projected(axes,w,h) {
   const lens = orthographic()
   frameCamera(lens,axes,{w,h})
-  return (p, lift = 0) => {
-    const v = new Vector3(p.x,0,p.y)
+  return (p, lift = 0, height = 0) => {
+    const v = new Vector3(p.x,height,p.y)
     if (lift) raiseOnRay(v,p,lift,axes)
     v.project(lens)
     return {x:(1+v.x)*w/2,y:(1-v.y)*h/2}

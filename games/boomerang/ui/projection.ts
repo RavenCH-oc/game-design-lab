@@ -1,3 +1,4 @@
+import { planePoint } from './plane.ts'
 import { settings as c } from '../index.ts'
 import type { Fighter, Seat, Vec } from '../index.ts'
 import { add, dist, scale, sub, unit, wall } from '../core/geometry.ts'
@@ -83,12 +84,13 @@ export function droppedBlade(axes: Axes, end: Vec, tick: number, bounce?: { tick
 
 // 柱後的活動角色與鏢都需要看得見。岸邊彈回時取同一刻的鏢心，地面拾取圈仍留在終點。
 export function coverPoints(axes: Axes, players: readonly Fighter[], tick: number,
-  bounces: Partial<Record<Seat, { tick: number, path: Vec[] }>>) {
+  bounces: Partial<Record<Seat, { tick: number, path: Vec[] }>>, height=0) {
   const points: Vec[] = []
   for (const { id, pos, blade } of players) {
     points.push(pos)
     if (blade.phase !== 'held') points.push(blade.phase === 'down' && bounces[id] ?
-      droppedBlade(axes, blade.pos, tick, bounces[id]).center : blade.pos)
+      droppedBlade(axes, blade.pos, tick, bounces[id]).center :
+      blade.phase==='down' ? blade.pos : planePoint(blade.pos,axes,height))
   }
   return points
 }

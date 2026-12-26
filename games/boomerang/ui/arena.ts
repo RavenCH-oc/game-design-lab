@@ -1,5 +1,6 @@
 import { bounds, player, preview, settings as c, warning } from '../index.ts'
 import type { Fighter, Move, Passage, Seat, Snapshot, Vec } from '../index.ts'
+import { planePoint } from './plane.ts'
 import { edgeBand } from './projection.ts'
 import { add, dist, sub, unit } from '../core/geometry.ts'
 import { battleFit, droppedBlade, fit, onScreen, project, screenPoint, shotPreview, unproject, worldPoint, type Camera } from './projection.ts'
@@ -15,6 +16,7 @@ export type Options = {
   reading?: Passage
   trace?: Passage[]
   edge?: number
+  height?: number
   depth?: boolean, example?: boolean, previewOnly?: boolean, target?: Seat, labels?: Partial<Record<Seat,string>>
   online: boolean, hitbox: boolean, trails: boolean, direction: Vec, dash: Vec, active?: Move, canceled: boolean
   launch?: { pos: Vec, fall: boolean }
@@ -47,10 +49,12 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
   const observer = new ResizeObserver(resize)
   observer.observe(canvas)
   observer.observe(field)
-  function invert(p: Vec, delta: boolean) {
+  let elevation=0
+  const air=(p:Vec)=>planePoint(p,camera,elevation)
+  function invert(p: Vec, delta: boolean, height=0) {
     if (delta) return worldPoint(camera, p, true)
     const r = canvas.getBoundingClientRect()
-    return worldPoint(camera, sub(p, { x: r.left, y: r.top }))
+    return planePoint(worldPoint(camera, sub(p, { x: r.left, y: r.top })),camera,-height)
   }
   function transform(g: CanvasRenderingContext2D) {
     const x = project({ x: zoom, y: 0 }, camera), y = project({ x: 0, y: zoom }, camera)
@@ -62,7 +66,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
   function offset(x: number, y: number) {
     return unproject({ x, y: y * camera.tilt }, camera)
   }
-  function circle(g: CanvasRenderingContext2D, p: Vec, r: number, color: string, stroke = 0) {
+  function circle(g: CanvasRenderingContext2D, p: Vec, r: number, color: string | CanvasGradient, stroke = 0) {
     g.beginPath()
     g.arc(p.x, p.y, r, 0, tau)
     if (stroke) { g.lineWidth = stroke; g.strokeStyle = color; g.stroke() }
@@ -254,9 +258,9 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       if (stance.kind === 'slash') arc(pos, dir, c.block, ink, 0.06)
     }
     if (stance?.kind === 'throw') {
-      line(ctx, [pos, add(pos, dir, 2)], color, 0.12)
+      line(ctx, [air(pos), air(add(pos, dir, 2))], color, 0.12)
       if (o.edge) ctx.setLineDash([0.22,0.18])
-      circle(ctx, pos, 0.6 + 0.55 * stance.left / c.windup, gold, 0.12)
+      circle(ctx, air(pos), 0.6 + 0.55 * stance.left / c.windup, gold, 0.12)
       if (o.edge) ctx.setLineDash([])
     }
     const tag = stance ? { throw: '蓄力', slash: '格擋', kick: '踢擊', recall: '召回' }[stance.kind]
@@ -267,7 +271,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     if (b.phase !== 'held') {
       const phase = b.phase==='down' ? 'down' : o.trace?.find(x=>x.owner===p.id)?.phase ?? b.phase
       const back = phase === 'back'
-      const at = b.phase === 'down' ? dropped(p, o, tick) : o.reading?.owner===p.id ? o.reading.blade : b.pos
+      const at = b.phase === 'down' ? dropped(p, o, tick) : air(o.reading?.owner===p.id ? o.reading.blade : b.pos)
       let arrowEnd: Vec | undefined
       if (phase === 'out' || back) {
         // 回程第一刻的核心方向仍是去程末方向。
@@ -295,14 +299,16 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     if (o.hitbox) circle(ctx, pos, c.radius, '#ff006e', 0.04)
   }
 
-  function throwGuide(start: Vec, dir: Vec, detailed: boolean) {
-    const shot = shotPreview(start, dir, map.id)
-    const { pos, clipped } = onScreen(camera, start, shot.end, 0.5 * zoom)
+  function throwGuide(origin: Vec, dir: Vec, detailed: boolean) {
+    // 先在地面座標算柱與射程，畫線與邊緣裁切才切到飛行高度。
+    const shot = shotPreview(origin, dir, map.id)
+    const start=air(origin), end=air(shot.end)
+    const { pos, clipped } = onScreen(camera, start, end, 0.5 * zoom)
     const color = shot.blocked ? '#ffc15b' : colors.A
     ctx.setLineDash([0.23, 0.14])
     // 虛線保留完整射程。超出操作區時用方向箭頭，避免把畫面邊緣誤讀為折返點。
-    line(ctx, [start, shot.end], ink, detailed ? 0.13 : 0.075)
-    if (detailed) line(ctx, [start, shot.end], '#f8ffff', 0.065)
+    line(ctx, [start, end], ink, detailed ? 0.13 : 0.075)
+    if (detailed) line(ctx, [start, end], '#f8ffff', 0.065)
     ctx.setLineDash([])
     if (clipped) {
       const base = add(pos, dir, -0.38), side = { x: -dir.y, y: dir.x }
@@ -329,7 +335,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       p => !p.dead && p.blade.phase === 'down' && dist(p.blade.pos,hint.pos) < 0.83)) return
     // 被動安全圈與飛行鏢重合時只留路徑，避免看成武器的外圈。主動瞄準仍畫全套提示。
     const covered = edge && hint.how==='safe' && passive?.players.some(p=>
-      !p.dead && p.blade.phase!=='held' && p.blade.phase!=='down' && dist(p.blade.pos,hint.pos)<0.8)
+      !p.dead && p.blade.phase!=='held' && p.blade.phase!=='down' && dist(air(p.blade.pos),hint.pos)<0.8)
     const color = { fix: gold, safe: '#48ffb0', fall: '#ff4542' }[hint.how]
     const { pos } = onScreen(camera, start, hint.pos, 0.47 * zoom)
     ctx.setLineDash([0.14, 0.15])
@@ -351,8 +357,17 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
 
   function boundary(center: Vec, radius: number, color: string) {
     const {width,path,inner}=edgeBand(radius,zoom)
-    circle(ctx,center,inner,ink,width)
-    circle(ctx,center,path,color,width)
+    // 高處的後弧容易橫過臉部，保留完整外緣，只降低靠近頭部一側的不透明度。
+    function band(tone:string) {
+      if (!elevation) return tone
+      const top=add(center,offset(0,-1),camera.portrait ? radius/camera.tilt : radius)
+      const fade=ctx.createLinearGradient(top.x,top.y,center.x,center.y)
+      fade.addColorStop(0,tone+'48')
+      fade.addColorStop(0.58,tone)
+      return fade
+    }
+    circle(ctx,center,inner,band(ink),width)
+    circle(ctx,center,path,band(color),width)
   }
 
   // 鏢心最後畫在角色與武器之上。小點大小只為螢幕辨識，判定只看圓點中心。
@@ -370,15 +385,15 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     for (const p of s.players) {
       if (o.reading && o.reading.owner!==p.id) continue
       const hit=o.trace?.find(x=>x.owner!==p.id && x.reason==='hit')
-      if (hit) boundary(hit.center,radius,'#ff7555')
-      else if (!s.result?.deaths.some(d=>d.id===p.id)) boundary(p.pos,radius,colors[p.id])
+      if (hit) boundary(air(hit.center),radius,'#ff7555')
+      else if (!s.result?.deaths.some(d=>d.id===p.id)) boundary(air(p.pos),radius,colors[p.id])
     }
     for (const p of s.players) {
       const b=p.blade
       if (b.phase==='held' || b.phase==='down' || o.reading?.owner===p.id) continue
       const sample=o.trace?.find(x=>x.owner===p.id)
       const hover=(sample?.phase ?? b.phase)==='hover'
-      pin(sample?.reason==='hit'?sample.blade:b.pos,hover?'#c6d5e3':sample?.reason==='hit'?'#ff7555':'#ffed74')
+      pin(air(sample?.reason==='hit'?sample.blade:b.pos),hover?'#c6d5e3':sample?.reason==='hit'?'#ff7555':'#ffed74')
     }
   }
 
@@ -389,7 +404,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     const { x, y, width, height } = camera.area
     const edge = Math.min(65, Math.floor(width / 6), Math.floor(height / 4))
     if (edge < 46) return
-    const points = [center,blade,...s.players.flatMap(p=>[p.pos,p.blade.pos])].map(p=>screenPoint(camera,p))
+    const points = [air(center),air(blade),...s.players.flatMap(p=>[p.pos,p.blade.pos])].map(p=>screenPoint(camera,p))
     const free = (p:Vec)=>Math.min(...points.map(q=>dist(q,p)))
     const corners = [x+edge+8,x+width-edge-8].flatMap(cx=>
       [y+edge+8,y+height-edge-8].map(cy=>({x:cx,y:cy})))
@@ -417,6 +432,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
   }
 
   function draw(s: Snapshot, o: Options, traces: Vec[][]) {
+    elevation=o.depth ? o.height ?? 0 : 0
     captions.length = 0
     map = getMap(s.mapId)
     ctx.resetTransform()
@@ -427,7 +443,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     }
     transform(ctx)
     const a = player(s, 'A')
-    if (o.trails) traces.forEach((path, i) => line(ctx, path, i % 2 ? '#ffd56b' : '#fafdff', 0.07))
+    if (o.trails) traces.forEach((path, i) => line(ctx, i%2 && elevation ? path.map(air) : path, i % 2 ? '#ffd56b' : '#fafdff', 0.07))
     if (o.hitbox) for (const p of map.pillars) circle(ctx, p, c.pillar, '#ff006e', 0.045)
     if (!s.result && !a.dead && !o.canceled && !o.previewOnly) {
       if (o.active === 'kick' || o.active === 'slash') {
@@ -440,8 +456,8 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
         const dir = a.stance?.kind === 'throw' ? a.stance.dir : o.direction
         const start = o.launch.pos
         if (dist(start, a.pos) > 0.08) {
-          line(ctx, [a.pos, start], ink, 0.14)
-          circle(ctx, start, 0.2, o.launch.fall ? '#ff4542' : gold, 0.08)
+          line(ctx, [air(a.pos), air(start)], ink, 0.14)
+          circle(ctx, air(start), 0.2, o.launch.fall ? '#ff4542' : gold, 0.08)
         }
         if (!o.launch.fall) throwGuide(start, dir, o.active === 'throw' || a.stance?.kind === 'throw')
       }
@@ -450,14 +466,15 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       if (!p.dead && !(o.depth && s.result?.deaths.some(d => d.id === p.id))) fighter(p, o, s.tick)
     }
     if (!s.result && !a.dead && !o.canceled && !o.previewOnly && o.command) {
-      const origin = o.launch && (!o.active || o.active === 'throw') ? o.launch.pos : a.pos
+      const origin = o.launch && (!o.active || o.active === 'throw') ? air(o.launch.pos) : a.pos
       const mark = [add(origin,o.command,0.74),add(origin,o.command,1.12)]
       line(ctx, mark, ink, 0.135)
       line(ctx, mark, '#fff', 0.065)
     }
     if (captions.length) {
       const impact=o.edge && o.depth && o.trace?.find(s=>s.reason==='hit')
-      separate(captions, camera, !!o.depth, o.edge, impact ? screenPoint(camera,impact.center) : undefined)
+      const lift=o.height===undefined ? undefined : -project(air({x:0,y:0}),camera).y*zoom
+      separate(captions, camera, !!o.depth, o.edge, impact ? screenPoint(camera,impact.center) : undefined, lift)
       prepareText(captions[0]!.height)
       for (const { side, at, color } of captions) if (side) {
         const mark = [{ x:at.x+side*zoom*0.35, y:at.y }, { x:at.x+side*zoom*0.56, y:at.y }]
@@ -472,7 +489,8 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     if (o.marks) {
       // 回看可能停在淘汰動畫第一幀。只標記本刻新出局者，過去已離場的人不再補畫。
       for (const id of o.marks.eliminated) {
-        const at = screenPoint(camera,player(s,id).pos)
+        const hit=o.trace?.find(x=>x.reason==='hit' && x.owner!==id)
+        const at = screenPoint(camera,hit && elevation ? air(hit.center) : player(s,id).pos)
         const r = Math.min(14,Math.max(7,zoom*0.3))
         ctx.save()
         ctx.setTransform(sx,0,0,sy,0,0)
@@ -488,7 +506,8 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     if (o.edge) duel(s,o,o.edge)
     if (o.reading) {
       // 平面上同一個接觸分刻，鏢心和角色中心皆為核心回傳的最近點。
-      const { center, blade, phase, radius, reason } = o.reading
+      const { phase, radius, reason } = o.reading
+      const center=air(o.reading.center), blade=air(o.reading.blade)
       const tone = phase==='hover' ? '#c6d5e3' : reason==='hit' ? '#ff7555' : '#ffed74'
       const width = Math.max(0.045,1.6/zoom)
       ctx.save()

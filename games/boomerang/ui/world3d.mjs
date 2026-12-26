@@ -8,6 +8,7 @@ import { gameInfo, settings as c } from '../core/config.ts'
 import { bounds, warning } from '../core/geometry.ts'
 import { getMap } from '../core/maps.ts'
 import { colors } from '../roster.ts'
+import { planePoint } from './plane.ts'
 import { coverPoints, droppedBlade } from './projection.ts'
 import { actorScale, frameCamera, orthographic, raiseOnRay, pitch } from './ortho.mjs'
 import { runThreshold } from './recap.ts'
@@ -93,7 +94,8 @@ function avatar(id, actor, high, scene) {
       const phase = b.phase === 'back' ? c.outgoing + c.hover - b.age :
         b.phase === 'hover' ? c.outgoing + b.age : b.age
       const at = options.reading?.owner === id ? options.reading.blade : b.pos
-      raiseOnRay(blade.position, at, 0.19, axes)
+      const height=options.height ?? 0
+      raiseOnRay(blade.position, planePoint(at,axes,height), 0.19+height, axes)
       blade.rotation.y = -phase * 0.58
       blade.scale.setScalar(1.17)
     }
@@ -162,7 +164,7 @@ export function createStage(canvas, detail) {
       mapId = map.id
     }
     const defeated = p => !!p.dead || !!view.result?.deaths.some(d => d.id === p.id)
-    const targets = coverPoints(axes, view.players.filter(p => !defeated(p)), view.tick, options.bounces)
+    const targets = coverPoints(axes, view.players.filter(p => !defeated(p)), view.tick, options.bounces, options.height)
     const boundary = bounds(view.tick)
     // 回看定格以指定刻為準。實戰終局不再推進刻數，讓已生成的碎塊隨畫面時間落完。
     const transition = boundary.tick && (!view.result || options.marks) ?

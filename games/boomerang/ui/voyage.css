@@ -383,6 +383,14 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
 #duelLab{border:1px solid #387987;background:#0a243a;border-radius:14px;padding:7px 11px;margin:10px 0}
 #duelLab>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #duelLab b,#duelLab #restoreDuel{color:#7ff7e4}
+.voyage:has(#planeChoices:not([hidden])) #route{white-space:nowrap;letter-spacing:0}
+#planes{margin:6px 0 3px;padding:8px 0;border-block:1px solid #356077}
+#planeEntry,#planeChoices [role=group]{display:flex;gap:5px}
+#planes button{flex:1;font-size:14px;min-height:44px;padding:4px;border-radius:10px}
+#planes #enterPlane,#planes button[aria-pressed=true]{background:#80f3de;color:#092e43;border-color:#b4fff3}
+#planes #leavePlane{width:100%;margin-top:6px;color:#c8f8ff}
+#planes button:disabled{opacity:.5}
+#panel #planes p{color:#d6f4ff;margin:5px 0}
 #duelLab #edgeCase{background:#146466;border:1px solid #80ece0;color:white}
 #duelLab span{font-size:14px;color:#bfe8ff}
 .voyage .clock{position:relative}

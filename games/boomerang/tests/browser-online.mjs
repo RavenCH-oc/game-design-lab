@@ -5,7 +5,7 @@ import { runBrowser } from './chromium.mjs'
 const probe = `{
   const Base = window.WebSocket
   const inspect=payload=>{
-    if (['"trial"', '"radius"', '"tactics"', '"flight-1"'].some(key=>payload.includes(key))) seen.localSetting=true
+    if (['"trial"', '"radius"', '"tactics"', '"flight-1"', '"plane"', '"P0"', '"P1"', '"P2"'].some(key=>payload.includes(key))) seen.localSetting=true
   }
   const seen = window.seen = { connections:0, actions:[], states:[], turns:0, cancels:0, changes:0 }
   window.addEventListener('resize',()=>{ if (seen.phase==='play') seen.changes++ })
@@ -87,6 +87,17 @@ async function duel(page,pass) {
       assert.deepEqual(await a.evaluate(local),['C','commit',false])
       await a.press('#close')
     }
+    if (labEntry) {
+      // 保留桌機從 C 加候選策略入房，另一端從 P2 進入同一房間。
+      await b.send('Page.bringToFront')
+      await b.wait(lit+' && document.body.classList.contains("picking")','手機單機選角頁')
+      await b.press('#menu')
+      await b.press('#enterPlane')
+      await b.press('#P2')
+      await b.press('#close')
+      await b.wait("document.getElementById('route').textContent.includes('P2')",'手機胸口高度')
+      await a.send('Page.bringToFront')
+    }
     const code = await enter(a,pass)
     if (labEntry) assert.deepEqual(await a.evaluate(local),['A','original',false])
     assert.ok(code && code.length===6)
@@ -115,7 +126,7 @@ async function duel(page,pass) {
     }
     if (labEntry) for (const client of [a,b]) {
       assert.deepEqual(await client.evaluate(local),['A','original',false])
-      assert.ok(await client.evaluate("document.getElementById('duelMark').hidden"))
+      assert.ok(await client.evaluate("document.getElementById('duelMark').hidden && document.getElementById('planeChoices').hidden"))
     }
     await b.capture('online-360')
     await b.press('#meter',true)
@@ -265,7 +276,7 @@ async function duel(page,pass) {
     }
     if (labEntry) {
       for (const client of [a,b]) assert.equal(await client.evaluate('!!seen.localSetting'),false)
-      console.log('單機 C 與候選策略離開後清除，雙端 WS 無本機參數')
+      console.log('單機 C 與候選策略、P2 入房後清除，雙端 WS 無本機參數')
     }
     console.log('Chrome 桌機＋手機 D+ 與 B、代理路徑、換角換圖、斷線歸席、轉向、衝刺、近戰、投召、重賽與勝負一致')
   } catch (error) {

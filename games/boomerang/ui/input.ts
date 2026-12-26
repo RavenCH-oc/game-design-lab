@@ -115,7 +115,8 @@ export function target(s: Snapshot, authority = s): Fighter {
 }
 
 export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
-  invert: (v: Vec, delta: boolean) => Vec, enabled: () => boolean, prefs: TouchSettings, observe: Observers, urgent: () => void) {
+  invert: (v: Vec, delta: boolean) => Vec, enabled: () => boolean, prefs: TouchSettings, observe: Observers, urgent: () => void,
+  throwAt:(v:Vec)=>Vec = v=>invert(v,false)) {
   const editor = keyEditor(), pressed = new Set<Key>()
   const zone = el('moveZone'), pad = el('stick'), skills = el('skills')
   const cancelZone = el('cancelZone'), wheel = el('wheel')
@@ -136,8 +137,8 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     return unit(invert(v, true))
   }
   // 送招不傳畫面樣本，永遠使用最新權威狀態。畫面則在同一份呈現樣本上求方向。
-  function aimed(p = self()) {
-    const delta = mouse ? sub(invert(mouse, false), p.pos) : zero()
+  function aimed(p = self(), throwing=false) {
+    const delta = mouse ? sub(throwing ? throwAt(mouse) : invert(mouse,false), p.pos) : zero()
     return length(delta) > 0.02 ? unit(delta) : p.face
   }
   function launch(s: Snapshot, tick: number) {
@@ -149,7 +150,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
   }
   function direction(s = world(), tick = s.tick, start?: Vec, now = performance.now()) {
     const p = player(s,'A')
-    if (!drag) return aimed(p)
+    if (!drag) return aimed(p,p.blade.phase==='held' && !pressed.has('direct'))
     const from = drag.kind === 'throw' ? start ?? launch(s,tick).pos : p.pos
     return aim(drag, invert, tapDash(p,now), sub(target(s,world()).pos,from), p.face)
   }
@@ -261,7 +262,8 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     if (key === 'cancel') cancelAction()
     else if (key === 'direct') directAt = performance.now()
     else if (key === 'throw' || key === 'melee' || key === 'dash') {
-      enqueue(skill(key, self().blade.phase), key === 'dash' ? dashAim() : aimed(), performance.now())
+      const kind=skill(key,self().blade.phase)
+      enqueue(kind, key === 'dash' ? dashAim() : aimed(self(),kind==='throw'), performance.now())
     }
     return true
   }

@@ -8,6 +8,7 @@ import { arena } from './arena.ts'
 import { createRoyaleCandidate } from '../ai/royale-candidate.ts'
 import { beyondReach, duelCaption, duelLab } from './duel-lab.ts'
 import { edgeExample } from './edge-example.ts'
+import { heights, planeCaption, type Plane } from './plane.ts'
 import { Recap } from './recap.ts'
 import { review } from './review.ts'
 import { redraw, watchResolution } from './redraw.ts'
@@ -76,6 +77,7 @@ function lesson() {
   if (!classic && state.start === 'block' && lobby.mode === 'fixed') return '原地等鏢到中線，朝對手揮砍'
   if (!classic && state.start === 'dash') return '朝對手衝刺，衝出就接揮砍'
   if (portrait && state.start === 'dash') return '朝上衝過缺口，落地前接揮砍'
+  if (lab.plane) return '去回程看黃點，瞄準對手隊色圈內'
   if (!classic && (state.start==='throw' || state.start==='duel' && !touch)) return '去回程看黃點，瞄準對手腳圈內'
   if (touch && state.start === 'duel') return '左手滑動，右手點投或拖放'
   return tips[state.start]
@@ -94,6 +96,18 @@ const lab = duelLab(()=>{
   menu()
   panel.scrollTop = scroll
 })
+// 使用既有格擋練習的 4 m 出生點與靜止陪練，不改世界或角色位置。
+el('rangePlane').onclick=()=>{
+  if (classic || net.active || lobby.royale() || world.tick || panel.hidden || instant.active) return
+  lobby.practice('block')
+  mode.value='still'
+  reset(false)
+  menu()
+  lab.enter()
+}
+function heightOf(mode?:Plane) {
+  return mode && lobby.stage.generation ? heights[mode] : 0
+}
 const prefs = preferences(() => world.tick > 0 && !world.result, () => {
   cancelCase()
   if (!world.tick) {
@@ -122,7 +136,7 @@ const input = controls(canvas, () => world, display.invert, () => (net.active ? 
   gesture(cancel) { if (!net.active) stats.gesture(cancel) },
   rejected(why) { if (!net.active) stats.rejected(why); rejected(why) },
   busy() { note = '已有待發招式'; until = world.tick + 30 },
-}, () => net.submit())
+}, () => net.submit(), point=>display.invert(point,false,heightOf(lab.plane)))
 const net = online({
   current() {
     return { actor: lobby.actor(), mapId: lobby.map(), level: lobby.difficulty(), royale: lobby.royale(), classic }
@@ -177,7 +191,7 @@ function reset(run: boolean) {
   if (classic || state.tick) seed = (seed + 1) >>> 0
   following = undefined
   const local = !classic && !multi && !net.active
-  lab.prepare(local,lobby.mode,mapId,start.value as Start)
+  lab.prepare(local,lobby.mode,mapId,start.value as Start,!!lobby.stage.generation)
   state = local ? lab.begin(seed,start.value as Start,prefs.brake,mapId) : createState(seed, multi ? 'duel' : start.value as Start, prefs.brake,
     mapId === 'island-3' && !multi ? undefined : mapId, multi ? 4 : 2)
   world = snapshot(state)
@@ -266,7 +280,7 @@ function present(events: Event[], fresh = false) {
     if (!trails || net.active) return
     for (const j of [0, 1]) {
       const line = traces[i * 2 + j]!
-      if (j && p.blade.phase === 'held') line.length = 0
+      if (j && (p.blade.phase === 'held' || lab.plane && p.blade.phase==='down')) line.length = 0
       else line.push(j ? p.blade.pos : p.pos)
       if (line.length > 60) line.shift()
     }
@@ -319,10 +333,10 @@ onTap(el('notice'), () => {
   const i = live.findIndex(p => p.id === following)
   following = live[(i + 1) % live.length]?.id
 })
-function hud(a: Fighter, b: Fighter, current: typeof world, trace?: Passage[]) {
+function hud(a: Fighter, b: Fighter, current: typeof world, trace?: Passage[], mode?:Plane) {
   const duel = !classic && !net.active && current.players.length===2
   el('duelMark').hidden = !duel
-  if (duel) show('duelMark',duelCaption(current))
+  if (duel) show('duelMark',mode ? planeCaption(mode,!!lobby.stage.generation) : duelCaption(current))
   const noRival = current.players.length === 4 && b.id === 'A'
   show('aState', status(a, current.result,trace))
   show('bState', noRival ? '已淘汰' : status(b, current.result,trace))
@@ -331,16 +345,17 @@ function hud(a: Fighter, b: Fighter, current: typeof world, trace?: Passage[]) {
   show('time', String(Math.ceil((limit - current.tick) / gameInfo.hz)).padStart(2, '0'))
 }
 function paintReview(at: number) {
-  const { view, bounces, marks, now, example, reading, trace } = instant.frame(at)
+  const { view, bounces, marks, now, example, reading, trace, samePlane } = instant.frame(at)
   if (!drawFrame('review',view,display.camera,lobby.stage.generation,at)) return
   const a = view.players[0], b = target(view)
   const who = example ? (id: Seat) => id + ' ' + actors[cast[id]].name : label
   lobby.update(view, cast, b, false, false, false, who, example)
-  hud(a, b, view,trace)
+  const mode=samePlane ? lab.plane : undefined
+  hud(a, b, view,trace,mode)
   show('stage', example ? '戰例' : '回看')
   const options = {
     online: false, hitbox: hitbox && !reading, trails: false, direction: a.face, dash: a.face, canceled: true,
-    localTick: view.tick, predicted: false, bounces, example, marks, trace, reading,
+    localTick: view.tick, predicted: false, bounces, example, marks, trace, reading, height:mode && heightOf(mode),
     edge: view.players.length===2 ? view.trial?.radius ?? radii.A : undefined,
     labels: { A: who('A'), B: who('B'), C: who('C'), D: who('D') },
   }
@@ -366,15 +381,16 @@ function paint(now: number) {
   const picking = ready && !net.active && !!panel.hidden
   lobby.update(world, cast, b, ready, net.active, !panel.hidden, label)
   lobby.showChoices(picking)
+  if (!panel.hidden) lab.reflect(!!lobby.stage.generation)
   if (picking && !classic && view.players.length===2) {
-    const caption=lab.caption(view)
+    const caption=lab.caption(view,!!lobby.stage.generation)
     if (caption) show('route',caption)
   }
   document.body.classList.toggle('fighting', running)
   const bannerText = watching && running ? '已淘汰 · 跟看 ' + label(b.id) + '　換人 ›' : ''
   el('notice').hidden = !bannerText
   if (bannerText) show('notice', bannerText)
-  hud(a, b, world,lastPassages)
+  hud(a, b, world,lastPassages,lab.plane)
   instant.offer(!classic && !net.active && !!result && !!panel.hidden)
   show('stage', result ? '終局' : stepping ? world.tick + ' 刻' : next ? '即將塌陷' : ready ? '準備' :
     !running ? '暫停' : slow && !net.active ? '慢放' : touch ? '秒' : '剩餘秒數')
@@ -413,7 +429,7 @@ function paint(now: number) {
   const far = launch && (localDuel ? beyondReach(dist(launch.pos,b.pos),c.range,sample) :
     dist(launch.pos,b.pos) > c.range + c.radius + c.blade)
   const risk = launch?.fall ? '出手前會墜落' :
-    [shot?.blocked ? '首撞柱' : '', far ? '敵超射程' : ''].filter(Boolean).join(' · ')
+    [shot?.blocked ? (lab.plane?'投擲線上有柱':'首撞柱') : '', far ? '敵超射程' : ''].filter(Boolean).join(' · ')
   const alert = feedback?.tone ?? ''
   if (el('tip').dataset.alert !== alert) el('tip').dataset.alert = alert
   const different = guides.command && dist(active === 'dash' ? guides.dash : direction, guides.command) > 0.1
@@ -432,6 +448,8 @@ function paint(now: number) {
     until > world.tick ? note : a.blade.phase === 'down' ? '沿箭頭拾鏢或按下召回' :
     cue || (touch && performance.now() > tipUntil ? '' : lesson()))
   const options = { ...guides, bounces, previewOnly: !classic && picking,
+    command:localDuel && lab.plane && launch && !active && !touch && !a.stance && !a.dash ? direction : guides.command,
+    height:localDuel && lab.plane ? heightOf(lab.plane) : undefined,
     edge:localDuel ? view.trial?.radius ?? radii.A : undefined,
     trace:localDuel ? lastPassages : undefined,
     target: view.players.length === 4 && !result && running ? b.id : undefined,

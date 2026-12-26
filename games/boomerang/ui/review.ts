@@ -31,6 +31,7 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
   const judge = ruling(recent,resize)
   let feedback: ReturnType<typeof practiceAdvice>
   let tape = recent
+  let samePlane=false
   const watch = el('watch'), bar = el('review'), play = el('playback')
   const range = el<HTMLInputElement>('scrub'), rate = el<HTMLSelectElement>('rate')
   const moment = el('moment'), cue = el('cue')
@@ -52,6 +53,7 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
   }
   function open(clip: Recap, compare=false) {
     tape = clip
+    samePlane=clip===recent || compare
     judge.open((clip===recent || compare) && tape.at(tape.first).view.players.length===2,clip)
     tape.speed = Number(rate.value)
     painted = -1
@@ -121,7 +123,7 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
       marks = tape.marks()
       painted = t
     }
-    return { view, bounces, marks, trace:tape.at(t).trace, reading:judge.frame(), now: milliseconds(t), example: tape !== recent }
+    return { view, bounces, marks, samePlane, trace:tape.at(t).trace, reading:judge.frame(), now: milliseconds(t), example: tape !== recent }
   }
 
   return {
