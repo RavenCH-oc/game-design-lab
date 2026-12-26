@@ -1,0 +1,112 @@
+import type { Cause, Event, Snapshot } from '../core/types.ts'
+import type { Options } from './arena.ts'
+import type { Stage } from './world3d.mjs'
+import { el } from './input.ts'
+import { milliseconds, Recap } from './recap.ts'
+
+const outcome: Record<Cause, string> = {
+  out: '中去程鏢', back: '中回程鏢', slash: '遭揮砍', kick: '被踢落', fall: '跌落', collapse: '隨地面塌陷', leave: '離席',
+}
+function caption({ view, events }: { view: Snapshot, events: Event[] }) {
+  const who = (id: string) => id === 'A' ? '你' : view.players.length === 2 ? '對手' : id + ' '
+  const death = events.find(e => e.type === 'death' && e.id === 'A') ?? events.find(e => e.type === 'death')
+  if (death?.type === 'death') return who(death.id) + outcome[death.cause]
+  const key = events.find(e => e.type === 'parry' || e.type === 'wall' || e.type === 'push') ??
+    events.find(e => 'id' in e && e.id === 'A') ?? events[0]
+  if (!key) return ''
+  if (key.type === 'end') return '對戰結束'
+  if (!('id' in key)) return key.type === 'shrink' ? '地面塌陷' : '縮圈預警'
+  const action = key.type === 'action' ?
+    { throw: '蓄力', slash: '揮砍', kick: '踢擊', dash: '衝刺', recall: '召回' }[key.kind] :
+    { catch: '接鏢', launch: '出手', pickup: '拾鏢', recalled: '收回鏢', parry: '格擋成功', wall: '撞柱',
+      push: '踢中', land: '落地', shore: '彈回岸邊', interrupt: '召回中斷', recallRejected: '召回失敗', death: '' }[key.type]
+  return who(key.id) + action
+}
+
+// 播放時沿用原相機和繪製程式。回看時鐘獨立，禁止觸發震動、輸入、統計和網路送訊。
+export function review(stage: Pick<Stage, 'reset' | 'react'>, resize: () => void) {
+  const tape = new Recap()
+  const watch = el('watch'), bar = el('review'), play = el('playback')
+  const range = el<HTMLInputElement>('scrub'), rate = el<HTMLSelectElement>('rate')
+  const moment = el('moment'), cue = el('cue')
+  let painted = -1
+  let bounces: Options['bounces'] = {}
+
+  function close() {
+    if (bar.hidden) return
+    tape.playing = false
+    bar.hidden = true
+    document.body.classList.remove('reviewing')
+    stage.reset()
+    resize()
+    watch.focus({ preventScroll: true })
+  }
+  watch.onclick = () => {
+    if (watch.hidden || tape.last <= tape.first) return
+    painted = -1
+    bar.hidden = false
+    document.body.classList.add('reviewing')
+    range.min = String(tape.first)
+    range.max = String(tape.last)
+    tape.seek(tape.first)
+    tape.play(performance.now())
+    resize()
+    play.focus({ preventScroll: true })
+  }
+  range.oninput = () => tape.seek(range.valueAsNumber)
+  el('earlier').onclick = () => tape.seek(tape.tick - 1)
+  el('later').onclick = () => tape.seek(tape.tick + 1)
+  el('endReview').onclick = close
+  play.onclick = () => {
+    if (tape.playing) tape.playing = false
+    else tape.play(performance.now())
+  }
+  rate.onchange = () => { tape.speed = Number(rate.value) }
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !bar.hidden && !e.defaultPrevented) close()
+  })
+
+  function frame(now: number) {
+    const { view } = tape.frame(now)
+    const t = view.tick
+    const button = tape.playing ? '暫停' : t === tape.last ? '重播' : '播放'
+    if (play.textContent !== button) play.textContent = button
+    if (painted !== t) {
+      // 倒帶時清掉未來的火花和姿勢，再從片段起點重建。跨刻播放時也不漏掉中間事件。
+      if (painted < tape.first || painted > t) {
+        stage.reset()
+        painted = tape.first - 1
+        bounces = {}
+      }
+      for (let k = painted + 1; k <= t; k++) {
+        const point = tape.at(k)
+        if (point.events.length) stage.react(point.view, point.events, milliseconds(k))
+        for (const e of point.events) if (e.type === 'shore') bounces[e.id] = { tick: k, path: e.path }
+        for (const p of point.view.players) {
+          const bounce = bounces[p.id]
+          if (bounce && (p.blade.phase !== 'down' || k - bounce.tick >= 12)) delete bounces[p.id]
+        }
+      }
+      let note = ''
+      for (let k = t; k >= Math.max(tape.first, t - 17) && !note; k--) note = caption(tape.at(k))
+      moment.textContent = '第 ' + t + ' 刻'
+      cue.textContent = note || (milliseconds(t) / 1000).toFixed(2) + ' 秒'
+      range.value = String(t)
+      range.setAttribute('aria-valuetext', moment.textContent + '，' + cue.textContent)
+      painted = t
+    }
+    return { view, bounces, now: milliseconds(t) }
+  }
+
+  return {
+    frame,
+    get active() { return !bar.hidden },
+    pause() { tape.playing = false },
+    clear() { close(); tape.clear(); watch.hidden = true },
+    remember(view: Snapshot, events?: Event[]) { tape.remember(view, events) },
+    offer(visible: boolean) {
+      const hidden = !visible || tape.last <= tape.first
+      if (watch.hidden !== hidden) watch.hidden = hidden
+    },
+  }
+}

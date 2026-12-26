@@ -5,6 +5,7 @@ import type { Bot, Event, Input } from '../index.ts'
 import { canStart, createBot, createState, gameInfo, limit, player, settings as c, snapshot, step, view, warning } from '../index.ts'
 import type { Cause, FallKind, Fighter, Mode, RecallReject, Seat, Start, Vec } from '../index.ts'
 import { arena } from './arena.ts'
+import { review } from './review.ts'
 import { controls, el, target } from './input.ts'
 import { keyName, type Slot } from './bindings.ts'
 import { skill } from './gesture.ts'
@@ -33,6 +34,7 @@ function layout() {
 layout()
 const lobby = deck(touch, () => reset(false))
 const display = arena(canvas, el('field'), !classic)
+const instant = review(lobby.stage, display.resize)
 const start = el<HTMLSelectElement>('start'), mode = el<HTMLSelectElement>('mode')
 const panel = el('panel'), banner = el('banner'), go = el('go')
 const tips = {
@@ -74,6 +76,8 @@ const prefs = preferences(() => world.tick > 0 && !world.result, () => {
   if (!world.tick) {
     state = createState(seed, state.start, prefs.brake, state.mapId, state.players.length === 4 ? 4 : 2)
     world = snapshot(state)
+    instant.clear()
+    if (!classic && !net.active) instant.remember(world)
   }
   input.clear()
 })
@@ -129,12 +133,14 @@ function show(id: string, text: string) {
   if (node.textContent !== text) node.textContent = text
 }
 function pause() {
+  instant.pause()
   playing = false
   accumulated = 0
   input.clear()
 }
 function reset(run: boolean) {
   pause()
+  instant.clear()
   lobby.sync()
   lobby.stage.reset()
   const mapId = lobby.map(), multi = lobby.royale()
@@ -144,6 +150,7 @@ function reset(run: boolean) {
   state = createState(seed, multi ? 'duel' : start.value as Start, prefs.brake,
     mapId === 'island-3' && !multi ? undefined : mapId, multi ? 4 : 2)
   world = snapshot(state)
+  if (!classic && !net.active) instant.remember(world)
   cast = lobby.cast
   bots = {}
   for (const p of state.players.slice(1)) {
@@ -188,6 +195,7 @@ function tick() {
   if (!state.players[0].dead && next.state.players[0].dead) input.clear()
   state = next.state
   world = snapshot(state)
+  if (!classic && !net.active) instant.remember(world, next.events)
   input.sync(state.pending.A?.command.kind)
   present(next.events)
   if (state.result) pause()
@@ -221,9 +229,9 @@ function present(events: Event[]) {
     }
   })
 }
-function status(p: Fighter) {
-  if (p.dead || world.result?.deaths.some(d => d.id === p.id)) return '已淘汰'
-  if (!classic && world.result) return world.result.winner === p.id ? '勝出' : '平手'
+function status(p: Fighter, result: typeof world.result) {
+  if (p.dead || result?.deaths.some(d => d.id === p.id)) return '已淘汰'
+  if (!classic && result) return result.winner === p.id ? '勝出' : '平手'
   if (p.dash) return '衝刺中'
   if (p.stance) return { throw: '蓄力中', recall: '召回中', slash: '格擋中', kick: '踢擊中' }[p.stance.kind]
   return { held: '持鏢', out: '去程', hover: '停留', back: '回程', down: '鏢落地' }[p.blade.phase]
@@ -266,7 +274,28 @@ el('notice').onclick = () => {
   const i = live.findIndex(p => p.id === following)
   following = live[(i + 1) % live.length]?.id
 }
+function hud(a: Fighter, b: Fighter, current: typeof world) {
+  show('aState', status(a, current.result)); show('bState', status(b, current.result))
+  el('aCd').style.width = (1 - a.cooldown / c.cooldown) * 100 + '%'
+  el('bCd').style.width = (1 - b.cooldown / c.cooldown) * 100 + '%'
+  show('time', String(Math.ceil((limit - current.tick) / gameInfo.hz)).padStart(2, '0'))
+}
+function paintReview(at: number) {
+  const { view, bounces, now } = instant.frame(at)
+  const a = view.players[0], b = target(view)
+  lobby.update(view, cast, b, false, false, false, label)
+  hud(a, b, view)
+  show('stage', '回看')
+  const options = {
+    online: false, hitbox, trails: false, direction: a.face, dash: a.face, canceled: true,
+    localTick: view.tick, predicted: false, bounces,
+    labels: { A: '你', B: label('B'), C: label('C'), D: label('D') },
+  }
+  const depth = lobby.stage.draw({ camera: display.camera, size: display.size, view, options, cast, now, effects: lobby.effects })
+  display.draw(view, { ...options, depth }, [])
+}
 function paint(now: number) {
+  if (instant.active) return paintReview(now)
   const running = net.active ? net.playing : playing
   const { view, localTick, predicted } = net.draw(world)
   const sample = view
@@ -285,10 +314,8 @@ function paint(now: number) {
   const bannerText = watching && running ? '已淘汰 · 跟看 ' + label(b.id) + '　換人 ›' : ''
   el('notice').hidden = !bannerText
   if (bannerText) show('notice', bannerText)
-  show('aState', status(a)); show('bState', status(b))
-  el('aCd').style.width = (1 - a.cooldown / c.cooldown) * 100 + '%'
-  el('bCd').style.width = (1 - b.cooldown / c.cooldown) * 100 + '%'
-  show('time', String(Math.ceil((limit - world.tick) / gameInfo.hz)).padStart(2, '0'))
+  hud(a, b, world)
+  instant.offer(!classic && !net.active && !!result && !!panel.hidden)
   show('stage', result ? '終局' : stepping ? world.tick + ' 刻' : next ? '即將塌陷' : ready ? '準備' :
     !running ? '暫停' : slow && !net.active ? '慢放' : touch ? '秒' : '剩餘秒數')
   if (touch && !a.dead) for (const id of ['throw', 'melee', 'dash'] as const) button(id, world.players[0])

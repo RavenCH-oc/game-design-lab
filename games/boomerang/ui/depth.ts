@@ -44,7 +44,7 @@ export function depth(container: HTMLElement, choose: HTMLSelectElement, info: H
   void select()
   return {
     reset() { stage?.reset() },
-    react(s: Snapshot, events: Event[]) { stage?.react(s, events, performance.now()) },
+    react(s: Snapshot, events: Event[], now = performance.now()) { stage?.react(s, events, now) },
     draw(frame: SceneFrame) {
       if (!stage) return false
       try { stage.draw(frame); return true }

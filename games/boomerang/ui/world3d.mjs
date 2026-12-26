@@ -107,6 +107,7 @@ function avatar(id, actor, high, scene) {
   }
   return {
     actor, update,
+    reset() { moving = false; stopped = -10 },
     dispose() {
       rig.dispose()
       for (const group of [root, blade]) {
@@ -129,6 +130,7 @@ export function createStage(canvas, detail) {
   let island, mapId, width = 0, height = 0
   const cast = new Map(), poses = new Map()
   function reset() {
+    for (const avatar of cast.values()) avatar.reset()
     poses.clear()
     fx.clear()
   }

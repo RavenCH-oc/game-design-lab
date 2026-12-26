@@ -175,6 +175,7 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
 .voyage.touch .side{padding:5px 4px;gap:2px;min-height:0;border-radius:9px;border-width:1px;direction:ltr}
 .voyage.touch .side img{display:none}
 .voyage.touch .side :is(b,span){font-size:12px;white-space:nowrap}
+.voyage.touch .red span{text-align:right}
 .voyage.touch .side i{height:3px}
 .voyage.touch .clock{border-radius:10px;border-width:1px;line-height:1;padding:2px 5px}
 .voyage.touch .clock strong{font-size:25px}
@@ -298,4 +299,37 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
   .voyage #lobby select,.voyage #lobby label{font-size:12px}
   .voyage #lobby button{font-size:13px;padding-inline:5px}
   .voyage #lobby #party{max-width:73%}
+}
+
+/* 局後回看與操作區分開。直式沿用下方空間，橫式保留右側遮擋區。 */
+.voyage #watch{background:#124755;border:2px solid #62fbe0;color:#89ffe6;border-radius:14px;font-weight:900}
+.voyage #watch:hover{background:#126673}
+.voyage #watch:before{content:'↶';font:900 20px/1 system-ui;vertical-align:-1px;margin-right:6px}
+.voyage.touch:not(.bottomControls) #watch{position:absolute;top:106px;right:0;width:92px;padding:0 4px}
+.voyage.touch.bottomControls #actions:has(#watch:not([hidden])){bottom:calc(var(--bottom) + 40px)}
+.voyage.touch.bottomControls :is(#watch,#back){font-size:14px;padding-inline:8px}
+.voyage footer:has(#watch:not([hidden])) #hint{display:none}
+.voyage.reviewing :is(#quick,#docks,#banner,#notice,footer){display:none}
+.voyage #review{position:absolute;left:var(--left);right:var(--right);margin-inline:auto;bottom:var(--bottom);max-width:880px;
+  background:linear-gradient(155deg,#183d5b 0%,#102944 75%);border:2px solid #c2eaff;border-radius:20px;
+  box-shadow:0 4px #10355380;display:grid;grid-template-columns:94px minmax(0,1fr) auto;align-items:center;
+  padding:6px 10px;gap:10px;text-align:center;font-variant-numeric:tabular-nums}
+#moment,#cue{display:block;font-size:14px;color:#fff;white-space:nowrap}
+#cue{font-weight:700;color:#ffde72;font-size:13px}
+#scrub{margin:0;width:100%;min-width:0;height:44px;accent-color:#47f0d9;cursor:pointer;touch-action:none}
+#transport{display:flex;gap:6px}
+#transport :is(button,select){border:1px solid #537b96;font-size:15px;border-radius:12px;background:#153653;padding:0 11px}
+#transport :is(button,select):hover{border-color:#53ffd8}
+#transport #playback{background:linear-gradient(#ffe472,#ffc034);color:#122e49;border:1px solid #fff2af;min-width:65px}
+#transport #endReview{color:#6fffe0;border-color:#63ffde;background:#164d59}
+.voyage.touch.reviewing:not(.bottomControls) #field{right:var(--right);bottom:calc(var(--bottom) + 64px)}
+.voyage.touch.reviewing.bottomControls #field{bottom:calc(var(--bottom) + 108px)}
+.voyage.touch.reviewing.bottomControls #hud{right:var(--right)}
+@media(max-width:740px){
+  .voyage #review{grid-template-columns:91px minmax(0,1fr);padding:5px 8px;gap:3px 7px;max-width:490px}
+  #transport{grid-column:1/-1;gap:4px}
+  #transport :is(button,select){flex:1;white-space:nowrap;padding:0 3px;font-size:13px}
+  #transport #playback{min-width:48px}
+  #transport #rate{flex:1.35}
+  .voyage.touch.reviewing:not(.bottomControls) #field{bottom:calc(var(--bottom) + 108px)}
 }
