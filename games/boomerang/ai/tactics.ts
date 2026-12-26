@@ -3,6 +3,7 @@ import { gameInfo, settings as c } from '../core/config.ts'
 import { player } from '../core/engine.ts'
 import { add, bounds, dist, dot, launchPreview, length, preview, scale, sub, unit, wall, zero } from '../core/geometry.ts'
 import { canPickUp, nearestStand } from '../core/recovery.ts'
+import { getMap } from '../core/maps.ts'
 import type { Bot, Command, Fighter, Seat, Snapshot, Vec } from '../core/types.ts'
 import { forecast, intercept, kickOut, type Threat } from './forecast.ts'
 import { chooseDash, chooseWalk, pathFor, stoppable, type Motion } from './motion.ts'
@@ -137,8 +138,11 @@ export function firstObservation(seed: number, level: Profile) {
   return level.stagger ? mix(seed) % level.interval : 0
 }
 
-export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = profiles[mode]): Bot {
+// 僅供四人混戰尋路試驗。保持 createBot 與兩人既有行為，兩項可分別驗證。
+export type Navigation = Readonly<{ segment: boolean, corner: boolean }>
+export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = profiles[mode], navigation?: Navigation): Bot {
   const route = makeRoute(), level = { ...tuning }
+  const around = navigation?.corner ? makeRoute(true) : route
   let rng = mix(seed)
   function random() {
     rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0
@@ -156,6 +160,8 @@ export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = pr
     const self = player(world, id), { tick, mapId } = world
     if (world.result || self.dead) return {}
     if (tick >= observe) {
+      const pits = !!navigation && world.players.length === 4 && getMap(mapId).holes.length > 0
+      const checkSegments = pits && navigation.segment
       observe = tick + level.interval
       if (tick >= turnAt) { side *= -1; turnAt = tick + 75 + random() * 75 }
       const threats = world.players.filter(q => q.id !== id && !q.dead)
@@ -174,17 +180,17 @@ export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = pr
       if (tick < scoutUntil) {
         const aim = unit(sub(target.foe.pos, self.pos))
         const goal = add(add(self.pos, { x: -aim.y, y: aim.x }, 2 * side), aim, 0.5)
-        const patrol = chooseWalk({ world, self, target, threats, level, move, goal, distance: 0, side, dodge: true })
+        const patrol = chooseWalk({ world, self, target, threats, level, move, goal, distance: 0, side, dodge: true, checkSegments })
         pending = { at: tick + level.delay, next: { move: patrol.move, aim } }
       } else {
         const intent = objective(self, target, world, level)
-        const goal = route(self.pos, intent.goal, move, tick, side, mapId)
+        const goal = (pits ? around : route)(self.pos, intent.goal, move, tick, side, mapId)
         // 兩名持鏢者若都只等揮空，可能永遠只差一步。持續近身沒有出招時改為主動壓近。
         if (level.patience && self.blade.phase === 'held' && target.foe.blade.phase === 'held' &&
           !self.stance && !target.foe.stance && dist(target.foe.pos, self.pos) < 3.25) circling += level.interval
         else circling = 0
         const distance = goal !== intent.goal ? 0 : circling >= patience ? 0.92 : intent.distance
-        const motion: Motion = { world, self, target, threats, level, move, goal, distance, side, dodge }
+        const motion: Motion = { world, self, target, threats, level, move, goal, distance, side, dodge, checkSegments }
         const next = decide(motion, intent.retrieve, rolls)
         pending = { at: tick + level.delay, next }
       }

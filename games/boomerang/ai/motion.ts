@@ -21,6 +21,7 @@ export function stoppable(p: Fighter, move: Vec, world: Snapshot) {
 export type Motion = {
   world: Snapshot, self: Fighter, target: Threat, threats: Threat[], level: Profile,
   move: Vec, goal: Vec, distance: number, side: number, dodge: boolean,
+  checkSegments?: boolean,
 }
 
 // 先延續上次輸入，反應時間後才換方向。衝刺不能靠無敵穿鏢，必須檢查整條路徑。
@@ -40,8 +41,17 @@ export function pathFor(m: Motion, toward: Vec, dash = false) {
       vel = zero()
     } else {
       vel = walkVelocity(vel, chosen <= 0 ? move : dash ? undefined : toward, brake)
-      pos = slide(pos, scale(vel, 1 / gameInfo.hz), mapId).at(-1)!
-      if (!ground(pos, bounds(tick + t), mapId)) break
+      const points = slide(pos, scale(vel, 1 / gameInfo.hz), mapId)
+      if (m.checkSegments) {
+        // 每段滑牆或直行均可能在相鄰終點間短暫穿坑，與送出前的煞停檢查用相同判斷。
+        for (const q of points) {
+          if (crossesVoid(pos, q, bounds(tick + t), mapId)) return path
+          pos = q
+        }
+      } else {
+        pos = points.at(-1)!
+        if (!ground(pos, bounds(tick + t), mapId)) break
+      }
     }
     path.push(pos)
   }
