@@ -4,6 +4,9 @@ import { getMap, isMapId, type MapId } from '../core/maps.ts'
 import { isActor, levels, type ActorId, type Level } from '../roster.ts'
 
 export type Game = Start | 'royale'
+export const initialOpponents: Readonly<Record<Game,Mode>> = Object.freeze({
+  duel:'normal', royale:'easy', block:'fixed', throw:'still', dash:'still',
+})
 type Launch = { actor: ActorId, map?: MapId, game: Game, level?: Mode, flat: boolean, wide?: true }
 const gameId = (v: string | null): v is Game => v === 'royale' || !!v && Object.hasOwn(settings.starts,v)
 const rival = (v: string | null): v is Mode => v === 'fixed' || v === 'still' || v === 'sparring' ||
@@ -11,8 +14,9 @@ const rival = (v: string | null): v is Mode => v === 'fixed' || v === 'still' ||
 
 // 普通會試繞側。其他三檔只有在有內坑的場地才會啟用不同的尋路。
 export function trialLevel(game: Game, mode: Mode | undefined, map: MapId): Level | undefined {
-  if (game !== 'royale' || !mode || !Object.hasOwn(levels,mode)) return
-  if (mode === 'normal' || getMap(map).holes.length) return mode as Level
+  if (game !== 'royale') return
+  const level = mode ?? initialOpponents.royale
+  if (Object.hasOwn(levels,level) && (level === 'normal' || getMap(map).holes.length)) return level as Level
 }
 
 // 兩個頁面只轉送遊戲選項，不複製整段網址或房間資訊。
@@ -26,7 +30,9 @@ export function readLaunch(params: URLSearchParams): Launch {
     level: rival(level) ? level : undefined,
     flat: params.get('view') === '2d',
   }
-  if (params.get('bots') === 'flank' && trialLevel(setup.game,setup.level,setup.map ?? 'harbor-1')) setup.wide = true
+  // 漏填難度時依局前預設判斷。明示無效代號則不啟用試驗。
+  if (params.get('bots') === 'flank' && (level===null || setup.level) &&
+      trialLevel(setup.game,setup.level,setup.map ?? 'harbor-1')) setup.wide = true
   return setup
 }
 

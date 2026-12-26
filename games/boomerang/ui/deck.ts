@@ -2,7 +2,7 @@ import { getMap, isMapId, mapIds, type MapId, type Mode, type Start, type Fighte
 import { colors, isActor, levels, lineup, type ActorId, type Cast, type Level } from '../roster.ts'
 import { el } from './input.ts'
 import { depth } from './depth.ts'
-import { launchQuery, readLaunch, trialLevel, type Game } from './launch.ts'
+import { initialOpponents, launchQuery, readLaunch, trialLevel, type Game } from './launch.ts'
 
 const routes: Record<MapId,string> = {
   'island-3': '原版雙坑', 'harbor-1': '無坑 · 雙柱', 'grove-1': '無坑 · 錯位柱',
@@ -36,7 +36,7 @@ export function deck(touch: boolean, reset: () => void) {
   const trial = () => wide.checked ? eligible() : undefined
   const difficulty = () => Object.hasOwn(levels, mode.value) ? mode.value as Level : 'normal'
   // 雙人和混戰各自記住局前選擇，練習的固定投擲不會帶回下一場。
-  const opponents: Record<string, string> = { duel:'normal', royale:'easy', block:'fixed', throw:'still', dash:'still' }
+  const opponents: Record<string, string> = { ...initialOpponents }
   function remember() {
     if (!classic) opponents[gameType.value] = mode.value
   }

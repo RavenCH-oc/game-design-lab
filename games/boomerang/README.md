@@ -37,7 +37,7 @@ node games/boomerang/play.mjs --online
 
 - 皮普是長耳飛行員，鉚釘是圓甲騎士，焰尾是披風火獸。身份和席位色分開。重複造型時留意姓名前的原席字母。
 - 晴帆港、風車原、極光台沒有內坑。赤陶窯有兩個小坑。浮島練習場保留舊圖，投擲、格擋、衝刺三個練習固定用這張圖。單人與混戰分別記住同分頁選過的對手。
-- 比較普通 AI 的兩種開場，先選「四人混戰」和普通，在局前設定開啟[混戰 AI 試驗](trials/arena/normal-option.webp)，或用 `?game=royale&level=normal&bots=flank`。普通會先橫移繞側。有坑的圖也能試四檔 AI 的繞坑走法。只有策略會變的組合才顯示開關。取消勾選或切回單挑即可關閉。混戰預設與所有連線房維持原走法。[同一刻的對照與限制](trials/ai/README.md#單機四席試驗)
+- 比較普通 AI 的兩種開場，先選「四人混戰」和普通，在局前設定開啟[混戰 AI 試驗](trials/arena/normal-option.webp)，或用 `?game=royale&level=normal&bots=flank`。普通會先橫移繞側。有坑的圖也能試四檔 AI 的繞坑走法，例如 `?game=royale&map=kiln-1&bots=flank` 會用混戰預設的簡單難度。只有策略會變的組合才顯示開關。取消勾選或切回單挑即可關閉。混戰預設與所有連線房維持原走法。[同一刻的對照與限制](trials/ai/README.md#單機四席試驗)
 - 局前設定可改畫質、粒子、震動、鍵位與搖桿。桌機預設精緻，觸控或緊湊畫幅預設省電。可切 2D，失去 WebGL 2 時也會自動回退。震動預設關閉，裝置不支援時沒有震動。
 - 在主機列出的網址後加 `gallery.html` 可直接看圖鑑。遊戲網址可加 `?actor=ember&map=aurora-1&game=royale&level=easy`。角色代號為 `pip`、`bolt`、`ember`，地圖見[地圖資料](core/maps.ts)。難度為 `easy`、`normal`、`hard`、`master`。另可用 `sparring`、`fixed`、`still` 選陪練、固定投擲、靜止作比較。
 - 要直接選好練習，在網址後加 `?game=throw`、`?game=block` 或 `?game=dash`。進出圖鑑能帶回目前玩法和對手，練習期間固定使用舊圖。回到一般對戰會用先前挑選的地圖。

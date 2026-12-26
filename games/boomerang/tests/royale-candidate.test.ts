@@ -42,3 +42,19 @@ it('直接呼叫時仍保護雙人，四席死去兩席後試驗走法仍跟四�
     }
   }
 })
+
+it('混戰網址省略難度時與大廳預設簡單相同，無效難度不會開啟尋路試驗',()=>{
+  for(const map of mapIds) {
+    const query=new URLSearchParams({game:'royale',map,bots:'flank'})
+    const launch=readLaunch(query)
+    expect(launch.wide).toBe(getMap(map).holes.length ? true : undefined)
+    expect(readLaunch(new URLSearchParams(launchQuery(launch)))).toEqual(launch)
+    query.set('level','easy')
+    expect(readLaunch(query).wide).toBe(launch.wide)
+    query.set('level','invalid')
+    expect(readLaunch(query).wide).toBeUndefined()
+    query.delete('level')
+    query.delete('bots')
+    expect(readLaunch(query).wide).toBeUndefined()
+  }
+})
