@@ -66,7 +66,12 @@ export function recorder(touch = false, portrait = false, depth = false, modern 
     const point = screenPoint(camera,pos)
     fire('canvas',down?'pointerdown':'pointermove',{pointerType:'mouse',button:0,clientX:point.x,clientY:point.y})
   }
-  return {arcs,lines,labels,positions,spins,draw,input,pointer,mouse,camera,
+  function mouseButton(type:'down'|'move'|'up',button:number,buttons:number,over=true) {
+    const data = {pointerType:'mouse',button,buttons,pointerId:1,clientX:886,clientY:360}
+    if (over) fire('canvas','pointer'+type,data)
+    if (type!=='down') fire('window','pointer'+type,data)
+  }
+  return {arcs,lines,labels,positions,spins,draw,input,pointer,mouse,mouseButton,camera,
     key:(code:string,down=true)=>fire('window',down?'keydown':'keyup',{ code }) }
 }
 

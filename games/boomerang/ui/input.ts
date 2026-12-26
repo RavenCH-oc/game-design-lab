@@ -253,8 +253,14 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     if (editor.bind('Mouse' + e.button)) { e.preventDefault(); e.stopPropagation() }
   }, true)
   document.addEventListener('contextmenu', e => e.preventDefault())
+  // 滑鼠同時按多鍵時，只有第一鍵按下及最後一鍵放開是 down/up。
+  // 中間的按放透過 pointermove 回報，button 為異動鍵，buttons 是仍按住的集合。
+  const mask = [1,4,2]
   canvas.addEventListener('pointermove', e => {
-    if (e.pointerType === 'mouse') mouse = point(e)
+    if (e.pointerType !== 'mouse') return
+    mouse = point(e)
+    const bit = mask[e.button]
+    if (bit && (e.buttons & bit) && handle('Mouse' + e.button,true)) e.preventDefault()
   })
   canvas.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'mouse' || !enabled()) return
@@ -327,9 +333,16 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     refreshCancel()
     shift(dot, length(drag.delta) < slop ? zero() : knob(drag.delta, wheel.offsetWidth * 0.38))
   }
-  window.addEventListener('pointermove', update)
+  function releaseButtons(e: PointerEvent) {
+    if (e.pointerType !== 'mouse' || !pressed.size) return
+    for (const key of pressed) {
+      const code = editor.bindings[key]
+      if (code.startsWith('Mouse') && !(e.buttons & mask[Number(code.slice(5))]!)) handle(code,false)
+    }
+  }
+  window.addEventListener('pointermove', e => { releaseButtons(e); update(e) })
   window.addEventListener('pointerup', e => {
-    if (e.pointerType === 'mouse') handle('Mouse' + e.button, false)
+    releaseButtons(e)
     if (e.pointerId === stick?.id) release()
     const held = instant.get(e.pointerId)
     if (held) {

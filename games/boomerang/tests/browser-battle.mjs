@@ -144,6 +144,55 @@ async function desktop(page) {
   } finally { await p.close() }
 }
 
+async function mouseButtons(page) {
+  const p=await page('/?view=2d&level=still',1280,720,audit)
+  try {
+    await p.wait(ready,'滑鼠多鍵測試')
+    await p.press('#menu')
+    const binding='#bindings button:nth-child(2)'
+    await p.evaluate("document.getElementById('bindings').scrollIntoView({block:'center'})")
+    await p.frames()
+    await p.press(binding)
+    await p.evaluate("document.getElementById('keyNote').scrollIntoView({block:'center'})")
+    await p.frames()
+    await p.press('#keyNote')
+    assert.match(await p.evaluate("document.querySelector('#bindings button:nth-child(2)').textContent"),/左鍵/)
+    await p.evaluate("document.getElementById('panel').scrollTop=0")
+    await p.frames()
+    await p.press('#close')
+    await p.wait(ready,'改綁左移為滑鼠左鍵')
+    await p.press('#go')
+    await p.wait(inGame,'多鍵開場')
+    const at = () => p.evaluate("tags['你'].x")
+    const button=(down,button,buttons)=>p.send('Input.dispatchMouseEvent',{
+      type:down?'mousePressed':'mouseReleased',button,buttons,x:642,y:377,clickCount:1,
+    })
+    const wait = ms=>p.evaluate('new Promise(r=>setTimeout(r,'+ms+'))')
+    await p.evaluate("window.chords=[];for(const k of ['pointerdown','pointermove','pointerup'])window.addEventListener(k,e=>chords.push([k,e.button,e.buttons]))")
+    for (const first of ['left','right']) {
+      const second=first==='left'?'right':'left'
+      const x=await at()
+      await button(true,first,first==='left'?1:2)
+      await button(true,second,3)
+      await wait(110)
+      await button(false,'left',2)
+      await wait(185)
+      const stopped=await at()
+      await wait(100)
+      const held=await at()
+      await button(false,'right',0)
+      await wait(160)
+      const released=await at()
+      console.log('多鍵',first,await p.evaluate('window.chords.splice(0)'),x,stopped,held,released)
+      assert.ok(stopped<x-1,'左鍵按住時應有移動')
+      assert.ok(Math.abs(stopped-held)<0.01 && Math.abs(held-released)<0.01,'放掉移動鍵要煞停')
+      assert.ok(await p.evaluate(sign('aState','格擋中')),'第二個滑鼠按鍵也能出招')
+      await p.evaluate('timeline.length=0')
+    }
+    console.log('左移和揮砍分別先按，放手後持續靜止')
+  } finally { await p.close() }
+}
+
 async function mobile(page) {
   const p = await page('/?actor=ember&level=easy',360,740,audit)
   try {
@@ -209,6 +258,10 @@ await runBrowser(false, async ({page,origin}) => {
   for (const path of ['/package.json','/core/engine.ts','/play.mjs','/.proxy/server.ts']) {
     assert.equal((await fetch(origin+path)).status,404)
   }
-  if (!process.argv.includes('--phone-only')) await desktop(page)
+  if (process.argv.includes('--mouse-only')) return mouseButtons(page)
+  if (!process.argv.includes('--phone-only')) {
+    await desktop(page)
+    await mouseButtons(page)
+  }
   if (!process.argv.includes('--desktop-only')) await mobile(page)
 })
