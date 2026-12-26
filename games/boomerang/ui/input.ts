@@ -94,6 +94,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
   const thumb = pad.querySelector('i')!, dot = wheel.querySelector('i')!
   const self = () => player(world(), 'A'), foe = () => target(world())
   let mouse: Vec | null = null, cancel = false, directAt = 0
+  let sentSinceClear = false
   let queued: { command: Command, pressedAt: number } | undefined, buffered: Move | undefined
   let stick: { id: number, origin: Vec, radius: number, delta: Vec, guard?: Vec } | null = null
   let started: number | undefined
@@ -186,6 +187,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     thumb.style.transform = ''
   }
   function clear() {
+    sentSinceClear = false
     started = undefined
     pressed.clear()
     queued = buffered = undefined
@@ -199,9 +201,15 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     queueMicrotask(urgent)
     editor.clear()
   }
+  function resize() {
+    // 嵌入視窗拖動時可以每幀改尺寸。只有剛送過的操作或未結束的手勢需要再取消。
+    if (sentSinceClear || pressed.size || stick || drag || instant.size || queued || buffered || recent) clear()
+    else { mouse = null; editor.clear() }
+  }
   function consume(): Input {
     const action = cancel ? undefined : queued?.command
     const input = { move: movement(), aim: action?.dir ?? aimed(), action, cancel }
+    if (action || length(input.move)) sentSinceClear = true
     if (cancel && queued) queueMicrotask(urgent)
     if (action && queued) {
       observe.submit(action.kind, performance.now() - queued.pressedAt)
@@ -346,7 +354,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
       started = undefined
       return at
     },
-    consume, clear, guides, refreshCancel, bindings: editor.bindings,
+    consume, clear, resize, guides, refreshCancel, bindings: editor.bindings,
     sync(pending?: Move) {
       buffered = pending
       if (drag && drag.kind !== skill(drag.slot, self().blade.phase)) drop()

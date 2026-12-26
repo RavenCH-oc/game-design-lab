@@ -426,7 +426,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 function resize() {
   const wasPortrait = portrait, wasTouch = touch
   layout()
-  if (wasPortrait !== portrait || wasTouch !== touch) pause()
+  if (net.active) input.resize()
+  else if (wasPortrait !== portrait || wasTouch !== touch) pause()
   else input.clear()
   display.resize()
 }

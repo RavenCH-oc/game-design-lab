@@ -4,7 +4,8 @@ import { runBrowser } from './chromium.mjs'
 
 const probe = `{
   const Base = window.WebSocket
-  const seen = window.seen = { connections:0, actions:[], states:[], turns:0 }
+  const seen = window.seen = { connections:0, actions:[], states:[], turns:0, cancels:0, changes:0 }
+  window.addEventListener('resize',()=>{ if (seen.phase==='play') seen.changes++ })
   seen.taps=[]
   for (const name of ['pointerdown','pointerup','click','pointercancel']) window.addEventListener(name,e=>{
     if (seen.phase==='play') seen.taps.push(name+' '+e.target.id+' '+Math.round(e.clientX)+' '+Math.round(e.clientY))
@@ -34,6 +35,7 @@ const probe = `{
     send(raw){
       const data=JSON.parse(raw)
       if (data.type==='input') {
+        if (data.input.cancel) seen.cancels++
         if (data.input.action) seen.actions.push(data.input.action)
         seen.lastInput=data.input
         seen.sent=data.seq
@@ -287,7 +289,63 @@ async function squad(page,pass) {
     throw error
   } finally { await p.close() }
 }
+async function resizing(page,pass) {
+  const p=await page('/assets/THREE-LICENSE.txt',2080,940,probe)
+  const at=(i,expr)=>p.evaluate('frames['+i+'].eval('+JSON.stringify(expr)+')')
+  const click=(i,id)=>at(i,"document.getElementById('"+id+"').click()")
+  try {
+    await p.evaluate(`document.body.innerHTML=''
+      for (const v of ['2d','3d']) {
+        const f=document.createElement('iframe')
+        f.style='width:960px;height:900px;border:none'
+        f.src='/.proxy/?view='+v
+        document.body.append(f)
+      }`)
+    await p.wait("frames[0].document.body?.classList.contains('picking') && frames[1].document.querySelector('#arena.lit')",'雙端嵌入')
+    for (const i of [0,1]) {
+      await click(i,'online')
+      await at(i,"document.querySelector('#password').value="+JSON.stringify(pass)+";void 0")
+      if (i) {
+        const code=await at(0,"document.querySelector('#connection').textContent.match(/[A-F0-9]{6}/)[0]")
+        await at(i,"document.querySelector('#code').value="+JSON.stringify(code)+";void 0")
+      }
+      await click(i,i?'join':'create')
+      await p.wait('frames['+i+"].seen.phase==='lobby'",'進入縮放測試')
+    }
+    await click(0,'ready')
+    await click(1,'ready')
+    await p.wait("frames[0].seen.tick>8 && frames[1].seen.tick>8",'等待開始')
+    await at(0,"window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyD'}))")
+    await p.wait("frames[0].seen.lastInput.move.x>.9",'先送移動')
+    // 模擬嵌入容器拖曳寬度。中途又按一次 Q，調整後放開不能補出衝刺。
+    await p.evaluate(`(async()=>{
+      const el=document.querySelector('iframe'), a=frames[0]
+      a.seen.changes=a.seen.cancels=0
+      for(let i=1;i<=96;i++) {
+        if(i===40 || i===48) a.dispatchEvent(new a.KeyboardEvent(i===40?'keydown':'keyup',{code:'KeyQ'}))
+        el.style.width=960-i+'px'
+        await new Promise(r=>requestAnimationFrame(r))
+      }
+    })()`)
+    await p.frames(10)
+    const report=await at(0,'[seen.changes,seen.cancels,seen.connections,seen.lastInput.move.x,seen.actions.length]')
+    const dropped=await at(1,'seen.disconnected ?? false')
+    console.log('連續調整 iframe 的事件／取消／連線／最後橫移／招式',report,'中斷',dropped)
+    const [changes,cancels,connections,horizontal,actions]=report
+    assert.ok(changes>=40)
+    assert.ok(cancels>=1 && cancels<=2,'未再次操作時不應反覆送出取消')
+    assert.deepEqual([connections,horizontal,actions],[1,0,0])
+    assert.equal(dropped,false)
+    assert.equal(await at(0,"document.body.matches('.touch.portrait')"),true)
+    await at(0,"window.dispatchEvent(new KeyboardEvent('keydown',{code:'Mouse2'}))")
+    await p.wait("frames[0].seen.actions.length===1 && frames[1].seen.states.includes('action')",'縮放後立即出招')
+    await click(0,'leave')
+    await click(1,'exit')
+  } finally { await p.close() }
+}
 await runBrowser(false,async({page,pass})=>{
-  if (!process.argv.includes('--squad-only')) await duel(page,pass)
-  if (!process.argv.includes('--duel-only')) await squad(page,pass)
+  const only=process.argv.includes('--resize-only')
+  if (!only && !process.argv.includes('--squad-only')) await duel(page,pass)
+  if (!only && !process.argv.includes('--duel-only')) await squad(page,pass)
+  if (!process.argv.includes('--duel-only') && !process.argv.includes('--squad-only')) await resizing(page,pass)
 })
