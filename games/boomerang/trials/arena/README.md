@@ -136,6 +136,16 @@
 - **原視窗換房**　經典 B 席加入晴帆港兩真人、兩 AI 候場，房主離開，B 不關對話就建立浮島練習場的雙人房。新房 A 開局時曾沿用「D 皮普」和舊圖識別。改按實際局勢更新紅方、地圖和無障礙說明，回單機再改回「陪練」。可單跑 `--online --cross-only`。
 - **再戰切換模式**　開著桌機 D+ 的即時資訊切到 B，曾在第 3 刻仍顯示 D+ 的取樣數。現在換局號清除視窗，第一筆至少累積 500 ms 再顯示。另在終局房主同意再戰後斷線，另一人看到等待原席重連，重試畫面不再顯示舊確認。回房後確認兩端已撤銷斷線者的準備。測試不改送招、模式、保席或權威結算。
 
+### 候場連按與交錯的回覆
+
+[同一組操作](../../tests/browser-choices.mjs)比較 [`8a38019` 的原始結果](choices-control.json)與[調整後](choices.json)。原本入房和首次測延遲已占掉兩則控制訊息，接著在一秒內送第七次改圖或準備都會被主機斷線。現在由[客戶端](../../ui/lobby-actions.ts)限流並等候各欄確認，主機限制、出招及移動的頻率不變。
+
+- 在五張圖之間切換 12 次，收到回覆後至少隔 46 ms 再換。由第七次斷線變為 12 次全數生效。修正組首末兩次送出相隔 2,485 ms，會遇到短暫的「同步中…」。
+- 刻意將介面收到的回覆延後 240 ms，隔至少 12 ms 連按準備 8 次。由送出 7 次後斷線變成只送出一次且獲得確認。
+- 來賓先改鉚釘，房主尚未看到就改風車原、B、焰尾。按原順序逐一釋放四次回覆。還原了舊選項或過早開放準備的回覆由 3 變成 0。最後兩端在相同方案下開局。資料的四個布林值依序表示地圖、同步、造型、準備按鈕當下是否停用。
+
+這是短時間內的自動操作壓力測試，不能用來推論真實誤觸率。伺服器仍會按到達時間計數，嚴重斷流後如集中到達仍有可能斷線。
+
 ### 同房切過五種同步
 
 [桌機和直式觸控](../../tests/browser-modes.mjs)兩個 3D 頁面各用同一條 WS 打完六局。依序是晴帆港 D+、赤陶窯 B、極光台 D、風車原 C、按「回 A」並改浮島練習場，最後再選晴帆港 D+。每局 B 席觸控揮砍、A 席滑鼠投擲，雙方輪流以鍵盤或拖曳衝出界。檢查 HUD 同步標記、兩人造型、地圖、原席勝者及雙方勝負文案。
@@ -263,6 +273,7 @@ node games/boomerang/tests/browser.mjs --static
 node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --review --royale --panel --examples --loading --round --screens
 node games/boomerang/tests/browser.mjs --online --duel-only --stable
 node games/boomerang/tests/browser.mjs --modes
+node games/boomerang/tests/browser.mjs --choices
 node games/boomerang/tests/browser.mjs --grace
 node games/boomerang/tests/browser.mjs --mixed --taps --repeat-taps
 node games/boomerang/tests/browser.mjs --cover --scrub --edges --motion --practice

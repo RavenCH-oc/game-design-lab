@@ -9,6 +9,7 @@ import { modes, defaultMode, type Mode, encode, grace, leaveCode, roomClosedCode
 import { el, onTap } from './input.ts'
 import { localView, outgoing, relativeSeat, verdict } from './perspective.ts'
 import { actorImages } from './deck.ts'
+import { LobbyActions, type LobbyAction } from './lobby-actions.ts'
 
 type Hooks = {
   onset: () => number | undefined, enter: () => void, leave: () => void, clear: () => void, consume: () => Input,
@@ -19,7 +20,9 @@ export function online(h: Hooks) {
   const lobby = el<HTMLDialogElement>('lobby'), status = el('connection')
   const password = el<HTMLInputElement>('password'), code = el<HTMLInputElement>('code')
   const ready = el<HTMLButtonElement>('ready'), metrics = el('metrics')
-  const choices = el('choices'), report = el('report'), original = el('original')
+  const choices = el('choices'), report = el('report'), original = el<HTMLButtonElement>('original')
+  const actions = new LobbyActions()
+  let wake = 0
   const select = el<HTMLSelectElement>('syncMode'), map = el<HTMLSelectElement>('netMap')
   const role = el<HTMLSelectElement>('netActor'), party = el<HTMLSelectElement>('party')
   const netLevel = el<HTMLSelectElement>('netLevel')
@@ -81,10 +84,37 @@ export function online(h: Hooks) {
   window.addEventListener('resize', () => { if (active) requestAnimationFrame(refreshMeter) })
   function send(m: Request) {
     if (socket?.readyState !== WebSocket.OPEN) return
+    if (m.type === 'enter') actions.enter(performance.now())
+    if ((m.type === 'sync' || m.type === 'ping') && !actions.optional(performance.now())) return
     const raw = encode(m)
     up += bytes(raw)
     if (playing && !document.hidden) stats.bytes(bytes(raw),0)
     socket.send(raw)
+  }
+  function clearActions() {
+    clearTimeout(wake)
+    actions.reset()
+  }
+  function flush() {
+    clearTimeout(wake)
+    if (socket?.readyState !== WebSocket.OPEN || playing || choices.hidden) return
+    const delay = actions.flush(performance.now(),send)
+    if (delay !== undefined) wake = window.setTimeout(flush,delay)
+  }
+  function lockChoices() {
+    select.disabled = original.disabled = seat !== 'A' || !!actions.choice('select')
+    map.disabled = seat !== 'A' || !!actions.choice('map')
+    role.disabled = !!actions.choice('actor')
+    if (actions.busy) {
+      ready.disabled = true
+      ready.textContent = '同步中…'
+    }
+  }
+  function propose(action: LobbyAction) {
+    if (playing || choices.hidden || socket?.readyState !== WebSocket.OPEN) return
+    actions.queue(action)
+    lockChoices()
+    flush()
   }
   function submit() {
     if (playing && socket && socket.bufferedAmount > 16384) {
@@ -114,6 +144,7 @@ export function online(h: Hooks) {
     else old?.close()
     clearInterval(timer)
     clearTimeout(retry)
+    clearActions()
     playing = false
     readings = undefined
     exchange = undefined
@@ -156,12 +187,15 @@ export function online(h: Hooks) {
     graceMs = m.graceMs
     mode = m.mode
     revision = m.revision
+    if (actions.busy) {
+      actions.receive(m,seat)
+      if (!actions.busy) clearTimeout(wake)
+    }
     if (m.phase !== 'play') {
-      select.value = mode
-      select.disabled = original.hidden = map.disabled = seat !== 'A'
-      map.value = m.setup.mapId
-      role.value = m.cast[seat]
-      role.disabled = false
+      select.value = actions.choice('select')?.mode ?? mode
+      original.hidden = seat !== 'A'
+      map.value = actions.choice('map')?.mapId ?? m.setup.mapId
+      role.value = actions.choice('actor')?.actor ?? m.cast[seat]
       guests.replaceChildren(...seatIds.slice(0, m.setup.seats).map((id, i) => {
         const row = document.createElement('span')
         const status = i >= m.setup.humans ? levels[m.setup.level] + ' AI' :
@@ -223,6 +257,7 @@ export function online(h: Hooks) {
     ready.hidden = closed
     ready.disabled = m.ready.includes(seat)
     ready.textContent = (ready.disabled ? '已準備' : m.phase === 'end' ? '同意再戰' : '準備') + ' · ' + mode
+    lockChoices()
     const end = lastVerdict = verdict(seat,m)
     dialog('房號 ' + room + ' · 你是 ' + seat + '（青方）\n' +
       (end ? end + '\n' : '') + (closed ? '有人離席，請重新建房' :
@@ -287,6 +322,7 @@ export function online(h: Hooks) {
   }
   function disconnected(ws: WebSocket) {
     if (socket !== ws) return
+    clearActions()
     if (playing) exchange?.gap()
     socket = undefined
     playing = false
@@ -357,22 +393,19 @@ export function online(h: Hooks) {
   lobby.oncancel = e => { e.preventDefault(); exit() }
   function choose(value: Mode) {
     if (seat !== 'A' || playing || value === mode) return
-    ready.disabled = select.disabled = true
-    send({ type: 'select', match, mode: value })
+    propose({ type: 'select', match, mode: value })
   }
   select.onchange = () => choose(select.value as Mode)
   map.onchange = () => {
     if (seat !== 'A' || playing || !isMapId(map.value)) return
-    ready.disabled = map.disabled = true
-    send({ type: 'map', match, mapId: map.value })
+    propose({ type: 'map', match, mapId: map.value })
   }
   role.onchange = () => {
     if (playing || !isActor(role.value)) return
-    ready.disabled = role.disabled = true
-    send({ type: 'actor', match, actor: role.value })
+    propose({ type: 'actor', match, actor: role.value })
   }
   original.onclick = () => choose('A')
-  ready.onclick = () => send({ type: 'ready', match, revision })
+  ready.onclick = () => propose({ type: 'ready', match, revision })
   const meter = el('meter')
   function toggleMeter() {
     metrics.hidden = !metrics.hidden
