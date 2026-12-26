@@ -1,7 +1,8 @@
 import { canStart } from '../core/actions.ts'
-import { settings as c } from '../core/config.ts'
+import { gameInfo, settings as c } from '../core/config.ts'
 import { player } from '../core/engine.ts'
-import { add, bounds, crossesVoid, dist, dot, ground, launchPreview, length, preview, scale, sub, unit, wall, zero } from '../core/geometry.ts'
+import { add, bounds, dist, dot, launchPreview, length, preview, scale, sub, unit, wall, zero } from '../core/geometry.ts'
+import { canPickUp, nearestStand } from '../core/recovery.ts'
 import type { Bot, Command, Fighter, Seat, Snapshot, Vec } from '../core/types.ts'
 import { forecast, intercept, kickOut, type Threat } from './forecast.ts'
 import { chooseDash, chooseWalk, pathFor, stoppable, type Motion } from './motion.ts'
@@ -27,10 +28,15 @@ function objective(self: Fighter, target: Threat, world: Snapshot, level: Profil
   const blade = self.blade, pos = self.pos
   const armed = blade.phase === 'held'
   const opening = armedAt > level.horizon || foe.recovery > level.delay + 7
-  const retrieve = blade.phase === 'down' && ground(blade.pos, bounds(tick), mapId) &&
-    dist(pos, blade.pos) < 3.35 && !crossesVoid(pos, blade.pos, bounds(tick), mapId) &&
-    wall(pos, sub(blade.pos, pos), c.radius, mapId).time >= 1
-  if (retrieve) return { goal: blade.pos, distance: 0, retrieve }
+  const retrieve = false
+  if (blade.phase === 'down') {
+    // 撞柱後的落鏢可能落在角色半徑無法抵達的圓環。改找站得住且能拾取的點。
+    const stand = nearestStand(blade.pos, bounds(tick), mapId)
+    if (canPickUp(stand, blade.pos, gameInfo.version, mapId)) {
+      return { goal: stand, distance: 0, retrieve: dist(pos, stand) < 3.35 }
+    }
+    return { goal: foe.pos, distance: 4.5, retrieve }
+  }
   const goal = target.path[level.delay + 4]!
   if (armed && foe.blade.phase === 'down' && !foe.stance && dist(foe.pos, foe.blade.pos) < 3.8) {
     // 堵在對手和他的落鏢之間，保留射線與近戰距離。
@@ -64,7 +70,7 @@ function shot(m: Motion, move: Vec, aimError: number) {
   const { pos, fall } = launchPreview(self, move, world.tick, world.brake, world.mapId)
   if (fall) return
   const delta = sub(foe.pos, pos)
-  const leadTime = (c.windup + level.delay) / 60 + length(delta) / 11
+  const leadTime = (c.windup + level.delay) / gameInfo.hz + length(delta) / 11
   const offset = add(delta, foe.vel, leadTime * level.lead)
   const dir = unit(add(offset, { x: -offset.y, y: offset.x }, aimError))
   if (wall(pos, scale(dir, length(offset)), c.blade, world.mapId).time <= 1) return
@@ -113,7 +119,10 @@ function decide(m: Motion, retrieve: boolean, rolls: number[]): Plan {
 
 export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = profiles[mode]): Bot {
   const route = makeRoute(), level = { ...tuning }
-  let rng = seed >>> 0
+  // 先混合位元，連號種子才不會長期選同一個繞柱側。
+  let rng = Math.imul(seed ^ (seed >>> 16), 0x7feb352d)
+  rng = Math.imul(rng ^ (rng >>> 15), 0x846ca68b)
+  rng ^= rng >>> 16
   function random() {
     rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0
     return rng / 4294967296

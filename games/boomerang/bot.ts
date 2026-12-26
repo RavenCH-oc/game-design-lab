@@ -114,6 +114,8 @@ export function createBot(seed = 0, mode: Mode = 'sparring', brakeCheck = baseli
     if (crossesVoid(p.pos, add(p.pos, move, 0.45), bounds(tick), mapId)) move = zero()
     if (brakeCheck && !p.dash && !canStop(p, move, tick, world.brake, mapId)) move = zero()
     if (action?.kind === 'dash') move = zero()
+    // 新版場地：閃避與召回同刻時只留閃避。無地圖欄位的舊研究保留既有請求與拒絕事件。
+    if (mapId && action?.kind === 'recall' && length(move)) action = undefined
     return { move, aim: length(aim) ? aim : p.face, action }
   }
 }

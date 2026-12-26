@@ -11,6 +11,9 @@ import { dist, length } from '../core/geometry.ts'
 const suites = {
   initial: { first: 31001, count: 6 },
   route: { first: 31001, count: 6 },
+  mix: { first: 31001, count: 6 },
+  gate: { first: 31001, count: 6 },
+  recover: { first: 31001, count: 6 },
   explore: { first: 41001, count: 12 },
   validate: { first: 81001, count: 12 },
   confirm: { first: 91001, count: 12 },
@@ -29,13 +32,13 @@ const seen = new Set<string>()
 const timings = new Map<Agent, { calls: number[], decisions: number[] }>()
 const field = {
   ticks: 0, walked: 0, throw: 0, dash: 0, kick: 0, slash: 0, recall: 0, parry: 0, pickup: 0,
-  recalled: 0, push: 0, interrupt: 0, wall: 0, catch: 0, illegal: 0,
+  recalled: 0, push: 0, interrupt: 0, wall: 0, catch: 0, illegal: 0, opener: 0, lead: 0, repeat: 0,
 }
 type Counts = typeof field
 type Row = {
   game: number, map: MapId, serial: number, round: number, seat: Seat, mode: Agent, opponent: Agent | 'ffa',
   seed: number, result: string, death: string, fall: string, reason: string,
-  duration: number, quiet: number, still: number, first: number, active: number, mismatch: number,
+  duration: number, quiet: number, still: number, first: number, active: number, mismatch: number, attacks: string,
 } & Counts
 const rows: Row[] = []
 let games = 0
@@ -65,7 +68,7 @@ function play(map: MapId, serial: number, roster: readonly Agent[], round: numbe
     const seed = strategy(serial, mode)
     const timingsForMode = timings.get(mode) ?? { calls: [], decisions: [] }
     timings.set(mode, timingsForMode)
-    return { id: seats[i]!, mode, seed, ai: createBot(seed, mode), stats: { ...field }, fall: '',
+    return { id: seats[i]!, mode, seed, ai: createBot(seed, mode), stats: { ...field }, fall: '', attacks: '', streak: 0,
       interval: mode === 'sparring' ? baseline.interval : profiles[mode].interval, timings: timingsForMode }
   })
   let s = createState(42, 'duel', 'C150', map, duel ? 2 : 4)
@@ -85,6 +88,10 @@ function play(map: MapId, serial: number, roster: readonly Agent[], round: numbe
       actor.timings.calls.push(elapsed)
       if (s.tick % actor.interval === 0) actor.timings.decisions.push(elapsed)
       actor.stats.ticks++
+      if (!actor.stats.opener && input.move && length(input.move)) {
+        const across = p.pos.y * input.move.x - p.pos.x * input.move.y
+        actor.stats.opener = Math.abs(across) < 0.05 ? 2 : Math.sign(across)
+      }
       if (!commandOK(input, !input.action || canStart(p, input.action.kind))) actor.stats.illegal++
       inputs[actor.id] = input
     }
@@ -109,6 +116,11 @@ function play(map: MapId, serial: number, roster: readonly Agent[], round: numbe
       if (e.type === 'action') {
         who.stats[e.kind]++
         if (e.kind !== 'dash' && e.kind !== 'recall') {
+          const code = e.kind[0]!
+          who.streak = who.attacks.endsWith(code) ? who.streak + 1 : 1
+          who.attacks += code
+          if (!who.stats.lead) who.stats.lead = s.tick
+          who.stats.repeat = Math.max(who.stats.repeat, who.streak)
           if (!first) first = s.tick
           if (first === s.tick) initiative.add(e.id)
           quiet = 0
@@ -129,7 +141,7 @@ function play(map: MapId, serial: number, roster: readonly Agent[], round: numbe
       opponent: duel ? actors[1 - i]!.mode : 'ffa', seed: a.seed, result,
       death: s.result.deaths.find(d => d.id === a.id)?.cause ?? '', fall: a.fall, reason: s.result.reason,
       duration: s.tick, quiet: longestQuiet, still: longestStill, first, active: Number(initiative.has(a.id)),
-      mismatch, ...a.stats })
+      mismatch, attacks: a.attacks, ...a.stats })
     const sample = duel ? 'master-' + result : 'ffa'
     if (mismatch || a.stats.illegal || sampled && a.mode === 'master' && !seen.has(sample)) {
       const file = mismatch || a.stats.illegal ? 'invalid-' + games : sample
