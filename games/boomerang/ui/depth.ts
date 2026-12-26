@@ -53,6 +53,7 @@ export function depth(container: HTMLElement, choose: HTMLSelectElement, info: H
   window.addEventListener('pageshow', ev => { if (ev.persisted) void select() })
   void select()
   return {
+    get generation() { return stage ? revision : 0 },
     reset() { stage?.reset() },
     react(s: Snapshot, events: Event[], now = performance.now()) { stage?.react(s, events, now) },
     draw(frame: SceneFrame) {

@@ -7,6 +7,7 @@ import type { FallKind, Fighter, Mode, RecallReject, Seat, Start, Vec } from '..
 import { arena } from './arena.ts'
 import { createRoyaleCandidate } from '../ai/royale-candidate.ts'
 import { review } from './review.ts'
+import { redraw } from './redraw.ts'
 import { verdict } from './verdict.ts'
 import { getMap } from '../core/maps.ts'
 import { controls, el, target } from './input.ts'
@@ -37,6 +38,7 @@ function layout() {
 layout()
 const lobby = deck(touch, () => reset(false))
 const display = arena(canvas, el('field'), !classic)
+const drawFrame = redraw()
 // 戰例與個人回看進出時，都清掉先前的改鍵模式、手勢和游標位置。
 const instant = review(lobby.stage, () => { input.clear(); display.resize() })
 const start = el<HTMLSelectElement>('start'), mode = el<HTMLSelectElement>('mode')
@@ -291,6 +293,7 @@ function hud(a: Fighter, b: Fighter, current: typeof world) {
 }
 function paintReview(at: number) {
   const { view, bounces, now, example } = instant.frame(at)
+  if (!drawFrame('review',view,display.camera,lobby.stage.generation,at)) return
   const a = view.players[0], b = target(view)
   const who = example ? (id: Seat) => id + ' ' + actors[cast[id]].name : label
   lobby.update(view, cast, b, false, false, false, who, example)
@@ -306,6 +309,8 @@ function paintReview(at: number) {
 }
 function paint(now: number) {
   if (instant.active) return paintReview(now)
+  const preview = !classic && !net.active && !world.tick && !playing && panel.hidden
+  if (!drawFrame(preview ? 'preview' : 'live',world,display.camera,lobby.stage.generation,now)) return
   const running = net.active ? net.playing : playing
   const { view, localTick, predicted } = net.draw(world)
   const sample = view
