@@ -104,6 +104,18 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
 #survivors .out{opacity:.5;text-decoration:line-through}
 #notice{bottom:calc(var(--bottom) + 76px);color:#ffdb6e;pointer-events:auto;border:2px solid #ffdc63;z-index:1}
 .voyage #notice:active{transform:translate(-50%,2px)}
+.classic.squad #hud .red{color:var(--foe)}
+.classic.squad.touch:not(.portrait){--right:max(55px,env(safe-area-inset-right))}
+.classic.squad.touch.portrait{--top:max(47px,env(safe-area-inset-top))}
+.classic.squad.spectating :is(#docks,.hints){display:none}
+.classic.squad:not(.touch) #survivors{top:26px}
+.classic.squad:not(.touch) #notice{bottom:28px}
+.classic.squad.touch #survivors{font-size:11px;gap:5px;padding:3px 6px}
+.classic.squad.touch:not(.bottomControls) #survivors{top:calc(var(--top) + 120px);left:var(--left);transform:none;
+  display:grid;grid-template-columns:auto auto}
+.classic.squad.bottomControls #survivors{top:calc(var(--top) + 46px)}
+.classic.squad.bottomControls #field{top:calc(var(--top) + 70px)}
+.classic.squad.touch #notice{bottom:var(--bottom)}
 .voyage.spectating #hint{display:none}
 .voyage:not(.touch).squad:not(.picking) #field{top:calc(var(--top) + 98px)}
 .voyage:not(.touch) footer{position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);justify-content:center;

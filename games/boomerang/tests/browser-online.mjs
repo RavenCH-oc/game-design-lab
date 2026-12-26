@@ -204,20 +204,23 @@ async function squad(page,pass) {
       }`)
     await p.wait("[...document.querySelectorAll('iframe')].filter(e=>e.contentDocument.querySelector('#arena.lit')).length===4",'四端載入')
     await all("document.body.classList.contains('picking') && seen.connections===0")
-    await each(i=>press(i,'online'))
-    await each(i=>at(i,"document.getElementById('password').value="+JSON.stringify(pass)+";void 0"))
-    await press(0,'create')
-    await p.wait("frames[0].seen.phase==='lobby'",'四人開房')
-    const code=await at(0,"document.querySelector('#connection').textContent.match(/[A-F0-9]{6}/)[0]")
-    for (let i=1;i<4;i++) {
-      await at(i,"document.querySelector('#code').value="+JSON.stringify(code)+";void 0")
-      await press(i,'join')
-      await p.wait("frames["+i+"].seen.phase==='lobby'",'混戰加入')
+    async function openFour() {
+      await each(i=>press(i,'online'))
+      await each(i=>at(i,"document.getElementById('password').value="+JSON.stringify(pass)+";void 0"))
+      await press(0,'create')
+      await p.wait("frames[0].seen.phase==='lobby'",'四人開房')
+      const code=await at(0,"document.querySelector('#connection').textContent.match(/[A-F0-9]{6}/)[0]")
+      for (let i=1;i<4;i++) {
+        await at(i,"document.querySelector('#code').value="+JSON.stringify(code)+";void 0")
+        await press(i,'join')
+        await p.wait("frames["+i+"].seen.phase==='lobby'",'混戰加入')
+      }
+      await all("seen.connected===4 && seen.setup.humans===4 && seen.map==='aurora-1'")
+      assert.deepEqual(await each(i=>at(i,'seen.seat')),['A','B','C','D'])
+      await each(i=>press(i,'ready'))
+      await all(fighting+' && seen.tick>8')
     }
-    await all("seen.connected===4 && seen.setup.humans===4 && seen.map==='aurora-1'")
-    assert.deepEqual(await each(i=>at(i,'seen.seat')),['A','B','C','D'])
-    await each(i=>press(i,'ready'))
-    await all(fighting+' && seen.tick>8')
+    await openFour()
     await p.frames(4)
     assert.ok(await at(0,"document.querySelector('#survivors').textContent.includes('B 鉚釘') && document.querySelector('#survivors').textContent.includes('D 鉚釘')"))
     assert.ok(await at(1,"document.querySelector('#survivors').textContent.includes('D 鉚釘')"))
@@ -259,6 +262,26 @@ async function squad(page,pass) {
     await press(0,'leave')
     await all("document.body.classList.contains('picking')")
     console.log('Chrome 四個 iframe 同場真 WS、四席輸入、重連、離場淘汰、出局跟看與一人三 AI 通過')
+
+    // B 由經典入口加入。B 眼中的 D 是黃色近鄰，A 與 B 的重複造型要標出原席。
+    await at(1,"location.replace('/.proxy/?classic=1')")
+    await p.wait("frames[1].document.body?.classList.contains('classic') && frames[1].seen?.connections===0",'經典版加入')
+    await openFour()
+    await p.frames(8)
+    const red = "document.querySelector('#hud .red')"
+    assert.deepEqual(await at(1,"["+red+".querySelector('b').textContent,getComputedStyle("+red+").color]"),['鉚釘','rgb(255, 195, 70)'])
+    assert.equal(await at(1,"document.querySelector('#depth')===null"),true)
+    assert.ok(await at(1,"document.getElementById('leave').getBoundingClientRect().right<=innerWidth-55"))
+    await p.capture('online-classic',1)
+    await at(3,"window.dispatchEvent(new KeyboardEvent('keydown',{code:'Mouse0'}))")
+    await at(3,"window.dispatchEvent(new KeyboardEvent('keyup',{code:'Mouse0'}))")
+    await p.wait("/蓄力|去程/.test(frames[1].document.querySelector('#bState').textContent)",'經典版看到同一目標出手')
+    await press(1,'leave')
+    await p.wait("!frames[1].document.body.classList.contains('linked') && !frames[1].document.body.classList.contains('squad')",'經典回到雙人狀態')
+    assert.equal(await at(1,red+".querySelector('b').textContent"),'陪練')
+    assert.equal(await at(1,"getComputedStyle("+red+").color"),'rgb(255, 121, 110)')
+    for (const i of [0,2,3]) await press(i,'leave')
+    console.log('經典 2D 客戶端加入四人房、目標狀態與色彩、離房還原雙人 HUD 通過')
   } catch (error) {
     console.error(await each(i=>at(i,"[document.body.className,seen.seat,seen.phase,seen.tick,seen.connections,seen.states.slice(-6)]").catch(()=>null)))
     throw error

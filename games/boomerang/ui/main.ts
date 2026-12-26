@@ -372,7 +372,7 @@ function paint(now: number) {
     cue || (touch && performance.now() > tipUntil ? '' : lesson()))
   const options = { ...guides, bounces, previewOnly: !classic && picking,
     target: view.players.length === 4 && !result && running ? b.id : undefined,
-    labels: !classic ? {
+    labels: !classic || view.players.length === 4 ? {
       A: '你', B: label('B'), C: label('C'), D: label('D'),
     } : undefined,
     canceled: input.canceled(), online: net.active, hitbox: hitbox && !net.active, trails: trails && !net.active }
