@@ -7,16 +7,7 @@ import { add, bounds, dist, scale, sub, unit } from '../core/geometry.ts'
 import { getMap, mapIds, type MapId } from '../core/maps.ts'
 import { canStand } from '../core/recovery.ts'
 import type { Input, Seat, Vec } from '../core/types.ts'
-
-const permutations = Array.from({ length: 24 }, (_, k) => {
-  const pool: Seat[] = ['A', 'B', 'C', 'D']
-  return [4, 3, 2, 1].map(n => {
-    const index = k % n
-    k = Math.floor(k / n)
-    return pool.splice(index, 1)[0]!
-  })
-})
-assert.equal(new Set(permutations.map(v => v.join(''))).size, 24)
+import { permutations } from './royale-orders.ts'
 
 function scenario(mapId: MapId, tick: number, seed: number) {
   let rng = seed

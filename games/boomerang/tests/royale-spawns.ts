@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { profiles } from '../ai/profiles.ts'
+import { tacticalBot } from '../ai/tactics.ts'
+import { createBot, type Mode } from '../bot.ts'
 import { arenaVersion, settings as c } from '../core/config.ts'
 import { createState, step } from '../core/engine.ts'
 import { bounds, dist, scale, unit } from '../core/geometry.ts'
@@ -16,13 +19,20 @@ const layouts = {
 type Layout = keyof typeof layouts
 const schemes = {
   explore: { base: 68000, strategy: 0x053f5b18, n: 8 },
+  opening: { base: 68000, strategy: 0x053f5b18, n: 8 },
   validate: { base: 98000, strategy: 0xf0e879d6, n: 12 },
 }
 const tests = ['mixed', 'normal', 'idle'] as const
 const suite = process.argv[2] as keyof typeof schemes
-if (!Object.hasOwn(schemes, suite)) throw Error('請選擇 explore 或 validate')
+if (!Object.hasOwn(schemes, suite)) throw Error('請選擇 explore、opening 或 validate')
 const plan = schemes[suite], dir = new URL('../trials/maps/', import.meta.url)
 const start = performance.now()
+
+// 凍結出生點試驗使用的普通策略，僅在 opening 量測後續試探時間調整。
+function spawnBot(seed: number, mode: Mode) {
+  return mode === 'normal' && suite !== 'opening' ?
+    tacticalBot(seed, mode, { ...profiles.normal, royaleScout: 45 }) : createBot(seed, mode)
+}
 
 function spawn(layout: Layout, mapId: MapId, seed: number) {
   const s = createState(seed, 'duel', 'C150', mapId, 4)
@@ -58,7 +68,7 @@ function trial(layout: Layout, mapId: MapId, group: typeof tests[number], n: num
       if (e.fallKind === 'walk' || e.fallKind === 'dash') falls++
       if (e.cause === 'kick') kickFalls++
     }
-  })
+  }, spawnBot)
   let again = spawn(layout, mapId, seed)
   for (const [i, frame] of frames.entries()) {
     const next = step(again, frame)
@@ -75,9 +85,9 @@ function trial(layout: Layout, mapId: MapId, group: typeof tests[number], n: num
 
 type Row = ReturnType<typeof trial>
 const rows: Row[] = []
-const choices: Layout[] = suite === 'explore' ? Object.keys(layouts) as Layout[] :
+const choices: Layout[] = suite === 'opening' ? ['original'] : suite === 'explore' ? Object.keys(layouts) as Layout[] :
   ['original', ...JSON.parse(readFileSync(new URL('spawns-explore.json', dir), 'utf8')).selected]
-if (choices.length < 2) throw Error('沒有符合探索門檻的候選')
+if (suite === 'validate' && choices.length < 2) throw Error('沒有符合探索門檻的候選')
 for (const layout of choices) for (const mapId of mapIds) {
   for (const group of tests) for (let n = 0; n < plan.n; n++) {
     for (let rotation = 0; rotation < 4; rotation++) rows.push(trial(layout, mapId, group, n, rotation))
@@ -117,7 +127,4 @@ const focus = groups.filter(g => g.scope === 'all' || g.scope === 'aurora-1')
 const selected = [...new Set(focus.flatMap(g => g.best ? [g.best] : []))]
 console.table(focus.flatMap(g => [g.control, ...g.options]))
 console.log({ suite, games: rows.length, ms: performance.now() - start, selected })
-if (process.argv.includes('--write')) {
-  const report = { version: arenaVersion, suite, plan, layouts, groups, selected }
-  saveRows('spawns-' + suite, rows, report)
-}
+saveRows('spawns-' + suite, rows, { version: arenaVersion, suite, plan, layouts, groups, selected })

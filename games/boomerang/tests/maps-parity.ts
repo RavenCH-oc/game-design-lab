@@ -5,7 +5,7 @@ import { writeFileSync } from 'node:fs'
 import { stripTypeScriptTypes } from 'node:module'
 import * as current from '../core/engine.ts'
 import type { Brake, Start } from '../core/config.ts'
-import type { Frame, Input, Move, State } from '../core/types.ts'
+import type { Event, Frame, Input, Move, State } from '../core/types.ts'
 
 const base = '7d385d2216d4f9069f7fadf8c584d6346847a24e'
 const cache = new Map<string, string>()
@@ -46,7 +46,7 @@ function run(version: 'island-1' | 'island-2' | 'island-3', brake: Brake, start:
       action: !s.tick || roll(11) === 0 ? { kind, dir } : undefined, cancel: roll(71) === 0,
     }
   }
-  const frames: Frame[] = []
+  const frames: Frame[] = [], history: Event[][] = []
   let events = 0
   while (!old.result && old.tick < 2700) {
     const inputs = { A: packet(old, 1), B: packet(old, -1) }
@@ -63,9 +63,18 @@ function run(version: 'island-1' | 'island-2' | 'island-3', brake: Brake, start:
     next = b.state
     events += b.events.length
     frames.push(b.frame)
+    history.push(a.events)
   }
   assert.ok(old.result)
   assert.deepEqual(current.recordReplay(next, frames), control.recordReplay(old, frames))
+  // 序列化可能把負零轉為零，兩側都走同一條 JSON 路徑後核對每刻事件和終局。
+  const roundTrip = (value: unknown) => JSON.parse(JSON.stringify(value))
+  const restored = current.replay(roundTrip(control.recordReplay(old, frames)))
+  assert.deepEqual(roundTrip(restored), roundTrip({ state: old, events: history }))
+  if (mapped) {
+    const copy = current.replay(roundTrip(current.recordReplay(mapped, frames)))
+    assert.deepEqual(roundTrip(copy), roundTrip({ state: mapped, events: history }))
+  }
   return { tick: next.tick, events, reason: old.result.reason }
 }
 

@@ -200,17 +200,36 @@ export function step(previous: State, input?: unknown, leaving: readonly Seat[] 
   return { state: s, events, frame }
 }
 
-// 實時收件可缺席。寫進新版回放的是 step 補齊的正規化結果，避免只改人數就漏播一半操作。
-function checkRoster(frame: Frame, count: 2 | 4) {
-  if (!frame || typeof frame !== 'object' || Array.isArray(frame)) throw Error('回放操作格式錯誤')
-  for (const [i, id] of seats.entries()) {
-    const present = Object.hasOwn(frame, id)
-    if (present !== (i < count) || (present && (!frame[id] || typeof frame[id] !== 'object' || Array.isArray(frame[id])))) {
-      throw Error('回放操作與席位數不一致')
-    }
+// 已正規化的操作只含純物件、數值、字串、布林和一個離席名單。
+// 不依賴欄位順序，容許序列化省略 undefined、負零和近單位向量的末位誤差。
+function sameAction(saved: unknown, expected: unknown): boolean {
+  if (saved === expected) return true
+  if (typeof saved === 'number' && typeof expected === 'number') return Math.abs(saved - expected) <= 1e-12
+  if (Array.isArray(saved) || Array.isArray(expected)) {
+    return Array.isArray(saved) && Array.isArray(expected) && saved.length === expected.length &&
+      expected.every((id, i) => id === saved[i])
   }
-  if (Object.hasOwn(frame, 'leaving') && (count !== 4 || !Array.isArray(frame.leaving) ||
-      frame.leaving.some(id => !seats.includes(id)))) throw Error('回放離席資料無效')
+  if (!saved || !expected || typeof saved !== 'object' || typeof expected !== 'object') return false
+  const actual = saved as Record<string, unknown>, target = expected as Record<string, unknown>
+  const keys = Object.keys(actual).filter(key => actual[key] !== undefined)
+  return keys.length === Object.keys(target).length &&
+    keys.every(key => Object.hasOwn(target, key) && sameAction(actual[key], target[key]))
+}
+
+function checkDuel(frame: Frame) {
+  if (frame?.C !== undefined || frame?.D !== undefined || frame?.leaving !== undefined) {
+    throw Error('舊版雙人回放不能包含混戰席位或離席資料')
+  }
+}
+
+// 實時收件可缺席。寫入時先查席位、動作和離席順序，讀取時再以逐刻存活狀態核對。
+function checkRoster(frame: Frame, count: 2 | 4) {
+  const expected = normalizeFrame(frame, count)
+  if (count === 4 && Array.isArray(frame?.leaving)) {
+    const departing = seats.filter(id => frame.leaving!.includes(id))
+    if (departing.length) expected.leaving = departing
+  }
+  if (!sameAction(frame, expected)) throw Error('回放操作與席位數或正規化格式不符')
 }
 
 export function recordReplay(state: State, frames: Frame[]): Replay {
@@ -223,6 +242,7 @@ export function recordReplay(state: State, frames: Frame[]): Replay {
     return { version, brake, seed, start, frames, mapId, seats: players.length }
   }
   if (state.mapId !== undefined || state.players.length !== 2) throw Error('舊回放不支援指定地圖或混戰')
+  for (const frame of frames) checkDuel(frame)
   return version === legacyVersion ? { version, seed, start, frames } : { version, brake, seed, start, frames }
 }
 
@@ -241,8 +261,9 @@ export function replay(record: Replay) {
   const events: Event[][] = []
   for (const frame of record.frames) {
     if (s.result) throw Error('終局後有多餘動作')
-    if (version === arenaVersion) checkRoster(frame, record.seats)
-    const next = step(s, frame, version === arenaVersion ? frame.leaving : undefined)
+    if (version !== arenaVersion) checkDuel(frame)
+    const next = step(s, frame, version === arenaVersion ? frame?.leaving : undefined)
+    if (version === arenaVersion && !sameAction(frame, next.frame)) throw Error('回放操作與存活席位或正規化格式不符')
     s = next.state
     events.push(next.events)
   }

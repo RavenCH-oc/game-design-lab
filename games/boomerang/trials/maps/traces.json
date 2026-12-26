@@ -1,0 +1,969 @@
+{
+  "totals": {
+    "games": 160,
+    "variants": 24,
+    "steps": 947280
+  },
+  "rows": [
+    {
+      "mapId": "island-3",
+      "seed": 97000,
+      "rotation": 0,
+      "ticks": 249
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97000,
+      "rotation": 1,
+      "ticks": 218
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97000,
+      "rotation": 2,
+      "ticks": 313
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97000,
+      "rotation": 3,
+      "ticks": 194
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97001,
+      "rotation": 0,
+      "ticks": 250
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97001,
+      "rotation": 1,
+      "ticks": 186
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97001,
+      "rotation": 2,
+      "ticks": 93
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97001,
+      "rotation": 3,
+      "ticks": 197
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97002,
+      "rotation": 0,
+      "ticks": 199
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97002,
+      "rotation": 1,
+      "ticks": 164
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97002,
+      "rotation": 2,
+      "ticks": 263
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97002,
+      "rotation": 3,
+      "ticks": 205
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97003,
+      "rotation": 0,
+      "ticks": 230
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97003,
+      "rotation": 1,
+      "ticks": 223
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97003,
+      "rotation": 2,
+      "ticks": 260
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97003,
+      "rotation": 3,
+      "ticks": 204
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97004,
+      "rotation": 0,
+      "ticks": 181
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97004,
+      "rotation": 1,
+      "ticks": 260
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97004,
+      "rotation": 2,
+      "ticks": 345
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97004,
+      "rotation": 3,
+      "ticks": 181
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97005,
+      "rotation": 0,
+      "ticks": 256
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97005,
+      "rotation": 1,
+      "ticks": 240
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97005,
+      "rotation": 2,
+      "ticks": 207
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97005,
+      "rotation": 3,
+      "ticks": 204
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97006,
+      "rotation": 0,
+      "ticks": 214
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97006,
+      "rotation": 1,
+      "ticks": 315
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97006,
+      "rotation": 2,
+      "ticks": 263
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97006,
+      "rotation": 3,
+      "ticks": 206
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97007,
+      "rotation": 0,
+      "ticks": 174
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97007,
+      "rotation": 1,
+      "ticks": 233
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97007,
+      "rotation": 2,
+      "ticks": 352
+    },
+    {
+      "mapId": "island-3",
+      "seed": 97007,
+      "rotation": 3,
+      "ticks": 210
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97000,
+      "rotation": 0,
+      "ticks": 376
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97000,
+      "rotation": 1,
+      "ticks": 220
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97000,
+      "rotation": 2,
+      "ticks": 314
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97000,
+      "rotation": 3,
+      "ticks": 195
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97001,
+      "rotation": 0,
+      "ticks": 250
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97001,
+      "rotation": 1,
+      "ticks": 186
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97001,
+      "rotation": 2,
+      "ticks": 93
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97001,
+      "rotation": 3,
+      "ticks": 197
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97002,
+      "rotation": 0,
+      "ticks": 200
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97002,
+      "rotation": 1,
+      "ticks": 208
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97002,
+      "rotation": 2,
+      "ticks": 263
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97002,
+      "rotation": 3,
+      "ticks": 204
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97003,
+      "rotation": 0,
+      "ticks": 215
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97003,
+      "rotation": 1,
+      "ticks": 260
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97003,
+      "rotation": 2,
+      "ticks": 217
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97003,
+      "rotation": 3,
+      "ticks": 421
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97004,
+      "rotation": 0,
+      "ticks": 181
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97004,
+      "rotation": 1,
+      "ticks": 263
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97004,
+      "rotation": 2,
+      "ticks": 288
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97004,
+      "rotation": 3,
+      "ticks": 181
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97005,
+      "rotation": 0,
+      "ticks": 276
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97005,
+      "rotation": 1,
+      "ticks": 240
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97005,
+      "rotation": 2,
+      "ticks": 207
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97005,
+      "rotation": 3,
+      "ticks": 204
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97006,
+      "rotation": 0,
+      "ticks": 389
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97006,
+      "rotation": 1,
+      "ticks": 313
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97006,
+      "rotation": 2,
+      "ticks": 281
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97006,
+      "rotation": 3,
+      "ticks": 340
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97007,
+      "rotation": 0,
+      "ticks": 174
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97007,
+      "rotation": 1,
+      "ticks": 233
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97007,
+      "rotation": 2,
+      "ticks": 322
+    },
+    {
+      "mapId": "harbor-1",
+      "seed": 97007,
+      "rotation": 3,
+      "ticks": 210
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97000,
+      "rotation": 0,
+      "ticks": 363
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97000,
+      "rotation": 1,
+      "ticks": 307
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97000,
+      "rotation": 2,
+      "ticks": 310
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97000,
+      "rotation": 3,
+      "ticks": 208
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97001,
+      "rotation": 0,
+      "ticks": 316
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97001,
+      "rotation": 1,
+      "ticks": 262
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97001,
+      "rotation": 2,
+      "ticks": 189
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97001,
+      "rotation": 3,
+      "ticks": 177
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97002,
+      "rotation": 0,
+      "ticks": 308
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97002,
+      "rotation": 1,
+      "ticks": 176
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97002,
+      "rotation": 2,
+      "ticks": 188
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97002,
+      "rotation": 3,
+      "ticks": 205
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97003,
+      "rotation": 0,
+      "ticks": 136
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97003,
+      "rotation": 1,
+      "ticks": 108
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97003,
+      "rotation": 2,
+      "ticks": 254
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97003,
+      "rotation": 3,
+      "ticks": 332
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97004,
+      "rotation": 0,
+      "ticks": 353
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97004,
+      "rotation": 1,
+      "ticks": 398
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97004,
+      "rotation": 2,
+      "ticks": 257
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97004,
+      "rotation": 3,
+      "ticks": 462
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97005,
+      "rotation": 0,
+      "ticks": 276
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97005,
+      "rotation": 1,
+      "ticks": 266
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97005,
+      "rotation": 2,
+      "ticks": 204
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97005,
+      "rotation": 3,
+      "ticks": 231
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97006,
+      "rotation": 0,
+      "ticks": 265
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97006,
+      "rotation": 1,
+      "ticks": 250
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97006,
+      "rotation": 2,
+      "ticks": 298
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97006,
+      "rotation": 3,
+      "ticks": 215
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97007,
+      "rotation": 0,
+      "ticks": 186
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97007,
+      "rotation": 1,
+      "ticks": 218
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97007,
+      "rotation": 2,
+      "ticks": 360
+    },
+    {
+      "mapId": "grove-1",
+      "seed": 97007,
+      "rotation": 3,
+      "ticks": 202
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97000,
+      "rotation": 0,
+      "ticks": 376
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97000,
+      "rotation": 1,
+      "ticks": 220
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97000,
+      "rotation": 2,
+      "ticks": 314
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97000,
+      "rotation": 3,
+      "ticks": 195
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97001,
+      "rotation": 0,
+      "ticks": 250
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97001,
+      "rotation": 1,
+      "ticks": 186
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97001,
+      "rotation": 2,
+      "ticks": 93
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97001,
+      "rotation": 3,
+      "ticks": 174
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97002,
+      "rotation": 0,
+      "ticks": 199
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97002,
+      "rotation": 1,
+      "ticks": 208
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97002,
+      "rotation": 2,
+      "ticks": 263
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97002,
+      "rotation": 3,
+      "ticks": 204
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97003,
+      "rotation": 0,
+      "ticks": 215
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97003,
+      "rotation": 1,
+      "ticks": 260
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97003,
+      "rotation": 2,
+      "ticks": 190
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97003,
+      "rotation": 3,
+      "ticks": 207
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97004,
+      "rotation": 0,
+      "ticks": 181
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97004,
+      "rotation": 1,
+      "ticks": 269
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97004,
+      "rotation": 2,
+      "ticks": 288
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97004,
+      "rotation": 3,
+      "ticks": 181
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97005,
+      "rotation": 0,
+      "ticks": 256
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97005,
+      "rotation": 1,
+      "ticks": 240
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97005,
+      "rotation": 2,
+      "ticks": 207
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97005,
+      "rotation": 3,
+      "ticks": 205
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97006,
+      "rotation": 0,
+      "ticks": 247
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97006,
+      "rotation": 1,
+      "ticks": 304
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97006,
+      "rotation": 2,
+      "ticks": 256
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97006,
+      "rotation": 3,
+      "ticks": 377
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97007,
+      "rotation": 0,
+      "ticks": 174
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97007,
+      "rotation": 1,
+      "ticks": 233
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97007,
+      "rotation": 2,
+      "ticks": 301
+    },
+    {
+      "mapId": "kiln-1",
+      "seed": 97007,
+      "rotation": 3,
+      "ticks": 210
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97000,
+      "rotation": 0,
+      "ticks": 201
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97000,
+      "rotation": 1,
+      "ticks": 269
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97000,
+      "rotation": 2,
+      "ticks": 310
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97000,
+      "rotation": 3,
+      "ticks": 284
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97001,
+      "rotation": 0,
+      "ticks": 186
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97001,
+      "rotation": 1,
+      "ticks": 179
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97001,
+      "rotation": 2,
+      "ticks": 203
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97001,
+      "rotation": 3,
+      "ticks": 225
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97002,
+      "rotation": 0,
+      "ticks": 274
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97002,
+      "rotation": 1,
+      "ticks": 142
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97002,
+      "rotation": 2,
+      "ticks": 202
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97002,
+      "rotation": 3,
+      "ticks": 454
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97003,
+      "rotation": 0,
+      "ticks": 304
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97003,
+      "rotation": 1,
+      "ticks": 236
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97003,
+      "rotation": 2,
+      "ticks": 358
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97003,
+      "rotation": 3,
+      "ticks": 314
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97004,
+      "rotation": 0,
+      "ticks": 359
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97004,
+      "rotation": 1,
+      "ticks": 304
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97004,
+      "rotation": 2,
+      "ticks": 184
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97004,
+      "rotation": 3,
+      "ticks": 407
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97005,
+      "rotation": 0,
+      "ticks": 213
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97005,
+      "rotation": 1,
+      "ticks": 216
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97005,
+      "rotation": 2,
+      "ticks": 342
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97005,
+      "rotation": 3,
+      "ticks": 231
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97006,
+      "rotation": 0,
+      "ticks": 110
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97006,
+      "rotation": 1,
+      "ticks": 278
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97006,
+      "rotation": 2,
+      "ticks": 433
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97006,
+      "rotation": 3,
+      "ticks": 260
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97007,
+      "rotation": 0,
+      "ticks": 236
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97007,
+      "rotation": 1,
+      "ticks": 248
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97007,
+      "rotation": 2,
+      "ticks": 287
+    },
+    {
+      "mapId": "aurora-1",
+      "seed": 97007,
+      "rotation": 3,
+      "ticks": 248
+    }
+  ]
+}

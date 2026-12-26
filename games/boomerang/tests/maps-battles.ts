@@ -11,13 +11,13 @@ import { mixed, roster, saveRows, simulate, verify } from './maps-roster.ts'
 
 const plans = {
   smoke: { base: 60000, strategy: 0x19f9074a, pairs: 1, quartets: 1 },
-  explore: { base: 63000, strategy: 0x4084136b, pairs: 8, quartets: 4 },
+  refine: { base: 63000, strategy: 0x4084136b, pairs: 8, quartets: 4 },
   validate: { base: 96000, strategy: 0xc02ea7d5, pairs: 16, quartets: 8 },
 } as const
 const suite = process.argv[2] as keyof typeof plans
-if (!Object.hasOwn(plans, suite)) throw Error('請選擇 smoke、explore 或 validate')
+if (!Object.hasOwn(plans, suite)) throw Error('請選擇 smoke、refine 或 validate。首輪 explore 由 cac82c3 重現。')
 const plan = plans[suite]
-const save = process.argv.includes('--write') && suite !== 'smoke'
+const save = process.argv.includes('--write') && !process.argv.includes('--check') && suite !== 'smoke'
 const out = new URL('../trials/maps/', import.meta.url)
 const started = performance.now()
 const pairs = [['sparring', 'hard'], ['easy', 'normal'], ['normal', 'hard'], ['hard', 'master']] as const
@@ -178,7 +178,7 @@ const effects = mapIds.slice(1).flatMap(mapId => [2, 4].map(seats => {
 console.table(summary)
 console.table(effects)
 console.log({ suite, matches: rows.length, ms: performance.now() - started, samples })
-if (save) {
+if (suite !== 'smoke') {
   const data = { suite, plan, rules: gameInfo.version, version: arenaVersion, brake: 'C150', pairs, profiles, baseline,
     samples, summary, effects }
   saveRows(suite, rows, data)

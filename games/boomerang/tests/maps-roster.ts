@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { levels } from '../ai/profiles.ts'
 import { createBot, type Mode } from '../bot.ts'
 import { canStart } from '../core/actions.ts'
@@ -65,6 +65,13 @@ export function saveRows<T extends Record<string, number | string>>(name: string
   const folder = new URL('../trials/maps/', import.meta.url)
   const columns = Object.keys(rows[0]!)
   const csv = [columns.join(','), ...rows.map(r => columns.map(k => r[k]).join(','))].join('\n') + '\n'
-  writeFileSync(new URL(name + '.csv', folder), csv)
-  writeFileSync(new URL(name + '.json', folder), JSON.stringify(data, null, 2) + '\n')
+  const csvFile = new URL(name + '.csv', folder), jsonFile = new URL(name + '.json', folder)
+  if (process.argv.includes('--check')) {
+    assert.ok(readFileSync(csvFile, 'utf8').replaceAll('\r\n', '\n') === csv, name + ' 逐局紀錄和重跑結果不符')
+    assert.deepEqual(JSON.parse(readFileSync(jsonFile, 'utf8')), JSON.parse(JSON.stringify(data)))
+    console.log(name + ' 逐局紀錄及摘要一致')
+  } else if (process.argv.includes('--write')) {
+    writeFileSync(csvFile, csv)
+    writeFileSync(jsonFile, JSON.stringify(data, null, 2) + '\n')
+  }
 }

@@ -115,6 +115,59 @@ it('arena-1 正規化操作必須與回放人數相符，不能只改標頭後�
   expect(() => replay({ ...group, frames: [{ ...quartet.frame, leaving: ['X' as Seat] }] })).toThrow()
 })
 
+it('跨模式舊標頭、未知席及非正規化輸入不能無聲漏播', () => {
+  const four = step(arena(), {}, ['C'])
+  const pair = step(createState(731))
+  const group = recordReplay(four.state, [four.frame])
+  const old = recordReplay(pair.state, [pair.frame])
+  for (const bad of [four.frame, { ...pair.frame, leaving: ['B' as const] }]) {
+    expect(() => recordReplay(pair.state, [bad])).toThrow()
+    expect(() => replay({ ...old, frames: [bad] })).toThrow()
+    expect(() => replay({ version: 'island-2', seed: 731, start: 'duel', brake: 'A48', frames: [bad] })).toThrow()
+    expect(() => replay({ version: 'island-1', seed: 731, start: 'duel', frames: [bad] })).toThrow()
+  }
+  for (const change of [{ E: {} }, { leaving: [] }, { leaving: ['C', 'C'] }, { leaving: ['D', 'C'] },
+    { A: { cancel: true, ...action('slash') } }, { D: { move: { x: Infinity, y: 0 } } },
+    { B: { aim: { x: 2, y: 0 } } }, { A: { action: { kind: 'jump', dir: right } } }]) {
+    const bad = { ...four.frame, ...change } as Frame
+    expect(() => recordReplay(four.state, [bad])).toThrow()
+    expect(() => replay({ ...group, frames: [bad] })).toThrow()
+  }
+})
+
+it('已離場或被擊倒不能重複離場或發招，當刻的出手仍可還原', () => {
+  const first = step(arena(), { B: action('dash') }, ['B', 'C'])
+  const second = step(first.state)
+  const saved = recordReplay(second.state, [first.frame, second.frame])
+  expect(replay(saved)).toEqual({ state: second.state, events: [first.events, second.events] })
+  expect(first.events).toContainEqual({ type: 'action', id: 'B', kind: 'dash' })
+  for (const change of [{ leaving: ['C' as const] }, { B: action('throw') }]) {
+    expect(() => replay({ ...saved, frames: [first.frame, { ...second.frame, ...change }] })).toThrow()
+  }
+  const fall = step(arena(), { A: action('dash', left) })
+  const frames = [fall.frame]
+  let current = fall.state
+  while (!player(current, 'A').dead && frames.length <= c.duration) {
+    const next = step(current)
+    frames.push(next.frame)
+    current = next.state
+  }
+  expect(player(current, 'A').dead).toBe('fall')
+  const record = recordReplay(current, frames)
+  expect(() => replay({ ...record, frames: [...frames, { ...second.frame, leaving: ['A'] }] })).toThrow()
+  expect(() => replay({ ...record, frames: [...frames, { ...second.frame, A: action('slash') }] })).toThrow()
+})
+
+it('不因欄位順序、空選填欄位、負零或近單位向量末位而拒絕合法回放', () => {
+  const dir = { y: -0, x: 1 + 5e-13 }
+  const input: Frame = { D: {}, C: {}, B: { move: undefined },
+    A: { action: { dir, kind: 'throw' }, aim: dir }, leaving: undefined }
+  const first = step(arena(), input)
+  const saved = recordReplay(first.state, [input])
+  expect(replay(saved).state).toEqual(first.state)
+  expect(JSON.stringify(replay(JSON.parse(JSON.stringify(saved))).state)).toBe(JSON.stringify(first.state))
+})
+
 it('一把鏢先看所有人的最早接觸，同點雙中後落鏢，格擋可救下另一人', () => {
   const setup = (s: State, ids: Seat[]) => {
     const a = place(s, ids[0]!, -2)
