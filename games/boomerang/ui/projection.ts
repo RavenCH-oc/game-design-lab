@@ -19,6 +19,16 @@ export function fit(area: Area, touch: boolean, portrait: boolean): Camera {
   return { origin, zoom, tilt, portrait, area }
 }
 
+// 海風版直式以螢幕短邊定尺度，保持圓形底座在三維相機下的自然長寬比。
+// 只改視窗到世界的映射，2D 回退和 3D 共用；原版投影仍由 fit 重現。
+export const verticalPitch = 0.84
+export function battleFit(area: Area, touch: boolean, portrait: boolean): Camera {
+  if (!portrait) return fit(area, touch, false)
+  const zoom = Math.max(1, Math.min(area.height / 19.8, area.width * verticalPitch / 13.2))
+  return { area, zoom, tilt: 1 / verticalPitch, portrait,
+    origin: { x: area.x + area.width / 2, y: area.y + area.height / 2 - zoom * 0.18 } }
+}
+
 // 直式把世界的 +x 轉到畫面上方，+y 轉向右。點和位移共用同一組基底。
 export function project(p: Vec, axes: Axes) {
   const y = p.y * axes.tilt

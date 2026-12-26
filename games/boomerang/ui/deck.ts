@@ -1,0 +1,130 @@
+import { getMap, isMapId, mapIds, type MapId, type Mode, type Start, type Fighter, type Snapshot } from '../index.ts'
+import { actors, colors, isActor, levels, lineup, type ActorId, type Cast, type Level } from '../roster.ts'
+import { el } from './input.ts'
+import { depth } from './depth.ts'
+
+const routes: Record<MapId,string> = {
+  'island-3': '原版雙坑', 'harbor-1': '無坑 · 雙柱', 'grove-1': '無坑 · 錯位柱',
+  'kiln-1': '雙小坑 · 雙柱', 'aurora-1': '無坑 · 四柱',
+}
+const maps = [...mapIds.slice(1), mapIds[0]]
+const select = (id: string) => el<HTMLSelectElement>(id)
+const option = (key: string, value: string) => new Option(value, key)
+const params = new URLSearchParams(location.search)
+export const classic = params.get('classic') === '1'
+const setup = params.get('actor'), locationMap = params.get('map')
+export const actorImages = Object.fromEntries([...document.querySelectorAll<HTMLButtonElement>('#picks button')]
+  .map(b => [b.dataset.actor!, b.querySelector('img')!.src])) as Record<ActorId, string>
+
+export function deck(touch: boolean, reset: () => void) {
+  document.body.classList.add(classic ? 'classic' : 'voyage')
+  const island = select('island'), gameType = select('gameType'), level = select('difficulty')
+  const mode = select('mode'), start = select('start')
+  const detail = select('detail')
+  const fx = el<HTMLInputElement>('effects'), vibration = el<HTMLInputElement>('vibration')
+  let actor: ActorId = isActor(setup) ? setup : 'pip'
+  let mapId: MapId = isMapId(locationMap) ? locationMap : 'harbor-1'
+  const picked = () => [...document.querySelectorAll<HTMLButtonElement>('#picks button')]
+  const gallery = el<HTMLAnchorElement>('guide')
+  const practice = () => start.value !== 'duel'
+  const royale = () => !classic && gameType.value === 'royale'
+  const map = () => classic || practice() ? 'island-3' : mapId
+  const difficulty = () => Object.hasOwn(levels, mode.value) ? mode.value as Level : 'normal'
+  if (!classic) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) fx.checked = false
+    detail.value = params.get('view') === '2d' ? '2d' : touch ? 'low' : 'high'
+    el('phoneSetup').prepend(el('setup'))
+    el('deck').append(el('actions'))
+    mode.value = 'normal'
+    gameType.value = params.get('game') === 'royale' ? 'royale' : 'duel'
+    if (royale() && !isMapId(locationMap)) mapId = 'aurora-1'
+    for (const o of mode.options) level.add(option(o.value, o.text))
+    for (const id of maps) island.add(option(id, getMap(id).name))
+    for (const button of picked()) button.onclick = () => {
+      const id = button.dataset.actor
+      if (isActor(id)) { actor = id; sync(); reset() }
+    }
+    el('previous').onclick = () => cycle(-1)
+    el('next').onclick = () => cycle(1)
+    island.onchange = () => {
+      if (isMapId(island.value)) mapId = island.value
+      island.blur()
+      reset()
+    }
+    level.onchange = () => {
+      mode.value = level.value
+      level.blur()
+      reset()
+    }
+    gameType.onchange = () => {
+      const selected = gameType.value
+      start.value = selected === 'royale' ? 'duel' : selected
+      if (practice()) mode.value = start.value === 'block' ? 'fixed' : 'still'
+      else if (!Object.hasOwn(levels, mode.value)) mode.value = 'normal'
+      gameType.blur()
+      reset()
+    }
+  } else {
+    mode.value = 'sparring'
+    detail.value = '2d'
+  }
+  function cycle(by: number) {
+    mapId = maps[(maps.indexOf(mapId) + by + maps.length) % maps.length]!
+    reset()
+  }
+  function sync() {
+    if (classic) return
+    for (const b of picked()) b.setAttribute('aria-pressed', String(b.dataset.actor === actor))
+    gallery.href = './gallery.html?actor=' + actor
+    level.value = mode.value
+    island.value = map()
+    el('mapName').textContent = getMap(map()).name
+    el('route').textContent = practice() ? '固定練習場' : routes[map()]
+    for (const id of ['next','previous','island']) el<HTMLButtonElement>(id).disabled = practice()
+  }
+  sync()
+  const stage = depth(el('arena'), detail, el('renderNote'))
+  const bodies = document.body.classList
+  const aFace = el<HTMLImageElement>('aFace'), bFace = el<HTMLImageElement>('bFace')
+  const teammates = el('survivors')
+  let last = ''
+  function update(world: Snapshot, cast: Cast, other: Fighter, ready: boolean, linked: boolean, panel: boolean) {
+    if (classic) return
+    const a = world.players[0], multi = world.players.length === 4
+    bodies.toggle('picking', ready && !linked && !panel)
+    bodies.toggle('spectating', !!a.dead && !world.result)
+    bodies.toggle('squad', multi)
+    const current = world.mapId ?? 'island-3'
+    if (document.body.dataset.map !== current) document.body.dataset.map = current
+    if (aFace.src !== actorImages[cast.A]) aFace.src = actorImages[cast.A]
+    if (bFace.src !== actorImages[cast[other.id]]) bFace.src = actorImages[cast[other.id]]
+    teammates.hidden = !multi || ready && !linked
+    const row = world.players.map(p => p.id + cast[p.id] + (p.dead ?? '')).join('/') + other.id + linked
+    if (last !== row) {
+      last = row
+      el('hud').querySelector('.cyan b')!.textContent = '你'
+      el('hud').querySelector('.red b')!.textContent = multi ? actors[cast[other.id]].name : linked ? '對手' : 'AI'
+      el('hud').style.setProperty('--foe', colors[other.id])
+      teammates.replaceChildren(...world.players.map(p => {
+        const item = document.createElement('span')
+        item.style.setProperty('--tone', colors[p.id])
+        if (p.dead) item.className = 'out'
+        item.textContent = p.id === 'A' ? '你' : actors[cast[p.id]].name
+        return item
+      }))
+    }
+  }
+  return {
+    stage, sync, map, actor: () => actor, difficulty, royale, update,
+    get cast() { return lineup(actor) },
+    get mode() { return mode.value as Mode },
+    get effects() { return fx.checked },
+    hit() { if (!classic && vibration.checked && document.hasFocus()) navigator.vibrate?.(45) },
+    practice(start: Start) { gameType.value = start },
+    showChoices(show: boolean) {
+      if (classic) return
+      const parent = show ? el('deck') : document.querySelector('footer')!
+      if (el('actions').parentElement !== parent) parent.append(el('actions'))
+    },
+  }
+}

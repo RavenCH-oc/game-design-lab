@@ -1,7 +1,7 @@
 import { bounds, player, preview, settings as c, warning } from '../index.ts'
 import type { Fighter, Move, Seat, Snapshot, Vec } from '../index.ts'
 import { add, dist, sub, unit } from '../core/geometry.ts'
-import { bouncePoint, fit, onScreen, project, screenPoint, shotPreview, unproject, worldPoint, type Camera } from './projection.ts'
+import { battleFit, bouncePoint, fit, onScreen, project, screenPoint, shotPreview, unproject, worldPoint, type Camera } from './projection.ts'
 
 import { getMap } from '../core/maps.ts'
 import { colors } from '../roster.ts'
@@ -15,7 +15,7 @@ export type Options = {
   bounces: Partial<Record<Seat, { tick: number, path: Vec[] }>>
 }
 
-export function arena(canvas: HTMLCanvasElement, field: HTMLElement) {
+export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = false) {
   const ctx = canvas.getContext('2d')!
   const background = document.createElement('canvas')
   const bg = background.getContext('2d')!
@@ -26,7 +26,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement) {
     w = Math.max(1, r.width)
     h = Math.max(1, r.height)
     touch = document.body.classList.contains('touch')
-    camera = fit({ x: box.left - r.left, y: box.top - r.top, width: box.width, height: box.height },
+    camera = (modern ? battleFit : fit)({ x: box.left - r.left, y: box.top - r.top, width: box.width, height: box.height },
       touch, document.body.classList.contains('portrait'))
     zoom = camera.zoom
     const ratio = Math.min(2, window.devicePixelRatio || 1)
@@ -239,7 +239,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement) {
     const tag = stance ? { throw: '蓄力', slash: '格擋', kick: '踢擊', recall: '召回' }[stance.kind]
       : p.id === 'A' ? '你' : o.online ? '對手' : 'AI'
     const name = stance ? tag : o.labels?.[p.id] ?? tag
-    label(o.target === p.id ? '◎ ' + name : name, head, stance || o.target === p.id ? gold : '#fff', o.depth ? 1.13 : 0.88)
+    label(o.target === p.id ? '◎ ' + name : name, head, stance || o.target === p.id ? gold : '#fff', o.depth ? (camera.portrait ? 1.24 : 1.34) : 0.88)
     const b = p.blade
     if (b.phase !== 'held') {
       const back = b.phase === 'back'

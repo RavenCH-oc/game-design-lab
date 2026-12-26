@@ -1,23 +1,31 @@
+import { getMap, isMapId, mapIds, type MapId } from '../core/maps.ts'
+import { actorIds, actors, isActor, levels, seatIds, type ActorId, type Cast, type Level } from '../roster.ts'
 import type { Event, Input, Seat, Snapshot } from '../index.ts'
 import { Presentation } from './presentation.ts'
 import { Diagnostics } from './diagnostics.ts'
-import { modes, type Mode, encode, grace, version, type Request, type Response, type Update } from '../protocol.ts'
+import { modes, defaultMode, type Mode, encode, grace, type Setup, version, type Request, type Response, type Update } from '../protocol.ts'
 import { el } from './input.ts'
 import { localView, outgoing } from './perspective.ts'
 
 type Hooks = {
   onset: () => number | undefined, enter: () => void, leave: () => void, clear: () => void, consume: () => Input,
-  apply: (world: Snapshot, events: Event[], fresh: boolean, playing: boolean) => void
+  current: () => { actor: ActorId, mapId: MapId, level: Level, royale: boolean, classic: boolean }
+  apply: (world: Snapshot, events: Event[], fresh: boolean, playing: boolean, cast: Cast) => void
 }
 export function online(h: Hooks) {
   const lobby = el<HTMLDialogElement>('lobby'), status = el('connection')
   const password = el<HTMLInputElement>('password'), code = el<HTMLInputElement>('code')
   const ready = el<HTMLButtonElement>('ready'), metrics = el('metrics')
   const choices = el('choices'), report = el('report'), original = el('original')
-  const select = el<HTMLSelectElement>('syncMode')
+  const select = el<HTMLSelectElement>('syncMode'), map = el<HTMLSelectElement>('netMap')
+  const role = el<HTMLSelectElement>('netActor'), party = el<HTMLSelectElement>('party')
+  for (const id of mapIds) map.add(new Option(getMap(id).name, id))
+  for (const id of actorIds) role.add(new Option(actors[id].name, id))
+  let graceMs = grace, watching = false
+  const guests = el('guests'), numbers = el<HTMLDetailsElement>('numbersPanel')
   for (const [id,name] of Object.entries(modes)) select.add(new Option(id+' · '+name,id))
   const screen = new Presentation()
-  let revision = 0, mode: Mode = 'A', stats = new Diagnostics(mode)
+  let revision = 0, mode: Mode = defaultMode, stats = new Diagnostics(mode)
   function suspend() {
     screen.reset()
     stats.pause(performance.now())
@@ -41,7 +49,7 @@ export function online(h: Hooks) {
       disconnected(socket)
       return
     }
-    if (!playing || socket?.readyState !== WebSocket.OPEN) return
+    if (!playing || watching || socket?.readyState !== WebSocket.OPEN) return
     const input = h.consume(), at = performance.now()
     seq++
     if (!document.hidden) {
@@ -65,13 +73,17 @@ export function online(h: Hooks) {
     match = room = token = password.value = ''
     deadline = 0
     suspend()
-    choices.hidden = report.hidden = true
+    graceMs = grace
+    watching = false
+    choices.hidden = guests.hidden = report.hidden = numbers.hidden = true
+    numbers.open = false
     report.textContent = ''
     ready.hidden = el('network').hidden = true
     el('entry').hidden = false
     h.clear()
   }
   function exit() {
+    if (match) send({ type: 'leave', match })
     reset()
     lobby.close()
     active = false
@@ -88,13 +100,25 @@ export function online(h: Hooks) {
       screen.reset()
       stats = new Diagnostics(m.mode)
       report.textContent = ''
+      numbers.open = false
     }
     if (m.world.tick < tick) return
+    graceMs = m.graceMs
     mode = m.mode
     revision = m.revision
     if (m.phase !== 'play') {
       select.value = mode
-      select.disabled = original.hidden = seat !== 'A'
+      select.disabled = original.hidden = map.disabled = seat !== 'A'
+      map.value = m.setup.mapId
+      role.value = m.cast[seat]
+      role.disabled = false
+      guests.replaceChildren(...seatIds.slice(0, m.setup.seats).map((id, i) => {
+        const row = document.createElement('span')
+        const status = i >= m.setup.humans ? levels[m.setup.level] + ' AI' :
+          m.departed.includes(id) ? '已離席' : !m.connected.includes(id) ? '等待中' : m.ready.includes(id) ? '已準備' : '未準備'
+        row.textContent = id + (seat === id ? ' 你' : '') + ' · ' + actors[m.cast[id]].name + '　' + status
+        return row
+      }))
     }
     if (fresh || el('meter').dataset.mode !== mode) {
       el('meter').dataset.mode = mode
@@ -106,10 +130,13 @@ export function online(h: Hooks) {
     seq = Math.max(seq, m.ack)
     const unseen = m.events.filter(e => e.id > cursor)
     cursor = Math.max(cursor, m.cursor)
-    const { world, events } = localView(seat, { ...m, events: unseen })
+    const { world, cast, events } = localView(seat, { ...m, events: unseen })
     const finished = m.phase === 'end' && !fresh && !report.textContent
     playing = m.phase === 'play'
-    choices.hidden = playing || !!m.forfeit
+    watching = !!world.players[0].dead
+    guests.hidden = playing
+    const closed = !!m.forfeit || !!m.departed.length
+    choices.hidden = playing || closed
     if (playing && !document.hidden) {
       const error = screen.receive(mode,world,events,m.ack,now)
       stats.packet(tick,now,m.elapsed,error)
@@ -119,15 +146,15 @@ export function online(h: Hooks) {
       suspend()
       if (finished) report.textContent = stats.summary(now)
     }
-    report.hidden = playing || !report.textContent
-    h.apply(world, events, fresh, playing)
-    connection = m.connected.length < 2 ? '對手離線' : '已連線'
+    report.hidden = numbers.hidden = playing || !report.textContent
+    h.apply(world, events, fresh, playing, cast)
+    connection = m.connected.length < m.setup.humans ? '有人離線' : '已連線'
     el('network').hidden = !playing
     if (playing) {
       lobby.close()
       return
     }
-    ready.hidden = !!m.forfeit
+    ready.hidden = closed
     ready.disabled = m.ready.includes(seat)
     ready.textContent = (ready.disabled ? '已準備' : m.phase === 'end' ? '同意再戰' : '準備') + ' · ' + mode
     const result = world.result
@@ -135,8 +162,9 @@ export function online(h: Hooks) {
       result ? (result.winner === 'A' ? '勝利' : result.winner ? '落敗' : '平手') + ' · ' +
         ({ out:'去程鏢', back:'回程鏢', slash:'揮砍', kick:'踢落', fall:'墜落', collapse:'塌陷', leave:'離席淘汰', time:'時間到', double:'同刻淘汰' })[result.reason] : ''
     dialog('房號 ' + room + ' · 你是 ' + seat + '（青方）\n' +
-      (end ? end + '\n' : '') + (m.forfeit ? '請返回單機重新建房' :
-        m.connected.length < 2 ? '等待對手加入' : '準備 ' + m.ready.length + ' / 2'))
+      (end ? end + '\n' : '') + (closed ? '有人離席，請重新建房' :
+        m.connected.length < m.setup.humans ? '等待加入 ' + m.connected.length + ' / ' + m.setup.humans :
+          '準備 ' + m.ready.length + ' / ' + m.setup.humans))
   }
   function connect(join: boolean) {
     const url = new URL('./socket', location.href)
@@ -147,8 +175,12 @@ export function online(h: Hooks) {
     ready.hidden = true
     dialog(token ? '連線中斷，嘗試回到原席…' : '連線中…')
     ws.onopen = () => {
+      const { actor, mapId, level } = h.current()
+      const setup: Setup = { mapId, level, seats: party.value === '2' ? 2 : 4,
+        humans: Number(party.value.slice(-1)) as Setup['humans'] }
       if (socket === ws) send({ type: 'enter', password: password.value,
-        room: room || (join ? code.value.trim().toUpperCase() : undefined), token: token || undefined })
+        room: room || (join ? code.value.trim().toUpperCase() : undefined), token: token || undefined,
+        actor: token ? undefined : actor, setup: join || room ? undefined : setup })
     }
     ws.onmessage = e => {
       if (socket !== ws) return
@@ -186,7 +218,7 @@ export function online(h: Hooks) {
     connection = '重連中'
     jitter = rtt = undefined
     ready.hidden = true
-    deadline ||= performance.now() + grace
+    deadline ||= performance.now() + graceMs
     if (token && performance.now() < deadline) {
       dialog('連線中斷，嘗試回到原席…')
       retry = window.setTimeout(() => connect(true), 850)
@@ -228,6 +260,10 @@ export function online(h: Hooks) {
     active = true
     h.enter()
     document.body.classList.add('linked')
+    const { mapId, level, royale, classic } = h.current()
+    party.value = royale ? '4-4' : '2'
+    party.disabled = classic
+    el('roomPlan').textContent = '開房地圖 · ' + getMap(mapId).name + '　混戰電腦 · ' + levels[level]
     dialog('輸入主機顯示的臨時密碼')
   }
   el('create').onclick = () => begin(false)
@@ -240,6 +276,16 @@ export function online(h: Hooks) {
     send({ type: 'select', match, mode: value })
   }
   select.onchange = () => choose(select.value as Mode)
+  map.onchange = () => {
+    if (seat !== 'A' || playing || !isMapId(map.value)) return
+    ready.disabled = map.disabled = true
+    send({ type: 'map', match, mapId: map.value })
+  }
+  role.onchange = () => {
+    if (playing || !isActor(role.value)) return
+    ready.disabled = role.disabled = true
+    send({ type: 'actor', match, actor: role.value })
+  }
   original.onclick = () => choose('A')
   ready.onclick = () => send({ type: 'ready', match, revision })
   el('meter').onclick = () => { metrics.hidden = !metrics.hidden }
@@ -257,7 +303,7 @@ export function online(h: Hooks) {
       if (!playing || document.hidden) return { view:world, localTick:world.tick, predicted:false }
       const now = performance.now()
       const frame = screen.draw(now,world)
-      stats.frame(frame.players[0].pos,now,screen.lag,world.players[0])
+      stats.frame(frame.players[0].pos,now,screen.lag,world.players[0],world.mapId)
       return { view:frame, localTick:screen.localTick, predicted:mode==='D' || mode==='D+' }
     },
     frame(now: number) {

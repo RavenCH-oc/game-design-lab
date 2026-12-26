@@ -1,0 +1,41 @@
+// 在單次執行中自建測試服務並釋放，無需第三方瀏覽器驅動套件。
+import { runBrowser } from './chromium.mjs'
+
+const args = process.argv.slice(2)
+if (args.includes('--smoke')) {
+  await runBrowser(true, async ({ page }) => {
+    const smoke = await page('/tests/smoke.html',1320,980)
+    try {
+      await smoke.wait("/全部通過|失敗　/.test(document.querySelector('pre').textContent)",'原版回歸',120000)
+      const log = await smoke.evaluate("document.querySelector('pre').textContent")
+      if (!log.includes('全部通過')) throw Error(log.slice(-650))
+      console.log('2D',log.split('通過　').length-1,'項全部通過')
+    } finally { await smoke.close() }
+  })
+}
+if (args.includes('--screens')) {
+  await runBrowser(false, async ({ page }) => {
+    const p = await page('/',1440,900)
+    await p.wait("document.querySelector('#arena.lit') || document.querySelector('#renderNote').textContent",'啟動 3D')
+    console.log('畫面',await p.evaluate("[document.body.className,document.querySelector('#renderNote').textContent,document.getElementById('detail').value]"))
+    for (const [w,h] of [[1440,900],[1280,720],[360,740],[800,360],[820,610]]) {
+      await p.resize(w,h)
+      await p.capture('ready-'+w)
+      console.log(w,h,await p.evaluate("['deck','harbor','field','menu','go'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [id,r.x,r.y,r.width,r.height].map(v=>isNaN(v)?v:Math.round(v))})"))
+    }
+    for (const [w,h] of [[1280,720],[360,740],[800,360]]) {
+      await p.resize(w,h)
+      await p.frames()
+      await p.choose('difficulty','still')
+      await p.click('go')
+      await p.capture('battle-'+w)
+      await p.choose('gameType','royale')
+      await p.choose('island','aurora-1')
+      await p.choose('difficulty','still')
+      await p.click('go')
+      await p.capture('royale-'+w)
+      await p.choose('gameType','duel')
+      await p.choose('island','harbor-1')
+    }
+  })
+}

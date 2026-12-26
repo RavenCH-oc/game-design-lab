@@ -1,9 +1,11 @@
+import { deck, classic } from './deck.ts'
+import { actors, lineup, type Cast } from '../roster.ts'
 import { online } from './online.ts'
-import type { Event } from '../index.ts'
+import type { Bot, Event, Input } from '../index.ts'
 import { canStart, createBot, createState, gameInfo, limit, player, settings as c, snapshot, step, view, warning } from '../index.ts'
 import type { Cause, FallKind, Fighter, Mode, RecallReject, Seat, Start, Vec } from '../index.ts'
 import { arena } from './arena.ts'
-import { controls, el } from './input.ts'
+import { controls, el, target } from './input.ts'
 import { keyName, type Slot } from './bindings.ts'
 import { skill } from './gesture.ts'
 import { preferences } from './panel.ts'
@@ -11,7 +13,7 @@ import { rejectText, stopText } from './stats.ts'
 import { shotPreview } from './projection.ts'
 import { dist } from '../core/geometry.ts'
 
-const canvas = document.querySelector('canvas')!
+const canvas = el<HTMLCanvasElement>('board')
 const compact = matchMedia('(pointer:coarse), (max-width:900px), (max-height:520px)')
 let touch = false, portrait = false
 function layout() {
@@ -22,14 +24,15 @@ function layout() {
   // 接近方形的橫向視窗，上下空間比左右充裕。只更換操作盤位置，方向維持橫式。
   const roomBelow = innerHeight >= 390 && innerWidth <= innerHeight * 1.6
   document.body.classList.toggle('bottomControls', touch && (portrait || roomBelow))
-  const parent = el(touch ? 'phoneSetup' : 'quick')
+  const parent = el(touch || !classic ? 'phoneSetup' : 'quick')
   if (el('setup').parentElement !== parent) parent.prepend(el('setup'))
   const label = touch ? '暫停與設定' : '暫停或繼續'
   el('pause').title = label
   el('pause').setAttribute('aria-label', label)
 }
 layout()
-const display = arena(canvas, el('field'))
+const lobby = deck(touch, () => reset(false))
+const display = arena(canvas, el('field'), !classic)
 const start = el<HTMLSelectElement>('start'), mode = el<HTMLSelectElement>('mode')
 const panel = el('panel'), banner = el('banner'), go = el('go')
 const tips = {
@@ -42,7 +45,8 @@ const causes: Record<Cause, string> = {
   out: '被去程鏢擊中', back: '被回程鏢擊中', slash: '被揮砍命中',
   kick: '被踢落浮島', fall: '跌出地面', collapse: '隨地面塌陷', leave: '離席淘汰',
 }
-let seed = 41, state = createState(seed), world = snapshot(state), bot = createBot(seed)
+let seed = 41, state = createState(seed), world = snapshot(state)
+let cast: Cast = lineup(), bots: Partial<Record<Seat, Bot>> = {}
 let playing = false, slow = false, hitbox = false, trails = false, stepping = false
 let traces: Vec[][] = []
 let bounces: Partial<Record<Seat, { tick: number, path: Vec[] }>> = {}
@@ -52,6 +56,7 @@ let last = 0, accumulated = 0
 let note = '', until = 0, tipUntil = 0
 const introduced = new Set<Start>()
 function lesson() {
+  if (world.players.length === 4) return '最後一人勝出 · 金色準星是點投目標'
   if (net.active) return touch ? '左手滑動，右手點投或拖放' : tips.duel
   if (portrait && state.start === 'dash') return '朝上衝過缺口，落地前接揮砍'
   if (touch && state.start === 'duel') return '左手滑動，右手點投或拖放'
@@ -65,7 +70,7 @@ function introduce() {
 
 const prefs = preferences(() => world.tick > 0 && !world.result, () => {
   if (!world.tick) {
-    state = createState(seed, state.start, prefs.brake)
+    state = createState(seed, state.start, prefs.brake, state.mapId, state.players.length === 4 ? 4 : 2)
     world = snapshot(state)
   }
   input.clear()
@@ -77,7 +82,7 @@ function flash(message: string, tone: 'good' | 'bad' = 'bad') {
 function rejected(why: RecallReject) {
   flash('召回未啟動 · ' + rejectText[why])
 }
-const input = controls(canvas, () => world, display.invert, () => (net.active ? net.playing : playing) && !!panel.hidden, prefs.controls, {
+const input = controls(canvas, () => world, display.invert, () => (net.active ? net.playing : playing) && panel.hidden && !world.players[0].dead, prefs.controls, {
   use(source) { if (!net.active) stats.use(source) },
   submit(kind, delay) { if (!net.active) stats.submit(kind, delay) },
   gesture(cancel) { if (!net.active) stats.gesture(cancel) },
@@ -85,6 +90,9 @@ const input = controls(canvas, () => world, display.invert, () => (net.active ? 
   busy() { note = '已有待發招式'; until = world.tick + 30 },
 }, () => net.submit())
 const net = online({
+  current() {
+    return { actor: lobby.actor(), mapId: lobby.map(), level: lobby.difficulty(), royale: lobby.royale(), classic }
+  },
   enter() {
     reset(false)
     document.querySelector('.red b')!.textContent = '對手'
@@ -94,9 +102,12 @@ const net = online({
     reset(false)
   },
   clear: input.clear, onset: input.onset, consume: input.consume,
-  apply(current, events, fresh, running) {
+  apply(current, events, fresh, running, roster) {
+    cast = roster
+    const lost = !world.players[0].dead && current.players[0].dead
     world = current
     if (fresh) {
+      lobby.stage.reset()
       feedback = undefined
       falls = {}
       bounces = {}
@@ -104,7 +115,7 @@ const net = online({
       tipUntil = performance.now() + 4200
       input.clear()
     }
-    if (!running) input.clear()
+    if (!running || lost) input.clear()
     input.sync()
     present(events)
   },
@@ -121,15 +132,24 @@ function pause() {
 }
 function reset(run: boolean) {
   pause()
-  state = createState(++seed, start.value as Start, prefs.brake)
+  lobby.sync()
+  lobby.stage.reset()
+  const mapId = lobby.map(), multi = lobby.royale()
+  state = createState(++seed, start.value as Start, prefs.brake,
+    mapId === 'island-3' && !multi ? undefined : mapId, multi ? 4 : 2)
   world = snapshot(state)
-  bot = createBot(Math.imul(seed, 2654435761), mode.value as Mode)
+  cast = lobby.cast
+  bots = {}
+  for (const p of state.players.slice(1)) {
+    const strategy = Math.imul(seed + (p.team - 2) * 947, 2654435761)
+    bots[p.id] = createBot(strategy, lobby.mode)
+  }
   stats.begin()
   feedback = undefined
   bounces = {}
   falls = {}
   stepping = false
-  traces = [[], [], [], []]
+  traces = Array.from({ length: 8 }, () => [])
   until = 0
   note = ''
   panel.hidden = true
@@ -152,9 +172,14 @@ function toggle() {
 }
 function tick() {
   if (state.result) return
-  const next = step(state, { A: input.consume(), B: bot(view(state, 'B')) })
-  stats.tick({ ...prefs.controls, start: state.start, mode: mode.value as Mode, brake: state.brake },
+  const frame: Partial<Record<Seat, Input>> = {}
+  for (const p of state.players) if (!p.dead) {
+    frame[p.id] = p.id === 'A' ? input.consume() : bots[p.id]!(view(state, p.id))
+  }
+  const next = step(state, frame)
+  if (state.players.length === 2) stats.tick({ ...prefs.controls, start: state.start, mode: mode.value as Mode, brake: state.brake, mapId: state.mapId },
     next.state.tick, next.frame.A, next.events)
+  if (!state.players[0].dead && next.state.players[0].dead) input.clear()
   state = next.state
   world = snapshot(state)
   input.sync(state.pending.A?.command.kind)
@@ -162,7 +187,9 @@ function tick() {
   if (state.result) pause()
 }
 function present(events: Event[]) {
+  if (events.length) lobby.stage.react(world, events)
   for (const e of events) {
+    if (e.type === 'death' && e.id === 'A') lobby.hit()
     if (e.type === 'shore') bounces[e.id] = { tick: world.tick, path: e.path }
     if (e.type === 'death' && e.fallKind) falls[e.id] = e.fallKind
     if (e.type === 'recallRejected' && e.id === 'A') rejected(e.reason)
@@ -189,6 +216,7 @@ function present(events: Event[]) {
   })
 }
 function status(p: Fighter) {
+  if (p.dead) return '已淘汰'
   if (p.dash) return '衝刺中'
   if (p.stance) return { throw: '蓄力中', recall: '召回中', slash: '格擋中', kick: '踢擊中' }[p.stance.kind]
   return { held: '持鏢', out: '去程', hover: '停留', back: '回程', down: '鏢落地' }[p.blade.phase]
@@ -219,25 +247,32 @@ function button(id: Slot, p: Fighter) {
   if (b.disabled !== !kind) b.disabled = !kind
   b.style.setProperty('--fill', !kind ? '0%' : wait > 1 ? (1 - wait / total) * 100 + '%' : '100%')
 }
-function paint() {
+function paint(now: number) {
   const running = net.active ? net.playing : playing
   const { view, localTick, predicted } = net.draw(world)
-  const sample = predicted ? view : world
-  const a = player(sample, 'A'), b = player(sample, 'B'), result = world.result
+  const sample = view
+  const a = player(sample, 'A'), b = target(sample), result = world.result
   const next = warning(world.tick)
   if (feedback && feedback.until <= world.tick) feedback = undefined
   input.refreshCancel()
   const ready = !world.tick && !running
+  const picking = ready && !net.active && !!panel.hidden
+  lobby.update(world, cast, b, ready, net.active, !panel.hidden)
+  lobby.showChoices(picking)
+  document.body.classList.toggle('fighting', running)
+  const bannerText = a.dead && !result ? '你已淘汰 · 跟看中　' + world.players.filter(p => !p.dead).length + ' 人存活' : ''
+  el('notice').hidden = !bannerText
+  if (bannerText) show('notice', bannerText)
   show('aState', status(a)); show('bState', status(b))
   el('aCd').style.width = (1 - a.cooldown / c.cooldown) * 100 + '%'
   el('bCd').style.width = (1 - b.cooldown / c.cooldown) * 100 + '%'
   show('time', String(Math.ceil((limit - world.tick) / gameInfo.hz)).padStart(2, '0'))
   show('stage', result ? '終局' : stepping ? world.tick + ' 刻' : next ? '即將塌陷' : ready ? '準備' :
     !running ? '暫停' : slow && !net.active ? '慢放' : touch ? '秒' : '剩餘秒數')
-  if (touch) for (const id of ['throw', 'melee', 'dash'] as const) button(id, world.players[0])
+  if (touch && !a.dead) for (const id of ['throw', 'melee', 'dash'] as const) button(id, world.players[0])
   show('pause', touch ? '' : playing ? 'Ⅱ' : '▷')
-  go.hidden = playing || !panel.hidden
-  el('online').hidden = go.hidden || !document.body.hasAttribute('data-online')
+  go.hidden = playing || !panel.hidden || net.active
+  el('online').hidden = go.hidden || (!classic && !ready) || !document.body.hasAttribute('data-online')
   el('advance').hidden = !stepping || !!result || !panel.hidden
   show('go', result ? '立即再戰' : ready ? start.value === 'duel' ? '開始對戰' : '開始練習' : '繼續')
   banner.hidden = net.active || !result && (playing || ready || !panel.hidden || stepping)
@@ -247,8 +282,8 @@ function paint() {
       result.deaths.map(d => {
         const how = falls[d.id]
         const prefix = how ? { walk: '步行時', dash: '衝刺時', body: '因互推' }[how] : ''
-        return (d.id === 'A' ? '你' : '對手') + prefix + causes[d.cause]
-      }).join('、') || '時間到，雙方存活'
+        return (d.id === 'A' ? '你' : world.players.length === 2 ? '對手' : actors[cast[d.id]].name) + prefix + causes[d.cause]
+      }).join('、') + (result.reason === 'time' ? '　時間到平手' : '')
       : '按繼續回到戰場'
   }
   show('resume', go.textContent!)
@@ -262,7 +297,7 @@ function paint() {
   }
   const guides = input.guides(sample,localTick,touch,predicted)
   const { active, aiming, direction, launch } = guides
-  const shot = launch && shotPreview(launch.pos, a.stance?.kind === 'throw' ? a.stance.dir : direction)
+  const shot = launch && shotPreview(launch.pos, a.stance?.kind === 'throw' ? a.stance.dir : direction, sample.mapId)
   const far = launch && dist(launch.pos, b.pos) > c.range + c.radius + c.blade
   const risk = launch?.fall ? '出手前會墜落' :
     [shot?.blocked ? '首撞柱' : '', far ? '敵超射程' : ''].filter(Boolean).join(' · ')
@@ -272,7 +307,7 @@ function paint() {
   const cue = different ? '方向有偏差，依白短線' : guides.command ? '白短線為送招方向' : ''
   const suffix = cue ? ' · ' + cue : ''
   show('tip', touch && !running ? '' : input.canceled() ? '放開取消' : input.arming() ? '停留後放開取消' :
-    result ? net.active ? '本局結束' : '到設定查看本頁統計' : stepping ? '第 ' + world.tick + ' 刻' :
+    result ? net.active || world.players.length > 2 ? '本局結束' : '到設定查看本頁統計' : stepping ? '第 ' + world.tick + ' 刻' :
     a.stance?.kind === 'recall' ? '召回中 · 回中再推可退出' :
     feedback ? feedback.message : next ? '紅區即將塌陷，快往內移動' :
     active === 'dash' ? '○ 安全　◇ 修正　× 墜落' + suffix :
@@ -280,8 +315,14 @@ function paint() {
     touch && active ? '放開施放 · 紅圈停留取消' + suffix :
     until > world.tick ? note : a.blade.phase === 'down' ? '沿箭頭拾鏢或按下召回' :
     cue || (touch && performance.now() > tipUntil ? '' : lesson()))
-  display.draw(view, { ...guides, bounces,
-    canceled: input.canceled(), online: net.active, hitbox: hitbox && !net.active, trails: trails && !net.active }, traces)
+  const options = { ...guides, bounces, previewOnly: !classic && picking,
+    target: view.players.length === 4 && !a.dead && !result && running ? b.id : undefined,
+    labels: !classic ? {
+      A: '你', B: actors[cast.B].name, C: actors[cast.C].name, D: actors[cast.D].name,
+    } : undefined,
+    canceled: input.canceled(), online: net.active, hitbox: hitbox && !net.active, trails: trails && !net.active }
+  const depth = lobby.stage.draw({ camera: display.camera, size: display.size, view, options, cast, now, effects: lobby.effects })
+  display.draw(view, { ...options, depth }, traces)
 }
 function animate(now: number) {
   if (playing) {
@@ -293,7 +334,7 @@ function animate(now: number) {
   }
   last = now
   net.frame(now)
-  paint()
+  paint(now)
   requestAnimationFrame(animate)
 }
 
@@ -307,7 +348,8 @@ go.onclick = el('resume').onclick = toggle
 el('pause').onclick = () => touch ? menu() : toggle
 el('reset').onclick = () => reset(false)
 start.onchange = () => {
-  mode.value = start.value === 'duel' ? 'sparring' : start.value === 'block' ? 'fixed' : 'still'
+  lobby.practice(start.value as Start)
+  mode.value = start.value === 'duel' ? classic ? 'sparring' : 'normal' : start.value === 'block' ? 'fixed' : 'still'
   start.blur()
   reset(false)
 }
@@ -326,7 +368,7 @@ function flag(id: string, change: (value: boolean) => void) {
 flag('slow', v => { slow = v })
 flag('trails', v => {
   trails = v
-  if (!v) traces = [[], [], [], []]
+  if (!v) traces = Array.from({ length: 8 }, () => [])
 })
 flag('hitbox', v => { hitbox = v })
 window.addEventListener('blur', pause)

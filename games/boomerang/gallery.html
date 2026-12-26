@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>角色圖鑑 · 迴旋鏢亂鬥</title>
+  <link rel="icon" href="./assets/mark.svg">
+  <link rel="stylesheet" href="./cast/gallery.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1><img src="./assets/mark.svg" alt=""><span>角色<b>圖鑑</b><small>迴旋鏢亂鬥</small></span></h1>
+      <a class="back" href="./">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5-7 7 7 7M4 12h16"/></svg>回競技場
+      </a>
+    </header>
+    <section id="stage" aria-label="模型展示">
+      <div id="viewport">
+        <div id="phoneFrame" hidden>
+          <strong>360 × 740 直式實戰大小</strong>
+          <div><span>正面</span><span>側面</span><span>背面</span></div>
+        </div>
+        <canvas id="model" tabindex="0" aria-label="拖曳或方向鍵旋轉。滾輪、雙指或加減鍵縮放。空白鍵播放或暫停。"></canvas>
+        <div id="portrait" hidden>
+          <img alt="">
+          <p>3D 暫時無法顯示，仍可選角進入 2D 對戰。</p>
+          <button id="retry">重試 3D</button>
+        </div>
+        <div id="tools" aria-label="相機控制">
+          <button id="closer" aria-label="放大" title="放大"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+          <button id="farther" aria-label="縮小" title="縮小"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+          <button id="home" aria-label="重設相機" title="重設相機"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.9 7.3M4 4v6h6"/></svg></button>
+        </div>
+      </div>
+      <nav id="cameras" aria-label="預設鏡頭">
+        <button data-camera="front">正面</button><button data-camera="side">側面</button>
+        <button data-camera="back">背面</button><button data-camera="battle">實戰</button>
+        <button data-camera="phone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4"/></svg>手機</button>
+      </nav>
+      <p class="hint" id="hint">拖曳旋轉 · 滾輪或雙指縮放</p>
+    </section>
+    <aside aria-label="角色與動作">
+      <div class="identity" aria-live="polite">
+        <small id="number"></small>
+        <h2 id="name"></h2>
+        <strong id="role"></strong>
+      </div>
+      <nav id="choices" aria-label="切換角色">
+        <button data-actor="pip"><img src="./cast/pip.png" alt=""><span>皮普</span></button>
+        <button data-actor="bolt"><img src="./cast/bolt.png" alt=""><span>鉚釘</span></button>
+        <button data-actor="ember"><img src="./cast/ember.png" alt=""><span>焰尾</span></button>
+      </nav>
+      <div class="team" id="team">
+        <span>隊色</span>
+        <button data-team="A" aria-label="青綠"></button>
+        <button data-team="B" aria-label="珊瑚紅"></button>
+        <button data-team="C" aria-label="金黃"></button>
+        <button data-team="D" aria-label="紫羅蘭"></button>
+      </div>
+      <section id="motion" aria-label="動作播放器">
+        <div id="actions"></div>
+        <div id="playback">
+          <select id="action" aria-label="動作"></select>
+          <button id="play">暫停</button>
+          <button id="step" title="暫停後前進一刻">下一刻</button>
+          <select id="speed" aria-label="播放速度">
+            <option value="1">1 倍</option><option value=".5">½ 倍</option><option value=".25">¼ 倍</option>
+          </select>
+        </div>
+        <label class="seek">
+          <input id="progress" type="range" aria-label="動作進度" min="0" step="1" value="0">
+          <output id="frame" for="progress"></output>
+        </label>
+      </section>
+      <p class="note">三名角色的能力與判定範圍相同</p>
+      <a id="join" href="./">選角上場</a>
+    </aside>
+  </main>
+  <script type="module" src="./cast/gallery.mjs"></script>
+</body>
+</html>
