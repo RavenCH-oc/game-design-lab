@@ -20,6 +20,18 @@ export class Recap {
   get last() { return this.end }
   get tick() { return Math.floor(this.cursor) }
 
+  // 戰例只使用內建合成資料，保留完整終局，包括 A 先淘汰的混戰。
+  static example(moments: Moment[]) {
+    if (moments.length < 2 || !moments.at(-1)?.view.result || moments.some((m,k)=>m.view.tick !== k)) {
+      throw Error('戰例缺少完整的逐刻快照')
+    }
+    const clip = new Recap()
+    clip.slots = moments
+    clip.end = moments.length - 1
+    clip.stopped = true
+    return clip
+  }
+
   clear() {
     this.slots = []
     this.start = this.cursor = 0
@@ -39,7 +51,7 @@ export class Recap {
 
   at(tick: number): Moment {
     if (!Number.isInteger(tick) || tick < this.start || tick > this.end) throw RangeError('回看刻數超出片段')
-    return this.slots[tick % capacity]!
+    return this.slots[tick % this.slots.length]!
   }
 
   seek(tick: number) {

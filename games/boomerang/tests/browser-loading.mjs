@@ -70,6 +70,7 @@ await runBrowser(false,async ({page,origin})=>{
       await p.frames(12)
       const r=report[mode]=await p.evaluate('('+usage.toString()+')()')
       const files=r.rows.map(row=>row[0])
+      assert.ok(!files.some(s=>s.endsWith('.json') || s==='examples.js'),'戰例只在選擇時載入')
       assert.equal(files.filter(s=>s.endsWith('.webp')).length,3)
       assert.ok(!files.some(s=>s.endsWith('.png')))
       for (const name of programs) {

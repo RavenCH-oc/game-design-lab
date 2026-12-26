@@ -41,7 +41,7 @@ const output = await build({
 })
 if (!write) {
   const types = { js: 'text/javascript', css: 'text/css', html: 'text/html', svg: 'image/svg+xml',
-    png: 'image/png', webp: 'image/webp', glb: 'model/gltf-binary', txt: 'text/plain' }
+    png: 'image/png', webp: 'image/webp', glb: 'model/gltf-binary', txt: 'text/plain', json:'application/json' }
   // 僅預先壓縮固定建置內容一次。對局和連線訊息沿用原本的傳輸。
   const files = new Map(output.output.map(item => {
     const mime = types[item.fileName.split('.').pop()] ?? 'application/octet-stream'
@@ -49,7 +49,7 @@ if (!write) {
     if (online && item.fileName === 'index.html') body = String(body).replace('<body>', '<body data-online>')
     const data = Buffer.from(body)
     const type = mime.startsWith('text/') ? mime + '; charset=utf-8' : mime
-    const gzip = data.length > 1024 && (mime.startsWith('text/') || mime === types.svg) ? gzipSync(data) : null
+    const gzip = data.length > 1024 && (mime.startsWith('text/') || mime === types.svg || mime === types.json) ? gzipSync(data) : null
     return ['/' + item.fileName, { type, data, gzip }]
   }))
   const server = createServer((req, res) => {

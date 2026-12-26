@@ -7,8 +7,12 @@ import { milliseconds, Recap } from './recap.ts'
 const outcome: Record<Cause, string> = {
   out: '中去程鏢', back: '中回程鏢', slash: '遭揮砍', kick: '被踢落', fall: '跌落', collapse: '隨地面塌陷', leave: '離席',
 }
-function caption({ view, events }: { view: Snapshot, events: Event[] }) {
-  const who = (id: string) => id === 'A' ? '你' : view.players.length === 2 ? '對手' : id + ' '
+function caption({ view, events }: { view: Snapshot, events: Event[] }, example: boolean) {
+  const who = (id: string) => example ? id + ' ' : id === 'A' ? '你' : view.players.length === 2 ? '對手' : id + ' '
+  if (example && view.result) {
+    const { winner,reason } = view.result
+    return winner ? winner + ' 勝出' : reason === 'time' ? '時間到' : view.players.length === 2 ? '同刻雙殺' : '全員出局'
+  }
   const death = events.find(e => e.type === 'death' && e.id === 'A') ?? events.find(e => e.type === 'death')
   if (death?.type === 'death') return who(death.id) + outcome[death.cause]
   const key = events.find(e => e.type === 'parry' || e.type === 'wall' || e.type === 'push') ??
@@ -25,7 +29,8 @@ function caption({ view, events }: { view: Snapshot, events: Event[] }) {
 
 // 播放時沿用原相機和繪製程式。回看時鐘獨立，禁止觸發震動、輸入、統計和網路送訊。
 export function review(stage: Pick<Stage, 'reset' | 'react'>, resize: () => void) {
-  const tape = new Recap()
+  const recent = new Recap()
+  let tape = recent
   const watch = el('watch'), bar = el('review'), play = el('playback')
   const range = el<HTMLInputElement>('scrub'), rate = el<HTMLSelectElement>('rate')
   const moment = el('moment'), cue = el('cue')
@@ -39,10 +44,13 @@ export function review(stage: Pick<Stage, 'reset' | 'react'>, resize: () => void
     document.body.classList.remove('reviewing')
     stage.reset()
     resize()
-    watch.focus({ preventScroll: true })
+    const button = tape === recent ? watch : el('go')
+    tape = recent
+    requestAnimationFrame(()=>button.focus({ preventScroll: true }))
   }
-  watch.onclick = () => {
-    if (watch.hidden || tape.last <= tape.first) return
+  function open(clip: Recap) {
+    tape = clip
+    tape.speed = Number(rate.value)
     painted = -1
     bar.hidden = false
     document.body.classList.add('reviewing')
@@ -52,6 +60,9 @@ export function review(stage: Pick<Stage, 'reset' | 'react'>, resize: () => void
     tape.play(performance.now())
     resize()
     play.focus({ preventScroll: true })
+  }
+  watch.onclick = () => {
+    if (!watch.hidden && recent.last > recent.first) open(recent)
   }
   range.oninput = () => tape.seek(range.valueAsNumber)
   el('earlier').onclick = () => tape.seek(tape.tick - 1)
@@ -88,24 +99,24 @@ export function review(stage: Pick<Stage, 'reset' | 'react'>, resize: () => void
         }
       }
       let note = ''
-      for (let k = t; k >= Math.max(tape.first, t - 17) && !note; k--) note = caption(tape.at(k))
+      for (let k = t; k >= Math.max(tape.first, t - 17) && !note; k--) note = caption(tape.at(k),tape !== recent)
       moment.textContent = '第 ' + t + ' 刻'
       cue.textContent = note || (milliseconds(t) / 1000).toFixed(2) + ' 秒'
       range.value = String(t)
       range.setAttribute('aria-valuetext', moment.textContent + '，' + cue.textContent)
       painted = t
     }
-    return { view, bounces, now: milliseconds(t) }
+    return { view, bounces, now: milliseconds(t), example: tape !== recent }
   }
 
   return {
-    frame,
+    frame, open,
     get active() { return !bar.hidden },
     pause() { tape.playing = false },
-    clear() { close(); tape.clear(); watch.hidden = true },
-    remember(view: Snapshot, events?: Event[]) { tape.remember(view, events) },
+    clear() { close(); recent.clear(); watch.hidden = true },
+    remember(view: Snapshot, events?: Event[]) { recent.remember(view, events) },
     offer(visible: boolean) {
-      const hidden = !visible || tape.last <= tape.first
+      const hidden = !visible || recent.last <= recent.first
       if (watch.hidden !== hidden) watch.hidden = hidden
     },
   }

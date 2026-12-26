@@ -58,7 +58,7 @@ const buttons=['#menu','#guide','#previous','#island','#next','#online','#go','#
   ...['pip','bolt','ember'].map(s=>'[data-actor='+s+']')]
 const entry=['#party','#netLevel','#password','#code','#create','#join','#exit']
 const choices=['#netActor','#netMap','#syncMode','#original','#ready','#exit']
-const panel=['#resume','#close','#start','#mode','#slow','#step','#hitbox','#trails','#brake','#detail','#reset']
+const panel=['#resume','#close','#start','#mode','#example','#screenCase','#slow','#step','#hitbox','#trails','#brake','#detail','#reset']
 await runBrowser(false,async ({page,pass})=>{
   const p=await page('/?game=royale&level=easy&actor=ember&map=aurora-1',360,740)
   const inspect=async(phase,name,items,modal)=>{

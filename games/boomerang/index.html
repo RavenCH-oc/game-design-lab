@@ -141,6 +141,16 @@
     </div>
     <div id="phoneSetup"></div>
     <label>對手<select id="mode"><option value="easy">簡單</option><option value="normal">普通</option><option value="hard">困難</option><option value="master">大師</option><option value="sparring" selected>陪練</option><option value="still">靜止</option><option value="fixed">固定投擲</option></select></label>
+    <div id="examples" class="voyageOnly" hidden>
+      <b>合成戰例</b>
+      <select id="example" aria-label="選擇合成戰例">
+        <option value="2">本圖雙人</option><option value="4">本圖混戰</option>
+        <option value="kick">格擋與踢落</option><option value="double">同刻雙殺</option>
+        <option value="wipe">混戰全滅</option>
+      </select>
+      <button id="screenCase">播放</button>
+      <small id="caseNote" role="status"></small>
+    </div>
     <div id="debug">
       <button id="slow">慢放 ×¼</button><button id="step">逐步</button>
       <button id="hitbox">碰撞</button><button id="trails">軌跡</button>

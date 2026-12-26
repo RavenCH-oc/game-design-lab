@@ -247,6 +247,17 @@ export function recordReplay(state: State, frames: Frame[]): Replay {
 }
 
 export function replay(record: Replay) {
+  return runReplay(record)
+}
+
+// 包含第零刻。僅在需要逐刻回看時產生公開快照，既有批次重播不額外留存世界狀態。
+export function replayTimeline(record: Replay) {
+  const views: Snapshot[] = []
+  const { events } = runReplay(record, views)
+  return views.map((view, i) => ({ view, events: events[i - 1] ?? [] }))
+}
+
+function runReplay(record: Replay, views?: Snapshot[]) {
   const { version, brake, frames } = record
   const valid = version === arenaVersion ?
     isBrake(brake) && isMapId(record.mapId) && (record.seats === 2 || record.seats === 4) :
@@ -258,6 +269,7 @@ export function replay(record: Replay) {
   }
   let s = createState(record.seed, record.start, version === legacyVersion ? 'A48' : brake, record.mapId, record.seats)
   s.version = version
+  views?.push(snapshot(s))
   const events: Event[][] = []
   for (const frame of record.frames) {
     if (s.result) throw Error('終局後有多餘動作')
@@ -266,6 +278,7 @@ export function replay(record: Replay) {
     if (version === arenaVersion && !sameAction(frame, next.frame)) throw Error('回放操作與存活席位或正規化格式不符')
     s = next.state
     events.push(next.events)
+    views?.push(snapshot(s))
   }
   return { state: s, events }
 }

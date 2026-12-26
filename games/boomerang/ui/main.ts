@@ -7,6 +7,7 @@ import type { FallKind, Fighter, Mode, RecallReject, Seat, Start, Vec } from '..
 import { arena } from './arena.ts'
 import { review } from './review.ts'
 import { verdict } from './verdict.ts'
+import { getMap } from '../core/maps.ts'
 import { controls, el, target } from './input.ts'
 import { keyName, type Slot } from './bindings.ts'
 import { skill } from './gesture.ts'
@@ -278,15 +279,16 @@ function hud(a: Fighter, b: Fighter, current: typeof world) {
   show('time', String(Math.ceil((limit - current.tick) / gameInfo.hz)).padStart(2, '0'))
 }
 function paintReview(at: number) {
-  const { view, bounces, now } = instant.frame(at)
+  const { view, bounces, now, example } = instant.frame(at)
   const a = view.players[0], b = target(view)
-  lobby.update(view, cast, b, false, false, false, label)
+  const who = example ? (id: Seat) => id + ' ' + actors[cast[id]].name : label
+  lobby.update(view, cast, b, false, false, false, who, example)
   hud(a, b, view)
-  show('stage', '回看')
+  show('stage', example ? '戰例' : '回看')
   const options = {
     online: false, hitbox, trails: false, direction: a.face, dash: a.face, canceled: true,
     localTick: view.tick, predicted: false, bounces,
-    labels: { A: '你', B: label('B'), C: label('C'), D: label('D') },
+    labels: { A: who('A'), B: who('B'), C: who('C'), D: who('D') },
   }
   const depth = lobby.stage.draw({ camera: display.camera, size: display.size, view, options, cast, now, effects: lobby.effects })
   display.draw(view, { ...options, depth }, [])
@@ -388,9 +390,35 @@ function animate(now: number) {
   requestAnimationFrame(animate)
 }
 
+const exampleSelect = el<HTMLSelectElement>('example')
+const screenCase = el<HTMLButtonElement>('screenCase')
+function describeCase() {
+  const local = exampleSelect.value === '2' || exampleSelect.value === '4'
+  show('caseNote', getMap(local ? lobby.map() : 'island-3').name + ' · A 席使用' + actors[lobby.actor()].name + ' · 可逐刻回看')
+}
+exampleSelect.onchange = describeCase
+screenCase.onclick = async () => {
+  const before = state, group = exampleSelect.value
+  const allowed = () => !classic && !net.active && state === before && !playing && !world.tick &&
+    !panel.hidden && !instant.active && exampleSelect.value === group
+  if (!allowed() || screenCase.disabled) return
+  screenCase.disabled = true
+  show('caseNote', '載入合成戰例…')
+  try {
+    const { example } = await import('./examples.ts')
+    const clip = await example(lobby.map(), group)
+    if (!allowed()) return
+    panel.hidden = true
+    instant.open(clip)
+  } catch {
+    if (allowed()) show('caseNote', '戰例未能載入，請再試一次。一般對戰仍可使用。')
+  } finally { screenCase.disabled = false }
+}
 function menu() {
   pause()
   panel.hidden = false
+  el('examples').hidden = classic || net.active || !!world.tick
+  if (!el('examples').hidden) describeCase()
   prefs.refresh()
   panel.scrollTop = 0
 }

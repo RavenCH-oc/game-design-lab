@@ -102,7 +102,7 @@ export function deck(touch: boolean, reset: () => void) {
   const teammates = el('survivors')
   let last = ''
   function update(world: Snapshot, cast: Cast, other: Fighter, ready: boolean, linked: boolean, panel: boolean,
-    label: (id: Seat) => string) {
+    label: (id: Seat) => string, example = false) {
     const a = world.players[0], multi = world.players.length === 4
     // 經典入口可加入新版四席房。回到雙人時移除混戰識別，不更動原來的 HUD。
     if (classic && !multi) {
@@ -123,12 +123,13 @@ export function deck(touch: boolean, reset: () => void) {
     if (aFace.src !== actorImages[cast.A]) aFace.src = actorImages[cast.A]
     if (bFace.src !== actorImages[cast[other.id]]) bFace.src = actorImages[cast[other.id]]
     teammates.hidden = !multi || ready && !linked
-    const row = current + world.players.map(p => p.id + cast[p.id] + label(p.id) + (p.dead ?? '')).join('/') + other.id + linked
+    const row = current + world.players.map(p => p.id + cast[p.id] + label(p.id) + (p.dead ?? '')).join('/') + other.id + linked + example
     if (last !== row) {
       last = row
-      if (!classic) el('hud').querySelector('.cyan b')!.textContent = '你'
-      el('hud').querySelector('.red b')!.textContent = multi ? label(other.id) : linked ? '對手' : 'AI'
-      el('board').setAttribute('aria-label', getMap(current).name + (multi ? '，青色是你，金色準星是點投目標' : '，青色是你，紅色是對手'))
+      if (!classic) el('hud').querySelector('.cyan b')!.textContent = example ? label('A') : '你'
+      el('hud').querySelector('.red b')!.textContent = multi || example ? label(other.id) : linked ? '對手' : 'AI'
+      el('board').setAttribute('aria-label', getMap(current).name + (example ? '，合成戰例，青色是 A 席' :
+        multi ? '，青色是你，金色準星是點投目標' : '，青色是你，紅色是對手'))
       el('hud').style.setProperty('--foe', colors[other.id])
       teammates.replaceChildren(...world.players.map(p => {
         const item = document.createElement('span')

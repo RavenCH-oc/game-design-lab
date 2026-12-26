@@ -52,6 +52,8 @@ node games/boomerang/play.mjs --online
 
 小黃圈預估 9 刻前搖後的出手點。虛線會在撞柱或折返處停下，白短線表示當下實際送招方向。角色移動、近距離轉向與連線校正都可能令兩者有差。鏢停在地面時，走近拾取或站定召回。縮圈預警亮起就往內移動。
 
+**比較角色與地圖**　選角後開「操作與設定」，在[合成戰例](trials/arena/examples.webp)選「本圖雙人」或「本圖混戰」並按「播放」。每張圖各一場，A 席套用剛選的角色。看完按「返回」換造型或切 2D，再播同一場。想看格擋接踢落，可選「格擋與踢落」，從第 162 刻往後按四次「+1 刻」。同刻雙殺、混戰全滅也可直接看。這三場固定使用浮島練習場。共 13 場，僅按播放後下載該局的合成輸入，無真人紀錄。戰例可看整局，不計場次。
+
 單機落敗或同歸於盡後，戰果卡會依自己的死因顯示一則應對建議。局後可用「回看」重播自己出局或終局前最多六秒。可拖曳、逐刻、選 ¼、½ 或原速。按返回或 Esc 回到戰果。混戰會保留本人淘汰片段，跟看至整局結束後開放。片段僅在分頁記憶體內，再戰、重開、選角換圖或重新載入即清除。回看不增加場次。本頁試玩統計僅計完整單機雙人局。多人連線和經典入口不提供片段回看。
 
 ## 同機、區網和混合房
@@ -68,7 +70,7 @@ node games/boomerang/play.mjs --online
 
 - 改網址為 `?view=2d` 回到現有戰場的平面繪製。改為 `?classic=1` 回到平面舊介面、雙坑圖和陪練。這兩個入口仍使用現在的連線協定 v4。
 - 要完整還原前一版，先關閉本機主機。在另一份乾淨的專案使用[雙人版](https://github.com/RavenCH-oc/game-design-lab/pull/3)的 `7d385d2216d4f9069f7fadf8c584d6346847a24e`，依該版鎖檔執行 `npm.cmd ci`，再 `node games/boomerang/play.mjs --online`。所有端同時換版本，v3 與 v4 無法混用。現有分支和未提交修改可原樣保留。
-- `node games/boomerang/play.mjs --build` 會輸出獨立靜態檔到遊戲目錄下的 `dist/`。靜態檔可玩單機。連線需要另外轉接同源訊息與房間，[契約](../../contracts/boomerang.md)列出版本、資料與排程。靜態檔不包含測試與伺服器。
+- `node games/boomerang/play.mjs --build` 會輸出獨立靜態檔到遊戲目錄下的 `dist/`。靜態檔以 HTTP 服務開啟，可玩單機及讀取隨附的合成戰例。連線需要另外轉接同源訊息與房間，[契約](../../contracts/boomerang.md)列出版本、資料與排程。靜態檔不包含測試與伺服器。
 - `node games/boomerang/play.mjs --check` 啟動原操作的瀏覽器回歸。在印出的測試網址保持前景至全部通過，按 Ctrl+C 結束。完整回歸及研究重現見[戰場試驗](trials/arena/README.md)。
 - 完整回放可用 `node games/boomerang/replay.mjs --events games/boomerang/trials/arena/replay-kick.json` 在終端逐刻列事件。可換成 `trials/maps/replays/wipe.json` 的四席全滅案例，或其他含完整 frames／壓縮 changes 的範例。省略 `--events` 可只看結果。
 
