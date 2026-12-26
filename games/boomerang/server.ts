@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
-import type { Server } from 'node:http'
+import type { IncomingMessage, Server } from 'node:http'
+import type { Duplex } from 'node:stream'
 import { WebSocketServer } from 'ws'
 import { decode, encode, type Mode } from './protocol.ts'
 import { Room, type Peer } from './room.ts'
@@ -21,7 +22,8 @@ export function network(server: Server, password: string, options: ServiceOption
   const rooms = new Map<string, Room>()
   const ws = new WebSocketServer({ noServer: true, maxPayload: 1024, autoPong: false })
   let failures = 0, reset = now() + 60_000
-  server.on('upgrade', (req, socket, head) => {
+  let stopped = false
+  function upgrade(req: IncomingMessage, socket: Duplex, head: Buffer) {
     if (now() >= reset) { failures = 0; reset = now() + 60_000 }
     if (!['/socket','/.proxy/socket'].includes(req.url ?? '') || ws.clients.size >= maxClients || failures >= 12) {
       socket.destroy()
@@ -88,7 +90,8 @@ export function network(server: Server, password: string, options: ServiceOption
         else if (m.type === 'sync' && m.match === room.match) room.publish([], seat)
       })
     })
-  })
+  }
+  server.on('upgrade', upgrade)
   // 全部房間共用單調時鐘。每輪最多追 250 ms，TPS 只數實際執行的步數。
   let last = now(), budget = 0, sample = last
   const ticks = new Map<Room, number>()
@@ -116,6 +119,9 @@ export function network(server: Server, password: string, options: ServiceOption
   return {
     rooms, ws,
     stop() {
+      if (stopped) return
+      stopped = true
+      server.off('upgrade', upgrade)
       clearInterval(clock)
       for (const room of rooms.values()) room.dispose()
       rooms.clear()
