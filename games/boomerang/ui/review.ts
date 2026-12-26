@@ -1,4 +1,4 @@
-import { ruling } from './ruling.ts'
+import { closestTicks, ruling } from './ruling.ts'
 import type { Passage } from '../index.ts'
 import { practiceAdvice } from './practice.ts'
 import type { Mode, Start } from '../index.ts'
@@ -50,17 +50,22 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
     tape = recent
     requestAnimationFrame(()=>button.focus({ preventScroll: true }))
   }
-  function open(clip: Recap) {
+  function open(clip: Recap, compare=false) {
     tape = clip
-    judge.open(clip===recent && tape.at(tape.first).view.players.length===2)
+    judge.open((clip===recent || compare) && tape.at(tape.first).view.players.length===2,clip)
     tape.speed = Number(rate.value)
     painted = -1
     bar.hidden = false
     document.body.classList.add('reviewing')
     range.min = String(tape.first)
     range.max = String(tape.last)
-    tape.seek(tape.first)
-    tape.play(performance.now())
+    if (compare) {
+      tape.seek(closestTicks(tape,'A')[0] ?? tape.first)
+      judge.measure()
+    } else {
+      tape.seek(tape.first)
+      tape.play(performance.now())
+    }
     resize()
     play.focus({ preventScroll: true })
   }
@@ -116,7 +121,7 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
       marks = tape.marks()
       painted = t
     }
-    return { view, bounces, marks, reading:judge.frame(), now: milliseconds(t), example: tape !== recent }
+    return { view, bounces, marks, trace:tape.at(t).trace, reading:judge.frame(), now: milliseconds(t), example: tape !== recent }
   }
 
   return {

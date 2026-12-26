@@ -173,8 +173,10 @@ v4 預設 `D+`，不與 v1～v3 混用。伺服器拒絕未知版本與非法格
 
 ## 單機判定實驗介面
 
-從遊戲的 `index.ts` 匯入 `createTrial(seed, start, brake, mapId, trial)`。須提供有效場地和 `{ radius: 0.49 | 0.58 | 0.64, tactics: 'original' | 'commit' }`。回放版本為 `flight-1`，快照的 `trial` 是雙方可見的副本。局前預設 A 加原版仍走 `createState`，舊格式不接受 `trial`。同一設定重播用 `recordReplay`、`replay` 或 `replayTimeline`，壓縮紀錄先用 `expand`。重播依據正規化後的逐刻操作，無須重新執行策略。
+從遊戲的 `index.ts` 匯入 `createTrial(seed, start, brake, mapId, trial)`。須提供有效場地和 `{ radius: 0.49 | 0.58 | 0.64, tactics: 'original' | 'commit' }`。回放版本為 `flight-1`，快照的 `trial` 是雙方可見的副本。新版「單人對戰」首次進入預選 B 0.58 m 加原策略，僅影響該頁的單機雙人試玩。再戰沿用選定檔位，切換模式重設，專項練習從 A 開始。「還原原版」回 A、原策略並清掉定點。A 加原策略仍走 `createState`，舊格式不接受 `trial`。有 `trial` 或定點時不計入統計。同一設定重播用 `recordReplay`、`replay` 或 `replayTimeline`，壓縮紀錄先用 `expand`。重播依據正規化後的逐刻操作，無須重新執行策略。
 
 `createBot` 只在雙人且公開 `trial.tactics` 為 `commit` 時替困難、大師選用候選。一般策略也會按實際傷害界線評估飛鏢。每局各自建立 bot。版本與參數只用於本機，v4 房間、預設 D+、備選 B、網址和已儲存偏好均不帶入試驗。判定組的 B 與連線模式 B 無關。
 
-雙人局可在呼叫端準備空的 `Passage[]`，傳給 `step(state, inputs, [], trace)`。陣列追加每把有效飛行或停留中的鏢之量測，含持有者、階段、首接觸原因、最近點的兩個平面座標、中心距離、界線及本刻比例 `fraction`。最晚只算到首接觸 `until`，無接觸為 1。結果不寫進世界、事件、動作或封包。局後回看限當頁最近六秒，切局清空。[資料與驗證](../games/boomerang/trials/duel/README.md)。
+雙人局可在呼叫端準備空的 `Passage[]`，傳給 `step(state, inputs, [], trace)`。陣列追加每把有效飛行或停留中的鏢之量測，含持有者、階段、首接觸原因、最近點的兩個平面座標、中心距離、界線及本刻比例 `fraction`。最晚只算到首接觸 `until`，無接觸為 1。結果不寫進世界、事件、動作或封包。局後回看限當頁最近六秒，切局清空。[前版資料與驗證](../games/boomerang/trials/duel/README.md)。
+
+新版單機雙人顯示從當局快照取 `trial?.radius ?? radii.A`。同一地面投影畫實戰腳圈，色帶向內收半個筆寬，鏢心取點中心。開「判定」時量尺使用該鏢的 `Passage.center` 與 `Passage.blade`，3D 武器沿同一相機射線抬高。基礎實體輪廓在有量測時暫隱。合成「同線試投」獨立產生逐刻輸入與診斷，不覆蓋原局或改寫舊戰例。[三檔對照、回放及驗證](../games/boomerang/trials/edge/README.md)。

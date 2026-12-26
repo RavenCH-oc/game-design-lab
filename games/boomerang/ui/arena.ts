@@ -1,5 +1,6 @@
 import { bounds, player, preview, settings as c, warning } from '../index.ts'
-import type { Fighter, Move, Seat, Snapshot, Vec } from '../index.ts'
+import type { Fighter, Move, Passage, Seat, Snapshot, Vec } from '../index.ts'
+import { edgeBand } from './projection.ts'
 import { add, dist, sub, unit } from '../core/geometry.ts'
 import { battleFit, droppedBlade, fit, onScreen, project, screenPoint, shotPreview, unproject, worldPoint, type Camera } from './projection.ts'
 
@@ -11,7 +12,9 @@ const ink = '#102539', gold = '#ffda60'
 const tau = Math.PI * 2
 export type Options = {
   marks?: ReviewMarks
-  reading?: import('../core/contact.ts').Passage
+  reading?: Passage
+  trace?: Passage[]
+  edge?: number
   depth?: boolean, example?: boolean, previewOnly?: boolean, target?: Seat, labels?: Partial<Record<Seat,string>>
   online: boolean, hitbox: boolean, trails: boolean, direction: Vec, dash: Vec, active?: Move, canceled: boolean
   launch?: { pos: Vec, fall: boolean }
@@ -231,8 +234,8 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     const head = add(pos, offset(0, -0.23))
     if (!o.depth) {
       if (p.dash) line(ctx, [add(pos, p.dash.dir, -1.3), pos], color + 'a3', 0.58)
-      circle(ctx, pos, 0.54, '#12263f70')
-      circle(ctx, pos, 0.53, color, 0.07)
+      circle(ctx, pos, o.edge ? 0.4 : 0.54, '#12263f70')
+      if (!o.edge) circle(ctx, pos, 0.53, color, 0.07)
       circle(ctx, head, 0.46, ink)
       circle(ctx, head, 0.38, color)
       circle(ctx, add(head, dir, 0.14), 0.23, ink)
@@ -252,7 +255,9 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     }
     if (stance?.kind === 'throw') {
       line(ctx, [pos, add(pos, dir, 2)], color, 0.12)
+      if (o.edge) ctx.setLineDash([0.22,0.18])
       circle(ctx, pos, 0.6 + 0.55 * stance.left / c.windup, gold, 0.12)
+      if (o.edge) ctx.setLineDash([])
     }
     const tag = stance ? { throw: '蓄力', slash: '格擋', kick: '踢擊', recall: '召回' }[stance.kind]
       : p.id === 'A' ? '你' : o.online ? '對手' : 'AI'
@@ -260,20 +265,29 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     label(o.target === p.id ? '◎ ' + name : name, head, stance || o.target === p.id ? gold : '#fff', o.depth ? (camera.portrait ? 1.24 : 1.34) : 0.88, 'actor')
     const b = p.blade
     if (b.phase !== 'held') {
-      const back = b.phase === 'back'
-      if (b.phase === 'out' || back) {
+      const phase = b.phase==='down' ? 'down' : o.trace?.find(x=>x.owner===p.id)?.phase ?? b.phase
+      const back = phase === 'back'
+      const at = b.phase === 'down' ? dropped(p, o, tick) : o.reading?.owner===p.id ? o.reading.blade : b.pos
+      if (phase === 'out' || back) {
         // 回程第一刻的核心方向仍是去程末方向。
         const trail = (modern || o.predicted) && back && b.age === 0 ? unit(sub(pos,b.pos)) : b.dir
-        if (o.depth) line(ctx, [add(b.pos, trail, -0.7), b.pos], ink, 0.21)
-        line(ctx, [add(b.pos, trail, -0.7), b.pos], color, 0.17)
-        circle(ctx, b.pos, 0.44, back ? '#fff' : ink, 0.06)
+        if (o.edge) {
+          const tail=add(at,trail,-0.72), side={x:-trail.y,y:trail.x}
+          const arrow=[add(tail,side,0.14),add(tail,trail,0.23),add(tail,side,-0.14)]
+          line(ctx,arrow,ink,0.17)
+          line(ctx,arrow,back?'#fff':color,0.09)
+        } else {
+          if (o.depth) line(ctx, [add(b.pos, trail, -0.7), b.pos], ink, 0.21)
+          line(ctx, [add(b.pos, trail, -0.7), b.pos], color, 0.17)
+          circle(ctx, b.pos, 0.44, back ? '#fff' : ink, 0.06)
+        }
       }
-      const at = b.phase === 'down' ? dropped(p, o, tick) : b.pos
       const rotation = back ? c.outgoing+c.hover-b.age : b.phase === 'hover' ? c.outgoing+b.age : b.age
       const angle = modern || o.predicted ? rotation*0.58 : tick * (back ? -0.58 : 0.58)
       if (!o.depth) boomerang(at, b.phase === 'down' ? -1 : angle, color)
       const down = o.example ? p.id + ' 鏢' : modern && p.id !== 'A' ? '敵鏢' : '拾'
-      label(({ out: '去', hover: '停', back: '回', down })[b.phase], b.pos, color, 0.56, b.phase === 'down' ? 'blade' : 'flight')
+      label(({ out: '去', hover: '停', back: '回', down })[phase], b.phase==='down'?b.pos:at,
+        o.edge && phase==='hover' ? '#d6e0e9' : color, 0.56, b.phase === 'down' ? 'blade' : 'flight')
       if (o.hitbox) circle(ctx, b.pos, c.blade, '#ff006e', 0.04)
     }
     if (o.hitbox) circle(ctx, pos, c.radius, '#ff006e', 0.04)
@@ -306,16 +320,20 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     if (detailed) label(shot.blocked ? '撞柱' : '折返', pos, color, 0.55)
   }
 
-  function dashGuide(start: Vec, dir: Vec, tick: number, transparent: boolean, passive?: Snapshot) {
+  function dashGuide(start: Vec, dir: Vec, tick: number, transparent: boolean, passive?: Snapshot, edge?: number) {
     const hint = preview(start, dir, tick, map.id)
     // 只有未按 Q 的被動提示會讓位。指定方向期間保留精確的安全、修正或失足標記。
     if (transparent && hint.how === 'safe' && passive?.players.some(
       p => !p.dead && p.blade.phase === 'down' && dist(p.blade.pos,hint.pos) < 0.83)) return
+    // 被動安全圈與飛行鏢重合時只留路徑，避免看成武器的外圈。主動瞄準仍畫全套提示。
+    const covered = edge && hint.how==='safe' && passive?.players.some(p=>
+      !p.dead && p.blade.phase!=='held' && p.blade.phase!=='down' && dist(p.blade.pos,hint.pos)<0.8)
     const color = { fix: gold, safe: '#48ffb0', fall: '#ff4542' }[hint.how]
     const { pos } = onScreen(camera, start, hint.pos, 0.47 * zoom)
     ctx.setLineDash([0.14, 0.15])
     line(ctx, [...hint.path, hint.pos], ink, 0.085)
     ctx.setLineDash([])
+    if (covered) return
     // 立體武器在 HUD 下層，靠柱時衝刺落點可能蓋住落鏢。保留空心輪廓和提示色。
     circle(ctx, pos, 0.43, transparent ? '#10253933' : ink)
     if (transparent) circle(ctx, pos, 0.386, ink, 0.088)
@@ -326,6 +344,39 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     } else for (const k of [-1, 1]) {
       const d = offset(k, 1)
       line(ctx, [add(pos, d, -0.22), add(pos, d, 0.22)], color, 0.11)
+    }
+  }
+
+  function boundary(center: Vec, radius: number, color: string) {
+    const {width,path,inner}=edgeBand(radius,zoom)
+    circle(ctx,center,inner,ink,width)
+    circle(ctx,center,path,color,width)
+  }
+
+  // 鏢心最後畫在角色與武器之上。小點大小只為螢幕辨識，判定只看圓點中心。
+  function pin(pos: Vec, color: string) {
+    const point=screenPoint(camera,pos)
+    const r=Math.min(4.2,Math.max(2.3,zoom*0.085))
+    ctx.save()
+    ctx.setTransform(sx,0,0,sy,0,0)
+    circle(ctx,point,r+1.4,ink)
+    circle(ctx,point,r,color)
+    ctx.restore()
+  }
+
+  function duel(s: Snapshot, o: Options, radius: number) {
+    for (const p of s.players) {
+      if (o.reading && o.reading.owner!==p.id) continue
+      const hit=o.trace?.find(x=>x.owner!==p.id && x.reason==='hit')
+      if (hit) boundary(hit.center,radius,'#ff7555')
+      else if (!s.result?.deaths.some(d=>d.id===p.id)) boundary(p.pos,radius,colors[p.id])
+    }
+    for (const p of s.players) {
+      const b=p.blade
+      if (b.phase==='held' || b.phase==='down' || o.reading?.owner===p.id) continue
+      const sample=o.trace?.find(x=>x.owner===p.id)
+      const hover=(sample?.phase ?? b.phase)==='hover'
+      pin(sample?.reason==='hit'?sample.blade:b.pos,hover?'#c6d5e3':sample?.reason==='hit'?'#ff7555':'#ffed74')
     }
   }
 
@@ -342,23 +393,24 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       [y+edge+8,y+height-edge-8].map(cy=>({x:cx,y:cy})))
     const at = corners.sort((a,b)=>free(b)-free(a))[0]!
     if (free(at)<edge*1.6+zoom) return
-    const scale = (edge-9)/Math.max(1,camera.tilt)/Math.max(distance,radius+0.08)
+    const scale = (edge-9)/Math.max(1,camera.tilt)/Math.max(distance,0.72)
     const dot = add(at,project(sub(blade,center),camera),scale)
     ctx.save()
     ctx.setTransform(sx,0,0,sy,0,0)
     circle(ctx,at,edge,'#091f35ee')
     circle(ctx,at,edge,'#b2ecfa',1.5)
     if (phase==='hover') ctx.setLineDash([4,4])
-    const r=radius*scale
-    ctx.beginPath()
-    ctx.ellipse(at.x,at.y,camera.portrait?r*camera.tilt:r,camera.portrait?r:r*camera.tilt,0,0,tau)
-    ctx.strokeStyle=tone
-    ctx.lineWidth=1.5
-    ctx.stroke()
+    ctx.save()
+    ctx.translate(at.x,at.y)
+    ctx.scale(camera.portrait?camera.tilt:1,camera.portrait?1:camera.tilt)
+    circle(ctx,{x:0,y:0},radius*scale-0.75,tone,1.5)
+    ctx.restore()
     ctx.setLineDash([])
     line(ctx,[at,dot],'#ffffffa6',1)
     circle(ctx,at,3,'#fff')
-    circle(ctx,dot,3,tone)
+    circle(ctx,dot,3,ink)
+    circle(ctx,dot,2.1,tone)
+    circle(ctx,dot,0.85,'#fff')
     ctx.restore()
   }
 
@@ -380,7 +432,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
         arc(a.pos, o.direction, c[o.active], ink, 0.12)
         arc(a.pos, o.direction, c[o.active], gold, 0.06)
       } else if (o.active === 'dash' || (!touch && !o.active)) {
-        if (!a.dash && a.cooldown <= 1) dashGuide(a.pos, o.dash, o.predicted ? o.localTick : s.tick, !!o.depth, o.active ? undefined : s)
+        if (!a.dash && a.cooldown <= 1) dashGuide(a.pos, o.dash, o.predicted ? o.localTick : s.tick, !!o.depth, o.active ? undefined : s, o.edge)
       }
       if (o.launch && (o.active === 'throw' || a.stance?.kind === 'throw' || (!touch && !o.active))) {
         const dir = a.stance?.kind === 'throw' ? a.stance.dir : o.direction
@@ -402,7 +454,8 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       line(ctx, mark, '#fff', 0.065)
     }
     if (captions.length) {
-      separate(captions, camera, !!o.depth)
+      const impact=o.edge && o.depth && o.trace?.find(s=>s.reason==='hit')
+      separate(captions, camera, !!o.depth, o.edge, impact ? screenPoint(camera,impact.center) : undefined)
       prepareText(captions[0]!.height)
       for (const { side, at, color } of captions) if (side) {
         const mark = [{ x:at.x+side*zoom*0.35, y:at.y }, { x:at.x+side*zoom*0.56, y:at.y }]
@@ -430,6 +483,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
         ctx.restore()
       }
     } else if (!o.depth) for (const d of s.result?.deaths ?? []) circle(ctx, player(s, d.id).pos, 0.86, gold, 0.14)
+    if (o.edge) duel(s,o,o.edge)
     if (o.reading) {
       // 平面上同一個接觸分刻，鏢心和角色中心皆為核心回傳的最近點。
       const { center, blade, phase, radius, reason } = o.reading
@@ -437,15 +491,12 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       const width = Math.max(0.045,1.6/zoom)
       ctx.save()
       if (phase==='hover') ctx.setLineDash([0.12,0.12])
-      circle(ctx,center,radius,ink,width*2.3)
-      circle(ctx,center,radius,tone,width)
+      boundary(center,radius,tone)
       ctx.setLineDash([])
       line(ctx,[center,blade],ink,width*2.6)
       line(ctx,[center,blade],'#fff',width)
-      for (const point of [center,blade]) {
-        circle(ctx,point,width*2.1,ink)
-        circle(ctx,point,width*1.35,point===center ? '#fff' : tone)
-      }
+      pin(center,'#fff')
+      pin(blade,tone)
       ctx.restore()
       magnify(s,o.reading,tone)
     }

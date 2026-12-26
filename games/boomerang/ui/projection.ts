@@ -40,6 +40,13 @@ export function unproject(p: Vec, axes: Axes) {
 export function screenPoint(camera: Camera, position: Vec) {
   return add(camera.origin, project(position, camera), camera.zoom)
 }
+
+// Canvas 筆畫以路徑為中心。整條色帶連同內側深線都放在有效範圍內。
+export function edgeBand(radius: number, zoom: number) {
+  const width = Math.min(0.115, Math.max(0.052, 1.9 / zoom))
+  const path = radius - width/2
+  return { width, path, inner:radius-width }
+}
 export function worldPoint(camera: Camera, screen: Vec, delta = false) {
   const v = delta ? screen : sub(screen, camera.origin)
   return unproject(scale(v, 1 / camera.zoom), camera)

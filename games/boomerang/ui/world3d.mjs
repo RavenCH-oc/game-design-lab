@@ -35,8 +35,8 @@ function avatar(id, actor, high, scene) {
   scene.add(root, blade)
   if (high) disc(shadow, 0.63, 0, '#243547', 0.13, 0.017)
   disc(shadow, 0.43, 0, '#223047', 0.27, 0.019)
-  disc(ground, 0.61, 0.446, '#142b46', 1, 0.022)
-  disc(ground, 0.575, 0.48, color, 1, 0.027)
+  const outline = disc(ground, 0.61, 0.446, '#142b46', 1, 0.022)
+  const team = disc(ground, 0.575, 0.48, color, 1, 0.027)
   const charge = disc(ground, 0.72, 0.65, '#ffed7f', 0.9, 0.031)
   const dash = Array.from({ length: high ? 3 : 1 }, () => disc(root, 0.45, 0.36, color, 0.6, 0.052))
   const glow = disc(ground, 0.8, 0.75, '#f7fcff', 0.65, 0.042)
@@ -59,9 +59,12 @@ function avatar(id, actor, high, scene) {
     rig.root.scale.setScalar(actorScale(axes, options.previewOnly))
     rig.pose(action, progress, time, held, running)
     ground.visible = shadow.visible = !dead
-    shadow.scale.set(1.1, 1, 0.8)
-    shadow.position.set(0.07, 0, -0.045)
-    charge.visible = !dead && !win && (stance?.kind === 'throw' || stance?.kind === 'recall')
+    // 單機雙人的有效腳圈由共用地面投影繪製，避免模型高度、縮放或抗鋸齒改變外緣。
+    const duel = options.edge !== undefined
+    outline.visible = team.visible = !duel
+    shadow.scale.set(duel ? 0.65 : 1.1, 1, duel ? 0.5 : 0.8)
+    shadow.position.set(duel ? 0 : 0.07, 0, duel ? 0 : -0.045)
+    charge.visible = !dead && !win && ((!duel && stance?.kind === 'throw') || stance?.kind === 'recall')
     if (charge.visible) {
       charge.material.color.set(action === 'recall' ? '#b867ff' : '#ffde43')
       charge.scale.setScalar(action === 'recall' ? 1.35 - progress * 0.4 : 1 + 0.15 * Math.sin(time * 24))
@@ -89,7 +92,8 @@ function avatar(id, actor, high, scene) {
     } else if (blade.visible) {
       const phase = b.phase === 'back' ? c.outgoing + c.hover - b.age :
         b.phase === 'hover' ? c.outgoing + b.age : b.age
-      raiseOnRay(blade.position, b.pos, 0.19, axes)
+      const at = options.reading?.owner === id ? options.reading.blade : b.pos
+      raiseOnRay(blade.position, at, 0.19, axes)
       blade.rotation.y = -phase * 0.58
       blade.scale.setScalar(1.17)
     }

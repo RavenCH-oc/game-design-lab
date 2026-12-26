@@ -81,6 +81,7 @@ async function duel(page,pass) {
       await a.wait(lit+' && document.body.classList.contains("picking")','單機選角頁')
       await a.choose('difficulty','master')
       await a.press('#menu')
+      assert.deepEqual(await a.evaluate(local),['B','original',false])
       await a.choose('radius','C')
       await a.choose('strategy','commit')
       assert.deepEqual(await a.evaluate(local),['C','commit',false])
@@ -111,6 +112,10 @@ async function duel(page,pass) {
       const r=await b.center(selector)
       assert.ok(r.active && r.w>=44 && r.h>=44 && r.y-r.h/2>=47 && r.y+r.h/2<=95,
         selector+' 超出操作帶 '+JSON.stringify(r))
+    }
+    if (labEntry) for (const client of [a,b]) {
+      assert.deepEqual(await client.evaluate(local),['A','original',false])
+      assert.ok(await client.evaluate("document.getElementById('duelMark').hidden"))
     }
     await b.capture('online-360')
     await b.press('#meter',true)

@@ -29,30 +29,33 @@ export function describePassage(sample: Passage) {
   return leg+' · '+why+'\n'+distance.toFixed(3)+' m ／ 界 '+radius.toFixed(2)+' m'
 }
 
-export function ruling(tape: Recap, resize: ()=>void) {
+export function ruling(recent: Recap, resize: ()=>void) {
+  let tape = recent
   const toggle = el('measure'), box = el('ruling'), owner = el('owner')
   const read = el('reading'), jump = el<HTMLButtonElement>('nearest')
   let id: DuelSeat = 'A', ticks: number[] = []
   function focus(on: DuelSeat) {
     id = on
-    owner.textContent = id==='A' ? '我的鏢' : '對手鏢'
+    owner.textContent = tape!==recent ? id+' 席鏢' : id==='A' ? '我的鏢' : '對手鏢'
     ticks = closestTicks(tape,id)
     jump.disabled = !ticks.length
     resize()
   }
   function clear() {
+    tape = recent
     box.hidden = toggle.hidden = true
     toggle.setAttribute('aria-pressed','false')
     document.body.classList.remove('measuring')
     ticks = []
   }
-  function open(eligible: boolean) {
+  function open(eligible: boolean, clip=recent) {
     clear()
+    tape = clip
     toggle.hidden = !eligible
   }
-  toggle.onclick = ()=>{
+  function measure() {
     if (!box.hidden) {
-      open(true)
+      open(true,tape)
       resize()
       return
     }
@@ -64,6 +67,7 @@ export function ruling(tape: Recap, resize: ()=>void) {
     const on = here?.find(x=>x.reason==='hit') ?? here?.[0]
     focus(on ? on.owner==='A' ? 'A' : 'B' : closestTicks(tape,'A').length ? 'A' : 'B')
   }
+  toggle.onclick = measure
   owner.onclick = ()=>focus(id==='A'?'B':'A')
   jump.onclick = ()=>{
     if (ticks.length) tape.seek(ticks.find(t=>t>tape.tick) ?? ticks[0]!)
@@ -81,5 +85,5 @@ export function ruling(tape: Recap, resize: ()=>void) {
     if (label!==read.textContent) read.textContent = label
     return sample
   }
-  return { open, clear, frame }
+  return { open, clear, frame, measure }
 }

@@ -10,7 +10,7 @@ export type Label = {
 const order = { actor:0, blade:1, flight:1, guide:2 }
 const gap = 3
 
-export function separate(labels: Label[], camera: Camera, depth: boolean) {
+export function separate(labels: Label[], camera: Camera, depth: boolean, edge = 0, eliminated?: Vec) {
   const { area, zoom } = camera
   // 以頭部及鏢心附近的矩形近似容易被蓋住的部分，角色文字優先。
   const zones = labels.filter(p=>p.kind !== 'guide').map(p=>{
@@ -18,10 +18,15 @@ export function separate(labels: Label[], camera: Camera, depth: boolean) {
     return { actor, x:p.at.x, y:p.at.y-(actor && depth ? 0.5*zoom : 0),
       width:zoom*(actor ? 0.90 : 0.70), height:zoom*(actor ? 0.76 : 0.70) }
   })
+  // 立體淘汰動畫沒有頭頂字，仍須保留受擊點，避免去回程文字壓到腳圈。
+  if (eliminated) zones.push({actor:true,x:eliminated.x,y:eliminated.y-(0.5+0.23*camera.tilt)*zoom,
+    width:zoom*0.90,height:zoom*0.76})
   const heads = zones.filter(p=>p.actor)
   // 多個標籤指向同一點時，只按文字行距排開。不同頭部才需要比較各自的安全空間。
   const crowd = heads.some(p=>p.x!==heads[0]!.x || p.y!==heads[0]!.y)
   const feetOffset = ((depth ? 0.5 : 0) + 0.23*camera.tilt)*zoom
+  const rx = edge*zoom*(camera.portrait ? camera.tilt : 1)
+  const ry = edge*zoom*(camera.portrait ? 1 : camera.tilt)
   const fixed: Label[] = []
   for (const item of labels.slice().sort((a,b)=>order[a.kind]-order[b.kind] || b.y-a.y)) {
     const blade = item.kind === 'blade' || item.kind === 'flight'
@@ -41,6 +46,8 @@ export function separate(labels: Label[], camera: Camera, depth: boolean) {
         // 原位可能因場外武器而被裁到邊緣。評分先排除遠離鏢心的空位，避免被誤認成另一人的文字。
         const limit = Math.max(zoom*0.8+height*0.7, height*2, Math.hypot(x-at.x,y-height/2-at.y))
         if (Math.hypot(u-at.x,v-height/2-at.y) > limit) cost += height*10
+        if (edge && item.kind==='flight' && heads.some(p=>Math.abs(u-p.x)<rx+width/2+gap &&
+            Math.abs(v-height/2-p.y-feetOffset)<ry+height/2+gap)) cost += height*9
         // 能移到側邊的落鏢文字多留一點腳圈空間。
         if (item.kind === 'blade' && heads.some(p=>Math.abs(u-p.x)<(p.width+width)/2 &&
             Math.abs(v-height/2-p.y)<(p.height+height)/2+zoom*.14)) cost += height*4
@@ -92,6 +99,10 @@ export function separate(labels: Label[], camera: Camera, depth: boolean) {
         tryAt(x,at.y+(0.23*camera.tilt+0.62)*zoom+height)
       }
       if (blade) {
+        if (edge && item.kind==='flight') for (const p of heads) {
+          tryAt(x,p.y+feetOffset+ry+height+gap)
+          tryAt(x,p.y+feetOffset-ry-gap)
+        }
         // 飛行與折返的文字須沿鏢心垂線。只有落鏢提示可以移向側邊。
         if (item.kind === 'blade') {
           const space = width/2 + zoom*0.56 + 2
