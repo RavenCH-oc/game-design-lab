@@ -31,6 +31,14 @@
 
 [第 28 刻的舊 HUD](chain-before.webp)要到第 31 刻落地才換字，實際第 28 刻就能在衝刺中銜接近戰。[新版](chain-after.webp)當刻改為格擋中或踢擊中，保留衝刺殘影。連線診斷分開記進入衝刺及進入近戰的時間。投擲第九刻離手即關蓄力環，角色繼續收勢。兩項都只改顯示。
 
+### 同一刻的回看能否重建
+
+問題是直接拖到某一刻、從後面倒帶、或先經過前一刻再往前播，結果是否一樣。用本機隔離 Chrome，在同樣的 1280×720 高畫質戰場比對 28 組 PNG 截圖的戰場範圍。每次塌陷測直接跳入第 5 刻、從第 100 刻倒帶、一次略過整段。另取晴帆港兩次急停、全滅、格擋接踢落三刻、四人戰例十刻，涵蓋召回、撞柱、拾鏢、雙人同刻推擊和勝負。每組先用原畫質，再讓同一高畫質模型在測試頁關閉多重取樣。沒有改遊戲品質設定。
+
+- [修正前](scrub-before.webp)倒帶到第 1,205 刻少了碎塊，直接從 1,199 跳到 1,300 反而看到塌陷剛開始。現在用[指定時刻距塌陷的時間](scrub-after.webp)，必要時直接從當前與上段邊界生成碎塊。實際五圖四次塌陷的實例矩陣在跳刻、倒帶、重建和順播下相同。急停姿勢只查前九刻內的公開速度。回看到混戰第 204 刻全滅時，[原本像還站著](wipe-before.webp)，現在[只標示最後兩個出局位置](wipe-after.webp)，不額外推進戰鬥。
+- [舊版逐組資料](before-scrub.csv)及[修正後](scrub.csv)的 `antialias` 為多重取樣開關，`pixels` 為有差異的像素數，`maximum` 和 `absolute` 為色彩各通道最大及加總的絕對差。固定單次取樣要求逐像素相同，有差異的由 15 組降至 0。預設多重取樣下，修正後仍有 13 組可測到色差，最多 6 個像素。全圖各通道差異加總最大從 3,639,766 降至 69，檢查上限為一個像素由黑到白的 765。[獨立重跑一次](scrub-repeat.csv)，多重取樣的色差最大 8 個像素、總差 75，單次取樣仍完全一致。相同路徑另重畫 24 次沒有觀察到差異。其他顯卡與瀏覽器仍須另測。
+- [重現腳本](../../tests/browser-scrub.mjs)用 `--scrub`，加 `--scrub-noise` 可只檢查相同路徑。修正前對照為 `ba66433`，在獨立副本帶入新版測試用 `browser.mjs`、`browser-cover.mjs` 和 `browser-scrub.mjs` 後執行 `--scrub-control`。
+
 ## 同一幀的瞄準與送招
 
 [矩陣與武器投影](../../tests/projection3d.mjs)交叉核對正交相機和 HUD，80 組畫幅／縮放／地圖配置，574,240 次投影。最大差 8.20×10⁻¹³ CSS px，反算世界座標最大差 1.44×10⁻¹⁴ m。量的是數學投影，實際像素還受抗鋸齒、裝置比例及遮擋影響。
@@ -200,7 +208,7 @@ node games/boomerang/tests/launcher.mjs
 node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --review --royale --panel --examples --loading --round --screens
 node games/boomerang/tests/browser.mjs --online --duel-only --stable
 node games/boomerang/tests/browser.mjs --grace
-node games/boomerang/tests/browser.mjs --cover
+node games/boomerang/tests/browser.mjs --cover --scrub
 node games/boomerang/tests/browser.mjs --profile
 node games/boomerang/tests/browser.mjs --idle --lifetime
 ```

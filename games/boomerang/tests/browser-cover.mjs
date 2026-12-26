@@ -27,11 +27,11 @@ function install() {
     return copy.call(this,source,...args)
   }
 }
-const probe='('+install.toString()+')()'
+export const probe='('+install.toString()+')()'
 const picking="document.body.classList.contains('picking')"
 const status="document.querySelector('#aState').textContent"
 
-async function load(p,record) {
+export async function load(p,record) {
   await p.evaluate('window.fixture='+JSON.stringify(JSON.stringify(record))+';void 0')
   await openCase(p,record.mapId,'2')
   assert.equal(await p.evaluate('+document.querySelector("#scrub").max'),record.ticks)
@@ -136,7 +136,7 @@ async function behind(page,portrait) {
   } finally { await p.close() }
 }
 
-await runBrowser(false,async ({page})=>{
+if (control || process.argv.includes('--cover')) await runBrowser(false,async ({page})=>{
   for (const [w,h] of [[360,740],[1280,720],[800,360]]) await checkFloor(page,w,h)
   await writeFile(join(folder,prefix+'cover-pixels.csv'),samplesByCap.join('\n')+'\n')
   if (process.argv.includes('--floor-only')) return

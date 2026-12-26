@@ -79,3 +79,25 @@ it('混戰自己先出局，跟看數百刻後仍保留本人淘汰瞬間', () =
   expect(tape.at(tape.last).events).toContainEqual({ type: 'death', id: 'A', cause: 'fall', fallKind: 'walk' })
   expect(() => tape.at(599)).toThrow(RangeError)
 })
+
+it('回看急停與出局者只取指定刻及先前的公開快照，不依賴拖曳順序',()=>{
+  let state=createState(29,'duel','C150','harbor-1',4)
+  const tape = new Recap()
+  tape.remember(snapshot(state))
+  for(let t=1;t<=85;t++) {
+    const result=step(state,{ A:t<=10?{move:{x:1,y:0}}:{}, B:{move:{x:1,y:0}} })
+    state=result.state
+    tape.remember(snapshot(state),result.events)
+  }
+  const first=tape.at(12).view.players[0]
+  expect(first.vel).toEqual({x:0,y:0})
+  for (const t of [12,17,10,12,25,14,85]) {
+    tape.seek(t)
+    expect(tape.marks().stopped.A).toBe(t>=12 && t<=20 ? 12/60 : undefined)
+  }
+  const ended=Array.from({length:86},(_,t)=>t).find(t=>tape.at(t).view.players[1].dead)!
+  for (const t of [ended+3,ended,ended-1,ended,ended+1]) {
+    tape.seek(t)
+    expect(tape.marks().eliminated).toEqual(t===ended?['B']:[])
+  }
+})

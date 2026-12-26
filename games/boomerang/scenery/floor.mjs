@@ -226,9 +226,18 @@ function debris(cells, next, paint) {
   return { root, tumble }
 }
 
-export function fracture(map, size, next, high, material) {
+function lostSurface(map, size, next) {
   const inner = { left: -next.x, right: next.x, top: -next.y, bottom: next.y }
-  const { cells, sides } = splitFloor(size, [...map.holes, inner])
+  return splitFloor(size, [...map.holes, inner])
+}
+
+// 倒帶或重連時未必看過預警。可直接由前後邊界還原碎塊，無須重畫舊地板。
+export function rebuildDebris(map, previous, size) {
+  return debris(lostSurface(map, previous, size).cells, size, themes[map.id])
+}
+
+export function fracture(map, size, next, high, material) {
+  const { cells, sides } = lostSurface(map, size, next)
   const warning = new Model()
   for (const { l, r, t, b } of cells) {
     warning.quad([l, .016, t], [l, .016, b], [r, .016, b], [r, .016, t], 0xff3c26)

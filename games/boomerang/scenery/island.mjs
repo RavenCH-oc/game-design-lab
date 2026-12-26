@@ -1,7 +1,7 @@
 import { Group, MeshBasicMaterial } from 'three'
 import { deckMaterial } from './paint.mjs'
 import { createTower } from './towers.mjs'
-import { stage, fracture } from './floor.mjs'
+import { stage, fracture, rebuildDebris } from './floor.mjs'
 import { createSky } from './sky.mjs'
 import { Model } from './model.mjs'
 
@@ -28,7 +28,7 @@ export function createIsland(map, quality = 'high') {
   root.add(sky.root, bases.build('bases'), ...towers.map(tower => tower.root))
 
   let platform, active, danger, collapse, chips, dropped = 0, disposed = false
-  function update(size, warning, players, time, portrait, tilt = .74, motion = true, axes) {
+  function update(size, warning, targets, time, portrait, tilt = .74, motion = true, axes, transition) {
     if (disposed) return
     const clock = motion ? time : 0
     if (active !== size.tick) {
@@ -57,15 +57,21 @@ export function createIsland(map, quality = 'high') {
       }
     }
     if (danger) danger.flash.material.opacity = .59 + .13 * Math.sin(12 * clock)
+    // 使用指定刻的相位，跳到塌陷結束之後不能補播，倒帶則可再次顯示。
+    if (transition && high && motion && !chips && transition.seconds <= .69) {
+      chips = rebuildDebris(map, transition.previous, size)
+      root.add(chips.root)
+    }
     if (chips) {
-      const elapsed = Math.max(0, time - dropped)
+      const elapsed = transition?.seconds ?? Math.max(0, time - dropped)
+      if (transition) dropped = time - elapsed
       if (!motion || elapsed > .69) {
         release(chips.root)
         chips = null
       } else chips.tumble(elapsed)
     }
     sky.update(clock, portrait, tilt, axes)
-    for (const tower of towers) tower.update(players, clock, portrait, tilt)
+    for (const tower of towers) tower.update(targets, clock, portrait, tilt)
   }
   function dispose() {
     if (disposed) return

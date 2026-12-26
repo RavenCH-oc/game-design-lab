@@ -1,7 +1,9 @@
 import { gameInfo } from '../core/config.ts'
-import type { Event, Snapshot } from '../core/types.ts'
+import type { Event, Seat, Snapshot } from '../core/types.ts'
 
 export type Moment = { view: Snapshot, events: Event[] }
+export const runThreshold = 0.13, stopSeconds = 0.14
+export type ReviewMarks = { stopped: Partial<Record<Seat,number>>, eliminated: Seat[] }
 const capacity = 6 * gameInfo.hz + 1
 export const milliseconds = (tick: number) => tick * 1000 / gameInfo.hz
 
@@ -52,6 +54,24 @@ export class Recap {
   at(tick: number): Moment {
     if (!Number.isInteger(tick) || tick < this.start || tick > this.end) throw RangeError('回看刻數超出片段')
     return this.slots[tick % this.slots.length]!
+  }
+
+  // 最末刻也保留本刻淘汰位置。急停只回看姿勢所需的短窗，不能依賴上一次畫的是哪一刻。
+  marks(): ReviewMarks {
+    const t = this.tick, { events, view } = this.at(t)
+    const stopped: ReviewMarks['stopped'] = {}
+    const eliminated = events.flatMap(e=>e.type==='death' ? [e.id] : [])
+    for (const [i,p] of view.players.entries()) {
+      if (p.dead || Math.hypot(p.vel.x,p.vel.y)>runThreshold) continue
+      for (let k=t-1;k>=this.first && t-k<=Math.ceil(stopSeconds*gameInfo.hz);k--) {
+        const { vel } = this.at(k).view.players[i]!
+        if (Math.hypot(vel.x,vel.y)>runThreshold) {
+          stopped[p.id] = (k+1)/gameInfo.hz
+          break
+        }
+      }
+    }
+    return { stopped, eliminated }
   }
 
   seek(tick: number) {

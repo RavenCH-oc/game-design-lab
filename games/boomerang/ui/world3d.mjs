@@ -4,12 +4,13 @@ import {
 } from 'three'
 import { createActor, createBlade } from '../cast/actors.mjs'
 import { createIsland } from '../scenery/island.mjs'
-import { settings as c } from '../core/config.ts'
+import { gameInfo, settings as c } from '../core/config.ts'
 import { bounds, warning } from '../core/geometry.ts'
 import { getMap } from '../core/maps.ts'
 import { colors } from '../roster.ts'
 import { coverPoints, droppedBlade } from './projection.ts'
 import { actorScale, frameCamera, orthographic, raiseOnRay, pitch } from './ortho.mjs'
+import { runThreshold, stopSeconds } from './recap.ts'
 import { particles } from './effects.mjs'
 
 const tau = Math.PI * 2
@@ -51,8 +52,9 @@ function avatar(id, actor, high, scene) {
       const yaw = portrait ? -Math.PI / 2 : 0
       rig.root.rotation.y = yaw + (win ? 0.18 : (id === 'A' || id === 'C' ? 0.86 : -0.86))
     }
-    const running = Math.hypot(p.vel.x, p.vel.y) > 0.13
-    if (moving && !running) stopped = time
+    const running = Math.hypot(p.vel.x, p.vel.y) > runThreshold
+    if (options.marks) stopped = options.marks.stopped[id] ?? -10
+    else if (moving && !running) stopped = time
     moving = running
     const flash = pose && age < pose.duration
     let action = running ? 'run' : 'idle', progress = time % 1
@@ -65,7 +67,7 @@ function avatar(id, actor, high, scene) {
       progress = 1 - stance.left / lengths[stance.kind]
     } else if (p.dash) { action = 'dash'; progress = 1 - p.dash.left / c.duration }
     else if (flash) { action = pose.action; progress = age / pose.duration }
-    else if (!running && time - stopped < 0.14) { action = 'stop'; progress = (time - stopped) / 0.14 }
+    else if (!running && time - stopped < stopSeconds) { action = 'stop'; progress = (time - stopped) / stopSeconds }
     root.visible = !dead || progress < 1
     rig.root.scale.setScalar(actorScale(axes, options.previewOnly))
     rig.pose(action, progress, time, b.phase === 'held', running)
@@ -175,7 +177,11 @@ export function createStage(canvas, detail) {
     }
     const defeated = p => !!p.dead || !!view.result?.deaths.some(d => d.id === p.id)
     const targets = coverPoints(axes, view.players.filter(p => !defeated(p)), view.tick, options.bounces)
-    island.update(bounds(view.tick), warning(view.tick), targets, time, axes.portrait, pitch(axes), effects, axes)
+    const boundary = bounds(view.tick)
+    // 回看定格以指定刻為準。實戰終局不再推進刻數，讓已生成的碎塊隨畫面時間落完。
+    const transition = boundary.tick && (!view.result || options.marks) ?
+      { previous: bounds(boundary.tick - 1), seconds: (view.tick-boundary.tick)/gameInfo.hz } : undefined
+    island.update(boundary, warning(view.tick), targets, time, axes.portrait, pitch(axes), effects, axes, transition)
     for (const [id, actor] of cast) {
       if (actor.actor !== roster[id] || !view.players.some(p => p.id === id)) {
         actor.dispose()

@@ -295,7 +295,7 @@ function hud(a: Fighter, b: Fighter, current: typeof world) {
   show('time', String(Math.ceil((limit - current.tick) / gameInfo.hz)).padStart(2, '0'))
 }
 function paintReview(at: number) {
-  const { view, bounces, now, example } = instant.frame(at)
+  const { view, bounces, marks, now, example } = instant.frame(at)
   if (!drawFrame('review',view,display.camera,lobby.stage.generation,at)) return
   const a = view.players[0], b = target(view)
   const who = example ? (id: Seat) => id + ' ' + actors[cast[id]].name : label
@@ -304,7 +304,7 @@ function paintReview(at: number) {
   show('stage', example ? '戰例' : '回看')
   const options = {
     online: false, hitbox, trails: false, direction: a.face, dash: a.face, canceled: true,
-    localTick: view.tick, predicted: false, bounces, example,
+    localTick: view.tick, predicted: false, bounces, example, marks,
     labels: { A: who('A'), B: who('B'), C: who('C'), D: who('D') },
   }
   const depth = lobby.stage.draw({ camera: display.camera, size: display.size, view, options, cast, now, effects: lobby.effects })

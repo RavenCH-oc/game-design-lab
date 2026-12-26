@@ -277,3 +277,35 @@ it('柱體淡化取實際鏢心，彈回過程、地面、飛行與回手分開�
     island.dispose()
   }
 })
+
+it('重建塌陷碎塊時跳刻、倒帶、重連與順播一致，跳過後不補播',()=>{
+  for (const id of mapIds) {
+    const map=getMap(id)
+    const island=createIsland(map)
+    for(let i=1;i<settings.stages.length;i++) {
+      const previous=settings.stages[i-1]!, size=settings.stages[i]!
+      const draw=(t:number,motion=true)=>{
+        island.update(size,undefined,[],109.83,false,.74,motion,undefined,{previous,seconds:t/60})
+        const node=island.root.getObjectByName('chips')
+        if(!node?.isMesh) return
+        return node.instanceMatrix!.array.slice(0,node.count!*16)
+      }
+      island.update(previous,size,[],8,false)
+      const now=draw(5)
+      expect(now?.length).toBeGreaterThan(16)
+      expect(draw(100)).toBeUndefined()
+      expect(draw(5)).toEqual(now)
+      expect(draw(5,false)).toBeUndefined()
+      expect(draw(5)).toEqual(now)
+      island.update(previous,size,[],8,false)
+      expect(draw(100)).toBeUndefined()
+      island.update(first,undefined,[],0,false)
+      expect(draw(5)).toEqual(now)
+    }
+    island.dispose()
+    const low=createIsland(map,'low')
+    low.update(settings.stages[1],undefined,[],0,false,.74,true,undefined,{previous:first,seconds:.11})
+    expect(low.root.getObjectByName('chips')).toBeUndefined()
+    low.dispose()
+  }
+})

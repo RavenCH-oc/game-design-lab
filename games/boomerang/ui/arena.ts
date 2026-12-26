@@ -5,10 +5,12 @@ import { battleFit, droppedBlade, fit, onScreen, project, screenPoint, shotPrevi
 
 import { getMap } from '../core/maps.ts'
 import { colors } from '../roster.ts'
+import type { ReviewMarks } from './recap.ts'
 import { separate, type Label } from './labels.ts'
 const ink = '#102539', gold = '#ffda60'
 const tau = Math.PI * 2
 export type Options = {
+  marks?: ReviewMarks
   depth?: boolean, example?: boolean, previewOnly?: boolean, target?: Seat, labels?: Partial<Record<Seat,string>>
   online: boolean, hitbox: boolean, trails: boolean, direction: Vec, dash: Vec, active?: Move, canceled: boolean
   launch?: { pos: Vec, fall: boolean }
@@ -375,7 +377,22 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       for (const item of captions) write(item)
       ctx.restore()
     }
-    if (!o.depth) for (const d of s.result?.deaths ?? []) circle(ctx, player(s, d.id).pos, 0.86, gold, 0.14)
+    if (o.marks) {
+      // 回看可能停在淘汰動畫第一幀。只標記本刻新出局者，過去已離場的人不再補畫。
+      for (const id of o.marks.eliminated) {
+        const at = screenPoint(camera,player(s,id).pos)
+        const r = Math.min(14,Math.max(7,zoom*0.3))
+        ctx.save()
+        ctx.setTransform(sx,0,0,sy,0,0)
+        circle(ctx,at,r+1.3,ink)
+        circle(ctx,at,r,colors[id],1.7)
+        for (const sign of [1,-1]) {
+          const d = { x:r*0.4,y:sign*r*0.4 }
+          line(ctx,[add(at,d,-1),add(at,d)],'#fff',r*0.28)
+        }
+        ctx.restore()
+      }
+    } else if (!o.depth) for (const d of s.result?.deaths ?? []) circle(ctx, player(s, d.id).pos, 0.86, gold, 0.14)
   }
   return { draw, invert, resize, get camera() { return camera }, get size() { return { w, h } } }
 }

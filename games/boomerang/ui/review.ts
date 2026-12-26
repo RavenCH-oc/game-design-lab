@@ -2,7 +2,7 @@ import type { Event, Snapshot } from '../core/types.ts'
 import type { Options } from './arena.ts'
 import type { Stage } from './world3d.mjs'
 import { el } from './input.ts'
-import { milliseconds, Recap } from './recap.ts'
+import { milliseconds, Recap, type ReviewMarks } from './recap.ts'
 import { describe } from './combat-text.ts'
 
 function caption({ view, events }: { view: Snapshot, events: Event[] }, example: boolean) {
@@ -29,6 +29,7 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
   const range = el<HTMLInputElement>('scrub'), rate = el<HTMLSelectElement>('rate')
   const moment = el('moment'), cue = el('cue')
   let painted = -1, generation = stage.generation
+  let marks: ReviewMarks = { stopped:{}, eliminated:[] }
   let bounces: Options['bounces'] = {}
 
   function close() {
@@ -103,9 +104,10 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
       cue.textContent = note || (milliseconds(t) / 1000).toFixed(2) + ' 秒'
       range.value = String(t)
       range.setAttribute('aria-valuetext', moment.textContent + '，' + cue.textContent)
+      marks = tape.marks()
       painted = t
     }
-    return { view, bounces, now: milliseconds(t), example: tape !== recent }
+    return { view, bounces, marks, now: milliseconds(t), example: tape !== recent }
   }
 
   return {

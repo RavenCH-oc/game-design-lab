@@ -27,7 +27,8 @@ type Node = {
 type Bounds = Readonly<Vec & { tick: number }>
 export declare function createIsland(map: ArenaMap, quality?: 'high' | 'low'): {
   root: Node
-  update(size: Bounds, warning: Bounds | undefined, players: readonly Vec[], seconds: number,
-    portrait: boolean, tilt?: number, motion?: boolean, axes?: Camera): void
+  update(size: Bounds, warning: Bounds | undefined, targets: readonly Vec[], seconds: number,
+    portrait: boolean, tilt?: number, motion?: boolean, axes?: Camera,
+    transition?: { previous: Bounds, seconds: number }): void
   dispose(): void
 }
