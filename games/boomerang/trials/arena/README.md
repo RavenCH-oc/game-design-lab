@@ -168,12 +168,15 @@ node games/boomerang/example.ts
 node games/boomerang/replay.mjs --events games/boomerang/trials/arena/replay-kick.json
 node_modules/.bin/vitest.cmd run games/boomerang
 node games/boomerang/play.mjs --build
+node games/boomerang/tests/launcher.mjs
 node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --review --royale --panel --examples --loading --round --screens
 node games/boomerang/tests/browser.mjs --online --duel-only --stable
 node games/boomerang/tests/browser.mjs --grace
 node games/boomerang/tests/browser.mjs --profile
 node games/boomerang/tests/browser.mjs --idle --lifetime
 ```
+
+[啟動器回歸](../../tests/launcher.mjs)在 Windows 從測試子目錄執行 `Start.cmd --build`。確認停用原生 TS 時顯示錯誤且不執行安裝，正常連跑兩次沿用套件。另讓 4173 與 4174 處於占用狀態，驗證 `--online` 和 `--check` 改用空埠後可開網頁和圖鑑，只連本次啟動的服務。不自動操控使用者的預設瀏覽器。雙擊、預設瀏覽器和防火牆提示仍需手動驗收。
 
 `--smoke` 在自建的 `--check` 頁跑舊版 100 項。可加 `--inspect-layout` 另存異常畫幅。截圖與繪製取樣先寫入忽略的 `trials/arena/build/`，對照用 `ready-1440`、`battle-360`、`touch-dash`、`online-360`、`online-four`、`online-classic`、`layout-result-800-360`、`review-portrait`。臨時房號只在測試畫面以六碼範例字串代替。
 

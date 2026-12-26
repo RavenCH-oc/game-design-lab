@@ -1,19 +1,32 @@
 @echo off
-setlocal
+setlocal EnableExtensions DisableDelayedExpansion
 pushd "%~dp0..\.." || exit /b 1
 title Boomerang Brawl - Local Arena
 node -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a>22||(a===22&&b>=18)?0:1)" >nul 2>&1
 if errorlevel 1 (
-  echo Node.js 22.18 or newer is required.
+  echo Node.js 22.18 or newer is required. Try Node.js 24.
+  goto fail
+)
+node -e "const pkg=require('./package.json'),lock=require('./package-lock.json');if(pkg.name!=='game-design-lab'||lock.name!==pkg.name||pkg.dependencies.three!==lock.packages['node_modules/three'].version||!require('node:fs').existsSync('games/boomerang/play.mjs'))process.exit(1)" >nul 2>&1
+if errorlevel 1 (
+  echo Open Start.cmd inside the complete game-design-lab project. Check package.json and package-lock.json.
+  goto fail
+)
+node --input-type=module -e "await import('./games/boomerang/core/config.ts')" >nul 2>&1
+if errorlevel 1 (
+  echo Cannot load the TypeScript game files. Check the project and native TypeScript support in Node.js.
   goto fail
 )
 call :packages
 if errorlevel 1 (
-  echo Installing the locked project packages...
-  call npm.cmd ci --no-audit --no-fund
+  echo Rebuilding node_modules from the project lockfile...
+  call npm.cmd ci --include=dev --no-audit --no-fund
   if errorlevel 1 goto fail
   call :packages
-  if errorlevel 1 goto fail
+  if errorlevel 1 (
+    echo Missing game packages. Install development dependencies as well as runtime dependencies.
+    goto fail
+  )
 )
 if /i "%~1"=="--build" (
   node games/boomerang/play.mjs --build
@@ -28,5 +41,5 @@ node --input-type=module -e "import 'vite';import 'ws';import {REVISION} from 't
 exit /b %errorlevel%
 :fail
 popd
-pause
+if /i not "%~1"=="--build" pause
 exit /b 1

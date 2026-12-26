@@ -8,7 +8,7 @@
 
 ## Windows 開始遊戲
 
-1. 在完整專案中按兩下 [Start.cmd](Start.cmd)。需先有 Node.js 22.18.0 或較新的相容版本及 npm。若缺少遊戲所需套件，啟動器會在專案根目錄依鎖檔執行 `npm.cmd ci`，重建整個專案的 `node_modules`。初次安裝可能需要連網，已備妥套件後遊戲可離線執行。
+1. 在完整專案中按兩下 [Start.cmd](Start.cmd)。需先有 Node.js 22.18.0 或較新的相容版本及 npm。若缺少遊戲所需套件，啟動器會在專案根目錄依鎖檔執行 `npm.cmd ci --include=dev --no-audit --no-fund`，重建整個專案的 `node_modules`，包括建置所需的 Vite。初次安裝可能需要連網，已備妥套件後遊戲可離線執行。
 2. 保持主機視窗開啟。預設瀏覽器會開本機網址。若未開啟，複製主機列出的「電腦」網址。預設埠為 4173，已占用時會改選空埠。雙擊只監聽本機。
 3. 按「開始對戰」才會開始。離開遊戲時，在主機視窗按 Ctrl+C。關閉網頁後主機仍會執行，另開主機會變成不同的房間服務。
 
@@ -18,6 +18,8 @@
 npm.cmd ci
 node games/boomerang/play.mjs --online
 ```
+
+若啟動器顯示找不到專案，請確認完整專案和鎖檔仍在一起。若顯示 TypeScript 載入錯誤，請檢查 Node.js 能直接執行 `.ts` 檔，並確認 `core/config.ts` 存在。在根目錄執行 `games\boomerang\Start.cmd --build` 可只檢查安裝和建置，不開瀏覽器或遊戲服務。
 
 僅單機時省略 `--online`。若要讓手機在可信私人區網連入，先停原主機，手動改用 `node games/boomerang/play.mjs --online --lan`，讓手機開主機列出的同網段網址。這會監聽所有 IPv4 網卡，HTTP 與 WS 為明文，網頁可由同網段讀取，房間另需本次密碼。遇到網路隔離可用同機兩個視窗。勿在公開網路運行或轉發連接埠。
 
