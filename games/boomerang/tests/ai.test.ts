@@ -140,3 +140,23 @@ it('明示地圖的舊陪練閃避時不併送站定召回', () => {
     expect(input.action).toBeUndefined()
   }
 })
+
+it('等距的兩名對手互換席位再反轉陣列，選敵和招式方向仍跟著場上位置', () => {
+  const first = createState(8, 'duel', 'C150', 'harbor-1', 4)
+  const positions = [{ x: 0, y: 0 }, { x: 1, y: -1 }, { x: 1, y: 1 }, { x: -6, y: 3 }]
+  for (const [i, p] of first.players.entries()) {
+    p.pos = p.blade.pos = positions[i]!
+    p.face = { x: 1, y: 0 }
+  }
+  const second = structuredClone(first)
+  second.players[1].id = 'C'
+  second.players[2]!.id = 'B'
+  second.players.reverse()
+  for (const mode of [...levels, 'sparring'] as const) {
+    const a = createBot(83, mode), b = createBot(83, mode)
+    for (let tick = 0; tick <= 35; tick++) {
+      first.tick = second.tick = tick
+      expect(a(view(first, 'A'))).toEqual(b(view(second, 'A')))
+    }
+  }
+})

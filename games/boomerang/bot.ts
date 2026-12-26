@@ -4,7 +4,7 @@ import { player } from './core/engine.ts'
 import { add, bounds, crossesVoid, dist, ground, length, preview, scale, slide, sub, sweep, unit, walkVelocity, wall, zero } from './core/geometry.ts'
 import type { MapId } from './core/maps.ts'
 import type { Bot, Command, Fighter, Vec, View } from './core/types.ts'
-import { tacticalBot, type Difficulty } from './ai/tactics.ts'
+import { byBearing, tacticalBot, type Difficulty } from './ai/tactics.ts'
 
 export type { Difficulty } from './ai/tactics.ts'
 export type Mode = 'sparring' | 'still' | 'fixed' | Difficulty
@@ -75,7 +75,7 @@ export function createBot(seed = 0, mode: Mode = 'sparring', brakeCheck = baseli
     }
     if (tick % baseline.interval === 0) {
       const enemy = world.players.filter(q => q.id !== self && !q.dead)
-        .sort((a, b) => dist(p.pos, a.pos) - dist(p.pos, b.pos) || (a.id < b.id ? -1 : 1))[0]
+        .sort((a, b) => dist(p.pos, a.pos) - dist(p.pos, b.pos) || byBearing(p, a, b))[0]
       if (!enemy) return {}
       const vec = sub(enemy.pos, p.pos), distance = length(vec)
       const toward = unit(vec)

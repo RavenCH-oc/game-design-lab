@@ -10,6 +10,7 @@ const plans = {
   pace: { pace: true, scout: false, first: 41001 },
   scout: { pace: false, scout: true, first: 41001 },
   both: { pace: true, scout: true, first: 41001 },
+  engage: { pace: true, scout: true, first: 41001 },
   validate: { pace: true, scout: true, first: 81001 },
   confirm: { pace: true, scout: true, first: 91001 },
 } as const
@@ -25,6 +26,8 @@ function trial(mode: Difficulty, scenario: Scenario, map: typeof mapIds[number],
   const level = { ...profiles[mode] }
   if (!plan.pace) level.pace = 1
   if (!plan.scout) level.scout = 0
+  if (plan.first === 41001 && suite !== 'engage') level.stagger = false
+  if (plan.first === 41001 && suite !== 'engage') level.patience = 0
   const n = scenario === 'watch' || scenario === 'royale' ? 4 : 2
   let s = createState(42, 'duel', 'C150', map, n)
   const focus = s.players[round]!.id

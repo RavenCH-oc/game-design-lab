@@ -13,6 +13,12 @@ export type { Difficulty }
 
 type Plan = { move: Vec, aim: Vec, action?: Command }
 
+// 同分時先選更接近面前的對手，再依相對方位。換席或更換陣列排列不改變目標。
+export function byBearing(self: Fighter, a: Fighter, b: Fighter) {
+  const d = sub(b.pos, a.pos)
+  return dot(self.face, d) || self.face.x * d.y - self.face.y * d.x
+}
+
 function targetCost(self: Fighter, enemy: Fighter, world: Snapshot, focus?: Seat) {
   const offset = sub(enemy.pos, self.pos)
   const cover = wall(self.pos, offset, c.blade, world.mapId).time < 1
@@ -117,12 +123,20 @@ function decide(m: Motion, retrieve: boolean, rolls: number[]): Plan {
   return { move, aim }
 }
 
-export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = profiles[mode]): Bot {
-  const route = makeRoute(), level = { ...tuning }
-  // 先混合位元，連號種子才不會長期選同一個繞柱側。
+// 先混合位元，連號種子才不會長期選同一個繞柱側。
+function mix(seed: number) {
   let rng = Math.imul(seed ^ (seed >>> 16), 0x7feb352d)
   rng = Math.imul(rng ^ (rng >>> 15), 0x846ca68b)
-  rng ^= rng >>> 16
+  return (rng ^ (rng >>> 16)) >>> 0
+}
+
+export function firstObservation(seed: number, level: Profile) {
+  return level.stagger ? mix(seed) % level.interval : 0
+}
+
+export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = profiles[mode]): Bot {
+  const route = makeRoute(), level = { ...tuning }
+  let rng = mix(seed)
   function random() {
     rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0
     return rng / 4294967296
@@ -132,7 +146,8 @@ export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = pr
   let focus: Seat | undefined
   let move = zero(), aim = zero()
   let pending: { at: number, next: Plan } | undefined
-  let observe = 0
+  let observe = firstObservation(seed, level), circling = 0
+  const patience = level.patience ? level.patience + (mix(seed) >>> 16) % 23 : Infinity
   return ({ self: id, world }) => {
     const self = player(world, id), { tick, mapId } = world
     if (world.result || self.dead) return {}
@@ -141,7 +156,7 @@ export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = pr
       if (tick >= turnAt) { side *= -1; turnAt = tick + 75 + random() * 75 }
       const threats = world.players.filter(q => q.id !== id && !q.dead)
         .sort((a, b) => targetCost(self, a, world, focus) - targetCost(self, b, world, focus) ||
-          (a.id < b.id ? -1 : 1)).map(q => forecast(q, level.horizon, world))
+          byBearing(self, a, b)).map(q => forecast(q, level.horizon, world))
       const target = threats[0]
       if (!target) return {}
       focus = target.foe.id
@@ -158,7 +173,11 @@ export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = pr
       } else {
         const intent = objective(self, target, world, level)
         const goal = route(self.pos, intent.goal, move, tick, side, mapId)
-        const distance = goal === intent.goal ? intent.distance : 0
+        // 兩名持鏢者若都只等揮空，可能永遠只差一步。持續近身沒有出招時改為主動壓近。
+        if (level.patience && self.blade.phase === 'held' && target.foe.blade.phase === 'held' &&
+          !self.stance && !target.foe.stance && dist(target.foe.pos, self.pos) < 3.25) circling += level.interval
+        else circling = 0
+        const distance = goal !== intent.goal ? 0 : circling >= patience ? 0.92 : intent.distance
         const motion: Motion = { world, self, target, threats, level, move, goal, distance, side, dodge }
         const next = decide(motion, intent.retrieve, rolls)
         pending = { at: tick + level.delay, next }

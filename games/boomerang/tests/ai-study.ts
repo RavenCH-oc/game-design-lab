@@ -6,6 +6,7 @@ import { canStart, createBot, createState, gameInfo, limit, mapIds, player, reco
   step, view, type Event, type Frame, type Input, type MapId, type Mode, type Seat } from '../index.ts'
 import { baseline } from '../bot.ts'
 import { levels, profiles } from '../ai/profiles.ts'
+import { firstObservation } from '../ai/tactics.ts'
 import { dist, length } from '../core/geometry.ts'
 
 const suites = {
@@ -15,6 +16,7 @@ const suites = {
   gate: { first: 31001, count: 6 },
   recover: { first: 31001, count: 6 },
   opening: { first: 51001, count: 12 },
+  engage: { first: 51001, count: 12 },
   refine: { first: 61001, count: 12 },
   check: { first: 71001, count: 12 },
   validate: { first: 81001, count: 12 },
@@ -71,6 +73,7 @@ function play(map: MapId, serial: number, roster: readonly Agent[], round: numbe
     const timingsForMode = timings.get(mode) ?? { calls: [], decisions: [] }
     timings.set(mode, timingsForMode)
     return { id: seats[i]!, mode, seed, ai: createBot(seed, mode), stats: { ...field }, fall: '', attacks: '', streak: 0,
+      offset: mode === 'sparring' ? 0 : firstObservation(seed, profiles[mode]),
       interval: mode === 'sparring' ? baseline.interval : profiles[mode].interval, timings: timingsForMode }
   })
   let s = createState(42, 'duel', 'C150', map, duel ? 2 : 4)
@@ -88,7 +91,7 @@ function play(map: MapId, serial: number, roster: readonly Agent[], round: numbe
       const input = actor.ai(sight)
       const elapsed = (performance.now() - start) * 1000
       actor.timings.calls.push(elapsed)
-      if (s.tick % actor.interval === 0) actor.timings.decisions.push(elapsed)
+      if (s.tick % actor.interval === actor.offset) actor.timings.decisions.push(elapsed)
       actor.stats.ticks++
       if (!actor.stats.opener && input.move && length(input.move)) {
         const across = p.pos.y * input.move.x - p.pos.x * input.move.y
