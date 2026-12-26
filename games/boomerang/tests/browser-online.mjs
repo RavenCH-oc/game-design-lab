@@ -64,9 +64,12 @@ async function duel(page,pass) {
   try {
     const code = await enter(a,pass)
     assert.ok(code && code.length===6)
+    await a.press('#ready')
+    await a.wait("document.getElementById('ready').disabled",'房主先確認')
     await b.enableTouch()
     await enter(b,pass,code)
     await a.wait("seen.connected===2 && seen.cast.B==='ember'",'雙端辨識造型')
+    assert.equal(await a.evaluate("document.getElementById('ready').disabled"),false)
     assert.deepEqual(await b.evaluate("[seen.seat,seen.map,seen.mode,document.querySelector('#netActor').value,document.querySelector('#netMap').disabled]"),
       ['B','grove-1','D+','ember',true])
     await b.choose('netActor','bolt')
@@ -158,11 +161,19 @@ async function duel(page,pass) {
     await b.wait(end+" && seen.turns===2",'B 終局')
     assert.equal(await b.evaluate("document.querySelector('#connection').textContent.includes('勝利')"),true)
     assert.equal(await a.evaluate("document.querySelector('#connection').textContent.includes('落敗')"),true)
+    const summary = await b.evaluate("document.querySelector('#report').textContent")
+    assert.ok(summary.length>0)
     for (const p of [a,b]) {
       if (p===b) {
         await b.wait("document.querySelector('#connection').textContent.includes('房間已關閉')",'正常局後清房通知')
         assert.equal(await b.evaluate('seen.connections'),2)
         assert.equal(await b.evaluate("!document.querySelector('#entry').hidden"),true)
+        assert.equal(await b.evaluate("document.querySelector('#connection').textContent.includes('上局勝利')"),true)
+        assert.equal(await b.evaluate("document.querySelector('#report').textContent"),summary)
+        assert.equal(await b.evaluate("document.querySelector('#numbersPanel').hidden"),false)
+        assert.equal(await b.evaluate("document.querySelector('#code').value"),'')
+        await b.send('Page.bringToFront')
+        await b.capture('online-ended')
       }
       await p.click('exit')
       await p.send('Page.bringToFront')

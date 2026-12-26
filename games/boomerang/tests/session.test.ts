@@ -123,6 +123,31 @@ it('新席沿用預設造型不改方案，帶入不同造型要重按，重連�
   expect(room.slots.B.ready).toBe(false)
 })
 
+it.each([10000,30000] as const)('雙人 %i ms 到期與淘汰同刻，保留核心戰果與十五秒離席結算', graceMs => {
+  const { room, messages, start, packet, detach } = group({ ...defaultSetup }, graceMs)
+  start()
+  detach('B',0)
+  // 10 秒時 A 向外衝刺落地，30 秒時兩人靜止同時遭塌陷。全程逐刻運行，不改局面。
+  for (let t = 1; t <= graceMs * 60 / 1000; t++) {
+    if (graceMs === 10000 && t === 589) {
+      expect(room.input('A',{ ...packet(),input:{ action:{kind:'dash',dir:{x:-1,y:0}} } })).toBe(true)
+    }
+    expect(room.advance(t*1000/60)).toBe(true)
+    if (t < graceMs * 60 / 1000) expect(room.phase).toBe('play')
+  }
+  const result = room.state.result!
+  expect(result.reason).toBe(graceMs === 10000 ? 'fall' : 'double')
+  expect(result.winner).toBe(graceMs === 10000 ? 'B' : null)
+  expect(messages.at(-1)).toMatchObject({ phase:'end', departed:['B'], forfeit:null, world:{ result } })
+  expect(room.frames.every(f=>!f.leaving)).toBe(true)
+  expect(replay(recordReplay(room.state,room.frames)).state).toEqual(room.state)
+  expect(room.advance(graceMs+17)).toBe(true)
+  room.ready('A',room.match,room.revision)
+  expect(room.slots.A.ready).toBe(false)
+  expect(room.advance(graceMs+14999)).toBe(true)
+  expect(room.advance(graceMs+15000)).toBe(false)
+})
+
 it('公開整包在無事件時仍能重建四個視角，鏡像操作可逆，原包不變', () => {
   const { room, messages, start, packet } = group()
   room.actor('D',room.match,'bolt')

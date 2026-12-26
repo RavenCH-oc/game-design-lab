@@ -202,8 +202,10 @@ export class Room {
     }
     this.firstStep ??= now
     this.elapsed = Math.round((now-this.firstStep)*10)/10
-    const leaving = this.setup.seats === 4 ? expired.filter(s => !this.departed.has(s)) : []
-    for (const s of leaving) this.departed.add(s)
+    const newlyExpired = expired.filter(s => !this.departed.has(s))
+    // 雙人同刻已有正常勝負時，保留離席標記和結算視窗。只有混戰才把離席交給核心。
+    for (const s of newlyExpired) this.departed.add(s)
+    const leaving = this.setup.seats === 4 ? newlyExpired : []
     const inputs: Partial<Record<Seat, Input>> = {}
     for (const p of this.state.players) {
       if (p.dead) continue

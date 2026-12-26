@@ -45,6 +45,7 @@ export function online(h: Hooks) {
   let up = 0, down = 0, frames = 0, snapshots = 0, tps = 0, sample = 0
   let rtt: number | undefined, jitter: number | undefined, connection = ''
   let timer = 0, retry = 0, lastMessage = 0, attempt = 0
+  let lastVerdict = ''
   let readings: { fps: number, hz: number, out: number, incoming: number } | undefined
   function refreshMeter() {
     if (!readings) return
@@ -104,7 +105,7 @@ export function online(h: Hooks) {
     clearTimeout(retry)
     playing = false
     readings = undefined
-    match = room = token = password.value = ''
+    match = room = token = password.value = code.value = lastVerdict = ''
     deadline = 0
     suspend()
     graceMs = grace
@@ -129,6 +130,7 @@ export function online(h: Hooks) {
     const now = performance.now()
     const fresh = match !== m.match
     if (fresh) {
+      lastVerdict = ''
       jitter = rtt = undefined
       match = m.match
       seq = cursor = tick = 0
@@ -206,7 +208,7 @@ export function online(h: Hooks) {
     ready.hidden = closed
     ready.disabled = m.ready.includes(seat)
     ready.textContent = (ready.disabled ? '已準備' : m.phase === 'end' ? '同意再戰' : '準備') + ' · ' + mode
-    const end = verdict(seat,m)
+    const end = lastVerdict = verdict(seat,m)
     dialog('房號 ' + room + ' · 你是 ' + seat + '（青方）\n' +
       (end ? end + '\n' : '') + (closed ? '有人離席，請重新建房' :
         m.connected.length < m.setup.humans ? '等待加入 ' + m.connected.length + ' / ' + m.setup.humans :
@@ -257,8 +259,14 @@ export function online(h: Hooks) {
     ws.onclose = event => {
       if (socket !== ws) return
       if (event.code === roomClosedCode) {
+        // 對手離場或房間過期後仍能看上局結果。清掉入場資料，不對已釋放的房間重試。
+        const end = lastVerdict, summary = report.textContent
         reset()
-        dialog('房間已關閉或原席已釋放，請重新建房或加入。')
+        if (end && summary) {
+          report.textContent = summary
+          report.hidden = numbers.hidden = false
+        }
+        dialog((end ? '上局' + end + '\n' : '') + '房間已關閉或原席已釋放，請重新建房或加入。')
       } else disconnected(ws)
     }
   }
@@ -289,6 +297,9 @@ export function online(h: Hooks) {
     }
     el('create').blur()
     el('join').blur()
+    numbers.hidden = report.hidden = true
+    numbers.open = false
+    report.textContent = ''
     sample = performance.now()
     up = down = frames = snapshots = 0
     rtt = jitter = undefined
