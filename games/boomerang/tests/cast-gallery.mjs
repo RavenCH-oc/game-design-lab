@@ -149,6 +149,8 @@ await runBrowser(false,async ({page}) => {
   await layout(q,568,320,'gallery-fallback-wide')
   await layout(q,320,568,'gallery-fallback-small')
   await q.evaluate("document.querySelector('[data-actor=pip]').click()")
+  await q.wait("document.querySelector('#portrait img').naturalWidth===384 && document.querySelector('#portrait img').src.includes('pip-')",'回退使用所選角色的大頭像')
+  assert.equal(await q.evaluate("document.querySelector('#choices [data-actor=pip] img').naturalWidth"),192)
   const url = await q.evaluate('document.querySelector("#join").href')
   assert.equal(new URL(url).pathname,'/.proxy/')
   assert.equal(new URL(url).search,'?actor=pip&map=grove-1&game=royale&level=hard&view=2d')

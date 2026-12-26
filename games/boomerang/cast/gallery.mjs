@@ -7,6 +7,12 @@ import { battlePitch } from './studio.mjs'
 
 const el = id => document.getElementById(id)
 const choices = [...document.querySelectorAll('[data-actor]')]
+// 只有 WebGL 失效、改顯示大頭像時才需下載該角色的 384 px 版本。
+const portraits = {
+  pip: new URL('./pip.png',import.meta.url).href,
+  bolt: new URL('./bolt.png',import.meta.url).href,
+  ember: new URL('./ember.png',import.meta.url).href,
+}
 const teams = [...document.querySelectorAll('[data-team]')]
 const cameras = [...document.querySelectorAll('[data-camera]')]
 const poses = []
@@ -84,7 +90,7 @@ function pick(id) {
   for (const button of choices) {
     const selected = button.dataset.actor === id
     button.setAttribute('aria-pressed',selected)
-    if (selected) el('portrait').querySelector('img').src = button.querySelector('img').src
+    if (selected && !stage) el('portrait').querySelector('img').src = portraits[id]
   }
   request()
 }

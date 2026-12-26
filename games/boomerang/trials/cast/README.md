@@ -62,6 +62,6 @@ node games/boomerang/tests/cast-capture.mjs
 
 - 重載測試逐一比對索引、頂點、法線、顏色與節點階層。每名角色 478 個含首尾的動畫取樣，合計 1,434 個。亦檢查持鏢、資源釋放、著地和原始縮放下的畫幅。除刻意落出視野的墜落，取 31 個俯角與繞 Y 軸整圈的半徑上界。
 - 圖鑑測試啟動隔離的本機伺服器，覆蓋 22 種視窗、3 種手機回退畫幅、44 像素觸控尺寸及中心命中、角色與隊色、鏡頭、拖曳與雙指、鍵盤、時間軸、WebGL 中斷與重試，以及一般和 `/.proxy/` 入口。這些是無頭瀏覽器檢查，仍需另做實機與真人試玩。
-- 出圖工具只在本機 `127.0.0.1:4185` 暫時提供出圖程式和三個模型。預設圖片寫到本目錄的 `build/`。更新模型後，先執行 `node games/boomerang/cast/export.mjs`，再以 `node games/boomerang/tests/cast-capture.mjs --write` 更新圖鑑、動作圖與三張透明頭像。首輪圖保留不覆寫。
+- 出圖工具只在本機 `127.0.0.1` 的動態埠 暫時提供出圖程式和三個模型。預設圖片寫到本目錄的 `build/`。更新模型後，先執行 `node games/boomerang/cast/export.mjs`，再以 `node games/boomerang/tests/cast-capture.mjs --write` 更新圖鑑、動作圖與各角色的兩種透明頭像。頭像沿用同一台攝影機，分別直接渲染 192 px 的 WebP 選角圖與 384 px 的 PNG 圖鑑備援圖。只重建小圖可用 `node games/boomerang/tests/cast-capture.mjs icons --write`。首輪圖保留不覆寫。
 
 角色、金鏢、配件、動畫、轉台與背景皆為專案內原創幾何或繪圖，無外部模型與圖庫。建模、渲染及 GLB 匯入匯出使用 three 0.188.0 和隨附的 GLTFExporter、GLTFLoader，見 [Three.js 授權](../../assets/THREE-LICENSE.txt)。

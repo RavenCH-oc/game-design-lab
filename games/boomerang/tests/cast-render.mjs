@@ -121,8 +121,14 @@ async function motionSheet() {
   canvas.replaceWith(board)
 }
 
-if (mode === 'head') {
-  picture(384,384,id,-.34,.17,1.16,id === 'bolt' ? 1.01 : id === 'ember' ? .932 : .982)
+if (mode === 'head' || mode === 'icon') {
+  const size = mode === 'icon' ? 192 : 384
+  picture(size,size,id,-.34,.17,1.16,id === 'bolt' ? 1.01 : id === 'ember' ? .932 : .982)
+  if (mode === 'icon') {
+    const output = document.createElement('output')
+    output.textContent = canvas.toDataURL('image/webp',.96)
+    canvas.replaceWith(output)
+  }
 } else if (mode === 'motion') {
   await motionSheet()
 } else if (mode === 'lineup') {
