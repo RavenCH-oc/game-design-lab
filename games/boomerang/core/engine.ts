@@ -90,7 +90,11 @@ export function step(previous: State, input?: unknown, leaving: readonly Seat[] 
   const living = all.filter(p => !p.dead)
   const before = new Map(living.map(p => [p.id, p.pos]))
   const { mapId } = s
-  if (leaving.length) frame.leaving = living.filter(p => leaving.includes(p.id)).map(p => p.id)
+  for (const p of all) if (p.dead) frame[p.id] = {}
+  if (leaving.length) {
+    const departing = living.filter(p => leaving.includes(p.id)).map(p => p.id)
+    if (departing.length) frame.leaving = departing
+  }
   const causes: Partial<Record<Seat, Cause>> = {}
   const kill = (id: Seat, why: Cause) => {
     const prior = causes[id]

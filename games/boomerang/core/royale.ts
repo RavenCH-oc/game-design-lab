@@ -43,7 +43,8 @@ function compare(a: Vec, b: Vec) { return a.x - b.x || a.y - b.y }
 // 完全重疊時先由本刻起點還原相對方向。累加順序依幾何固定，避免換席的浮點誤差。
 export function groupBodies(players: Fighter[], before: ReadonlyMap<Seat, Vec>, push: (p: Fighter, d: Vec) => void) {
   const order = [...players].sort((a, b) => compare(a.pos, b.pos) || compare(before.get(a.id)!, before.get(b.id)!))
-  for (let iteration = 0; iteration < 128; iteration++) {
+  // 四席排成一列同時撞柱最慢收斂。一般無碰撞的刻，檢查一輪即結束。
+  for (let iteration = 0; iteration < 192; iteration++) {
     const changes = new Map<Fighter, Vec>()
     for (let i = 0; i < order.length; i++) for (let j = i + 1; j < order.length; j++) {
       const a = order[i]!, b = order[j]!

@@ -87,6 +87,7 @@ it('四席獨立出招，離席欄位只接受權威參數，完整事件可重�
       expect(player(snapshot(n.state), 'D').stance).toBeNull()
     }
     if (tick >= 4) expect(n.events.some(e => 'id' in e && (e.id === 'C' || e.id === 'D'))).toBe(false)
+    if (tick === 12) expect(n.frame.C).toEqual({})
     frames.push(n.frame)
     events.push(n.events)
     s = n.state
@@ -245,4 +246,20 @@ it('塌陷清除出局者的鏢，最後一刻仍可取勝或多人平手', () =
   expect(won.state.result).toMatchObject({ winner: 'C', reason: 'slash' })
   expect(won.events.at(-1)?.type).toBe('end')
   expect(step(won.state).events).toEqual([])
+})
+
+it('四席排隊同方向衝刺抵柱，整段保留碰撞間隔', () => {
+  let s = arena()
+  const input: Partial<Record<Seat, Input>> = {}
+  for (const [i, id] of seats.entries()) {
+    place(s, id, 4.76 + 2 * c.radius * i)
+    input[id] = action('dash', left)
+  }
+  for (let i = 0; i < c.duration; i++) {
+    s = step(s, i ? {} : input).state
+    for (let j = 1; j < seats.length; j++) {
+      const gap = s.players[j]!.pos.x - s.players[j - 1]!.pos.x
+      expect(gap).toBeGreaterThanOrEqual(2 * c.radius - 1e-8)
+    }
+  }
 })
