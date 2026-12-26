@@ -189,7 +189,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     ctx.strokeText(text, x, y)
     ctx.fillStyle = color; ctx.fillText(text, x, y)
   }
-  function label(text: string, p: Vec, color: string, above: number, kind: Label['kind'] = 'guide') {
+  function label(text: string, p: Vec, color: string, above: number, kind: Label['kind'] = 'guide', tail?: Vec) {
     const at = screenPoint(camera, p), box = camera.area
     const size = Math.max(11, Math.min(16, zoom * 0.43))
     prepareText(size)
@@ -200,7 +200,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     const bottom = at.y + above * zoom + size, limit = box.y + box.height - 4
     const below = modern && kind === 'guide' && bottom <= limit
     const y = Math.min(limit, below || top < box.y + size + 2 ? bottom : top)
-    const item = { text, x, y, color, width, height:size, kind, at }
+    const item = { text, x, y, color, width, height:size, kind, at, tail }
     if (modern) captions.push(item)
     else write(item)
     ctx.restore()
@@ -268,11 +268,13 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       const phase = b.phase==='down' ? 'down' : o.trace?.find(x=>x.owner===p.id)?.phase ?? b.phase
       const back = phase === 'back'
       const at = b.phase === 'down' ? dropped(p, o, tick) : o.reading?.owner===p.id ? o.reading.blade : b.pos
+      let arrowEnd: Vec | undefined
       if (phase === 'out' || back) {
         // 回程第一刻的核心方向仍是去程末方向。
         const trail = (modern || o.predicted) && back && b.age === 0 ? unit(sub(pos,b.pos)) : b.dir
         if (o.edge) {
           const tail=add(at,trail,-0.72), side={x:-trail.y,y:trail.x}
+          arrowEnd=screenPoint(camera,tail)
           const arrow=[add(tail,side,0.14),add(tail,trail,0.23),add(tail,side,-0.14)]
           line(ctx,arrow,ink,0.17)
           line(ctx,arrow,back?'#fff':color,0.09)
@@ -287,7 +289,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       if (!o.depth) boomerang(at, b.phase === 'down' ? -1 : angle, color)
       const down = o.example ? p.id + ' 鏢' : modern && p.id !== 'A' ? '敵鏢' : '拾'
       label(({ out: '去', hover: '停', back: '回', down })[phase], b.phase==='down'?b.pos:at,
-        o.edge && phase==='hover' ? '#d6e0e9' : color, 0.56, b.phase === 'down' ? 'blade' : 'flight')
+        o.edge && phase==='hover' ? '#d6e0e9' : color, 0.56, b.phase === 'down' ? 'blade' : 'flight', arrowEnd)
       if (o.hitbox) circle(ctx, b.pos, c.blade, '#ff006e', 0.04)
     }
     if (o.hitbox) circle(ctx, pos, c.radius, '#ff006e', 0.04)

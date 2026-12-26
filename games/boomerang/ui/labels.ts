@@ -3,7 +3,7 @@ import type { Camera } from './projection.ts'
 
 export type Label = {
   text: string, color: string, x: number, y: number, width: number, height: number
-  kind: 'actor' | 'blade' | 'flight' | 'guide', at: Vec, side?: number
+  kind: 'actor' | 'blade' | 'flight' | 'guide', at: Vec, side?: number, tail?: Vec
 }
 
 // 文字 x 在中央，y 在基線。所有距離都以 CSS px 計，與畫布解析度無關。
@@ -30,7 +30,8 @@ export function separate(labels: Label[], camera: Camera, depth: boolean, edge =
   const fixed: Label[] = []
   for (const item of labels.slice().sort((a,b)=>order[a.kind]-order[b.kind] || b.y-a.y)) {
     const blade = item.kind === 'blade' || item.kind === 'flight'
-    const { x, at, width, height } = item
+    const { x, at, width, height, tail } = item
+    const tipGap=zoom*0.1+gap
     // 鏢心在場外時，翻到下方的文字仍可能超出上界。先給一個場內起點再避讓。
     const y = item.y = Math.max(area.y+height+2,Math.min(area.y+area.height-4,item.y))
     const head = at.y-(depth ? 0.5*zoom : 0)
@@ -46,6 +47,8 @@ export function separate(labels: Label[], camera: Camera, depth: boolean, edge =
         // 原位可能因場外武器而被裁到邊緣。評分先排除遠離鏢心的空位，避免被誤認成另一人的文字。
         const limit = Math.max(zoom*0.8+height*0.7, height*2, Math.hypot(x-at.x,y-height/2-at.y))
         if (Math.hypot(u-at.x,v-height/2-at.y) > limit) cost += height*10
+        if (tail && Math.abs(u-tail.x)<width/2+0.22*zoom &&
+            Math.abs(v-height/2-tail.y)<height/2+tipGap-0.01) cost += height*5
         if (edge && item.kind==='flight' && heads.some(p=>Math.abs(u-p.x)<rx+width/2+gap &&
             Math.abs(v-height/2-p.y-feetOffset)<ry+height/2+gap)) cost += height*9
         // 能移到側邊的落鏢文字多留一點腳圈空間。
@@ -99,6 +102,10 @@ export function separate(labels: Label[], camera: Camera, depth: boolean, edge =
         tryAt(x,at.y+(0.23*camera.tilt+0.62)*zoom+height)
       }
       if (blade) {
+        if (tail) {
+          tryAt(x,tail.y-tipGap)
+          tryAt(x,tail.y+tipGap+height)
+        }
         if (edge && item.kind==='flight') for (const p of heads) {
           tryAt(x,p.y+feetOffset+ry+height+gap)
           tryAt(x,p.y+feetOffset-ry-gap)
