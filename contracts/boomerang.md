@@ -11,7 +11,7 @@
 | 人數 | 1～4 人。雙人對決或四席自由混戰。單機一人，連線雙人兩位真人，四席支援 1～4 位真人加固定 AI |
 | AI 代號 | `easy` 簡單、`normal` 普通、`hard` 困難、`master` 大師。另留 `sparring`、`fixed`、`still` 控制組 |
 | 方向 | 直橫皆可，橫式 x 向右、y 向下，直式 x 向上、y 向右。適應 iframe，勿強制全螢幕或鎖方向 |
-| 4:3 封面概念 | 晴帆港上方，皮普朝前拋鏢、鉚釘抬臂格擋、焰尾從側面衝刺。以金色弧線框住三人，上方保留標題空間。見[造型對照](../games/boomerang/trials/cast/lineup.png) |
+| 4:3 封面概念 | 晴帆港上方，皮普朝前拋鏢、鉚釘抬臂格擋、焰尾從側面衝刺。以金色弧線框住三人，上方保留標題空間。[1440×1080 無字底圖](../games/boomerang/trials/cast/cover.webp)與[標題安全區及重建說明](../games/boomerang/trials/cast/cover.md) |
 | 版本 | 核心 `arena-1`，沿用 `island-3` 雙人戰鬥與歷史回放。訊息 `v=4`，預設 D+，備選 B。60 Hz，45 秒上限 |
 
 [直接試玩與手動驗收](../games/boomerang/README.md) · [雙人測試模式](#雙人測試模式) · [合成測量](../games/boomerang/trials/arena/README.md)。這是記憶體內的研發原型。外部接入只需移植核心與訊息轉接，沒有正式帳號、觀戰或持久化 API。

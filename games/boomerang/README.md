@@ -81,4 +81,4 @@ node games/boomerang/play.mjs --online
 - [ ] 至少試一次四真人、一次混合席。檢查換角、同角辨認、先出局跟看、短斷線重接、離開、逾時和重賽。檢查背景分頁不會保持移動，重連後角色與場地正確。
 - [ ] 在實機連玩多局並反覆切換畫質和圖鑑，觀察幀率、發熱、記憶體與耗電。操作感、辨識度、難度、有效反制和趣味需要真人判斷。未公開的真人紀錄留本機。
 
-[角色研究](trials/cast/README.md) · [浮島美術](trials/scenery/README.md) · [地圖與混戰](trials/maps/README.md) · [AI 強度與限制](trials/ai/README.md) · [網路基準](trials/network/README.md)
+[4:3 封面與初稿](trials/cast/cover.md) · [角色研究](trials/cast/README.md) · [浮島美術](trials/scenery/README.md) · [地圖與混戰](trials/maps/README.md) · [AI 強度與限制](trials/ai/README.md) · [網路基準](trials/network/README.md)
