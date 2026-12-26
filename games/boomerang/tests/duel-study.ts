@@ -1,30 +1,32 @@
 // 合成腳本不進試玩包。只在此測試端計時和保存資料。
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { gzipSync } from 'node:zlib'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { gzipSync, gunzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
-import { canStart, createBot, createState, createTrial, radii, recordReplay, replay, step, view,
+import { settings, canStart, createBot, createState, createTrial, radii, recordReplay, replay, step, view,
   type Difficulty, type DuelSeat, type Frame, type Event, type Fighter, type Input, type Passage } from '../index.ts'
-import { add, dist, length, scale, sub, unit } from '../core/geometry.ts'
+import { dot, dist, length, scale, sub, unit } from '../core/geometry.ts'
 import { duelProfiles, profiles } from '../ai/profiles.ts'
 
 const legs = ['straight','close','late','return'] as const
 const melee = ['walk','rush','wait','bait'] as const
 const cross = ['crossRush','crossShot'] as const
+const counterscripts = ['walk','rush','walk0','walk6','rush0','rush6'] as const
+const slashes = ['cut1','cut10','cut16'] as const
 const scripts = [...legs,...melee,...cross]
-type Script = typeof scripts[number]
+type Script = typeof scripts[number] | typeof counterscripts[number] | typeof slashes[number]
 type Mode = Extract<Difficulty,'hard'|'master'>|'still'
 type Range = keyof typeof radii
 type Run = 'original'|'commit'|'frozen'|'blind'
 const suite = process.argv[2]
-assert.ok(suite==='known' || suite==='explore' || suite==='holdout')
+assert.ok(suite==='known' || suite==='explore' || suite==='holdout' || suite==='counter' || suite==='slash')
 const folder = new URL('../trials/duel/build/'+suite+'/',import.meta.url)
 mkdirSync(folder,{recursive:true})
 const save = (name:string,value:unknown)=>writeFileSync(new URL(name,folder), JSON.stringify(value)+'\n')
 const roles = ['A','B'] as const
 const ranges = ['A','B','C'] as const
 const levels = ['hard','master'] as const
-const initial = suite==='known'?42:suite==='explore'?102:502
-const count = suite==='known'?40:suite==='explore'?6:12
+const initial = suite==='slash'?912:suite==='counter'?812:suite==='known'?42:suite==='explore'?102:502
+const count = suite==='slash'||suite==='counter'?6:suite==='known'?40:suite==='explore'?6:12
 const costs = new Map<string, number[]>()
 const saved = new Set<string>()
 function driver(script: Script, side: DuelSeat) {
@@ -33,6 +35,9 @@ function driver(script: Script, side: DuelSeat) {
   const forward = {x:sign,y:0}, across = {x:0,y:-sign}
   return (p:Fighter, q:Fighter, tick:number):Input=>{
     const dir = unit(sub(q.pos,p.pos)), d = dist(p.pos,q.pos)
+    if (script.startsWith('cut') && tick<Number(script.slice(3))) {
+      return {move:dir,aim:dir,action:tick+1===Number(script.slice(3)) && canStart(p,'slash') ? {kind:'slash',dir}:undefined}
+    }
     if (script==='straight') return tick ? {} : { action:{kind:'throw',dir:forward} }
     if (script==='close' || script==='late' || script==='return') {
       const start = script==='close'?18:script==='late'?24:0
@@ -55,7 +60,11 @@ function driver(script: Script, side: DuelSeat) {
       if (baitAt<0 && d<=2.4) baitAt=tick
       if (baitAt>=0 && tick-baitAt<14) return {move:scale(dir,-1),aim:dir}
     }
-    const rush = script==='rush'||script==='crossRush'||(script==='wait' && tick>=37)
+    if (/^(walk|rush)[06]$/.test(script) && q.blade.phase==='out' &&
+        q.blade.age>=Number(script.at(-1)) && dist(p.pos,q.blade.pos)<=2 && canStart(p,'slash')) {
+      return {move:dir,aim:dir,action:{kind:'slash',dir:unit(sub(q.blade.pos,p.pos))}}
+    }
+    const rush = script.startsWith('rush')||script==='crossRush'||(script==='wait' && tick>=37)
     const kind = rush && d>1.9 && d<=4.2 && canStart(p,'dash') ? 'dash' :
       d<=1.8 && canStart(p,'slash') ? 'slash' : undefined
     return {move:dir,aim:dir,action:kind ? {kind,dir}:undefined}
@@ -65,7 +74,7 @@ function counters() {
   return {throws:0,out:0,back:0,blocked:0,slashes:0,dashes:0,near:0}
 }
 function play(seed:number, mode:Mode, script:Script, side:DuelSeat, group:Range, run:Run, fixed?:Frame[]) {
-  const start = script.startsWith('cross') ? 'duel':'throw'
+  const start = script.startsWith('cut') ? 'dash' : script.startsWith('cross') ? 'duel':'throw'
   const who = side==='A'?'B':'A'
   const pilot=driver(script,side), bot=createBot(Math.imul(seed,2654435761),mode)
   const trial = {radius:radii[group],tactics:run==='commit'?'commit' as const:'original' as const}
@@ -73,6 +82,7 @@ function play(seed:number, mode:Mode, script:Script, side:DuelSeat, group:Range,
     createTrial(seed,start,'C150','harbor-1',trial)
   const frames:Frame[]=[], events:Event[][]=[]
   let illegal=0, first='', min=Infinity, minOut=Infinity, at=0
+  let cut=0, rushIn=0, punished=0, endRange:number|''=''
   const both={ A:counters(), B:counters() }
   const profile = mode==='still'?undefined:run==='commit'?duelProfiles[mode]:profiles[mode]
   const key=mode+'-'+group+'-'+run, time=costs.get(key)??[]
@@ -105,6 +115,17 @@ function play(seed:number, mode:Mode, script:Script, side:DuelSeat, group:Range,
     s=n.state
     events.push(n.events)
     frames.push(n.frame)
+    if (suite==='slash') {
+      if (!cut && n.events.some(e=>e.type==='action' && e.id===side && e.kind==='slash')) cut=s.tick
+      if (cut) {
+        const d=s.tick-cut, user=s.players[side==='A'?0:1], ai=s.players[side==='A'?1:0]
+        const dash=input[who]?.action
+        if (d>0 && actor.stance?.kind==='slash' && dash?.kind==='dash' &&
+            dot(dash.dir,sub(actor.pos,rival.pos))>0) rushIn++
+        if (d===settings.slashTicks-1) endRange=+dist(user.pos,ai.pos).toFixed(4)
+        if (d>=settings.slashTicks && d<settings.recovery && s.result?.winner===who) punished=1
+      }
+    }
     for (const e of n.events) {
       if (e.type==='launch') both[e.id as DuelSeat].throws++
       if (e.type==='action' && e.kind==='slash') both[e.id as DuelSeat].slashes++
@@ -132,23 +153,34 @@ function play(seed:number, mode:Mode, script:Script, side:DuelSeat, group:Range,
   const row={seed,mode,script,side,group,run,first:first||'other',outcome,reason:result?.reason??'none',
     tick:s.tick,min:Number.isFinite(min)?+min.toFixed(8):'',minOut:Number.isFinite(minOut)?+minOut.toFixed(8):'',at,
     ...us,aiThrows:ai.throws,aiOut:ai.out,aiBack:ai.back,aiBlocked:ai.blocked,
-    aiSlashes:ai.slashes,aiDashes:ai.dashes,illegal,mismatch}
+    aiSlashes:ai.slashes,aiDashes:ai.dashes,illegal,mismatch,
+    ...(suite==='slash'?{cut,rushIn,endRange,punished}:{})}
+  function keep(id:string) {
+    if (saved.has(id)) return
+    const changes=frames.flatMap((frame,i)=>JSON.stringify(frame)===JSON.stringify(frames[i-1])?[]:[[i,frame]])
+    save(id+'.json',{...record,frames:undefined,ticks:s.tick,result,changes,case:row})
+    saved.add(id)
+  }
+  if (suite==='counter' && run==='commit' && /[06]$/.test(script) &&
+      (outcome==='loss'||(outcome==='win' && ai.blocked))) keep(outcome)
+  if (suite==='holdout' && group==='A') {
+    if (mode==='master' && run==='original' && result?.reason==='double') keep('original-double')
+    if (mode==='hard' && run==='commit' && us.back) keep('hard-return')
+  }
   if (suite==='holdout' && mode==='master' && run==='commit') {
     const category = us.out+us.back?'shot':us.near?'graze':outcome==='draw'?'double':
       outcome==='win'?'win':outcome==='loss'?'loss':''
-    const id = group+'-'+category
-    if (category && !saved.has(id)) {
-      const changes=frames.flatMap((frame,i)=>JSON.stringify(frame)===JSON.stringify(frames[i-1])?[]:[[i,frame]])
-      save(id+'.json',{...record,frames:undefined,ticks:s.tick,result,changes,case:row})
-      saved.add(id)
-    }
+    if (category) keep(group+'-'+category)
   }
   return {row,frames}
 }
 
 const rows: ReturnType<typeof play>['row'][]=[]
 for(let seed=initial;seed<initial+count;seed++) {
-  if (suite==='known') {
+  if (suite==='counter' || suite==='slash') {
+    for (const script of suite==='counter'?counterscripts:slashes) for(const run of ['original','commit'] as const)
+      for(const side of roles) rows.push(play(seed,'master',script,side,'A',run).row)
+  } else if (suite==='known') {
     for(const mode of ['still',...levels] as const) for(const script of ['straight','rush'] as const) {
       const base=play(seed,mode,script,'A','A','original')
       rows.push(base.row)
@@ -172,6 +204,11 @@ for(let seed=initial;seed<initial+count;seed++) {
 const keys=Object.keys(rows[0]!) as (keyof typeof rows[number])[]
 const csv=[keys.join(','), ...rows.map(r=>keys.map(k=>r[k]).join(','))].join('\n')+'\n'
 writeFileSync(new URL('games.csv.gz',folder),gzipSync(csv))
+if (process.argv.includes('--compare')) {
+  const previous=gunzipSync(readFileSync(new URL('../../'+suite+'.csv.gz',folder))).toString()
+  assert.ok(previous===csv,'逐局欄位與保留檔不同')
+  console.log(suite,'逐局欄位與保留檔完全相同')
+}
 const time = [...costs.entries()].filter(([,list])=>list.length).map(([name,list])=>{
   list.sort((a,b)=>a-b)
   return {name, decisions:list.length,p95us:Math.ceil(list[Math.ceil(list.length*0.95)-1]!)}
@@ -179,7 +216,14 @@ const time = [...costs.entries()].filter(([,list])=>list.length).map(([name,list
 save('timing.json',{node:process.version,platform:process.platform,time})
 console.log(suite,rows.length,'回放差異',rows.filter(r=>r.mismatch).length,'非法動作',rows.filter(r=>r.illegal).length,
   '規劃 p95 最大值 μs',Math.max(...time.map(x=>x.p95us)))
-for(const mode of levels) for (const group of ranges) for(const run of ['original','commit']) {
+if (suite==='counter' || suite==='slash') for(const script of suite==='counter'?counterscripts:slashes) for (const run of ['original','commit']) {
+  const set=rows.filter(r=>r.script===script && r.run===run)
+  if (suite==='slash') console.log('首刀',set.filter(r=>r.cut).length,'冒進',set.filter(r=>r.rushIn).length,
+    '硬直出局',set.filter(r=>r.punished).length)
+  console.log(script,run,'格擋', set.reduce((s,r)=>s+r.aiBlocked,0),
+    '勝和負未決', ['win','draw','loss','open'].map(x=>set.filter(r=>r.outcome===x).length))
+}
+else for(const mode of levels) for (const group of ranges) for(const run of ['original','commit']) {
   const set=rows.filter(r=>r.mode===mode && r.group===group && r.run===run)
   const duel=set.filter(r=>melee.some(x=>r.script===x)), shots=set.filter(r=>legs.some(x=>r.script===x))
   console.log(mode,group,run,'命中',legs.map(x=>shots.filter(r=>r.script===x && r.out+r.back).length),

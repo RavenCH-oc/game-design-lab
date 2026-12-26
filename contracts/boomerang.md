@@ -97,6 +97,7 @@ node games/boomerang/play.mjs --lan
 | 版本 | 紀錄 | 地面拾取與落點 |
 | --- | --- | --- |
 | `arena-1` | `{ version, brake, seed, start, mapId, seats, frames }`，四人必有 C、D 輸入。角色外觀和 AI 程式不影響重播 | 0.85 m，使用當局柱與岸距 0.64 m |
+| `flight-1` | 明示的單機雙人試驗，欄位同 `arena-1` 並加 `trial`，固定 `seats:2`。只允許 A、B 操作，禁止離席 | 與 `arena-1` 相同 |
 | `island-3` | `{ version, brake, seed, start, frames }`，預設 C150 也必填檔位 | 0.85 m，檢查實柱，岸距 0.64 m |
 | `island-2` | 同欄位，必填原檔位 | 0.64 m，含原容差與岸邊修正 |
 | `island-1` | `{ version, seed, start, frames }`，禁止附加 brake，固定 A48 | 直接比較 0.64 m，不補岸，沿用原事件 |
@@ -169,3 +170,11 @@ v4 預設 `D+`，不與 v1～v3 混用。伺服器拒絕未知版本與非法格
 - 發送與抵達各取移動段內相鄰新 tick 的伺服器排程時間差與瀏覽器收件時間差，單位 ms，含即送事件。前者可辨識排程集中，兩者都受快照節奏影響。幀間隔最多 16384 筆，發送、抵達、預測誤差各最多 4096 筆，保留最早樣本。百分位取排序後第 ceil(n×p) 筆，p95 需 20 筆，p99 需 100 筆，未達或無觀察顯示「樣本不足」或「—」。
 
 [戰鬥提示逐幀對照](../games/boomerang/trials/network/guides.md)、[固定腳本與四模式量測](../games/boomerang/trials/network/README.md)及 [D／D+ 成對實驗](../games/boomerang/trials/network/jitter.md)。在局前下拉選 B 可回到高頻直接顯示。回復時由房主在局前或結算後按「回 A」，各真人重新準備。完全關閉連線則 Ctrl+C 後以原單機指令啟動。
+
+## 單機判定實驗介面
+
+從遊戲的 `index.ts` 匯入 `createTrial(seed, start, brake, mapId, trial)`。須提供有效場地和 `{ radius: 0.49 | 0.58 | 0.64, tactics: 'original' | 'commit' }`。回放版本為 `flight-1`，快照的 `trial` 是雙方可見的副本。局前預設 A 加原版仍走 `createState`，舊格式不接受 `trial`。同一設定重播用 `recordReplay`、`replay` 或 `replayTimeline`，壓縮紀錄先用 `expand`。重播依據正規化後的逐刻操作，無須重新執行策略。
+
+`createBot` 只在雙人且公開 `trial.tactics` 為 `commit` 時替困難、大師選用候選。一般策略也會按實際傷害界線評估飛鏢。每局各自建立 bot。版本與參數只用於本機，v4 房間、預設 D+、備選 B、網址和已儲存偏好均不帶入試驗。判定組的 B 與連線模式 B 無關。
+
+雙人局可在呼叫端準備空的 `Passage[]`，傳給 `step(state, inputs, [], trace)`。陣列追加每把有效飛行或停留中的鏢之量測，含持有者、階段、首接觸原因、最近點的兩個平面座標、中心距離、界線及本刻比例 `fraction`。最晚只算到首接觸 `until`，無接觸為 1。結果不寫進世界、事件、動作或封包。局後回看限當頁最近六秒，切局清空。[資料與驗證](../games/boomerang/trials/duel/README.md)。
