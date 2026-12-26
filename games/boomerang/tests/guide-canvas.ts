@@ -5,15 +5,16 @@ import { arena } from '../ui/arena.ts'
 import { controls } from '../ui/input.ts'
 import { touchDefaults } from '../ui/gesture.ts'
 import { Presentation } from '../ui/presentation.ts'
-import { fit, screenPoint } from '../ui/projection.ts'
+import { battleFit, fit, screenPoint } from '../ui/projection.ts'
 
 // 僅在測試程序提供畫布及輸入事件的最小介面，記錄實際送給前景畫布的世界座標。
 const noop = () => {}
-export function recorder(touch = false, portrait = false) {
+export function recorder(touch = false, portrait = false, depth = false) {
   const box = { left:0, top:0, width:portrait ? 360 : 1280, height:portrait ? 800 : 720 }
-  const camera = fit({ x:0,y:0,...box },touch,portrait)
+  const camera = (depth ? battleFit : fit)({ x:0,y:0,...box },touch,portrait)
   const arcs: { pos:Vec,r:number }[] = [], lines: { points:Vec[],width:number,dash:number }[] = []
   const labels:string[] = [], spins:number[] = []
+  const positions: { text:string, x:number, y:number }[] = []
   let points: Vec[] = [], dash = 0
   const gradient = () => ({ addColorStop:noop })
   const context = new Proxy({
@@ -24,7 +25,7 @@ export function recorder(touch = false, portrait = false) {
     lineWidth:0,
     stroke() { if (points.length) lines.push({points,width:this.lineWidth,dash}) },
     arc(x:number,y:number,r:number) { arcs.push({ pos:{x,y},r }) },
-    fillText(label:string) { labels.push(label) },
+    fillText(label:string,x:number,y:number) { labels.push(label); positions.push({text:label,x,y}) },
     rotate(angle:number) { spins.push(angle) },
     drawImage() { arcs.length = lines.length = labels.length = spins.length = 0 },
   },{ get:(obj,key)=>Reflect.get(obj,key) ?? noop })
@@ -46,14 +47,16 @@ export function recorder(touch = false, portrait = false) {
     for (const f of handlers.get(target+type) ?? []) f({ preventDefault:noop,...data })
   }
   const canvas = node('canvas') as unknown as HTMLCanvasElement
-  const display = arena(canvas,canvas)
+  const display = arena(canvas,canvas,depth)
   let world = snapshot(createState(42))
   const input = controls(canvas,()=>world,display.invert,()=>true,touchDefaults,
     {use:noop,submit:noop,gesture:noop,rejected:noop,busy:noop},noop)
   function draw(view:Snapshot,authority=view,localTick=authority.tick,predicted=true) {
     world = authority
+    positions.length = 0
+    if (depth) arcs.length = lines.length = labels.length = spins.length = 0
     const options = input.guides(predicted?view:authority,localTick,touch,predicted)
-    display.draw(view,{ ...options,bounces:{},online:true,trails:false,hitbox:false,canceled:false },[])
+    display.draw(view,{ ...options,depth,bounces:{},online:true,trails:false,hitbox:false,canceled:false },[])
     return options
   }
   function pointer(id:string,type:string,x:number,y:number) {
@@ -63,7 +66,7 @@ export function recorder(touch = false, portrait = false) {
     const point = screenPoint(camera,pos)
     fire('canvas',down?'pointerdown':'pointermove',{pointerType:'mouse',button:0,clientX:point.x,clientY:point.y})
   }
-  return {arcs,lines,labels,spins,draw,input,pointer,mouse,camera,
+  return {arcs,lines,labels,positions,spins,draw,input,pointer,mouse,camera,
     key:(code:string,down=true)=>fire('window',down?'keydown':'keyup',{ code }) }
 }
 
