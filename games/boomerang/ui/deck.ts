@@ -109,6 +109,7 @@ export function deck(touch: boolean, reset: () => void) {
       if (last) {
         bodies.remove('squad', 'spectating')
         teammates.hidden = true
+        bFace.hidden = false
         el('hud').style.removeProperty('--foe')
         el('board').setAttribute('aria-label','浮島練習場，青色是你，紅色是對手')
         last = ''
@@ -127,10 +128,14 @@ export function deck(touch: boolean, reset: () => void) {
     if (last !== row) {
       last = row
       if (!classic) el('hud').querySelector('.cyan b')!.textContent = example ? label('A') : '你'
-      el('hud').querySelector('.red b')!.textContent = multi || example ? label(other.id) : linked ? '對手' : 'AI'
+      // 全滅或本人獨勝時，公開終局無法回推最後淘汰者。右側顯示其餘席位的共同結果。
+      const noRival = multi && other.id === 'A'
+      bFace.hidden = noRival
+      el('hud').querySelector('.red b')!.textContent = noRival ? '其餘三席' :
+        multi || example ? label(other.id) : linked ? '對手' : 'AI'
       el('board').setAttribute('aria-label', getMap(current).name + (example ? '，合成戰例，青色是 A 席' :
         multi ? '，青色是你，金色準星是點投目標' : '，青色是你，紅色是對手'))
-      el('hud').style.setProperty('--foe', colors[other.id])
+      el('hud').style.setProperty('--foe', noRival ? '#c4dbea' : colors[other.id])
       teammates.replaceChildren(...world.players.map(p => {
         const item = document.createElement('span')
         item.style.setProperty('--tone', colors[p.id])

@@ -245,7 +245,11 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
   })
   window.addEventListener('keyup', e => handle(e.code, false))
   window.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'mouse' || (e.target instanceof Element && e.target.closest('button,select'))) return
+    if (e.target instanceof Element && e.target.closest('button,select,input,label,a,summary,[role="button"]')) {
+      editor.clear()
+      return
+    }
+    if (e.pointerType !== 'mouse') return
     if (editor.bind('Mouse' + e.button)) { e.preventDefault(); e.stopPropagation() }
   }, true)
   document.addEventListener('contextmenu', e => e.preventDefault())

@@ -27,8 +27,8 @@ export function exampleURL(map: MapId, group: string) {
   throw Error('未知戰例')
 }
 
-export async function example(map: MapId, group: string) {
-  const response = await fetch(exampleURL(map,group), { mode:'same-origin' })
+export async function example(map: MapId, group: string, signal?: AbortSignal) {
+  const response = await fetch(exampleURL(map,group), { mode:'same-origin', signal })
   if (!response.ok) throw Error('未能讀取戰例')
   return buildExample(await response.json(),map,group)
 }

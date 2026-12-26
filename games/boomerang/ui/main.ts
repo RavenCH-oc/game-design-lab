@@ -36,7 +36,8 @@ function layout() {
 layout()
 const lobby = deck(touch, () => reset(false))
 const display = arena(canvas, el('field'), !classic)
-const instant = review(lobby.stage, display.resize)
+// 戰例與個人回看進出時，都清掉先前的改鍵模式、手勢和游標位置。
+const instant = review(lobby.stage, () => { input.clear(); display.resize() })
 const start = el<HTMLSelectElement>('start'), mode = el<HTMLSelectElement>('mode')
 const panel = el('panel'), banner = el('banner'), go = el('go')
 const tips = {
@@ -71,6 +72,7 @@ function introduce() {
 }
 
 const prefs = preferences(() => world.tick > 0 && !world.result, () => {
+  cancelCase()
   if (!world.tick) {
     state = createState(seed, state.start, prefs.brake, state.mapId, state.players.length === 4 ? 4 : 2)
     world = snapshot(state)
@@ -137,6 +139,7 @@ function pause() {
   input.clear()
 }
 function reset(run: boolean) {
+  cancelCase()
   pause()
   instant.clear()
   lobby.sync()
@@ -170,6 +173,7 @@ function reset(run: boolean) {
   last = performance.now()
 }
 function toggle() {
+  cancelCase()
   if (world.result) reset(true)
   else if (playing) pause()
   else {
@@ -196,7 +200,10 @@ function tick() {
   if (!classic && !net.active) instant.remember(world, next.events)
   input.sync(state.pending.A?.command.kind)
   present(next.events)
-  if (state.result) pause()
+  if (state.result) {
+    stepping = false
+    pause()
+  }
 }
 function present(events: Event[]) {
   if (events.length) lobby.stage.react(world, events)
@@ -273,9 +280,11 @@ el('notice').onclick = () => {
   following = live[(i + 1) % live.length]?.id
 }
 function hud(a: Fighter, b: Fighter, current: typeof world) {
-  show('aState', status(a, current.result)); show('bState', status(b, current.result))
+  const noRival = current.players.length === 4 && b.id === 'A'
+  show('aState', status(a, current.result))
+  show('bState', noRival ? '已淘汰' : status(b, current.result))
   el('aCd').style.width = (1 - a.cooldown / c.cooldown) * 100 + '%'
-  el('bCd').style.width = (1 - b.cooldown / c.cooldown) * 100 + '%'
+  el('bCd').style.width = noRival ? '0%' : (1 - b.cooldown / c.cooldown) * 100 + '%'
   show('time', String(Math.ceil((limit - current.tick) / gameInfo.hz)).padStart(2, '0'))
 }
 function paintReview(at: number) {
@@ -396,26 +405,44 @@ function describeCase() {
   const local = exampleSelect.value === '2' || exampleSelect.value === '4'
   show('caseNote', getMap(local ? lobby.map() : 'island-3').name + ' · A 席使用' + actors[lobby.actor()].name + ' · 可逐刻回看')
 }
-exampleSelect.onchange = describeCase
+let request: AbortController | undefined
+function cancelCase() {
+  if (!request) return
+  request.abort()
+  request = undefined
+  screenCase.disabled = false
+  describeCase()
+}
+exampleSelect.onchange = () => { cancelCase(); describeCase() }
 screenCase.onclick = async () => {
   const before = state, group = exampleSelect.value
   const allowed = () => !classic && !net.active && state === before && !playing && !world.tick &&
     !panel.hidden && !instant.active && exampleSelect.value === group
   if (!allowed() || screenCase.disabled) return
+  const current = new AbortController()
+  request = current
   screenCase.disabled = true
   show('caseNote', '載入合成戰例…')
   try {
     const { example } = await import('./examples.ts')
-    const clip = await example(lobby.map(), group)
-    if (!allowed()) return
+    if (request !== current || !allowed()) return
+    const clip = await example(lobby.map(), group, current.signal)
+    if (request !== current || !allowed()) return
     panel.hidden = true
     instant.open(clip)
   } catch {
-    if (allowed()) show('caseNote', '戰例未能載入，請再試一次。一般對戰仍可使用。')
-  } finally { screenCase.disabled = false }
+    if (request === current && allowed()) show('caseNote', '戰例未能載入，請再試一次。一般對戰仍可使用。')
+  } finally {
+    if (request === current) {
+      request = undefined
+      screenCase.disabled = false
+    }
+  }
 }
 function menu() {
+  cancelCase()
   pause()
+  el<HTMLButtonElement>('step').disabled = !!world.result
   panel.hidden = false
   el('examples').hidden = classic || net.active || !!world.tick
   if (!el('examples').hidden) describeCase()
@@ -432,8 +459,15 @@ start.onchange = () => {
 }
 mode.onchange = () => { lobby.remember(); mode.blur(); reset(false) }
 el('menu').onclick = menu
-el('close').onclick = () => { input.clear(); panel.hidden = true }
-el('step').onclick = el('advance').onclick = () => { pause(); stepping = true; tick(); panel.hidden = true }
+el('close').onclick = () => { cancelCase(); input.clear(); panel.hidden = true }
+el('step').onclick = el('advance').onclick = () => {
+  if (state.result || net.active || instant.active) return
+  cancelCase()
+  pause()
+  stepping = true
+  tick()
+  panel.hidden = true
+}
 function flag(id: string, change: (value: boolean) => void) {
   const button = el(id)
   button.onclick = () => {

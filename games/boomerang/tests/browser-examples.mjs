@@ -43,6 +43,37 @@ export async function closeCase(p,map,touch=false) {
   assert.equal(await p.evaluate("document.getElementById('watch').hidden"),true)
 }
 
+async function fullWipe(p,mobile,map) {
+  await p.press('#menu',mobile)
+  await p.wait('!'+menu+'.hidden','戰例設定')
+  const binding = "document.querySelector('#bindings button').textContent"
+  const previous = await p.evaluate(binding)
+  if (!mobile) {
+    await p.evaluate("document.getElementById('bindings').scrollIntoView({block:'center'})")
+    await p.frames()
+    await p.press('#bindings button')
+    assert.match(await p.evaluate(binding),/請按鍵/)
+  }
+  await p.choose('example','wipe')
+  await p.evaluate("document.getElementById('examples').scrollIntoView({block:'center'})")
+  await p.frames()
+  await p.press('#screenCase',mobile)
+  await p.wait(play,'進入混戰全滅案例')
+  await p.key('KeyD',true)
+  await p.key('KeyD',false)
+  await seek(p,204)
+  await p.capture(mobile?'example-wipe-flat':'example-wipe')
+  const state = await p.evaluate(`[document.querySelector('#hud .cyan b').textContent,
+    document.querySelector('#hud .red b').textContent,document.getElementById('bState').textContent,
+    document.getElementById('bFace').hidden,document.getElementById('bCd').style.width,
+    document.getElementById('cue').textContent,document.querySelector('#bindings button').textContent]`)
+  assert.deepEqual(state,['A 鉚釘','其餘三席','已淘汰',true,'0%','全員出局',previous])
+  await seek(p,20)
+  assert.equal(await p.evaluate("document.getElementById('bFace').hidden"),false)
+  assert.notEqual(await p.evaluate("document.querySelector('#hud .red b').textContent"),'其餘三席')
+  await closeCase(p,map,mobile)
+}
+
 async function compare(page,mobile) {
   const map='harbor-1'
   const p=await page('/.proxy/?actor=bolt&map='+map+(mobile?'&view=2d':''),mobile?360:1280,mobile?740:720)
@@ -67,6 +98,7 @@ async function compare(page,mobile) {
     assert.equal(await p.evaluate(time),51)
     await closeCase(p,map,mobile)
     assert.equal(await p.evaluate("document.querySelector('#picks [aria-pressed=true]').dataset.actor"),'bolt')
+    await fullWipe(p,mobile,map)
     await p.choose('gameType','throw')
     await p.frames()
     await p.press('#go',mobile)
