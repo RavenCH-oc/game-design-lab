@@ -1,0 +1,53 @@
+import { expect, it } from 'vitest'
+import { separate, type Label } from '../ui/labels.ts'
+import { battleFit } from '../ui/projection.ts'
+
+const camera = battleFit({ x:10,y:10,width:1260,height:510 },false,false)
+const z = camera.zoom
+function tag(kind: Label['kind'],x:number,y:number,width:number,anchor:number): Label {
+  return { text:kind,color:'white',x,y,width,height:16,kind,at:{ x,y:anchor } }
+}
+
+it('一般標籤保持原座標，子像素不取整，瞄準文字也保留垂線',()=>{
+  const normal = [tag('actor',188.46,90.5,36,148),tag('blade',432.2,184.38,32,212)]
+  const before=structuredClone(normal)
+  separate(normal,camera,true)
+  for (const [i,p] of normal.entries()) expect([p.x,p.y]).toEqual([before[i]!.x,before[i]!.y])
+  const pile = [tag('guide',400,135,82,161),tag('actor',400,135,38,181),tag('actor',401,135,38,184)]
+  separate(pile,camera,true)
+  expect(pile.map(p=>p.kind)).toEqual(['guide','actor','actor'])
+  expect(pile.map(p=>p.x)).toEqual([400,400,401])
+  expect(new Set(pile.map(p=>p.y))).toHaveLength(3)
+})
+
+it('撞到場上界時能往下找空位，不隱藏或跑出可用區',()=>{
+  const top = camera.area.y+18
+  const pile = Array.from({length:4},()=>tag('actor',160,top,36,top+60))
+  separate(pile,camera,true)
+  expect(pile.map(p=>p.y)).toEqual([top,top+19,top+38,top+57])
+})
+
+it('晴帆港近身反例，武器提示不能挪到另一角色頭頂',()=>{
+  const pile = [
+    tag('actor',435.9,185.6,32,185.6+1.34*z),
+    tag('actor',425.0,263.4,46.7,263.4+1.34*z),
+    tag('blade',439,270,30.7,270+0.56*z),
+  ]
+  const p = pile[2]!
+  const anchor = {...p.at}
+  separate(pile,camera,true)
+  expect(p.at).toEqual(anchor)
+  expect(Math.hypot(p.x-anchor.x,p.y-p.height/2-anchor.y)).toBeLessThan(z+5)
+  expect(p.side).toBe(1)
+})
+
+it('四名角色與四把鏢、瞄準文字擠在同一列，原順序與座標仍能重現',()=>{
+  const marks = Array.from({length:9},(_,i)=>tag(i===8?'guide':i%2?'blade':'actor',340,240,40,279))
+  const second = structuredClone(marks)
+  separate(marks,camera,false)
+  separate(second,camera,false)
+  expect(marks).toEqual(second)
+  for (const [i,p] of marks.entries()) for (const q of marks.slice(i+1)) {
+    expect(Math.abs(p.y-q.y)>=16 || Math.abs(p.x-q.x)>=40).toBe(true)
+  }
+})

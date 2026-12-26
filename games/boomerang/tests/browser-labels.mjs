@@ -9,7 +9,7 @@ import { extremes, measure } from './label-metrics.mjs'
 const control = process.argv.includes('--labels-control')
 const final = process.argv.includes('--labels-final')
 assert.ok(!(control && final))
-const edition = control ? 'control' : final ? 'final' : 'trial'
+const edition = control ? 'control' : 'final'
 const maps = ['harbor-1','grove-1','kiln-1','aurora-1','island-3']
 const selected = maps.flatMap(map => ['2','4'].map(group=>({ map,group })))
 const special = ['kick','double','wipe'].map(group=>({ map:'island-3',group }))
@@ -72,7 +72,14 @@ async function examine(page,flat,w,h,part,records,before) {
       }
       assert.equal(frames.length,last+1)
       assert.ok(frames[0].some(([name])=>name==='A 皮普'))
-      records.push({ screen,map,group,frames })
+      const projection = await p.evaluate(`(()=>{
+        const box = document.getElementById('field').getBoundingClientRect()
+        const view = document.getElementById('board').getBoundingClientRect()
+        const body = document.body.classList
+        return { x:box.left-view.left, y:box.top-view.top, width:box.width, height:box.height,
+          touch:body.contains('touch'), portrait:body.contains('portrait') }
+      })()`)
+      records.push({ screen,map,group,frames,projection })
       await closeCase(p,map,mobile)
     }
     if (part==='maps') {
@@ -93,7 +100,7 @@ async function examine(page,flat,w,h,part,records,before) {
 }
 
 await runBrowser(false,async ({ page })=>{
-  for (const part of control || final ? ['maps','special'] : ['maps']) {
+  for (const part of control ? ['maps','special'] : [final ? 'special' : 'maps']) {
     const before = control ? undefined : await previous(part)
     const records = []
     for (const flat of [false,true]) for (const [w,h] of sizes) {
@@ -105,12 +112,13 @@ await runBrowser(false,async ({ page })=>{
     const data = measure(records,before)
     console.log(edition,part,JSON.stringify(data))
     console.log(measure(records,before,'all'),extremes(records))
-    if (final && part==='maps') {
+    if (!control && part==='maps') {
       const base = measure(before)
       const all = x => measure(x,x,'all').all.collisions
       assert.ok(all(records) <= all(before)*0.2)
       for (const key in data) {
-        assert.equal(data[key].dx,0)
+        assert.equal(data[key].actorDx,0)
+        assert.equal(data[key].collisions,0)
         assert.ok(data[key].collisions <= base[key].collisions)
       }
     }

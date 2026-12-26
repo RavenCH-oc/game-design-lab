@@ -190,7 +190,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     const x = Math.max(box.x + pad, Math.min(box.x + box.width - pad, at.x))
     const top = at.y - above * zoom
     const y = Math.min(box.y + box.height - 4, top < box.y + size + 2 ? at.y + above * zoom + size : top)
-    const item = { text, x, y, color, width, height:size, kind }
+    const item = { text, x, y, color, width, height:size, kind, at }
     if (modern) captions.push(item)
     else write(item)
     ctx.restore()
@@ -362,8 +362,15 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       line(ctx, mark, '#fff', 0.065)
     }
     if (captions.length) {
-      separate(captions, camera.area)
+      separate(captions, camera, !!o.depth)
       prepareText(captions[0]!.height)
+      for (const { side, at, color } of captions) if (side) {
+        const mark = [{ x:at.x+side*zoom*0.35, y:at.y }, { x:at.x+side*zoom*0.56, y:at.y }]
+        line(ctx,mark,ink,3.5)
+        line(ctx,mark,color,1.5)
+      }
+      ctx.lineWidth = 3.5
+      ctx.strokeStyle = ink
       for (const item of captions) write(item)
       ctx.restore()
     }
