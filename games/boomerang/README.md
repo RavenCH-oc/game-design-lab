@@ -2,7 +2,7 @@
 
 一人練習、雙人對決與四人自由混戰的 3D 試玩版。每人只有一把迴旋鏢。飛出去和回到手上都能一擊淘汰對手，丟掉武器時還能踢人下島。每局最多 45 秒。
 
-[遊戲規則](../../docs/boomerang-rules.md) · [整合契約](../../contracts/boomerang.md) · [素材與重建](assets/CREDITS.md) · [合成試驗](trials/arena/README.md)
+[遊戲規則](../../docs/boomerang-rules.md) · [整合契約](../../contracts/boomerang.md) · [素材與重建](assets/CREDITS.md) · [研究索引與重現](trials/README.md)
 
 ![皮普在晴帆港迎戰鉚釘，局前可選地圖、角色、玩法及對手](trials/arena/after-desktop.webp)
 
