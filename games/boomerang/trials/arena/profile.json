@@ -1,0 +1,674 @@
+[
+  {
+    "w": 1280,
+    "h": 720,
+    "dpr": 1,
+    "detail": "high",
+    "kind": "duel",
+    "pass": 1,
+    "map": "harbor-1",
+    "drawSize": [
+      1280,
+      720
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "鏢落地",
+      "召回中"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 46,
+    "peak": 49
+  },
+  {
+    "w": 1280,
+    "h": 720,
+    "dpr": 1,
+    "detail": "high",
+    "kind": "royale",
+    "pass": 1,
+    "map": "aurora-1",
+    "drawSize": [
+      1280,
+      720
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "停留",
+      "回程"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 86,
+    "peak": 90
+  },
+  {
+    "w": 1280,
+    "h": 720,
+    "dpr": 1,
+    "detail": "low",
+    "kind": "duel",
+    "pass": 1,
+    "map": "harbor-1",
+    "drawSize": [
+      1280,
+      720
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "鏢落地",
+      "召回中"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 44,
+    "peak": 46
+  },
+  {
+    "w": 1280,
+    "h": 720,
+    "dpr": 1,
+    "detail": "low",
+    "kind": "royale",
+    "pass": 1,
+    "map": "aurora-1",
+    "drawSize": [
+      1280,
+      720
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "停留",
+      "回程"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 81,
+    "peak": 85
+  },
+  {
+    "w": 1280,
+    "h": 720,
+    "dpr": 1,
+    "detail": "2d",
+    "kind": "duel",
+    "pass": 1,
+    "map": "harbor-1",
+    "drawSize": [
+      null,
+      null
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "鏢落地",
+      "召回中"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 0,
+    "peak": 0
+  },
+  {
+    "w": 1280,
+    "h": 720,
+    "dpr": 1,
+    "detail": "2d",
+    "kind": "royale",
+    "pass": 1,
+    "map": "aurora-1",
+    "drawSize": [
+      null,
+      null
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "停留",
+      "回程"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 0,
+    "peak": 0
+  },
+  {
+    "w": 1280,
+    "h": 720,
+    "dpr": 1,
+    "detail": "2d",
+    "kind": "royale",
+    "pass": 2,
+    "map": "aurora-1",
+    "drawSize": [
+      null,
+      null
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "停留",
+      "回程"
+    ],
+    "n": 623,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 0,
+    "peak": 0
+  },
+  {
+    "w": 1280,
+    "h": 720,
+    "dpr": 1,
+    "detail": "2d",
+    "kind": "duel",
+    "pass": 2,
+    "map": "harbor-1",
+    "drawSize": [
+      null,
+      null
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "鏢落地",
+      "召回中"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 0,
+    "peak": 0
+  },
+  {
+    "w": 1280,
+    "h": 720,
+    "dpr": 1,
+    "detail": "low",
+    "kind": "royale",
+    "pass": 2,
+    "map": "aurora-1",
+    "drawSize": [
+      1280,
+      720
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "停留",
+      "回程"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 81,
+    "peak": 85
+  },
+  {
+    "w": 1280,
+    "h": 720,
+    "dpr": 1,
+    "detail": "low",
+    "kind": "duel",
+    "pass": 2,
+    "map": "harbor-1",
+    "drawSize": [
+      1280,
+      720
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "鏢落地",
+      "召回中"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.4,
+    "slow": 0,
+    "calls": 44,
+    "peak": 46
+  },
+  {
+    "w": 1280,
+    "h": 720,
+    "dpr": 1,
+    "detail": "high",
+    "kind": "royale",
+    "pass": 2,
+    "map": "aurora-1",
+    "drawSize": [
+      1280,
+      720
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "停留",
+      "回程"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 86,
+    "peak": 90
+  },
+  {
+    "w": 1280,
+    "h": 720,
+    "dpr": 1,
+    "detail": "high",
+    "kind": "duel",
+    "pass": 2,
+    "map": "harbor-1",
+    "drawSize": [
+      1280,
+      720
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "鏢落地",
+      "召回中"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 47,
+    "peak": 49
+  },
+  {
+    "w": 360,
+    "h": 740,
+    "dpr": 2,
+    "detail": "high",
+    "kind": "duel",
+    "pass": 1,
+    "map": "harbor-1",
+    "drawSize": [
+      720,
+      1480
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "鏢落地",
+      "召回中"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 47,
+    "peak": 49
+  },
+  {
+    "w": 360,
+    "h": 740,
+    "dpr": 2,
+    "detail": "high",
+    "kind": "royale",
+    "pass": 1,
+    "map": "aurora-1",
+    "drawSize": [
+      720,
+      1480
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "停留",
+      "回程"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 86,
+    "peak": 90
+  },
+  {
+    "w": 360,
+    "h": 740,
+    "dpr": 2,
+    "detail": "low",
+    "kind": "duel",
+    "pass": 1,
+    "map": "harbor-1",
+    "drawSize": [
+      360,
+      740
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "鏢落地",
+      "召回中"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 44,
+    "peak": 46
+  },
+  {
+    "w": 360,
+    "h": 740,
+    "dpr": 2,
+    "detail": "low",
+    "kind": "royale",
+    "pass": 1,
+    "map": "aurora-1",
+    "drawSize": [
+      360,
+      740
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "停留",
+      "回程"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 81,
+    "peak": 85
+  },
+  {
+    "w": 360,
+    "h": 740,
+    "dpr": 2,
+    "detail": "2d",
+    "kind": "duel",
+    "pass": 1,
+    "map": "harbor-1",
+    "drawSize": [
+      null,
+      null
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "鏢落地",
+      "召回中"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 0,
+    "peak": 0
+  },
+  {
+    "w": 360,
+    "h": 740,
+    "dpr": 2,
+    "detail": "2d",
+    "kind": "royale",
+    "pass": 1,
+    "map": "aurora-1",
+    "drawSize": [
+      null,
+      null
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "停留",
+      "回程"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 0,
+    "peak": 0
+  },
+  {
+    "w": 360,
+    "h": 740,
+    "dpr": 2,
+    "detail": "2d",
+    "kind": "royale",
+    "pass": 2,
+    "map": "aurora-1",
+    "drawSize": [
+      null,
+      null
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "停留",
+      "回程"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 0,
+    "peak": 0
+  },
+  {
+    "w": 360,
+    "h": 740,
+    "dpr": 2,
+    "detail": "2d",
+    "kind": "duel",
+    "pass": 2,
+    "map": "harbor-1",
+    "drawSize": [
+      null,
+      null
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "鏢落地",
+      "召回中"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 0,
+    "peak": 0
+  },
+  {
+    "w": 360,
+    "h": 740,
+    "dpr": 2,
+    "detail": "low",
+    "kind": "royale",
+    "pass": 2,
+    "map": "aurora-1",
+    "drawSize": [
+      360,
+      740
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "停留",
+      "回程"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 81,
+    "peak": 85
+  },
+  {
+    "w": 360,
+    "h": 740,
+    "dpr": 2,
+    "detail": "low",
+    "kind": "duel",
+    "pass": 2,
+    "map": "harbor-1",
+    "drawSize": [
+      360,
+      740
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "鏢落地",
+      "召回中"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 44,
+    "peak": 46
+  },
+  {
+    "w": 360,
+    "h": 740,
+    "dpr": 2,
+    "detail": "high",
+    "kind": "royale",
+    "pass": 2,
+    "map": "aurora-1",
+    "drawSize": [
+      720,
+      1480
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "停留",
+      "回程"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 86,
+    "peak": 90
+  },
+  {
+    "w": 360,
+    "h": 740,
+    "dpr": 2,
+    "detail": "high",
+    "kind": "duel",
+    "pass": 2,
+    "map": "harbor-1",
+    "drawSize": [
+      720,
+      1480
+    ],
+    "states": [
+      "持鏢",
+      "蓄力中",
+      "去程",
+      "鏢落地",
+      "召回中"
+    ],
+    "n": 624,
+    "fullP95": 4.3,
+    "fullSlow": 0,
+    "median": 4.2,
+    "p95": 4.3,
+    "slow": 0,
+    "calls": 47,
+    "peak": 49
+  }
+]

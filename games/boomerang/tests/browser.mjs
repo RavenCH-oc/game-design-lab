@@ -2,6 +2,7 @@
 import { runBrowser } from './chromium.mjs'
 
 const args = process.argv.slice(2)
+if (args.includes('--profile')) await import('./browser-profile.mjs')
 if (args.includes('--battle')) await import('./browser-battle.mjs')
 if (args.includes('--online')) await import('./browser-online.mjs')
 if (args.includes('--smoke')) {
