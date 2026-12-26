@@ -16,6 +16,34 @@ function shift(element: HTMLElement, v: Vec) {
   element.style.transform = 'translate(' + v.x + 'px,' + v.y + 'px)'
 }
 
+// 拖放後立即點按，有些觸控裝置只送 pointerdown/up。放在同一顆按鈕上才算，
+// 不重複處理隨後的合成 click。鍵盤、輔助工具及滑鼠仍可透過原生 click 啟用。
+export function onTap(button: HTMLElement, run: () => void) {
+  let start: PointerEvent | undefined, moved = false, lastTouch = -Infinity
+  // 直式的暫停和面板關閉鍵可能佔用同一點。避免放開後合成的點擊穿透到新面板。
+  button.addEventListener('touchend',e=>{ if (e.cancelable) e.preventDefault() },{passive:false})
+  button.onpointerdown = e => {
+    if (e.pointerType !== 'touch') { lastTouch = -Infinity; return }
+    start = e
+    moved = false
+  }
+  button.onpointermove = e => {
+    if (start?.pointerId === e.pointerId && dist(point(start),point(e))>slop) moved = true
+  }
+  button.onpointercancel = e => { if (start?.pointerId === e.pointerId) start = undefined }
+  button.onpointerup = e => {
+    if (e.pointerType !== 'touch' || start?.pointerId !== e.pointerId) return
+    const from = point(start)
+    start = undefined
+    lastTouch = performance.now()
+    if (!moved && dist(from,point(e))<=slop && button.contains(document.elementFromPoint(e.clientX,e.clientY))) run()
+  }
+  button.onclick = e => {
+    if (e.detail && performance.now()-lastTouch<600) return
+    run()
+  }
+}
+
 function keyEditor() {
   const bindings = loadKeys()
   let active: Key | null = null

@@ -2,6 +2,7 @@
 import { runBrowser } from './chromium.mjs'
 
 const args = process.argv.slice(2)
+if (args.includes('--taps') || args.includes('--taps-control')) await import('./browser-taps.mjs')
 if (args.includes('--edges') || args.includes('--edges-control')) await import('./browser-edges.mjs')
 if (args.includes('--scrub') || args.includes('--scrub-control')) await import('./browser-scrub.mjs')
 if (args.includes('--cover') || args.includes('--cover-control')) await import('./browser-cover.mjs')
@@ -17,7 +18,7 @@ if (args.includes('--lifetime')) await import('./browser-lifetime.mjs')
 if (args.includes('--idle')) await import('./browser-idle.mjs')
 if (args.includes('--profile')) await import('./browser-profile.mjs')
 if (args.includes('--battle')) await import('./browser-battle.mjs')
-if (args.includes('--online') || args.includes('--grace')) await import('./browser-online.mjs')
+if (args.some(a=>['--online','--grace','--mixed'].includes(a))) await import('./browser-online.mjs')
 if (args.includes('--smoke')) {
   await runBrowser(true, async ({ page }) => {
     const smoke = await page('/tests/smoke.html',1320,980)

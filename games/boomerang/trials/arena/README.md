@@ -113,6 +113,24 @@
 - **原視窗換房**　經典 B 席加入晴帆港兩真人、兩 AI 候場，房主離開，B 不關對話就建立浮島練習場的雙人房。新房 A 開局時曾沿用「D 皮普」和舊圖識別。改按實際局勢更新紅方、地圖和無障礙說明，回單機再改回「陪練」。可單跑 `--online --cross-only`。
 - **再戰切換模式**　開著桌機 D+ 的即時資訊切到 B，曾在第 3 刻仍顯示 D+ 的取樣數。現在換局號清除視窗，第一筆至少累積 500 ms 再顯示。另在終局房主同意再戰後斷線，另一人看到等待原席重連，重試畫面不再顯示舊確認。回房後確認兩端已撤銷斷線者的準備。測試不改送招、模式、保席或權威結算。
 
+### 跟看換人及混合席再戰
+
+[兩人加兩個 AI](two-and-two.webp)和[三人加一個 AI](three-and-one.webp)分別使用兩、三個獨立的瀏覽器遊戲實例。連線是真實的本機 WS，真人席的操作由[測試腳本](../../tests/browser-mixed.mjs)送出。左側是 360×740 觸控主機，右側是 2D 來賓，三人組右下再加一個 3D 來賓。每組在晴帆港先用 D+，再把同步改為 B，換風車原和房主造型。確認方案更新不會改變上一局畫面。
+
+- 房主拖放衝刺出界後點「換人」，對照存活名單下一席、右側 HUD 與提示，確認觀看時沒有多送動作。三人組首局另讓已淘汰的房主掉線重接，首包零事件仍能繼續跟看。
+- 來賓也向外衝刺，讓 AI 打完。四場每局所有端的完整結算、本人死因與原席勝者名稱一致，都能同意再戰。這是刻意構造的操作檢查，無法推論難度和勝率。
+
+### 拖放後馬上點按
+
+在 360×740 和 800×360，分別用獨立視窗及同源 iframe。各三輪，每輪測單機暫停一次、真 WS 混合房離開一次。等到畫面出現「衝刺中」就點按，通過十二個畫面回呼後檢查，650 ms 後再查有無補發或重複點擊。只存按鈕與事件名稱。在同一台電腦用無頭 Chrome 159，這是[特定操作序列](../../tests/browser-taps.mjs)的重現率。
+
+| 版本 | 暫停成功 | 離開成功 |
+| --- | ---: | ---: |
+| [原本依賴 click](before-taps.csv) | 1 / 12 | 0 / 12 |
+| [依同指放開判斷](taps.csv) | 12 / 12 | 12 / 12 |
+
+失敗時瀏覽器仍送出指標按下和放開。混合房出局後點「換人」也有此情形。共用[點按處理](../../ui/input.ts)後，同一顆按鈕的同指放開且移動未超過 10 px 才觸發。單用指標放開會遇到另一個反例，直式暫停後新面板的關閉鍵正好在原位置，會收到補發的 click。只在這幾個按鈕阻止觸控合成點擊，滑鼠及鍵盤仍用原本 click。另核對滑出又回到原位或系統取消都不會暫停或離開。這些按鈕不參與戰鬥招式判定。
+
 ### 真實經過時間的保席檢查
 
 兩個獨立瀏覽器分頁在晴帆港開 D+ 對戰。B 移動時切斷自己的 WS，接著凍結該瀏覽器分頁。A 仍可出手並撞柱落鏢，B 因中立而煞停，位置不再改變。主機和 A 的時鐘正常前進。這是受控的本機斷線，實體裝置休眠和系統強制終止分頁仍需另外測試。
@@ -208,12 +226,15 @@ node games/boomerang/tests/launcher.mjs
 node games/boomerang/tests/browser.mjs --smoke --battle --online --layout --review --royale --panel --examples --loading --round --screens
 node games/boomerang/tests/browser.mjs --online --duel-only --stable
 node games/boomerang/tests/browser.mjs --grace
+node games/boomerang/tests/browser.mjs --mixed --taps --repeat-taps
 node games/boomerang/tests/browser.mjs --cover --scrub --edges
 node games/boomerang/tests/browser.mjs --profile
 node games/boomerang/tests/browser.mjs --idle --lifetime
 ```
 
 [啟動器回歸](../../tests/launcher.mjs)在 Windows 從測試子目錄執行 `Start.cmd --build`。確認停用原生 TS 時顯示錯誤且不執行安裝，正常連跑兩次沿用套件。另讓 4173 與 4174 處於占用狀態，驗證 `--online` 和 `--check` 改用空埠後可開網頁和圖鑑，只連本次啟動的服務。不自動操控使用者的預設瀏覽器。雙擊、預設瀏覽器和防火牆提示仍需手動驗收。
+
+`--mixed` 驗證兩種混合房。`--taps` 預設每組一輪，加 `--repeat-taps` 跑三輪。重取控制可在 `5666ba7` 的獨立副本中，將新版 `tests/browser-taps.mjs` 放在同一層，執行 `node games/boomerang/tests/browser-taps.mjs --taps-control --repeat-taps`。
 
 `--cover` 在測試用頁面把戰例換成指定輸入，遊戲發行檔不含這些資料。重現舊圖可在 `65bf4aa` 的獨立副本帶入新版 `tests/browser.mjs`、`tests/browser-cover.mjs` 和 `tests/cover-fixtures.mjs` 後用 `--cover-control`。`--floor-only` 可只看地板裁切。
 

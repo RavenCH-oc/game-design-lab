@@ -6,7 +6,7 @@ import { Diagnostics } from './diagnostics.ts'
 import { Exchange } from './exchange.ts'
 import { connectionReport } from './connection-report.ts'
 import { modes, defaultMode, type Mode, encode, grace, leaveCode, roomClosedCode, type Setup, version, type Request, type Response, type Update } from '../protocol.ts'
-import { el } from './input.ts'
+import { el, onTap } from './input.ts'
 import { localView, outgoing, relativeSeat, verdict } from './perspective.ts'
 import { actorImages } from './deck.ts'
 
@@ -352,7 +352,8 @@ export function online(h: Hooks) {
   }
   el('create').onclick = () => begin(false)
   el('join').onclick = () => begin(true)
-  el('exit').onclick = el('leave').onclick = exit
+  el('exit').onclick = exit
+  onTap(el('leave'),exit)
   lobby.oncancel = e => { e.preventDefault(); exit() }
   function choose(value: Mode) {
     if (seat !== 'A' || playing || value === mode) return
@@ -377,25 +378,7 @@ export function online(h: Hooks) {
     metrics.hidden = !metrics.hidden
     meter.setAttribute('aria-expanded', String(!metrics.hidden))
   }
-  // 部分觸控裝置在拖曳轉向後只送出指標事件。只認原指在按鈕上點放，避免合成 click 再開關一次。
-  let tap: PointerEvent | undefined, lastTouch = -Infinity
-  meter.onpointerdown = event => {
-    if (event.pointerType === 'touch') tap = event
-    else lastTouch = -Infinity
-  }
-  meter.onpointercancel = () => { tap = undefined }
-  meter.onpointerup = event => {
-    if (event.pointerType !== 'touch' || tap?.pointerId !== event.pointerId) return
-    const start = tap
-    tap = undefined
-    lastTouch = performance.now()
-    if (Math.hypot(event.clientX-start.clientX,event.clientY-start.clientY) <= 10 &&
-        document.elementFromPoint(event.clientX,event.clientY) === meter) toggleMeter()
-  }
-  meter.onclick = event => {
-    if (event.detail && performance.now()-lastTouch < 600) return
-    toggleMeter()
-  }
+  onTap(meter,toggleMeter)
   document.addEventListener('visibilitychange', () => {
     if (playing && document.hidden) exchange?.gap()
     suspend()

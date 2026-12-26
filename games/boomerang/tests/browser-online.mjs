@@ -23,6 +23,7 @@ const probe = `{
         seen.phase=data.phase
         seen.mode=data.mode
         seen.tick=data.world.tick
+        seen.result=data.world.result
         seen.map=data.world.mapId
         seen.setup=data.setup
         seen.cast=data.cast
@@ -496,7 +497,13 @@ async function grace({page,pass},longGrace) {
     await a.close()
   }
 }
-if (!process.argv.includes('--grace') || process.argv.includes('--online')) await runBrowser(false,async({page,pass})=>{
+if (process.argv.includes('--mixed')) {
+  const {mixed}=await import('./browser-mixed.mjs')
+  await runBrowser(false,async ctx=>{
+    for (const humans of [2,3]) await mixed(ctx,probe,humans)
+  })
+}
+if (process.argv.includes('--online') || !process.argv.some(arg=>['--grace','--mixed'].includes(arg))) await runBrowser(false,async({page,pass})=>{
   if (process.argv.includes('--cross-only')) return changeRoom(page,pass)
   const only=process.argv.includes('--resize-only')
   if (!only && !process.argv.includes('--squad-only')) await duel(page,pass)

@@ -10,7 +10,7 @@ import { review } from './review.ts'
 import { redraw, watchResolution } from './redraw.ts'
 import { verdict } from './verdict.ts'
 import { getMap } from '../core/maps.ts'
-import { controls, el, target } from './input.ts'
+import { controls, el, onTap, target } from './input.ts'
 import { keyName, type Slot } from './bindings.ts'
 import { skill } from './gesture.ts'
 import { preferences } from './panel.ts'
@@ -281,11 +281,11 @@ function button(id: Slot, p: Fighter) {
   if (b.disabled !== !kind) b.disabled = !kind
   b.style.setProperty('--fill', !kind ? '0%' : wait > 1 ? (1 - wait / total) * 100 + '%' : '100%')
 }
-el('notice').onclick = () => {
+onTap(el('notice'), () => {
   const live = world.players.filter(p => !p.dead)
   const i = live.findIndex(p => p.id === following)
   following = live[(i + 1) % live.length]?.id
-}
+})
 function hud(a: Fighter, b: Fighter, current: typeof world) {
   const noRival = current.players.length === 4 && b.id === 'A'
   show('aState', status(a, current.result))
@@ -461,7 +461,7 @@ function menu() {
   panel.scrollTop = 0
 }
 go.onclick = el('resume').onclick = toggle
-el('pause').onclick = () => touch ? menu() : toggle()
+onTap(el('pause'), () => touch ? menu() : toggle())
 el('back').onclick = el('reset').onclick = () => reset(false)
 start.onchange = () => {
   lobby.practice(start.value as Start | 'royale')
