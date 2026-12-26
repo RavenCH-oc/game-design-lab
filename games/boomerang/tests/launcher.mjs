@@ -23,6 +23,18 @@ function windows() {
   const second=build(process.env)
   assert.equal(second.status,0,second.stderr.slice(-200))
   assert.doesNotMatch(second.stdout,/Rebuilding/)
+  // 不帶參數執行和雙擊相同的分支。僅在這個子程序將開瀏覽器的呼叫改成網址檢查。
+  const stub=new URL('./launcher-open.mjs',import.meta.url).href
+  const normal=spawnSync('cmd.exe',['/d','/c','..\\Start.cmd'],{
+    cwd:folder,env:{...process.env,NODE_OPTIONS:'--import='+stub},
+    encoding:'utf8',windowsHide:true,timeout:30000,
+  })
+  assert.equal(normal.status,0,normal.stderr.slice(-200))
+  const port=normal.stdout.match(/127\.0\.0\.1:(\d+)\//)?.[1]
+  assert.ok(port && normal.stdout.includes('OPEN_OK '+port))
+  assert.equal((normal.stdout.match(/OPEN_OK/g)??[]).length,1)
+  assert.ok(!normal.stdout.includes('Rebuilding'))
+  console.log('Windows 無參數啟動、交給系統的網址、連線頁、圖鑑和模擬 Ctrl+C 通過')
   console.log('Windows 由測試子目錄執行，已驗證停用 TS、建置及沿用現有套件。首輪安裝',first.stdout.includes('Rebuilding'))
 }
 

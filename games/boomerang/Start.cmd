@@ -37,7 +37,7 @@ if errorlevel 1 goto fail
 popd
 exit /b 0
 :packages
-node --input-type=module -e "import 'vite';import 'ws';import {REVISION} from 'three';if(REVISION!=='188')process.exit(1)" >nul 2>&1
+node --input-type=module -e "import 'vite';import 'ws';import 'three';import {readFileSync} from 'node:fs';const pkg=path=>JSON.parse(readFileSync(path,'utf8'));if(pkg('./node_modules/three/package.json').version!==pkg('./package.json').dependencies.three)process.exit(1)" >nul 2>&1
 exit /b %errorlevel%
 :fail
 popd

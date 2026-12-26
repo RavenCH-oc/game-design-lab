@@ -232,7 +232,7 @@ node games/boomerang/tests/browser.mjs --profile
 node games/boomerang/tests/browser.mjs --idle --lifetime
 ```
 
-[啟動器回歸](../../tests/launcher.mjs)在 Windows 從測試子目錄執行 `Start.cmd --build`。確認停用原生 TS 時顯示錯誤且不執行安裝，正常連跑兩次沿用套件。另讓 4173 與 4174 處於占用狀態，驗證 `--online` 和 `--check` 改用空埠後可開網頁和圖鑑，只連本次啟動的服務。不自動操控使用者的預設瀏覽器。雙擊、預設瀏覽器和防火牆提示仍需手動驗收。
+[啟動器回歸](../../tests/launcher.mjs)在 Windows 從測試子目錄執行 `Start.cmd --build`。確認停用原生 TS 時顯示錯誤且不執行安裝，正常連跑兩次沿用套件。另讓 4173 與 4174 處於占用狀態，驗證 `--online` 和 `--check` 改用空埠後可開網頁和圖鑑，只連本次啟動的服務。無參數再走一次雙擊啟動路徑。只在[測試用子程序](../../tests/launcher-open.mjs)替換喚起預設瀏覽器的動作，檢查交給 Windows 的網址與實際本機埠一致，網址不含憑證，實際讀取連線版首頁、圖鑑，最後呼叫 SIGINT 結束主機。未操作系統的預設瀏覽器。檔案總管雙擊、預設瀏覽器關聯和防火牆提示仍需手動驗收。
 
 `--mixed` 驗證兩種混合房。`--taps` 預設每組一輪，加 `--repeat-taps` 跑三輪。重取控制可在 `5666ba7` 的獨立副本中，將新版 `tests/browser-taps.mjs` 放在同一層，執行 `node games/boomerang/tests/browser-taps.mjs --taps-control --repeat-taps`。
 
