@@ -9,9 +9,11 @@ type State = Pick<Update,'match'|'phase'|'revision'|'mode'|'setup'|'cast'|'forfe
 const span = 1200
 export class LobbyActions {
   private recent: number[] = []
+  private approval?: Extract<LobbyAction,{type:'ready'}>
   private pending = new Map<LobbyAction['type'],{action:LobbyAction,sent:boolean}>()
   reset() {
     this.recent = []
+    this.approval = undefined
     this.pending.clear()
   }
   enter(now: number) {
@@ -30,8 +32,13 @@ export class LobbyActions {
   }
   queue(action: LobbyAction) {
     if (this.pending.has(action.type) || (action.type === 'ready' && this.busy)) return
-    if (action.type !== 'ready') this.pending.delete('ready')
+    if (action.type === 'ready') this.approval = action
+    else this.pending.delete('ready')
     this.pending.set(action.type,{action,sent:false})
+  }
+  // 先前已同意或剛按下準備時若設定變動，只提醒本人再確認，不重送舊操作。
+  needsConfirmation(match: string, revision: number) {
+    return this.approval?.match === match && this.approval.revision !== revision
   }
   get busy() { return this.pending.size > 0 }
   choice<T extends LobbyAction['type']>(type: T) {

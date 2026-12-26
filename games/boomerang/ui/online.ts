@@ -259,10 +259,11 @@ export function online(h: Hooks) {
     ready.textContent = (ready.disabled ? '已準備' : m.phase === 'end' ? '同意再戰' : '準備') + ' · ' + mode
     lockChoices()
     const end = lastVerdict = verdict(seat,m)
+    const again = !ready.disabled && actions.needsConfirmation(match,revision)
     dialog('房號 ' + room + ' · 你是 ' + seat + '（青方）\n' +
       (end ? end + '\n' : '') + (closed ? '有人離席，請重新建房' :
         m.connected.length < m.setup.humans ? (end ? '等待原席重連 ' : '等待加入 ') + m.connected.length + ' / ' + m.setup.humans :
-          '準備 ' + m.ready.length + ' / ' + m.setup.humans),
+          '準備 ' + m.ready.length + ' / ' + m.setup.humans + (again ? ' · 設定已改，請再準備' : '')),
       (m.setup.seats === 4 ? '四人混戰' : '雙人對戰') + (end ? ' · 結算' : ''))
   }
   function connect(join: boolean) {
