@@ -97,7 +97,7 @@ export function deck(touch: boolean, reset: () => void) {
     for (const id of ['next','previous','island']) el<HTMLButtonElement>(id).disabled = practice()
   }
   sync()
-  const stage = depth(el('arena'), detail, el('renderNote'))
+  const stage = depth(el('arena'), detail, el('renderNote'), sync)
   detail.addEventListener('change', sync)
   const bodies = document.body.classList
   const aFace = el<HTMLImageElement>('aFace'), bFace = el<HTMLImageElement>('bFace')

@@ -7,6 +7,7 @@ import { createServer } from 'node:http'
 import { networkInterfaces } from 'node:os'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { gzipSync } from 'node:zlib'
 
 const args = process.argv.slice(2)
 const dynamic = args.includes('--port=0')
@@ -30,25 +31,40 @@ const output = await build({
       this.emitFile({ type: 'asset', fileName, source: readFileSync(root + fileName) })
     },
   }],
-  build: { write, assetsInlineLimit: 0, rollupOptions: { input } },
+  build: { write, assetsInlineLimit: 0, rollupOptions: { input, output: {
+    // 讓三維函式庫可獨立於角色和戰場替換，2D 入口不預載這兩個檔案。
+    manualChunks(id) {
+      if (id.endsWith('/three/build/three.core.js')) return 'three-core'
+      if (id.endsWith('/three/build/three.module.js')) return 'three-webgl'
+    },
+  } } },
 })
 if (!write) {
-  const files = new Map(output.output.map(item => ['/' + item.fileName, item]))
   const types = { js: 'text/javascript', css: 'text/css', html: 'text/html', svg: 'image/svg+xml',
     png: 'image/png', webp: 'image/webp', glb: 'model/gltf-binary', txt: 'text/plain' }
+  // 僅預先壓縮固定建置內容一次。對局和連線訊息沿用原本的傳輸。
+  const files = new Map(output.output.map(item => {
+    const mime = types[item.fileName.split('.').pop()] ?? 'application/octet-stream'
+    let body = item.type === 'chunk' ? item.code : item.source
+    if (online && item.fileName === 'index.html') body = String(body).replace('<body>', '<body data-online>')
+    const data = Buffer.from(body)
+    const type = mime.startsWith('text/') ? mime + '; charset=utf-8' : mime
+    const gzip = data.length > 1024 && (mime.startsWith('text/') || mime === types.svg) ? gzipSync(data) : null
+    return ['/' + item.fileName, { type, data, gzip }]
+  }))
   const server = createServer((req, res) => {
     const path = req.url.split('?')[0]
     const key = online ? path.replace(/^\/\.proxy\//, '/') : path
     const file = files.get(key === '/' ? '/index.html' : key)
     if (!file || !['GET', 'HEAD'].includes(req.method)) { res.writeHead(404).end(); return }
-    const mime = types[file.fileName.split('.').pop()] ?? 'application/octet-stream'
-    res.writeHead(200, { 'Content-Type': mime.startsWith('text/') ? mime + '; charset=utf-8' : mime,
+    const match = /(?:^|,)\s*gzip\s*(?:;\s*q\s*=\s*([.\d]+))?\s*(?:,|$)/i.exec(req.headers['accept-encoding'] ?? '')
+    const compress = file.gzip && match && Number(match[1] ?? '1') > 0
+    const bytes = compress ? file.gzip : file.data
+    if (compress) res.setHeader('Content-Encoding','gzip')
+    if (file.gzip) res.setHeader('Vary','Accept-Encoding')
+    res.writeHead(200, { 'Content-Type': file.type, 'Content-Length':bytes.length,
       'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
-    if (online && file.fileName === 'index.html') {
-      res.end(String(file.source).replace('<body>', '<body data-online>'))
-      return
-    }
-    res.end(file.type === 'chunk' ? file.code : file.source)
+    res.end(req.method === 'HEAD' ? undefined : bytes)
   })
   const password = randomBytes(6).toString('hex')
   if (online) {

@@ -2,6 +2,7 @@
 import { runBrowser } from './chromium.mjs'
 
 const args = process.argv.slice(2)
+if (args.includes('--loading')) await import('./browser-loading.mjs')
 if (args.includes('--layout')) await import('./browser-layout.mjs')
 if (args.includes('--review')) await import('./browser-review.mjs')
 if (args.includes('--profile')) await import('./browser-profile.mjs')
