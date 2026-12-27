@@ -4,7 +4,8 @@ import {
 } from 'three'
 import { createActor, createBlade } from '../cast/actors.mjs'
 import { createIsland } from '../scenery/island.mjs'
-import { gameInfo, settings as c } from '../core/config.ts'
+import { spin } from '../core/series.ts'
+import { gameInfo } from '../core/config.ts'
 import { bounds, warning } from '../core/geometry.ts'
 import { getMap } from '../core/maps.ts'
 import { colors } from '../roster.ts'
@@ -42,7 +43,7 @@ function avatar(id, actor, high, scene) {
   const dash = Array.from({ length: high ? 3 : 1 }, () => disc(root, 0.45, 0.36, color, 0.6, 0.052))
   const glow = disc(ground, 0.8, 0.75, '#f7fcff', 0.65, 0.042)
   let moving = false, stopped = -10
-  function update(p, motions, win, dead, time, options, axes, effects, tick) {
+  function update(p, motions, win, dead, time, options, axes, effects, tick, series) {
     const { portrait } = axes
     const { pos, stance, blade: b } = p
     const running = Math.hypot(p.vel.x, p.vel.y) > runThreshold
@@ -91,8 +92,7 @@ function avatar(id, actor, high, scene) {
       blade.rotation.y = 0.8 + lift * 1.75
       blade.scale.setScalar(1.41)
     } else if (blade.visible) {
-      const phase = b.phase === 'back' ? c.outgoing + c.hover - b.age :
-        b.phase === 'hover' ? c.outgoing + b.age : b.age
+      const phase = spin(b,series)
       const at = options.reading?.owner === id ? options.reading.blade : b.pos
       const height=options.height ?? 0
       raiseOnRay(blade.position, planePoint(at,axes,height), 0.19+height, axes)
@@ -178,7 +178,7 @@ export function createStage(canvas, detail) {
     }
     for (const p of view.players) {
       if (!cast.has(p.id)) cast.set(p.id, avatar(p.id, roster[p.id], high, scene))
-      cast.get(p.id).update(p, motions, view.result?.winner === p.id, defeated(p), time, options, axes, effects, view.tick)
+      cast.get(p.id).update(p, motions, view.result?.winner === p.id, defeated(p), time, options, axes, effects, view.tick, view.series)
     }
     fx.paint(time, effects)
     renderer.render(scene, camera)

@@ -381,9 +381,21 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
   position:sticky;top:-16px;background:#0e2036;z-index:1;padding:8px 0
 }
 #duelLab{border:1px solid #387987;background:#0a243a;border-radius:14px;padding:7px 11px;margin:10px 0}
-#duelLab>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#duelLab>div,#legacyDuel>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #duelLab b,#duelLab #restoreDuel{color:#7ff7e4}
 .voyage:has(#planeChoices:not([hidden])) #route{white-space:nowrap;letter-spacing:0}
+#seriesTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:8px 0}
+#seriesTabs button{min-width:0;padding:6px 0;font:800 16px/1.2 system-ui;border-radius:12px;min-height:54px}
+#seriesTabs small{display:block;font-size:12px;margin-top:3px}
+#panel #seriesTabs button[aria-pressed=true],#enterSeries{background:#80f3de;color:#092e43;border-color:#bcfff1}
+#enterSeries,#leaveSeries{width:100%;font-size:14px;min-height:44px;margin-top:5px}
+#panel #duelLab #seriesNote{color:#fff3b8;line-height:1.55;font-weight:700;font-size:14px}
+#panel #duelLab #seriesLocks{color:#b6e2f5}
+#panel #duelLab #seedChoice{border-block:1px solid #356077}
+#seedLabel{font-variant-numeric:tabular-nums}
+.voyage.picking #quick #menu[data-series]{font-size:13px;line-height:1;align-content:center;color:#8cffe6;gap:2px}
+.voyage.picking #menu[data-series]::before{content:attr(data-series);font-size:14px;font-weight:900}
+.voyage #throw[data-state=turn]{background:#096d66;border-color:#96fff0;box-shadow:0 0 0 3px #2bdac7,0 0 16px #25dec1}
 #planes{margin:6px 0 3px;padding:8px 0;border-block:1px solid #356077}
 #planeEntry,#planeChoices [role=group]{display:flex;gap:5px}
 #planes button{flex:1;font-size:14px;min-height:44px;padding:4px;border-radius:10px}

@@ -1,3 +1,4 @@
+import { hoverTicks, rules, type Variant } from './series.ts'
 import { damageTime, passage, radii, type Passage } from './contact.ts'
 import { gameInfo, settings as c } from './config.ts'
 import { add, dist, dot, length, scale, sub, sweep, unit, wall } from './geometry.ts'
@@ -10,16 +11,17 @@ function inArc(dir: Vec, offset: Vec) {
 }
 export function strikes(p: Fighter, enemy: Fighter, kind: 'kick' | 'slash', mapId?: MapId) {
   const v = sub(enemy.pos, p.pos)
-  return p.stance?.kind === kind && length(v) <= c[kind] &&
+  return p.stance?.kind === kind && !p.stance.spent && length(v) <= c[kind] &&
     inArc(p.stance.dir, v) && wall(p.pos, v, 0, mapId).time === Infinity
 }
 
 // 只處理去程與回程。回程會更新 b.dir，預估軌跡時傳入公開鏢的副本。
-export function flight(b: Blade, target: Vec) {
+export function flight(b: Blade, target: Vec, series?: Variant) {
   if (b.phase === 'out') {
     // 線性速度於每刻中點取樣，總長正好等於射程。
-    const mean = c.range * gameInfo.hz / c.outgoing
-    const speed = c.launch + 2 * (mean - c.launch) * (b.age + 0.5) / c.outgoing
+    const {outgoing,launch}=rules(series)
+    const mean = c.range * gameInfo.hz / outgoing
+    const speed = launch + 2 * (mean - launch) * (b.age + 0.5) / outgoing
     return scale(b.dir, speed / gameInfo.hz)
   }
   b.dir = unit(sub(target, b.pos))
@@ -29,7 +31,7 @@ export function flight(b: Blade, target: Vec) {
 
 // 每鏢先找整個場上的最早接觸。不能照敵人順序逐一推進同一把鏢。
 export function fly(p: Fighter, players: readonly Fighter[], before: ReadonlyMap<Seat, Vec>,
-  events: Event[], mapId?: MapId, radius: number = radii.A, trace?: Passage[]) {
+  events: Event[], mapId?: MapId, radius: number = radii.A, trace?: Passage[], series?: Variant) {
   const b = p.blade, phase = b.phase
   if (phase === 'down' || phase === 'held') return null
   if (phase === 'hover') {
@@ -37,10 +39,10 @@ export function fly(p: Fighter, players: readonly Fighter[], before: ReadonlyMap
       const enemy = players.find(q=>q.id !== p.id)!, start = before.get(enemy.id)!
       trace.push(passage(p.id,phase,'hover',b.pos,{x:0,y:0},start,sub(enemy.pos,start),radius,1))
     }
-    if (++b.age === c.hover) { b.phase = 'back'; b.age = 0 }
+    if (++b.age === hoverTicks(b)) { b.phase = 'back'; b.age = 0 }
     return null
   }
-  const delta = flight(b, p.pos)
+  const delta = flight(b, p.pos, series)
   const from = before.get(p.id)!
   const rock = wall(b.pos, delta, c.blade, mapId).time
   const caught = phase === 'back'
@@ -80,12 +82,19 @@ export function fly(p: Fighter, players: readonly Fighter[], before: ReadonlyMap
     if (simultaneous(rock) || simultaneous(block)) {
       b.phase = 'down'
       if (simultaneous(rock)) events.push({ type: 'wall', id: p.id })
-      else for (const { id, parry } of contacts) if (simultaneous(parry)) events.push({ type: 'parry', id })
+      else for (const { id, parry } of contacts) if (simultaneous(parry)) {
+        events.push({ type: 'parry', id })
+        // 只有實際先擋下來鏢的刀才失去斬殺能力，仍保留姿態、格擋和原倒數。
+        if (rules(series).spend) {
+          const stance=players.find(q=>q.id===id)!.stance!
+          stance.spent=true
+        }
+      }
     } else if (simultaneous(caught)) {
       hold(p)
       events.push({ type: 'catch', id: p.id })
     } else return { phase, targets: contacts.filter(x => simultaneous(x.hit)).map(x => x.id) } as const
-  } else if (++b.age === c.outgoing && phase === 'out') {
+  } else if (++b.age === rules(series).outgoing && phase === 'out') {
     b.phase = 'hover'
     b.age = 0
   }

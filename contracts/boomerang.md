@@ -35,7 +35,7 @@ node games/boomerang/play.mjs --lan
 - 點「開始對戰」才推進。選角、地圖、玩法和難度可在開戰前更換。從設定可切高畫質、省資源或 2D。切換對手或起點會重置。投擲與衝刺練習預設靜止，格擋練習預設固定投擲。可重開、繼續或在結算後立即再戰。慢放、逐步、碰撞圓與最近 60 刻軌跡預設關閉。
 - [單機四席 AI 試驗](../games/boomerang/ai/royale-candidate.ts)預設關閉。局前明確勾選或使用 `?game=royale&level=normal&bots=flank` 後，普通改用繞側開場，四檔在有內坑時檢查尋路折點及預測的每段移動。依初始四席判斷，剩兩席仍可繞坑。對手或地圖沒有不同走法時不顯示選項。雙人、舊陪練、固定投擲、靜止與伺服器均不使用此工廠。連線 Setup、AI 代號、核心動作與回放格式不變。
 - 手機畫布隨可用視窗或 iframe 調整，保留安全區，無須系統全螢幕。直式把青方出生點轉到下方，螢幕向上對應世界 +x，向右對應 +y。文字保持正立。首次開局短暫顯示提示，暫停選單可重看。
-- 局前從手機暫停或桌機設定選擇共用煞車、搖桿靈敏度、近戰和衝刺模式。開始後鎖定至重開或終局。再戰保留選項。預設 C150 急停、標準、近戰按下朝敵、衝刺拖放指定。不同輸入裝置共用同一局物理。
+- 遠近戰對照使用下列預設。退出對照後，局前從手機暫停或桌機設定選擇共用煞車、搖桿靈敏度、近戰和衝刺模式。開始後鎖定至重開或終局。再戰保留選項。預設 C150 急停、標準、近戰按下朝敵、衝刺拖放指定。不同輸入裝置共用同一局物理。
 - 左下盤以起觸點為中立，按下不移動，放開立即停止送移動。盤徑通常 130～150 CSS px，行程 R 取 54 px 和盤徑 40.5% 的較小值。位移 d 到 10 px 起步，退到 7 px 回中。移動量為 `clamp((d-7)/(R-7), 0, 1)` 的 1.9、1.45、1.1 次方，依序對應低、標準、高。
 - 右手按下鎖定當時的招式。近戰按下朝對手，或切換手動拖放。衝刺拖放，或切換按下快衝。點衝先取有效移動，再看 160 ms 內的方向，最後沿角色朝向。投擲與手動模式以放手相對起點 10 px 為指定方向門檻。左上遠拖仍會施放，紅圈連續停留 180 ms 且圈內放開才取消，離圈重算。失去招式資格立即清除手勢，按下已施放的招式放開不重送。
 - 預覽從預估出手點畫出第一處撞柱或折返，超出可視區時以箭頭及距離提示。點投取此點至敵人當下位置的方向，超出最大接觸距離提示「敵超射程」。手動方向不補正。衝刺圓圈、菱形、叉號分別代表安全、修正與墜落。
@@ -171,14 +171,36 @@ v4 預設 `D+`，不與 v1～v3 混用。伺服器拒絕未知版本與非法格
 
 [戰鬥提示逐幀對照](../games/boomerang/trials/network/guides.md)、[固定腳本與四模式量測](../games/boomerang/trials/network/README.md)及 [D／D+ 成對實驗](../games/boomerang/trials/network/jitter.md)。在局前下拉選 B 可回到高頻直接顯示。回復時由房主在局前或結算後按「回 A」，各真人重新準備。完全關閉連線則 Ctrl+C 後以原單機指令啟動。
 
+## 單機遠近戰對照介面
+
+從 [index.ts](../games/boomerang/index.ts) 匯入 `createSeries(seed, start, mapId, series)`。只建雙人局，規則依[五檔表](../docs/boomerang-rules.md#單機遠近戰對照)與 [series.ts](../games/boomerang/core/series.ts) 逐局解析。S0 等同 `createTrial(seed,start,'C150',mapId,{radius:0.58,tactics:'original'})`，沿用 `flight-1`，僅憑歷史紀錄不能區分相同條件的 S0 和舊 B。S1～S4 用獨立版本。
+
+```ts
+const initial = createSeries(42, 'duel', 'aurora-1', 'S2')
+const first = step(initial, { A: { action: { kind: 'throw', dir: { x: 1, y: 0 } } } })
+let s = first.state
+const frames = [first.frame]
+while (s.tick < 22) {
+  const n = step(s, { A: s.tick === 21 ? { turn: true } : {} })
+  frames.push(n.frame)
+  s = n.state
+}
+const record = recordReplay(s, frames)
+```
+
+- `series-1` 明列 `series`（S1、S2、S3 或 S4）、`seed`、`start`、`mapId`、`seats:2`、`brake:'C150'`、`trial:{radius:0.58,tactics:'original'}` 與 `frames`。壓縮版以 `ticks`、`result`、`changes` 代替 frames，索引 0 是首刻，先 `expand` 再 `replay`。寫入與重播按逐刻狀態驗證。參數錯配、舊版本帶新欄位、非法折返、死後多餘動作都不能當成合法回放。
+- 本機 `LocalInput` 在原 `Input` 上允許 `turn?:true`。只在 S2、S4 的去程年齡 12～47、12～39 各自有效。可帶移動與朝向，無須指定鏢的方向。取消優先，一般招式或未失效的待發招占用該刻時不接受折返。無效請求在即時正規化時移除，不進緩衝。成功才記錄 `{type:'turn',id}`，第 3 刻停留結束時已切到回程年齡 0，下一刻才移動。
+- 公開快照帶 `series`。已折返的鏢用 `blade.turnAt` 記下去程飛滿刻數，接回後清除。成功格擋消耗斬殺能力的刀帶 `stance.spent:true`。顯示、公開飛行預測、量測和回看沿用當局參數。策略只預測已知飛行，不預知二按，不主動二按。兩席可用相同動作。
+- 新版單人局前預選 S0，3D 用 P2，2D 用 P0。一般模式逐局換種子，同種子模式固定 42。檔位與實際種子在戰鬥、結算和本局回看可見。按 S0 仍鎖定 B、原策略與預設操作。退出對照後可改舊試驗並恢復本頁操作設定。「還原原版」另清除高度、定點並回 A。試驗局不計統計，不寫入網址或偏好。經典、四席、舊核心與 v4 封包沒有折返入口，v4 仍嚴格驗證原 `Input`。連線 D+ 沿用原去程與停留時間。
+
 ## 單機判定實驗介面
 
-從遊戲的 `index.ts` 匯入 `createTrial(seed, start, brake, mapId, trial)`。須提供有效場地和 `{ radius: 0.49 | 0.58 | 0.64, tactics: 'original' | 'commit' }`。回放版本為 `flight-1`，快照的 `trial` 是雙方可見的副本。新版「單人對戰」首次進入預選 B 0.58 m 加原策略，僅影響該頁的單機雙人試玩。再戰沿用選定檔位，切換模式重設，專項練習從 A 開始。「還原原版」回 A、原策略並清掉定點。A 加原策略仍走 `createState`，舊格式不接受 `trial`。有 `trial` 或定點時不計入統計。同一設定重播用 `recordReplay`、`replay` 或 `replayTimeline`，壓縮紀錄先用 `expand`。重播依據正規化後的逐刻操作，無須重新執行策略。
+從遊戲的 `index.ts` 匯入 `createTrial(seed, start, brake, mapId, trial)`。須提供有效場地和 `{ radius: 0.49 | 0.58 | 0.64, tactics: 'original' | 'commit' }`。回放版本為 `flight-1`，快照的 `trial` 是雙方可見的副本。新版「單人對戰」首次進入的 S0 為 B 0.58 m 加原策略，僅影響該頁的單機雙人試玩。再戰沿用選定檔位，切換模式重設，專項練習從 A 開始。「還原原版」回 A、原策略並清掉定點。A 加原策略仍走 `createState`，舊格式不接受 `trial`。有 `trial` 或定點時不計入統計。同一設定重播用 `recordReplay`、`replay` 或 `replayTimeline`，壓縮紀錄先用 `expand`。重播依據正規化後的逐刻操作，無須重新執行策略。
 
 `createBot` 只在雙人且公開 `trial.tactics` 為 `commit` 時替困難、大師選用候選。一般策略也會按實際傷害界線評估飛鏢。每局各自建立 bot。版本與參數只用於本機，v4 房間、預設 D+、備選 B、網址和已儲存偏好均不帶入試驗。判定組的 B 與連線模式 B 無關。
 
 雙人局可在呼叫端準備空的 `Passage[]`，傳給 `step(state, inputs, [], trace)`。陣列追加每把有效飛行或停留中的鏢之量測，含持有者、階段、首接觸原因、最近點的兩個平面座標、中心距離、界線及本刻比例 `fraction`。最晚只算到首接觸 `until`，無接觸為 1。結果不寫進世界、事件、動作或封包。局後回看限當頁最近六秒，切局清空。[前版資料與驗證](../games/boomerang/trials/duel/README.md)。
 
-新版單機雙人顯示從當局快照取 `trial?.radius ?? radii.A`。預設用同一地面投影畫實戰腳圈，色帶向內收半個筆寬，鏢心取點中心。開「判定」時量尺使用該鏢的 `Passage.center` 與 `Passage.blade`，3D 武器沿同一相機射線抬高。基礎實體輪廓在有量測時暫隱。合成「同線試投」獨立產生逐刻輸入與診斷，不覆蓋原局或改寫舊戰例。[三檔對照、回放及驗證](../games/boomerang/trials/edge/README.md)。
+新版單機雙人顯示從當局快照取 `trial?.radius ?? radii.A`。未進入高度或遠近戰對照時用同一地面投影畫實戰腳圈，色帶向內收半個筆寬，鏢心取點中心。開「判定」時量尺使用該鏢的 `Passage.center` 與 `Passage.blade`，3D 武器沿同一相機射線抬高。基礎實體輪廓在有量測時暫隱。合成「同線試投」獨立產生逐刻輸入與診斷，不覆蓋原局或改寫舊戰例。[三檔對照、回放及驗證](../games/boomerang/trials/edge/README.md)。
 
-[投擲高度比較](../games/boomerang/trials/height/README.md)只在新版單機雙人頁內持有 P 檔。進入時選 P0，鎖定 B、原策略和種子 42。3D 將出手、飛行、界線及本局回看量尺投影到離地 0、0.28 或 0.56 m 的平行平面。滑鼠絕對投擲方向用同一平面反解一次，觸控相對位移不補高度。2D 一律用 0 m。相同正規化動作的世界、事件與量測不變。P 檔不加入網址、偏好、統計、回放格式或房間訊息。舊戰例用原投影。
+退出遠近戰對照後，[投擲高度比較](../games/boomerang/trials/height/README.md)只在新版單機雙人頁內持有 P 檔。進入時選 P0，鎖定 B、原策略和種子 42。3D 將出手、飛行、界線及本局回看量尺投影到離地 0、0.28 或 0.56 m 的平行平面。滑鼠絕對投擲方向用同一平面反解一次，觸控相對位移不補高度。2D 一律用 0 m。相同正規化動作的世界、事件與量測不變。P 檔不加入網址、偏好、統計、回放格式或房間訊息。舊戰例用原投影。

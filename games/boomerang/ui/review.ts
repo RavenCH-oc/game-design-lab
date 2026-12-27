@@ -5,7 +5,7 @@ import type { Mode, Start } from '../index.ts'
 import type { Event, Snapshot } from '../core/types.ts'
 import type { Options } from './arena.ts'
 import type { Stage } from './world3d.mjs'
-import { el } from './input.ts'
+import { el, onTap } from './input.ts'
 import { milliseconds, Recap, type ReviewMarks } from './recap.ts'
 import { describe } from './combat-text.ts'
 
@@ -71,9 +71,10 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
     resize()
     play.focus({ preventScroll: true })
   }
-  watch.onclick = () => {
+  // 走出場外後立即放開搖桿再點回看，手機可能只送指標事件。
+  onTap(watch, () => {
     if (!watch.hidden && recent.last > recent.first) open(recent)
-  }
+  })
   range.oninput = () => tape.seek(range.valueAsNumber)
   el('earlier').onclick = () => tape.seek(tape.tick - 1)
   el('later').onclick = () => tape.seek(tape.tick + 1)

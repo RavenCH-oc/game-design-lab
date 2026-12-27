@@ -1,4 +1,4 @@
-import { launchPreview, player, type Command, type Fighter, type Input, type Move, type RecallReject, type Snapshot, type Vec } from '../index.ts'
+import { canTurn, type LocalInput, launchPreview, player, type Command, type Fighter, type Input, type Move, type RecallReject, type Snapshot, type Vec } from '../index.ts'
 import { dist, dot, wall, length, sub, unit, zero } from '../core/geometry.ts'
 import { assign, defaults, keyName, keys, labels, loadKeys, saveKeys } from './bindings.ts'
 import type { Key } from './bindings.ts'
@@ -171,7 +171,15 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     const command = mark ? (pressed.has('direct') ? aimed() : direction(auth,auth.tick,undefined,now)) : undefined
     return { active, aiming, launch:start, direction:dir, dash:dashAim(s,dir), command, localTick, predicted }
   }
+  // 只接受新的按下事件，按住首投、放手和鍵盤重複都不會折返。
+  let turning=false
+  function requestTurn() {
+    if (!canTurn(self(),world().series)) return false
+    if (!cancel && !queued && !buffered) turning=true
+    return true
+  }
   function cancelAction() {
+    turning=false
     if (queued?.command.kind === 'recall') observe.rejected('canceled')
     queued = undefined
     cancel = true
@@ -188,7 +196,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
       cancelAction()
       if (kind === 'recall') return
     }
-    if (queued || (buffered && !cancel)) {
+    if (turning || queued || (buffered && !cancel)) {
       if (kind === 'recall') observe.rejected('occupied')
       else observe.busy()
       return
@@ -219,6 +227,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     sentSinceClear = false
     started = undefined
     pressed.clear()
+    turning=false
     queued = buffered = undefined
     recent = undefined
     mouse = null
@@ -232,13 +241,15 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
   }
   function resize() {
     // 嵌入視窗拖動時可以每幀改尺寸。只有剛送過的操作或未結束的手勢需要再取消。
-    if (sentSinceClear || pressed.size || stick || drag || instant.size || queued || buffered || recent) clear()
+    if (sentSinceClear || pressed.size || stick || drag || instant.size || queued || turning || buffered || recent) clear()
     else { mouse = null; editor.clear() }
   }
-  function consume(): Input {
+  function consume(): LocalInput {
     const action = cancel ? undefined : queued?.command
-    const input = { move: movement(), aim: action?.dir ?? aimed(), action, cancel }
-    if (action || length(input.move)) sentSinceClear = true
+    const input:LocalInput = { move: movement(), aim: action?.dir ?? aimed(), action, cancel }
+    if (turning && !cancel && !action && canTurn(self(),world().series)) input.turn=true
+    turning=false
+    if (action || input.turn || length(input.move!)) sentSinceClear = true
     if (cancel && queued) queueMicrotask(urgent)
     if (action && queued) {
       observe.submit(action.kind, performance.now() - queued.pressedAt)
@@ -262,6 +273,7 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
     if (key === 'cancel') cancelAction()
     else if (key === 'direct') directAt = performance.now()
     else if (key === 'throw' || key === 'melee' || key === 'dash') {
+      if (key==='throw' && requestTurn()) return true
       const kind=skill(key,self().blade.phase)
       enqueue(kind, key === 'dash' ? dashAim() : aimed(self(),kind==='throw'), performance.now())
     }
@@ -314,6 +326,12 @@ export function controls(canvas: HTMLCanvasElement, world: () => Snapshot,
   for (const slot of ['throw', 'melee', 'dash'] as const) {
     el(slot).addEventListener('pointerdown', e => {
       if (!enabled() || drag || stick?.id === e.pointerId || instant.has(e.pointerId)) return
+      if (slot==='throw' && requestTurn()) {
+        capture(e)
+        instant.set(e.pointerId,slot)
+        observe.use(e.pointerType==='mouse'?'desktop':'touch')
+        return
+      }
       const kind = skill(slot, self().blade.phase)
       if (!kind) return
       const pressedAt = performance.now()

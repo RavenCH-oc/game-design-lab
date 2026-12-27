@@ -57,6 +57,8 @@ async function stale(p) {
   }
   await p.press('#menu')
   await p.wait(panel,'播放前的設定')
+  await p.press('#leaveSeries')
+  assert.equal(await p.evaluate("document.getElementById('preferences').disabled"),false)
   await request(1)
   await p.press('#close')
   await p.wait(ready,'關閉設定')

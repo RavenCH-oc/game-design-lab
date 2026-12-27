@@ -154,6 +154,24 @@
     </label>
     <section id="duelLab" class="voyageOnly" hidden>
       <div><b>單機雙人試驗</b><button id="restoreDuel">還原原版</button></div>
+      <section id="seriesPanel" aria-label="遠近戰對照" hidden>
+        <div id="seriesTabs" role="group" aria-label="選擇對照檔位">
+          <button id="S0">S0<small>基準</small></button>
+          <button id="S1">S1<small>鏢速</small></button>
+          <button id="S2">S2<small>折返</small></button>
+          <button id="S3">S3<small>格擋</small></button>
+          <button id="S4">S4<small>組合</small></button>
+        </div>
+        <p id="seriesNote" aria-live="polite"></p>
+        <p id="seriesLocks"></p>
+        <label id="seedChoice"><span id="seedLabel"></span><select id="seedMode" aria-label="種子模式" autocomplete="off">
+          <option value="normal">正常換種子對戰</option>
+          <option value="same">同種子比較</option>
+        </select></label>
+        <button id="leaveSeries">退出對照 · 高度、距離與策略</button>
+      </section>
+      <section id="legacyDuel">
+      <button id="enterSeries" hidden>遠近戰對照 · S0～S4</button>
       <section id="planes" aria-label="單機投擲高度">
         <div id="planeEntry">
           <button id="enterPlane">比較投擲高度</button><button id="rangePlane">4 m 靜止靶</button>
@@ -176,6 +194,7 @@
       <p>去回程看黃點中心，對手隊色圈外緣是命中界線。紅點命中，灰點停留無傷。局後按「回看」→「判定」量距。試驗局不計入統計。</p>
       <div><span>極光台 · 靜止靶</span><button id="edgeCase">同線試投</button></div>
       <p>依本檔距離播放合成戰例，先停在最近刻。「碰撞」顯示粉色實體輪廓，與傷害界線分開。</p>
+      </section>
     </section>
     <div id="examples" class="voyageOnly" hidden>
       <b>合成戰例</b>

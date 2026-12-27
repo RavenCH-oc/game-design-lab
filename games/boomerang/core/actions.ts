@@ -1,6 +1,7 @@
+import { canTurn } from './series.ts'
 import { buffer, legacyVersion, settings as c } from './config.ts'
 import { inputDirection, length, walkVelocity, zero } from './geometry.ts'
-import type { Command, Event, Fighter, Frame, Input, Move, RecallReject, RecallStop, State, Vec } from './types.ts'
+import type { Command, Event, Fighter, Frame, LocalInput, Move, RecallReject, RecallStop, State, Vec } from './types.ts'
 
 function record(v: unknown): v is Record<string, unknown> {
   return v !== null && typeof v === 'object' && !Array.isArray(v)
@@ -11,13 +12,14 @@ function vector(v: unknown, direction: boolean) {
   if (!Number.isFinite(n) || n > 1e6 || (direction && n < 1e-9)) return
   return direction || n > 1 ? inputDirection(p, n) : p
 }
-function normalize(v: unknown): Input {
+function normalize(v: unknown, turn=false): LocalInput {
   if (!record(v)) return {}
   const move = vector(v.move, false), aim = vector(v.aim, true)
-  const out: Input = {}
+  const out: LocalInput = {}
   if (move && length(move)) out.move = move
   if (aim) out.aim = aim
   if (v.cancel === true) out.cancel = true
+  else if (turn && v.turn===true && v.action===undefined) out.turn=true
   else if (record(v.action)) {
     const { kind } = v.action, dir = vector(v.action.dir, true)
     if (dir && (kind === 'throw' || kind === 'recall' || kind === 'kick' || kind === 'slash' || kind === 'dash')) {
@@ -26,6 +28,18 @@ function normalize(v: unknown): Input {
   }
   return out
 }
+// 折返和普通招式互斥。早按與忙碌時直接丟棄，不進七刻緩衝。
+export function seriesFrame(value: unknown, s: State): Frame {
+  const v=record(value) ? value : {}
+  const frame: Frame={A:{},B:{}}
+  for (const p of s.players) {
+    const entry=s.pending[p.id]
+    const occupied=entry && entry.until>s.tick && matches(p,entry.command.kind)
+    frame[p.id]=normalize(v[p.id],!s.result && !occupied && canTurn(p,s.series))
+  }
+  return frame
+}
+
 export function normalizeFrame(value: unknown, seats: 2 | 4 = 2): Frame {
   const v = record(value) ? value : {}
   const frame: Frame = { A: normalize(v.A), B: normalize(v.B) }
@@ -58,7 +72,7 @@ export function interrupt(s: State, p: Fighter, events: Event[], reason: RecallS
   }
 }
 
-export function prepare(s: State, p: Fighter, input: Input, events: Event[]) {
+export function prepare(s: State, p: Fighter, input: LocalInput, events: Event[]) {
   const { id } = p
   if (input.aim) p.face = input.aim
   if (input.move || input.cancel) interrupt(s, p, events, input.cancel ? 'cancel' : 'move')
@@ -69,6 +83,13 @@ export function prepare(s: State, p: Fighter, input: Input, events: Event[]) {
   if (entry && (input.cancel || entry.until < s.tick || !matches(p, entry.command.kind))) {
     if (entry.command.kind === 'recall') reject(input.cancel ? 'canceled' : entry.until < s.tick ? 'expired' : 'unavailable')
     entry = undefined
+  }
+  if (input.turn && !entry && canTurn(p,s.series)) {
+    const b=p.blade
+    b.turnAt=b.age
+    b.phase='hover'
+    b.age=0
+    events.push({type:'turn',id})
   }
   const cmd = input.action
   if (!entry && cmd && matches(p, cmd.kind)) entry = { command: cmd, until: s.tick + buffer }

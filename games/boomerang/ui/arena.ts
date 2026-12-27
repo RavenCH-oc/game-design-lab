@@ -1,4 +1,4 @@
-import { bounds, player, preview, settings as c, warning } from '../index.ts'
+import { spin, bounds, player, preview, settings as c, warning } from '../index.ts'
 import type { Fighter, Move, Passage, Seat, Snapshot, Vec } from '../index.ts'
 import { planePoint } from './plane.ts'
 import { edgeBand } from './projection.ts'
@@ -232,7 +232,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     circle(ctx, ground, 0.23, '#152a40b0')
     return center
   }
-  function fighter(p: Fighter, o: Options, tick: number) {
+  function fighter(p: Fighter, o: Options, tick: number, series: Snapshot['series']) {
     const color = colors[p.id], pos = p.pos, stance = p.stance
     const dir = stance?.dir ?? p.dash?.dir ?? (p.id === 'A' ? o.direction : p.face)
     const head = add(pos, offset(0, -0.23))
@@ -253,8 +253,10 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       ctx.setLineDash([])
     }
     if (stance?.kind === 'kick' || stance?.kind === 'slash') {
-      arc(pos, dir, c[stance.kind], '#ffffffc4', 0.22)
-      arc(pos, dir, c[stance.kind], stance.kind === 'kick' ? gold : color, 0.12)
+      if (!stance.spent) {
+        arc(pos, dir, c[stance.kind], '#ffffffc4', 0.22)
+        arc(pos, dir, c[stance.kind], stance.kind === 'kick' ? gold : color, 0.12)
+      } else arc(pos,dir,c.block,'#a5f4fc',0.16)
       if (stance.kind === 'slash') arc(pos, dir, c.block, ink, 0.06)
     }
     if (stance?.kind === 'throw') {
@@ -263,7 +265,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       circle(ctx, air(pos), 0.6 + 0.55 * stance.left / c.windup, gold, 0.12)
       if (o.edge) ctx.setLineDash([])
     }
-    const tag = stance ? { throw: '蓄力', slash: '格擋', kick: '踢擊', recall: '召回' }[stance.kind]
+    const tag = stance?.spent ? '已擋鏢' : stance ? { throw: '蓄力', slash: '格擋', kick: '踢擊', recall: '召回' }[stance.kind]
       : p.id === 'A' ? '你' : o.online ? '對手' : 'AI'
     const name = stance ? tag : o.labels?.[p.id] ?? tag
     label(o.target === p.id ? '◎ ' + name : name, head, stance || o.target === p.id ? gold : '#fff', o.depth ? (camera.portrait ? 1.24 : 1.34) : 0.88, 'actor')
@@ -288,11 +290,11 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
           circle(ctx, b.pos, 0.44, back ? '#fff' : ink, 0.06)
         }
       }
-      const rotation = back ? c.outgoing+c.hover-b.age : b.phase === 'hover' ? c.outgoing+b.age : b.age
+      const rotation = spin(b,series)
       const angle = modern || o.predicted ? rotation*0.58 : tick * (back ? -0.58 : 0.58)
       if (!o.depth) boomerang(at, b.phase === 'down' ? -1 : angle, color)
       const down = o.example ? p.id + ' 鏢' : modern && p.id !== 'A' ? '敵鏢' : '拾'
-      label(({ out: '去', hover: '停', back: '回', down })[phase], b.phase==='down'?b.pos:at,
+      label(({ out: '去', hover: b.turnAt===undefined?'停':'折', back: '回', down })[phase], b.phase==='down'?b.pos:at,
         o.edge && phase==='hover' ? '#d6e0e9' : color, 0.56, b.phase === 'down' ? 'blade' : 'flight', arrowEnd)
       if (o.hitbox) circle(ctx, b.pos, c.blade, '#ff006e', 0.04)
     }
@@ -463,7 +465,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       }
     }
     for (const p of s.players) {
-      if (!p.dead && !(o.depth && s.result?.deaths.some(d => d.id === p.id))) fighter(p, o, s.tick)
+      if (!p.dead && !(o.depth && s.result?.deaths.some(d => d.id === p.id))) fighter(p, o, s.tick, s.series)
     }
     if (!s.result && !a.dead && !o.canceled && !o.previewOnly && o.command) {
       const origin = o.launch && (!o.active || o.active === 'throw') ? air(o.launch.pos) : a.pos

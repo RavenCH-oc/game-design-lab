@@ -1,3 +1,4 @@
+import { hasSeriesFields } from './series.ts'
 import { add, dist, dot, sub, sweep } from './geometry.ts'
 import type { Seat, Vec } from './types.ts'
 
@@ -6,7 +7,8 @@ export const radii = { A:0.49, B:0.58, C:0.64 } as const
 export type DuelTrial = { radius: typeof radii[keyof typeof radii], tactics:'original'|'commit' }
 export function isTrial(value: unknown): value is DuelTrial {
   const v = value as DuelTrial
-  return !!v && typeof v === 'object' && Object.hasOwn(v,'radius') && Object.hasOwn(v,'tactics') &&
+  return !!v && typeof v === 'object' && !hasSeriesFields(v) &&
+    Object.hasOwn(v,'radius') && Object.hasOwn(v,'tactics') &&
     Object.values(radii).includes(v.radius) && (v.tactics === 'original' || v.tactics === 'commit')
 }
 

@@ -1,3 +1,4 @@
+import { hoverTicks, rules } from '../core/series.ts'
 import { gameInfo, settings as c } from '../core/config.ts'
 import { radii } from '../core/contact.ts'
 import { flight } from '../core/combat.ts'
@@ -39,9 +40,9 @@ export function forecast(foe: Fighter, horizon: number, world: Snapshot): Threat
         b.phase = 'held'
       }
     } else if (b.phase === 'hover') {
-      if (++b.age === c.hover) { b.phase = 'back'; b.age = 0 }
+      if (++b.age === hoverTicks(b)) { b.phase = 'back'; b.age = 0 }
     } else {
-      const delta = flight(b, q)
+      const delta = flight(b, q, world.series)
       const rock = wall(b.pos, delta, c.blade, mapId).time
       const caught = b.phase === 'back' ?
         sweep(b.pos, sub(delta, sub(q, old)), old, c.radius + c.blade) : Infinity
@@ -51,7 +52,7 @@ export function forecast(foe: Fighter, horizon: number, world: Snapshot): Threat
       if (until !== Infinity) {
         if (until === rock) b.phase = 'down'
         else { b.phase = 'held'; armedAt = i }
-      } else if (++b.age === c.outgoing && b.phase === 'out') {
+      } else if (++b.age === rules(world.series).outgoing && b.phase === 'out') {
         b.phase = 'hover'
         b.age = 0
       }

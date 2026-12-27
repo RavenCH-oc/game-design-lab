@@ -1,4 +1,5 @@
 export * from './core/types.ts'
+export * from './core/series.ts'
 export * from './core/config.ts'
 export * from './core/engine.ts'
 export * from './core/maps.ts'

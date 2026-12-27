@@ -1,8 +1,8 @@
 import { deck, classic } from './deck.ts'
 import { actors, lineup, type Cast } from '../roster.ts'
 import { online } from './online.ts'
-import type { Bot, Event, Input, Passage } from '../index.ts'
-import { canStart, createBot, createState, gameInfo, limit, player, radii, settings as c, snapshot, step, view, warning } from '../index.ts'
+import type { Bot, Event, LocalInput, Passage } from '../index.ts'
+import { canTurn, rules, canStart, createBot, createState, gameInfo, limit, player, radii, settings as c, snapshot, step, view, warning } from '../index.ts'
 import type { FallKind, Fighter, Mode, RecallReject, Seat, Start, Vec } from '../index.ts'
 import { arena } from './arena.ts'
 import { createRoyaleCandidate } from '../ai/royale-candidate.ts'
@@ -95,7 +95,7 @@ const lab = duelLab(()=>{
   reset(false)
   menu()
   panel.scrollTop = scroll
-})
+},()=>!net.active && !classic && !lobby.royale() && !world.tick && !panel.hidden && !instant.active)
 // 使用既有格擋練習的 4 m 出生點與靜止陪練，不改世界或角色位置。
 el('rangePlane').onclick=()=>{
   if (classic || net.active || lobby.royale() || world.tick || panel.hidden || instant.active) return
@@ -192,6 +192,7 @@ function reset(run: boolean) {
   following = undefined
   const local = !classic && !multi && !net.active
   lab.prepare(local,lobby.mode,mapId,start.value as Start,!!lobby.stage.generation)
+  prefs.lockSeries(!!lab.series)
   state = local ? lab.begin(seed,start.value as Start,prefs.brake,mapId) : createState(seed, multi ? 'duel' : start.value as Start, prefs.brake,
     mapId === 'island-3' && !multi ? undefined : mapId, multi ? 4 : 2)
   world = snapshot(state)
@@ -226,7 +227,7 @@ function toggle() {
   else {
     if (!panel.hidden) input.clear()
     // 定點練習用全新狀態，先消耗關閉面板的取消訊號，讓首刻投擲能與腳本對照。
-    if (!world.tick && lab.fixed) input.consume()
+    if (!world.tick && (lab.fixed || lab.series)) input.consume()
     panel.hidden = true
     stepping = false
     playing = true
@@ -236,7 +237,7 @@ function toggle() {
 }
 function tick() {
   if (state.result) return
-  const frame: Partial<Record<Seat, Input>> = {}
+  const frame: Partial<Record<Seat, LocalInput>> = {}
   for (const p of state.players) if (!p.dead) {
     frame[p.id] = p.id === 'A' ? input.consume() : bots[p.id]!(view(state, p.id))
   }
@@ -266,7 +267,10 @@ function present(events: Event[], fresh = false) {
     if (e.type === 'recallRejected' && e.id === 'A') rejected(e.reason)
     if (e.type === 'interrupt' && e.id === 'A') flash('召回中斷 · ' + (e.reason ? stopText[e.reason] : '中止'))
     if (e.type === 'recalled' && e.id === 'A') flash('已召回', 'good')
-    if (e.type === 'parry' || e.type === 'wall' || e.type === 'interrupt' || e.type === 'push') {
+    if (e.type==='parry' && rules(world.series).spend) {
+      note=(e.id==='A'?'你':'對手')+'擋下來鏢 · 這刀只能防守'
+      until=world.tick+48
+    } else if (e.type === 'parry' || e.type === 'wall' || e.type === 'interrupt' || e.type === 'push') {
       note = (e.id === 'A' ? '你' : '對手') + { parry: '擋下來鏢', wall: '的鏢撞柱落地', interrupt: '的召回中斷', push: '踢中對方' }[e.type]
       until = world.tick + 48
     }
@@ -286,13 +290,22 @@ function present(events: Event[], fresh = false) {
     }
   })
 }
-function status(p: Fighter, result: typeof world.result, trace?: Passage[]) {
+// 停留最後一刻的掃掠仍無傷害，刻末快照此時已是回程 age 0。
+function turningBack(p:Fighter) {
+  const b=p.blade
+  return b.turnAt!==undefined && (b.phase==='hover' || (b.phase==='back' && b.age===0))
+}
+function status(p: Fighter, current: typeof world, trace?: Passage[]) {
+  const {result}=current
   if (p.dead || result?.deaths.some(d => d.id === p.id)) return '已淘汰'
   if (!classic && result) return result.winner === p.id ? '勝出' : '平手'
   if (p.dash && (classic || !p.stance)) return '衝刺中'
+  if (p.stance?.spent) return '已擋鏢'
   if (p.stance) return { throw: '蓄力中', recall: '召回中', slash: '格擋中', kick: '踢擊中' }[p.stance.kind]
   const phase = p.blade.phase
   const leg = phase==='held' || phase==='down' ? phase : trace?.find(x=>x.owner===p.id)?.phase ?? phase
+  if (canTurn(p,current.series) && (current!==world || !state.pending[p.id])) return '可折返'
+  if (turningBack(p)) return '折返中'
   return { held: '持鏢', out: '去程', hover: '停留', back: '回程', down: '鏢落地' }[leg]
 }
 function label(id: Seat) {
@@ -308,13 +321,15 @@ function button(id: Slot, p: Fighter) {
     p.stance?.kind === 'recall' ? p.stance.left : 0
   const total = id === 'dash' ? c.cooldown : id === 'melee' ? c.recovery : c.recall
   const channel = id === 'throw' && p.stance?.kind === 'recall'
+  const turning=id==='throw' && !state.pending[p.id] && canTurn(p,world.series)
   const ready = kind === 'dash' && canStart(p, 'dash')
   if (id === 'throw') {
-    const tone = channel ? 'channel' : !kind ? 'flying' : feedback?.tone ?? p.blade.phase
+    const tone = turning ? 'turn' : channel ? 'channel' : !kind ? 'flying' : feedback?.tone ?? p.blade.phase
     if (b.dataset.state !== tone) b.dataset.state = tone
   }
   b.classList.toggle('ready', ready)
-  const title = channel ? '取消召回' : kind ? { throw: '投擲', recall: '召回', kick: '踢擊', slash: '揮砍', dash: '衝刺' }[kind] : '飛行中'
+  const title = turning ? '折返' : id==='throw' && turningBack(p) ? '折返中' :
+    channel ? '取消召回' : kind ? { throw: '投擲', recall: '召回', kick: '踢擊', slash: '揮砍', dash: '衝刺' }[kind] : '飛行中'
   const label = b.querySelector('span')!, timer = b.querySelector('small')!
   const countdown = wait > 1 ? (Math.ceil(wait * 10 / gameInfo.hz) / 10).toFixed(1) : ''
   const accessible = ready ? '衝刺就緒' : title + (countdown && !channel ? '，' + countdown + ' 秒' : '')
@@ -323,9 +338,9 @@ function button(id: Slot, p: Fighter) {
   if (timer.textContent !== countdown) timer.textContent = countdown
   b.classList.toggle('alternate', kind === 'recall' || kind === 'kick')
   b.classList.toggle('cooling', wait > 1)
-  // 暫時無法立刻施放時仍接受核心的緩衝請求。飛行中主鍵沒有可送出的招式。
-  b.classList.toggle('unavailable', !channel && (!kind || !canStart(p, kind)))
-  if (b.disabled !== !kind) b.disabled = !kind
+  // 一般招式允許緩衝，飛行中的折返必須當刻可用。
+  b.classList.toggle('unavailable', !turning && !channel && (!kind || !canStart(p, kind)))
+  b.disabled = !turning && !kind
   b.style.setProperty('--fill', !kind ? '0%' : wait > 1 ? (1 - wait / total) * 100 + '%' : '100%')
 }
 onTap(el('notice'), () => {
@@ -336,10 +351,15 @@ onTap(el('notice'), () => {
 function hud(a: Fighter, b: Fighter, current: typeof world, trace?: Passage[], mode?:Plane) {
   const duel = !classic && !net.active && current.players.length===2
   el('duelMark').hidden = !duel
-  if (duel) show('duelMark',mode ? planeCaption(mode,!!lobby.stage.generation) : duelCaption(current))
+  if (duel) {
+    const series=mode && lab.series
+    const depth=!!lobby.stage.generation
+    show('duelMark',series ? series+' · '+planeCaption(mode!,depth,true)+' · #'+state.seed :
+      mode ? planeCaption(mode,depth) : duelCaption(current))
+  }
   const noRival = current.players.length === 4 && b.id === 'A'
-  show('aState', status(a, current.result,trace))
-  show('bState', noRival ? '已淘汰' : status(b, current.result,trace))
+  show('aState', status(a, current,trace))
+  show('bState', noRival ? '已淘汰' : status(b, current,trace))
   el('aCd').style.width = (1 - a.cooldown / c.cooldown) * 100 + '%'
   el('bCd').style.width = noRival ? '0%' : (1 - b.cooldown / c.cooldown) * 100 + '%'
   show('time', String(Math.ceil((limit - current.tick) / gameInfo.hz)).padStart(2, '0'))
@@ -418,7 +438,7 @@ function paint(now: number) {
   if (!touch) {
     const k = input.bindings
     const hint = [k.up, k.left, k.down, k.right].map(keyName).join('') + ' 移動　' +
-      keyName(k.throw) + ' 投擲／召回　' + keyName(k.melee) + ' 近戰　' + keyName(k.dash) + ' 衝刺　' +
+      keyName(k.throw) + (rules(world.series).manual?' 投擲／折返／召回　':' 投擲／召回　') + keyName(k.melee) + ' 近戰　' + keyName(k.dash) + ' 衝刺　' +
       keyName(k.direct) + ' 指定方向　' + keyName(k.cancel) + ' 取消'
     show('hint', hint)
   }
@@ -441,6 +461,8 @@ function paint(now: number) {
     result ? net.active || world.players.length > 2 ? '本局結束' :
       state.trial || lab.fixed ? '試驗局 · 回看可量判定' : '到設定查看本頁統計' : stepping ? '第 ' + world.tick + ' 刻' :
     a.stance?.kind === 'recall' ? '召回中 · 回中再推可退出' :
+    !state.pending[a.id] && canTurn(a,world.series) ? '可折返 · 再按投擲' :
+    turningBack(a) ? '折返中 · 停留無傷' :
     feedback ? feedback.message : next ? '紅區即將塌陷，快往內移動' :
     active === 'dash' ? '○ 安全　◇ 修正　× 墜落' + suffix :
     risk && (aiming || (!touch && !active)) ? risk + suffix :

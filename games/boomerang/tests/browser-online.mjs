@@ -5,7 +5,7 @@ import { runBrowser } from './chromium.mjs'
 const probe = `{
   const Base = window.WebSocket
   const inspect=payload=>{
-    if (['"trial"', '"radius"', '"tactics"', '"flight-1"', '"plane"', '"P0"', '"P1"', '"P2"'].some(key=>payload.includes(key))) seen.localSetting=true
+    if (['"trial"', '"radius"', '"tactics"', '"flight-1"', '"plane"', '"P0"', '"P1"', '"P2"', '"series"', '"series-1"', '"S0"', '"S1"', '"S2"', '"S3"', '"S4"', '"turn"', '"turnAt"', '"spent"'].some(key=>payload.includes(key))) seen.localSetting=true
   }
   const seen = window.seen = { connections:0, actions:[], states:[], turns:0, cancels:0, changes:0 }
   window.addEventListener('resize',()=>{ if (seen.phase==='play') seen.changes++ })
@@ -74,7 +74,8 @@ async function duel(page,pass) {
   const a = await page('/?actor=pip&map=grove-1',1190,720,probe)
   const b = await page('/.proxy/?actor=ember',360,740,probe)
   try {
-    const labEntry = process.argv.includes('--lab-entry')
+    const seriesEntry = process.argv.includes('--series-entry')
+    const labEntry = seriesEntry || process.argv.includes('--lab-entry')
     const local = "[document.querySelector('#radius').value,document.querySelector('#strategy').value,document.querySelector('#fixedDuel').checked]"
     if (labEntry) {
       await a.send('Page.bringToFront')
@@ -82,6 +83,7 @@ async function duel(page,pass) {
       await a.choose('difficulty','master')
       await a.press('#menu')
       assert.deepEqual(await a.evaluate(local),['B','original',false])
+      await a.press('#leaveSeries')
       await a.choose('radius','C')
       await a.choose('strategy','commit')
       assert.deepEqual(await a.evaluate(local),['C','commit',false])
@@ -92,10 +94,15 @@ async function duel(page,pass) {
       await b.send('Page.bringToFront')
       await b.wait(lit+' && document.body.classList.contains("picking")','手機單機選角頁')
       await b.press('#menu')
-      await b.press('#enterPlane')
-      await b.press('#P2')
+      if (seriesEntry) await b.press('#S4')
+      else {
+        await b.press('#leaveSeries')
+        await b.press('#enterPlane')
+        await b.press('#P2')
+      }
       await b.press('#close')
-      await b.wait("document.getElementById('route').textContent.includes('P2')",'手機胸口高度')
+      const marker=seriesEntry?'S4 組合 · P2':'P2 · B'
+      await b.wait("document.getElementById('route').textContent.includes('"+marker+"')",'手機胸口高度')
       await a.send('Page.bringToFront')
     }
     const code = await enter(a,pass)
@@ -126,7 +133,7 @@ async function duel(page,pass) {
     }
     if (labEntry) for (const client of [a,b]) {
       assert.deepEqual(await client.evaluate(local),['A','original',false])
-      assert.ok(await client.evaluate("document.getElementById('duelMark').hidden && document.getElementById('planeChoices').hidden"))
+      assert.ok(await client.evaluate("document.getElementById('duelMark').hidden && document.getElementById('planeChoices').hidden && document.getElementById('seriesPanel').hidden"))
     }
     await b.capture('online-360')
     await b.press('#meter',true)
@@ -276,7 +283,7 @@ async function duel(page,pass) {
     }
     if (labEntry) {
       for (const client of [a,b]) assert.equal(await client.evaluate('!!seen.localSetting'),false)
-      console.log('單機 C 與候選策略、P2 入房後清除，雙端 WS 無本機參數')
+      console.log('單機 C 與候選策略、'+(seriesEntry?'S4 P2':'高度比較 P2')+' 入房後清除，雙端 WS 無本機參數')
     }
     console.log('Chrome 桌機＋手機 D+ 與 B、代理路徑、換角換圖、斷線歸席、轉向、衝刺、近戰、投召、重賽與勝負一致')
   } catch (error) {
