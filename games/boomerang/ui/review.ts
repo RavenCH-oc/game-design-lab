@@ -32,6 +32,7 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
   let feedback: ReturnType<typeof practiceAdvice>
   let tape = recent
   let samePlane=false
+  let demo: 'kick'|'skip'|undefined
   const watch = el('watch'), bar = el('review'), play = el('playback')
   const range = el<HTMLInputElement>('scrub'), rate = el<HTMLSelectElement>('rate')
   const moment = el('moment'), cue = el('cue')
@@ -51,7 +52,8 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
     tape = recent
     requestAnimationFrame(()=>button.focus({ preventScroll: true }))
   }
-  function open(clip: Recap, compare=false) {
+  function open(clip: Recap, compare=false, example?:'kick'|'skip') {
+    demo=example
     tape = clip
     samePlane=clip===recent || compare
     judge.open((clip===recent || compare) && tape.at(tape.first).view.players.length===2,clip)
@@ -62,7 +64,7 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
     range.min = String(tape.first)
     range.max = String(tape.last)
     if (compare) {
-      tape.seek(closestTicks(tape,'A')[0] ?? tape.first)
+      tape.seek(demo ? 116 : closestTicks(tape,'A')[0] ?? tape.first)
       judge.measure()
     } else {
       tape.seek(tape.first)
@@ -124,7 +126,7 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
       marks = tape.marks()
       painted = t
     }
-    return { view, bounces, marks, samePlane, trace:tape.at(t).trace, reading:judge.frame(), now: milliseconds(t), example: tape !== recent }
+    return { view, bounces, marks, samePlane, demo, trace:tape.at(t).trace, reading:judge.frame(), now: milliseconds(t), example: tape !== recent }
   }
 
   return {

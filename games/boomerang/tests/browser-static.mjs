@@ -12,7 +12,7 @@ const mount='/samples/arena/v4/'
 const dist=new URL('../dist/',import.meta.url)
 const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript',
   '.json':'application/json','.txt':'text/plain','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'}
-const files=new Map(), cases=new Set()
+const files=new Map(), cases=new Set(), masterCases=new Set()
 for (const folder of ['','assets/']) {
   for (const f of await readdir(new URL(folder,dist),{withFileTypes:true})) {
     if (!folder && f.isDirectory() && f.name==='assets') continue
@@ -23,13 +23,17 @@ for (const folder of ['','assets/']) {
     if (f.name.endsWith('.json')) {
       const id=f.name.match(/^(.+)-[-\w]{8}\.json$/)?.[1]
       assert.ok(id)
-      assert.deepEqual(bytes,await readFile(new URL('../trials/maps/replays/'+id+'.json',import.meta.url)))
-      cases.add(id)
+      const master=id==='combo' || id==='noKick'
+      const folder=master?'master/reference':'maps/replays'
+      assert.deepEqual(bytes,await readFile(new URL('../trials/'+folder+'/'+id+'.json',import.meta.url)))
+      if (master) masterCases.add(id)
+      else cases.add(id)
     }
     files.set(mount+name,{type,bytes})
   }
 }
 assert.equal(cases.size,13)
+assert.deepEqual(masterCases,new Set(['combo','noKick']))
 assert.deepEqual(files.get(mount+'assets/THREE-LICENSE.txt')?.bytes,await readFile(new URL('../assets/THREE-LICENSE.txt',import.meta.url)))
 const requests=new Set(), misses=[]
 const policy="default-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
@@ -97,6 +101,23 @@ async function check(page) {
     }
     assert.equal(loaded(),13)
     assert.deepEqual(await p.evaluate('bad'),[])
+    await p.choose('gameType','duel')
+    await p.choose('difficulty','master')
+    for (const [i,button] of ['kickDemo','skipDemo'].entries()) {
+      await p.press('#menu')
+      await p.press('#S2')
+      await p.press('#M1')
+      await p.evaluate("document.getElementById('masterExamples').scrollIntoView({block:'center'})")
+      await p.frames()
+      assert.equal(loaded(),13+i)
+      await p.press('#'+button)
+      await p.wait("document.getElementById('moment').textContent==='第 116 刻' && document.body.classList.contains('reviewing')",'大師戰例')
+      assert.equal(loaded(),14+i)
+      await seek(p,117)
+      assert.equal(await p.evaluate("document.getElementById('reading').textContent.includes('命中')"),i===0)
+      await closeCase(p,'harbor-1')
+    }
+    assert.deepEqual(await p.evaluate('bad'),[])
     await p.resize(360,740,2)
     await p.enableTouch()
     await p.frames()
@@ -121,7 +142,7 @@ try {
   await runBrowser(false,async({page})=>check(page),{staticPort:server.address().port})
   assert.deepEqual(misses,[])
   assert.deepEqual([...files.keys()].filter(f=>!requests.has(f)),[mount+'assets/THREE-LICENSE.txt'])
-  console.log('靜態子目錄、限制同源、圖鑑往返、13 戰例、單機點投勝利、平面與經典入口',
+  console.log('靜態子目錄、限制同源、圖鑑往返、13 舊戰例與 2 大師戰例、單機點投勝利、平面與經典入口',
     {files:files.size,requested:requests.size,bytes:Array.from(files.values()).reduce((n,f)=>n+f.bytes.length,0)})
 } finally {
   server.close()

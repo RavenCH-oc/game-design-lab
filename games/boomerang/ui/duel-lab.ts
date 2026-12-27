@@ -1,5 +1,6 @@
 import { createSeries, seriesIds, type Series, createState, createTrial, radii, type Brake, type MapId, type Mode, type Start, type Snapshot } from '../index.ts'
 import { heights, planeCaption, type Plane } from './plane.ts'
+import { masterMode, type MasterMode } from './master.ts'
 import { el } from './input.ts'
 
 export function duelCaption(view: Snapshot) {
@@ -27,17 +28,28 @@ export function duelLab(change: () => void, editable:()=>boolean) {
   const fixed = el<HTMLInputElement>('fixedDuel')
   const seedMode=el<HTMLSelectElement>('seedMode')
   let series:Series|undefined
+  let master:MasterMode|undefined
+  for (const choice of ['M0','M1'] as const) el(choice).onclick=()=>{
+    if (!editable() || !master || master===choice) return
+    master=choice
+    change()
+  }
   let current: Start | undefined
   let plane:Plane|undefined
   const modes=Object.keys(heights) as Plane[]
   const note=el('planeNote'), intro=note.textContent
   let shown=''
   function reflect(depth:boolean) {
-    const key=(series ?? plane ?? 'off')+depth
+    const key=(series ?? plane ?? 'off')+depth+(master ?? '')
     if (key===shown) return
     shown=key
     el('seriesPanel').hidden=!series
     el('legacyDuel').hidden=!!series
+    el('masterTrial').hidden=el('masterExamples').hidden=!master
+    for (const choice of ['M0','M1']) el(choice).setAttribute('aria-pressed',String(master===choice))
+    el('masterHint').textContent=master==='M1'
+      ? '大師仍會逼近，但不能揮砍或格擋。禁刀計數含重複嘗試，你的攻擊不受限。'
+      : '大師照常揮砍和格擋。試著在他投出後側衝、偏投，再把他踢進回程線。'
     if (series) {
       el('seriesNote').textContent=hints[series]
       el('seriesLocks').textContent=(depth?'P2 胸口':'2D P0 地面')+' · B 0.58 m · 原策略 · C150'
@@ -102,6 +114,7 @@ export function duelLab(change: () => void, editable:()=>boolean) {
       if (active && start==='duel') series='S0'
     }
     current = active ? start : undefined
+    master=masterMode(series,mode,start,master)
     el('enterSeries').hidden=current!=='duel'
     if (series) el('menu').dataset.series=series
     else delete el('menu').dataset.series
@@ -139,5 +152,5 @@ export function duelLab(change: () => void, editable:()=>boolean) {
     const flags=[fixed.checked?'定點':'',view.trial?.tactics==='commit'?'新策略':''].filter(Boolean)
     return flags.length ? name.split(' · ')[0]+' · '+flags.join(' ') : name
   }
-  return { prepare, begin, caption, enter, reflect, get plane(): Plane|undefined { return series?'P2':plane }, get series(){ return series }, get fixed() { return fixed.checked } }
+  return { prepare, begin, caption, enter, reflect, get plane(): Plane|undefined { return series?'P2':plane }, get series(){ return series }, get master(){ return master }, get fixed() { return fixed.checked } }
 }

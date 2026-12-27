@@ -406,10 +406,18 @@ body:not(.voyage) .voyageOnly,.voyage .newLink,.voyage:not(.picking) :is(#deck,#
 #duelLab #edgeCase{background:#146466;border:1px solid #80ece0;color:white}
 #duelLab span{font-size:14px;color:#bfe8ff}
 .voyage .clock{position:relative}
-#duelMark{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;
+#masterTrial>div,#masterExamples>div{display:flex;gap:6px}
+#masterTrial button,#masterExamples button{flex:1;min-width:0;font-size:14px;padding:4px;min-height:44px}
+#panel #masterTrial [aria-pressed=true]{background:#80f3de;color:#092e43;border-color:#bcfff1}
+#panel #masterTrial #M1[aria-pressed=true]{background:#ffdc82;color:#332100;border-color:#ffeac2}
+#panel #duelLab #masterHint{color:#c7f9f4}
+#masterExamples button{color:#ffe6a0;border-color:#ab8e56}
+#duelStrip #masterMark{margin-left:6px;padding-left:6px;border-left:1px solid #59909d;color:#86f9e6}
+#duelStrip #masterMark[data-muted]{color:#ffcc86}
+#duelStrip{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;
   color:#fff2ab;background:#0b2339f5;border:1px solid #ffdb72;border-radius:12px;font:700 12px/1.45 system-ui;
   padding:0 7px;letter-spacing:.015em;font-variant-numeric:tabular-nums}
-.voyage.touch #duelMark{font-size:11px;top:calc(100% + 2px);padding:0 5px}
+.voyage.touch #duelStrip{font-size:11px;top:calc(100% + 2px);padding:0 5px}
 .voyage.touch:not(.bottomControls) .clock:has(#duelMark:not([hidden])){margin-bottom:21px}
 #panel #duelLab label{font-size:14px;min-height:48px;padding:5px 0}
 #duelLab select{font-size:14px;max-width:65%;min-width:0}

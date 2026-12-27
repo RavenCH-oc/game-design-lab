@@ -33,7 +33,7 @@
   </header>
   <section id="hud" aria-label="對戰狀態">
     <div class="side cyan"><img id="aFace" alt="" class="voyageOnly"><b>玩家</b><span id="aState"></span><i><em id="aCd"></em></i></div>
-    <div class="clock"><strong id="time">45</strong><small id="stage">準備</small><span id="duelMark" hidden></span></div>
+    <div class="clock"><strong id="time">45</strong><small id="stage">準備</small><span id="duelStrip" hidden><span id="duelMark" hidden></span><span id="masterMark" hidden></span></span></div>
     <div class="side red"><img id="bFace" alt="" class="voyageOnly"><b>陪練</b><span id="bState"></span><i><em id="bCd"></em></i></div>
   </section>
   <section id="arena">
@@ -164,10 +164,22 @@
         </div>
         <p id="seriesNote" aria-live="polite"></p>
         <p id="seriesLocks"></p>
+        <section id="masterTrial" aria-label="大師揮砍對照" hidden>
+          <div role="group" aria-label="大師模式">
+            <button id="M0">M0 原版大師</button>
+            <button id="M1">M1 禁揮砍</button>
+          </div>
+          <p id="masterHint" aria-live="polite"></p>
+        </section>
         <label id="seedChoice"><span id="seedLabel"></span><select id="seedMode" aria-label="種子模式" autocomplete="off">
           <option value="normal">正常換種子對戰</option>
           <option value="same">同種子比較</option>
         </select></label>
+        <section id="masterExamples" aria-label="回程踢擊戰例" hidden>
+          <p>極光台 · M0 戰例 #4001<br>停在第 116 刻，按「+1 刻」看回程。</p>
+          <div><button id="kickDemo">有踢 · 命中</button><button id="skipDemo">不踢 · 落敗</button></div>
+          <p id="demoError" role="status" hidden>戰例載入失敗，請重試。</p>
+        </section>
         <button id="leaveSeries">退出對照 · 高度、距離與策略</button>
       </section>
       <section id="legacyDuel">

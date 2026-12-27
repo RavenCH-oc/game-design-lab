@@ -7,6 +7,7 @@ import type { FallKind, Fighter, Mode, RecallReject, Seat, Start, Vec } from '..
 import { arena } from './arena.ts'
 import { createRoyaleCandidate } from '../ai/royale-candidate.ts'
 import { beyondReach, duelCaption, duelLab } from './duel-lab.ts'
+import { masterInput } from './master.ts'
 import { edgeExample } from './edge-example.ts'
 import { heights, planeCaption, type Plane } from './plane.ts'
 import { Recap } from './recap.ts'
@@ -56,6 +57,7 @@ const tips = {
 let seed = classic ? 41 : 42, state = createState(seed), world = snapshot(state)
 let following: Seat | undefined
 let cast: Cast = lineup(), bots: Partial<Record<Seat, Bot>> = {}
+let removed: number[] = []
 const speeds = { match:false, practice:false }
 function setSpeed(value?: boolean) {
   const group = !classic && state.start !== 'duel' ? 'practice' : 'match'
@@ -200,10 +202,16 @@ function reset(run: boolean) {
   setSpeed()
   cast = lobby.cast
   bots = {}
+  removed = []
   const trial = multi && !net.active ? lobby.trial() : undefined
   for (const p of state.players.slice(1)) {
     const strategy = Math.imul(state.seed + (p.team - 2) * 947, 2654435761)
-    bots[p.id] = trial ? createRoyaleCandidate(strategy,trial) : createBot(strategy, lobby.mode)
+    const bot = trial ? createRoyaleCandidate(strategy,trial) : createBot(strategy, lobby.mode)
+    if (local && p.id==='B' && lab.master) {
+      const input=masterInput(bot,p.id,lab.master)
+      bots[p.id]=input.decide
+      removed=input.removed
+    } else bots[p.id]=bot
   }
   stats.begin()
   feedback = undefined
@@ -348,13 +356,21 @@ onTap(el('notice'), () => {
   const i = live.findIndex(p => p.id === following)
   following = live[(i + 1) % live.length]?.id
 })
-function hud(a: Fighter, b: Fighter, current: typeof world, trace?: Passage[], mode?:Plane) {
+function hud(a: Fighter, b: Fighter, current: typeof world, trace?: Passage[], mode?:Plane, demo?:'kick'|'skip') {
   const duel = !classic && !net.active && current.players.length===2
-  el('duelMark').hidden = !duel
+  el('duelStrip').hidden = el('duelMark').hidden = !duel
+  const master=duel && mode && current.series==='S2' ? lab.master : undefined
+  const badge=el('masterMark')
+  badge.hidden=!master && !demo
+  badge.toggleAttribute('data-muted',!demo && master==='M1')
+  // 回看倒帶時只計到游標當刻，合成戰例不沿用當局模式或計數。
+  const count=current===world ? removed.length : removed.filter(t=>t<=current.tick).length
+  show('masterMark',demo ? 'M0 '+(demo==='kick'?'有踢':'不踢') :
+    master==='M1' ? 'M1 禁刀 ×'+count : master ? 'M0 原版':'')
   if (duel) {
     const series=mode && lab.series
     const depth=!!lobby.stage.generation
-    show('duelMark',series ? series+' · '+planeCaption(mode!,depth,true)+' · #'+state.seed :
+    show('duelMark',series ? series+' · '+planeCaption(mode!,depth,true)+' · #'+(demo ? 4001:state.seed) :
       mode ? planeCaption(mode,depth) : duelCaption(current))
   }
   const noRival = current.players.length === 4 && b.id === 'A'
@@ -365,13 +381,13 @@ function hud(a: Fighter, b: Fighter, current: typeof world, trace?: Passage[], m
   show('time', String(Math.ceil((limit - current.tick) / gameInfo.hz)).padStart(2, '0'))
 }
 function paintReview(at: number) {
-  const { view, bounces, marks, now, example, reading, trace, samePlane } = instant.frame(at)
+  const { view, bounces, marks, now, example, reading, trace, samePlane, demo } = instant.frame(at)
   if (!drawFrame('review',view,display.camera,lobby.stage.generation,at)) return
   const a = view.players[0], b = target(view)
   const who = example ? (id: Seat) => id + ' ' + actors[cast[id]].name : label
   lobby.update(view, cast, b, false, false, false, who, example)
   const mode=samePlane ? lab.plane : undefined
-  hud(a, b, view,trace,mode)
+  hud(a, b, view,trace,mode,demo)
   show('stage', example ? '戰例' : '回看')
   const options = {
     online: false, hitbox: hitbox && !reading, trails: false, direction: a.face, dash: a.face, canceled: true,
@@ -511,11 +527,33 @@ function describeCase() {
 }
 let request: AbortController | undefined
 function cancelCase() {
+  el('demoError').hidden=true
   if (!request) return
   request.abort()
   request = undefined
   screenCase.disabled = false
   describeCase()
+}
+for (const demo of ['kick','skip'] as const) el(demo+'Demo').onclick=async()=>{
+  const before=state
+  const allowed=()=>!!lab.master && state===before && !net.active && !playing && !world.tick &&
+    !panel.hidden && !instant.active
+  if (!allowed()) return
+  cancelCase()
+  const current=new AbortController()
+  request=current
+  try {
+    const { masterExample }=await import('./examples.ts')
+    if (request!==current || !allowed()) return
+    const clip=await masterExample(demo,current.signal)
+    if (request!==current || !allowed()) return
+    panel.hidden=true
+    instant.open(clip,true,demo)
+  } catch {
+    if (request===current && allowed()) el('demoError').hidden=false
+  } finally {
+    if (request===current) request=undefined
+  }
 }
 exampleSelect.onchange = () => { cancelCase(); describeCase() }
 screenCase.onclick = async () => {
