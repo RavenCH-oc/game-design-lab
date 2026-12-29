@@ -1,0 +1,34 @@
+{
+  "node": "v24.19.0",
+  "seconds": 21.08,
+  "matches": 324,
+  "ticks": 65344,
+  "peakMiB": 281.02,
+  "decisions": [
+    {
+      "mode": "normal",
+      "calls": 60100,
+      "p95ms": 0.192
+    },
+    {
+      "mode": "master",
+      "calls": 67779,
+      "p95ms": 0.402
+    },
+    {
+      "mode": "easy",
+      "calls": 10889,
+      "p95ms": 0.1253
+    },
+    {
+      "mode": "hard",
+      "calls": 19802,
+      "p95ms": 0.285
+    },
+    {
+      "mode": "sparring",
+      "calls": 5064,
+      "p95ms": 0.0352
+    }
+  ]
+}

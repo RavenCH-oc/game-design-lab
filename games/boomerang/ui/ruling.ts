@@ -1,6 +1,7 @@
 import { radii, type Passage, type DuelSeat } from '../index.ts'
 import type { Recap } from './recap.ts'
 import { el } from './input.ts'
+import { isTerrainId } from '../core/terrain.ts'
 
 export function closestTicks(tape: Recap, owner: DuelSeat) {
   const ticks: number[] = []
@@ -19,13 +20,13 @@ export function closestTicks(tape: Recap, owner: DuelSeat) {
   return ticks
 }
 
-export function describePassage(sample: Passage) {
+export function describePassage(sample: Passage, terrain=false) {
   const {phase, reason, distance, radius} = sample
   const leg = {out:'去程',back:'回程',hover:'停留'}[phase]
   const gap = distance-radius
   const why = reason==='clear' ?
     (gap>0.000005 ? '差 '+(gap*100).toFixed(2)+' cm' : '極近未判中') :
-    {wall:'先撞柱',parry:'被格擋',catch:'先接回',hit:'命中',hover:'無傷害'}[reason]
+    {wall:terrain?'先撞牆':'先撞柱',parry:'被格擋',catch:'先接回',hit:'命中',hover:'無傷害'}[reason]
   return leg+' · '+why+'\n'+distance.toFixed(3)+' m ／ 界 '+radius.toFixed(2)+' m'
 }
 
@@ -79,7 +80,7 @@ export function ruling(recent: Recap, resize: ()=>void) {
     const actor = point.view.players[id==='A'?0:1]
     const phase = actor.stance?.kind==='throw' ? '蓄力中' :
       actor.blade.phase==='down' ? '落地無傷' : actor.blade.phase==='out' ? '剛離手' : '未飛行'
-    const label = sample ? describePassage(sample) :
+    const label = sample ? describePassage(sample,isTerrainId(point.view.mapId)) :
       phase+' · 界 '+(point.view.trial?.radius ?? radii.A).toFixed(2)+' m\n'+
       (ticks.length ? '按最近刻定位' : '片段無飛行')
     if (label!==read.textContent) read.textContent = label

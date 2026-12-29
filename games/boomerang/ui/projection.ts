@@ -1,13 +1,29 @@
 import { planePoint } from './plane.ts'
 import { settings as c } from '../index.ts'
-import type { Fighter, Seat, Vec } from '../index.ts'
+import type { Fighter, Passage, Seat, Vec } from '../index.ts'
 import { add, dist, scale, sub, unit, wall } from '../core/geometry.ts'
+import { getTerrain, type FieldId } from '../core/maps.ts'
+import { isTerrainId } from '../core/terrain.ts'
 
 export type Area = { x: number, y: number, width: number, height: number }
 type Axes = { portrait: boolean, tilt: number }
 export type Camera = Axes & { origin: Vec, zoom: number, area: Area }
+export const verticalPitch = 0.84
 
-export function fit(area: Area, touch: boolean, portrait: boolean): Camera {
+// 白模保留開場的完整畫幅，縮圈後仍能看見圈外擋鏢的實體。上緣多留角色與鏢的高度。
+export function terrainFit(area: Area, touch: boolean, portrait: boolean, field: Vec): Camera {
+  const { x, y, width, height } = area
+  const span = field.x * 2, cross = field.y * 2
+  const zoom = Math.max(1, portrait ?
+    Math.min(height / (span + 2.36), width * verticalPitch / (cross + 1.42)) :
+    Math.min(width / (span + 1.42), height / (cross * (touch ? 0.70 : 0.74) + 2.2)))
+  const tilt = portrait ? 1 / verticalPitch :
+    touch ? Math.max(0.70, Math.min(0.92, (height / zoom - 2.2) / cross)) : 0.74
+  return { area, zoom, tilt, portrait, origin: { x: x + width / 2, y: y + height / 2 + zoom * 0.32 } }
+}
+
+export function fit(area: Area, touch: boolean, portrait: boolean, mapId?: FieldId): Camera {
+  if (isTerrainId(mapId)) return terrainFit(area, touch, portrait, getTerrain(mapId).stages[0]!)
   const { x, y, width, height } = area
   const long = portrait ? height : width, short = portrait ? width : height
   const field = c.stages[0]
@@ -22,9 +38,8 @@ export function fit(area: Area, touch: boolean, portrait: boolean): Camera {
 
 // 海風版直式以螢幕短邊定尺度，保持圓形底座在三維相機下的自然長寬比。
 // 只改視窗到世界的映射，2D 回退和 3D 共用；原版投影仍由 fit 重現。
-export const verticalPitch = 0.84
-export function battleFit(area: Area, touch: boolean, portrait: boolean): Camera {
-  if (!portrait) return fit(area, touch, false)
+export function battleFit(area: Area, touch: boolean, portrait: boolean, mapId?: FieldId): Camera {
+  if (!portrait || isTerrainId(mapId)) return fit(area, touch, portrait, mapId)
   const zoom = Math.max(1, Math.min(area.height / 19.8, area.width * verticalPitch / 13.2))
   return { area, zoom, tilt: 1 / verticalPitch, portrait,
     origin: { x: area.x + area.width / 2, y: area.y + area.height / 2 - zoom * 0.18 } }
@@ -53,7 +68,7 @@ export function worldPoint(camera: Camera, screen: Vec, delta = false) {
   return unproject(scale(v, 1 / camera.zoom), camera)
 }
 
-export function shotPreview(pos: Vec, dir: Vec, mapId?: import('../core/maps.ts').MapId) {
+export function shotPreview(pos: Vec, dir: Vec, mapId?: FieldId) {
   const delta = scale(unit(dir), c.range)
   const hit = wall(pos, delta, c.blade, mapId)
   const t = Math.min(1, hit.time)
@@ -84,13 +99,13 @@ export function droppedBlade(axes: Axes, end: Vec, tick: number, bounce?: { tick
 
 // 柱後的活動角色與鏢都需要看得見。岸邊彈回時取同一刻的鏢心，地面拾取圈仍留在終點。
 export function coverPoints(axes: Axes, players: readonly Fighter[], tick: number,
-  bounces: Partial<Record<Seat, { tick: number, path: Vec[] }>>, height=0) {
+  bounces: Partial<Record<Seat, { tick: number, path: Vec[] }>>, height=0, reading?: Pick<Passage,'owner'|'blade'>) {
   const points: Vec[] = []
   for (const { id, pos, blade } of players) {
     points.push(pos)
     if (blade.phase !== 'held') points.push(blade.phase === 'down' && bounces[id] ?
       droppedBlade(axes, blade.pos, tick, bounces[id]).center :
-      blade.phase==='down' ? blade.pos : planePoint(blade.pos,axes,height))
+      blade.phase==='down' ? blade.pos : planePoint(reading?.owner===id ? reading.blade : blade.pos,axes,height))
   }
   return points
 }

@@ -3,8 +3,8 @@ import { duelProfiles } from './ai/profiles.ts'
 import { settings as c } from './core/config.ts'
 import { canStart } from './core/actions.ts'
 import { player } from './core/engine.ts'
-import { add, bounds, crossesVoid, dist, ground, length, preview, scale, sub, sweep, unit, wall, zero } from './core/geometry.ts'
-import type { MapId } from './core/maps.ts'
+import { add, bounds, clearance as edgeDistance, crossesVoid, dist, ground, length, preview, scale, sub, sweep, unit, wall, zero } from './core/geometry.ts'
+import type { FieldId } from './core/maps.ts'
 import type { Bot, Command, Fighter, Vec, View } from './core/types.ts'
 import { byBearing, tacticalBot, type Difficulty } from './ai/tactics.ts'
 import { stoppable } from './ai/motion.ts'
@@ -23,14 +23,14 @@ function danger(p: Fighter, enemy: Fighter, radius: number = radii.A) {
 }
 
 // 從可走扇區選短程目標。以固定偏側繞柱，避免在正中央來回換邊。
-function steer(p: Fighter, enemy: Fighter, goal: Vec, tick: number, side: number, dodge: boolean, mapId?: MapId) {
-  const b = bounds(tick + 36)
+function steer(p: Fighter, enemy: Fighter, goal: Vec, tick: number, side: number, dodge: boolean, mapId?: FieldId) {
+  const b = bounds(tick + 36, mapId)
   let best = zero(), cost = Infinity
   for (const d of directions) {
     const q = add(p.pos, d, 1.4)
-    if (crossesVoid(p.pos, q, bounds(tick), mapId) || wall(p.pos, sub(q, p.pos), c.radius, mapId).time < 1) continue
+    if (crossesVoid(p.pos, q, bounds(tick, mapId), mapId) || wall(p.pos, sub(q, p.pos), c.radius, mapId).time < 1) continue
     const blocked = wall(q, sub(goal, q), c.blade, mapId).time < 1
-    const margin = Math.min(b.x - Math.abs(q.x), b.y - Math.abs(q.y))
+    const margin = edgeDistance(q,b)
     let score = dist(q, goal) + (blocked ? 1.6 : 0) + Math.max(0, 0.48 - margin) * 4
     if (blocked) score += d.y * side * 0.65
     if (dodge) {
@@ -82,9 +82,9 @@ export function createBot(seed = 0, mode: Mode = 'sparring', brakeCheck = baseli
       const lead = add(vec, enemy.vel, Math.min(0.27, distance / 17))
       const dir = unit(add(lead, { x: -lead.y, y: lead.x }, error))
       const dodge = danger(p, enemy,world.trial?.radius), down = p.blade.phase === 'down'
-      const retrieving = down && ground(p.blade.pos, bounds(tick), mapId) && dist(p.pos, p.blade.pos) < 3
+      const retrieving = down && ground(p.blade.pos, bounds(tick, mapId), mapId) && dist(p.pos, p.blade.pos) < 3
         && wall(p.pos, sub(p.blade.pos, p.pos), c.radius, mapId).time === Infinity
-        && !crossesVoid(p.pos, p.blade.pos, bounds(tick), mapId)
+        && !crossesVoid(p.pos, p.blade.pos, bounds(tick, mapId), mapId)
       const goal = retrieving ? p.blade.pos : enemy.pos
       let next = steer(p, enemy, goal, tick, side, dodge, mapId)
       let action: Command | undefined
@@ -110,7 +110,7 @@ export function createBot(seed = 0, mode: Mode = 'sparring', brakeCheck = baseli
           preview(p.pos, cmd.dir, tick, mapId).how === 'safe')) action = cmd
       plan = undefined
     }
-    if (crossesVoid(p.pos, add(p.pos, move, 0.45), bounds(tick), mapId)) move = zero()
+    if (crossesVoid(p.pos, add(p.pos, move, 0.45), bounds(tick, mapId), mapId)) move = zero()
     if (brakeCheck && !p.dash && !stoppable(p, move, world)) move = zero()
     if (action?.kind === 'dash') move = zero()
     // 新版場地：閃避與召回同刻時只留閃避。無地圖欄位的舊研究保留既有請求與拒絕事件。

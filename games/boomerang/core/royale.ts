@@ -2,11 +2,11 @@ import { settings as c } from './config.ts'
 import { hold } from './actions.ts'
 import { strikes } from './combat.ts'
 import { add, dot, length, scale, sub, unit, zero } from './geometry.ts'
-import type { MapId } from './maps.ts'
+import type { FieldId } from './maps.ts'
 import type { Cause, Death, Event, Fighter, Seat, State, Vec } from './types.ts'
 
 // 混戰獨立候選。判定碰到同一個目標的多道推力時，先取合力，再限制於一次踢擊的距離。
-export function groupKicks(players: Fighter[], events: Event[], push: (p: Fighter, d: Vec) => void, mapId?: MapId) {
+export function groupKicks(players: Fighter[], events: Event[], push: (p: Fighter, d: Vec) => void, mapId?: FieldId) {
   const vectors = new Map<Fighter, Vec[]>()
   for (const p of players) {
     if (p.stance?.kind !== 'kick') continue

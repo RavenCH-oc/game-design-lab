@@ -1,6 +1,6 @@
 import { radii } from '../core/contact.ts'
 import { gameInfo, settings as c } from '../core/config.ts'
-import { bounds, crossesVoid, dashStep, dist, dot, ground, length, scale, slide, sub, sweep, unit, walkVelocity, wall, zero } from '../core/geometry.ts'
+import { bounds, clearance as edgeDistance, crossesVoid, dashStep, dist, dot, ground, length, scale, slide, sub, sweep, unit, walkVelocity, wall, zero } from '../core/geometry.ts'
 import type { Fighter, Snapshot, Vec } from '../core/types.ts'
 import type { Threat } from './forecast.ts'
 import type { Profile } from './profiles.ts'
@@ -11,7 +11,7 @@ export function stoppable(p: Fighter, move: Vec, world: Snapshot) {
   let pos = p.pos, vel = walkVelocity(p.vel, move, brake)
   for (let dt = 1; length(vel); dt++) {
     for (const end of slide(pos, scale(vel, 1 / gameInfo.hz), mapId)) {
-      if (crossesVoid(pos, end, bounds(tick + dt), mapId)) return false
+      if (crossesVoid(pos, end, bounds(tick + dt, mapId), mapId)) return false
       pos = end
     }
     vel = walkVelocity(vel, undefined, brake)
@@ -46,12 +46,12 @@ export function pathFor(m: Motion, toward: Vec, dash = false) {
       if (m.checkSegments) {
         // 每段滑牆或直行均可能在相鄰終點間短暫穿坑，與送出前的煞停檢查用相同判斷。
         for (const q of points) {
-          if (crossesVoid(pos, q, bounds(tick + t), mapId)) return path
+          if (crossesVoid(pos, q, bounds(tick + t, mapId), mapId)) return path
           pos = q
         }
       } else {
         pos = points.at(-1)!
-        if (!ground(pos, bounds(tick + t), mapId)) break
+        if (!ground(pos, bounds(tick + t, mapId), mapId)) break
       }
     }
     path.push(pos)
@@ -100,8 +100,8 @@ function risk(m: Motion, path: Vec[]) {
 function cost(m: Motion, dir: Vec, path: Vec[]) {
   if (path.length <= m.level.horizon) return Infinity
   const { world, goal, target, level, self } = m
-  const end = path.at(-1)!, limit = bounds(world.tick + 84)
-  const clearance = Math.min(limit.x - Math.abs(end.x), limit.y - Math.abs(end.y))
+  const end = path.at(-1)!, limit = bounds(world.tick + 84, world.mapId)
+  const clearance = edgeDistance(end,limit)
   const axis = unit(sub(target.foe.pos, self.pos))
   const bend = axis.x * dir.y - axis.y * dir.x
   const orbit = m.distance > 1.5 ? 0.38 : 0.035

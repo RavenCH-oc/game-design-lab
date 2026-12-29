@@ -5,7 +5,10 @@ import { edgeBand } from './projection.ts'
 import { add, dist, sub, unit } from '../core/geometry.ts'
 import { battleFit, droppedBlade, fit, onScreen, project, screenPoint, shotPreview, unproject, worldPoint, type Camera } from './projection.ts'
 
-import { getMap } from '../core/maps.ts'
+import { getMap, type ArenaMap, type FieldId } from '../core/maps.ts'
+import type { Terrain } from '../core/terrain.ts'
+import { flatTerrain, markWalls } from '../scenery/terrain-flat.ts'
+import { tones } from '../scenery/terrain-shape.ts'
 import { colors } from '../roster.ts'
 import type { ReviewMarks } from './recap.ts'
 import { separate, type Label } from './labels.ts'
@@ -29,14 +32,14 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
   const background = document.createElement('canvas')
   const bg = background.getContext('2d')!
   let camera: Camera, zoom = 1, w = 0, h = 0, sx = 1, sy = 1, cache = ''
-  let touch = false, map = getMap()
+  let touch = false, map: ArenaMap | Terrain = getMap()
   function resize() {
     const r = canvas.getBoundingClientRect(), box = field.getBoundingClientRect()
     w = Math.max(1, r.width)
     h = Math.max(1, r.height)
     touch = document.body.classList.contains('touch')
     camera = (modern ? battleFit : fit)({ x: box.left - r.left, y: box.top - r.top, width: box.width, height: box.height },
-      touch, document.body.classList.contains('portrait'))
+      touch, document.body.classList.contains('portrait'), map.id)
     zoom = camera.zoom
     const ratio = Math.min(2, window.devicePixelRatio || 1)
     background.width = canvas.width = Math.round(w * ratio)
@@ -46,6 +49,14 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     cache = ''
   }
   resize()
+  // 送出瞄準與繪製 3D 前就要選好地圖，讓兩層畫面和輸入從換圖首幀起共用相機。
+  function selectMap(id?: FieldId) {
+    const next = getMap(id)
+    if (next === map) return
+    const reframe = 'walls' in map || 'walls' in next
+    map = next
+    if (reframe) resize()
+  }
   const observer = new ResizeObserver(resize)
   observer.observe(canvas)
   observer.observe(field)
@@ -89,11 +100,18 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     }
   }
   function terrain(s: Snapshot) {
-    const b = bounds(s.tick), next = warning(s.tick)
+    const b = bounds(s.tick,s.mapId), next = warning(s.tick,s.mapId)
     const id = map.id + '/' + b.tick + '/' + next?.tick
     if (cache === id) return
     cache = id
     bg.setTransform(sx, 0, 0, sy, 0, 0)
+    if ('walls' in map) {
+      bg.fillStyle = tones.sea
+      bg.fillRect(0,0,w,h)
+      transform(bg)
+      flatTerrain(bg,map,b,next)
+      return
+    }
     const sea = bg.createLinearGradient(0, 0, 0, h)
     sea.addColorStop(0, '#266887'); sea.addColorStop(1, '#0a2844')
     bg.fillStyle = sea
@@ -304,6 +322,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
   function throwGuide(origin: Vec, dir: Vec, detailed: boolean) {
     // 先在地面座標算柱與射程，畫線與邊緣裁切才切到飛行高度。
     const shot = shotPreview(origin, dir, map.id)
+    const impact = 'walls' in map ? '撞牆' : '撞柱'
     const start=air(origin), end=air(shot.end)
     const { pos, clipped } = onScreen(camera, start, end, 0.5 * zoom)
     const color = shot.blocked ? '#ffc15b' : colors.A
@@ -317,7 +336,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       const arrow = [add(base, side, 0.24), pos, add(base, side, -0.24)]
       line(ctx, arrow, ink, 0.23)
       line(ctx, arrow, color, 0.11)
-      label((shot.blocked ? '撞柱 ' : '折返 ') + shot.distance.toFixed(1) + ' m', pos, color, 0.65)
+      label((shot.blocked ? impact+' ' : '折返 ') + shot.distance.toFixed(1) + ' m', pos, color, 0.65)
       return
     }
     circle(ctx, pos, detailed ? 0.34 : 0.21, ink)
@@ -327,7 +346,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
         line(ctx, [add(pos, d, -r), add(pos, d, r)], color, 0.075)
       }
     } else circle(ctx, pos, detailed ? 0.21 : 0.12, color, 0.08)
-    if (detailed) label(shot.blocked ? '撞柱' : '折返', pos, color, 0.55)
+    if (detailed) label(shot.blocked ? impact : '折返', pos, color, 0.55)
   }
 
   function dashGuide(start: Vec, dir: Vec, tick: number, transparent: boolean, passive?: Snapshot, edge?: number) {
@@ -436,7 +455,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
   function draw(s: Snapshot, o: Options, traces: Vec[][]) {
     elevation=o.depth ? o.height ?? 0 : 0
     captions.length = 0
-    map = getMap(s.mapId)
+    selectMap(s.mapId)
     ctx.resetTransform()
     if (o.depth) ctx.clearRect(0,0,canvas.width,canvas.height)
     else {
@@ -447,6 +466,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     const a = player(s, 'A')
     if (o.trails) traces.forEach((path, i) => line(ctx, i%2 && elevation ? path.map(air) : path, i % 2 ? '#ffd56b' : '#fafdff', 0.07))
     if (o.hitbox) for (const p of map.pillars) circle(ctx, p, c.pillar, '#ff006e', 0.045)
+    if (o.hitbox && 'walls' in map) markWalls(ctx,map.walls)
     if (!s.result && !a.dead && !o.canceled && !o.previewOnly) {
       if (o.active === 'kick' || o.active === 'slash') {
         arc(a.pos, o.direction, c[o.active], ink, 0.12)
@@ -524,5 +544,5 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
       magnify(s,o.reading,tone)
     }
   }
-  return { draw, invert, resize, get camera() { return camera }, get size() { return { w, h } } }
+  return { draw, invert, resize, selectMap, get camera() { return camera }, get size() { return { w, h } } }
 }

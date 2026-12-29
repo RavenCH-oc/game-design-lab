@@ -4,6 +4,7 @@ import {
 } from 'three'
 import { createActor, createBlade } from '../cast/actors.mjs'
 import { createIsland } from '../scenery/island.mjs'
+import { createTerrainScene } from '../scenery/terrain.mjs'
 import { spin } from '../core/series.ts'
 import { gameInfo } from '../core/config.ts'
 import { bounds, warning } from '../core/geometry.ts'
@@ -159,17 +160,19 @@ export function createStage(canvas, detail) {
     const map = getMap(view.mapId)
     if (mapId !== map.id) {
       island?.dispose()
-      island = createIsland(map, detail)
+      island = 'walls' in map ? createTerrainScene(map, detail) : createIsland(map, detail)
+      scene.background = island.background ?? null
       scene.add(island.root)
       mapId = map.id
     }
     const defeated = p => !!p.dead || !!view.result?.deaths.some(d => d.id === p.id)
-    const targets = coverPoints(axes, view.players.filter(p => !defeated(p)), view.tick, options.bounces, options.height)
-    const boundary = bounds(view.tick)
+    const targets = coverPoints(axes, view.players.filter(p => !defeated(p)), view.tick, options.bounces, options.height,
+      'walls' in map ? options.reading : undefined)
+    const boundary = bounds(view.tick,view.mapId)
     // 回看定格以指定刻為準。實戰終局不再推進刻數，讓已生成的碎塊隨畫面時間落完。
     const transition = boundary.tick && (!view.result || options.marks) ?
-      { previous: bounds(boundary.tick - 1), seconds: (view.tick-boundary.tick)/gameInfo.hz } : undefined
-    island.update(boundary, warning(view.tick), targets, time, axes.portrait, pitch(axes), effects, axes, transition)
+      { previous: bounds(boundary.tick - 1,view.mapId), seconds: (view.tick-boundary.tick)/gameInfo.hz } : undefined
+    island.update(boundary, warning(view.tick,view.mapId), targets, time, axes.portrait, pitch(axes), effects, axes, transition)
     for (const [id, actor] of cast) {
       if (actor.actor !== roster[id] || !view.players.some(p => p.id === id)) {
         actor.dispose()

@@ -38,7 +38,7 @@ function objective(self: Fighter, target: Threat, world: Snapshot, level: Profil
   const opening = armedAt > level.horizon || foe.recovery > level.delay + c.slashTicks
   if (blade.phase === 'down') {
     // 撞柱後的落鏢可能落在角色半徑無法抵達的圓環。改找站得住且能拾取的點。
-    const stand = nearestStand(blade.pos, bounds(tick), mapId)
+    const stand = nearestStand(blade.pos, bounds(tick, mapId), mapId)
     if (canPickUp(stand, blade.pos, gameInfo.version, mapId)) {
       return { goal: stand, distance: 0, retrieve: dist(pos, stand) < 3.35 }
     }

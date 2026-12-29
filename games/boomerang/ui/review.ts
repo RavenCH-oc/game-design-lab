@@ -8,6 +8,7 @@ import type { Stage } from './world3d.mjs'
 import { el, onTap } from './input.ts'
 import { milliseconds, Recap, type ReviewMarks } from './recap.ts'
 import { describe } from './combat-text.ts'
+import { isTerrainId } from '../core/terrain.ts'
 
 function caption({ view, events }: { view: Snapshot, events: Event[] }, example: boolean) {
   const who = (id: string) => example ? id + ' ' : id === 'A' ? '你' : view.players.length === 2 ? '對手' : id + ' '
@@ -22,7 +23,7 @@ function caption({ view, events }: { view: Snapshot, events: Event[] }, example:
   if (!key) return ''
   if (key.type === 'end') return '對戰結束'
   if (!('id' in key)) return key.type === 'shrink' ? '地面塌陷' : '縮圈預警'
-  return who(key.id) + describe(key)
+  return who(key.id) + (key.type==='wall' && isTerrainId(view.mapId) ? '撞牆' : describe(key))
 }
 
 // 播放時沿用原相機和繪製程式。回看時鐘獨立，禁止觸發震動、輸入、統計和網路送訊。
@@ -32,6 +33,7 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
   let feedback: ReturnType<typeof practiceAdvice>
   let tape = recent
   let samePlane=false
+  let afterClip: (()=>void) | undefined
   let demo: 'kick'|'skip'|undefined
   const watch = el('watch'), bar = el('review'), play = el('playback')
   const range = el<HTMLInputElement>('scrub'), rate = el<HTMLSelectElement>('rate')
@@ -50,20 +52,28 @@ export function review(stage: Pick<Stage, 'reset' | 'react'> & { readonly genera
     resize()
     const button = tape === recent ? watch : el('go')
     tape = recent
-    requestAnimationFrame(()=>button.focus({ preventScroll: true }))
+    const done=afterClip
+    afterClip=undefined
+    if (done) done()
+    else requestAnimationFrame(()=>button.focus({ preventScroll: true }))
   }
-  function open(clip: Recap, compare=false, example?:'kick'|'skip') {
+  function open(clip: Recap, compare:boolean | { at:number, done:()=>void }=false, example?:'kick'|'skip') {
     demo=example
     tape = clip
-    samePlane=clip===recent || compare
-    judge.open((clip===recent || compare) && tape.at(tape.first).view.players.length===2,clip)
+    samePlane=clip===recent || !!compare
+    judge.open(samePlane && tape.at(tape.first).view.players.length===2,clip)
     tape.speed = Number(rate.value)
     painted = -1
     bar.hidden = false
     document.body.classList.add('reviewing')
     range.min = String(tape.first)
     range.max = String(tape.last)
-    if (compare) {
+    if (typeof compare==='object') {
+      // 新圖保留完整走位，第一次播放就從關鍵動作前開始。
+      afterClip=compare.done
+      tape.seek(compare.at)
+      tape.play(performance.now())
+    } else if (compare) {
       tape.seek(demo ? 116 : closestTicks(tape,'A')[0] ?? tape.first)
       judge.measure()
     } else {

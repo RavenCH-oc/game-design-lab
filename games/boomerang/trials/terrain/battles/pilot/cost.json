@@ -1,0 +1,50 @@
+{
+  "node": "v24.19.0",
+  "seconds": 1.738,
+  "matches": 22,
+  "ticks": 4788,
+  "peakMiB": 155.98,
+  "decisions": [
+    {
+      "mode": "normal",
+      "calls": 4463,
+      "p95ms": 0.2289
+    },
+    {
+      "mode": "master",
+      "calls": 4907,
+      "p95ms": 0.4924
+    },
+    {
+      "mode": "easy",
+      "calls": 696,
+      "p95ms": 0.145
+    },
+    {
+      "mode": "hard",
+      "calls": 1730,
+      "p95ms": 0.2414
+    },
+    {
+      "mode": "sparring",
+      "calls": 191,
+      "p95ms": 0.0532
+    }
+  ],
+  "costs": [
+    {
+      "id": "harbor-1",
+      "seats": 2,
+      "ticks": 1657,
+      "matches": 10,
+      "seconds": 0.493
+    },
+    {
+      "id": "harbor-1",
+      "seats": 4,
+      "ticks": 3131,
+      "matches": 12,
+      "seconds": 1.239
+    }
+  ]
+}

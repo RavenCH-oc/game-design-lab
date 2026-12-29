@@ -3,7 +3,7 @@ import { gameInfo, settings as c } from '../core/config.ts'
 import { radii } from '../core/contact.ts'
 import { flight } from '../core/combat.ts'
 import { add, bounds, crossesVoid, dashStep, dist, dot, ground, scale, slide, sub, sweep, unit, wall } from '../core/geometry.ts'
-import type { MapId } from '../core/maps.ts'
+import type { FieldId } from '../core/maps.ts'
 import type { Fighter, Snapshot, Vec } from '../core/types.ts'
 
 export type Ray = { from: Vec, delta: Vec, until: number }
@@ -24,7 +24,7 @@ export function forecast(foe: Fighter, horizon: number, world: Snapshot): Threat
       path.push(dashStep(dash, foe.dash.dir, tick + i, i === foe.dash.left, mapId).pos)
     } else {
       const q = slide(old, scale(foe.vel, 1 / gameInfo.hz), mapId).at(-1)!
-      path.push(ground(q, bounds(tick + i), mapId) ? q : old)
+      path.push(ground(q, bounds(tick + i, mapId), mapId) ? q : old)
     }
     const q = path[i]!
     if (b.phase === 'held') {
@@ -62,7 +62,7 @@ export function forecast(foe: Fighter, horizon: number, world: Snapshot): Threat
 }
 
 // 預計會先穿過身體的來鏢才值得提前揮刀，避免對手從身後掠過或已撞牆還白等冷卻。
-export function intercept(threats: Threat[], path: Vec[], delay: number, mapId?: MapId, radius: number = radii.A) {
+export function intercept(threats: Threat[], path: Vec[], delay: number, mapId?: FieldId, radius: number = radii.A) {
   let urgent = Infinity, aim: Vec | undefined
   for (const { rays } of threats) {
     let direction: Vec | undefined
@@ -89,10 +89,10 @@ export function intercept(threats: Threat[], path: Vec[], delay: number, mapId?:
   return { urgent, aim }
 }
 
-export function kickOut(from: Vec, target: Vec, tick: number, mapId?: MapId) {
+export function kickOut(from: Vec, target: Vec, tick: number, mapId?: FieldId) {
   let start = target
   for (const end of slide(target, scale(unit(sub(target, from)), c.force), mapId)) {
-    if (crossesVoid(start, end, bounds(tick), mapId)) return true
+    if (crossesVoid(start, end, bounds(tick, mapId), mapId)) return true
     start = end
   }
   return false

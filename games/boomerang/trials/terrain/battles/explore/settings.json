@@ -1,0 +1,585 @@
+{
+  "suite": "explore",
+  "plan": {
+    "base": 239700000,
+    "strategy": 2896574469,
+    "pairs": 3,
+    "quartets": 2
+  },
+  "groups": [
+    [
+      "normal",
+      "normal"
+    ],
+    [
+      "master",
+      "master"
+    ],
+    [
+      "easy",
+      "normal"
+    ],
+    [
+      "hard",
+      "master"
+    ],
+    [
+      "sparring",
+      "hard"
+    ],
+    [
+      "normal",
+      "normal",
+      "normal",
+      "normal"
+    ],
+    [
+      "master",
+      "master",
+      "master",
+      "master"
+    ],
+    [
+      "easy",
+      "normal",
+      "hard",
+      "master"
+    ]
+  ],
+  "samples": {
+    "body": "replays/bridges-1-239700400-0.json",
+    "rush": "replays/outpost-1-239700600-0.json"
+  },
+  "matches": 348,
+  "ticks": 71424,
+  "illegal": 0,
+  "mismatches": 0,
+  "versions": {
+    "arenaVersion": "arena-1",
+    "seriesVersion": "series-1",
+    "terrainVersion": "terrain-1"
+  },
+  "brake": "C150",
+  "duel": "S2",
+  "baseline": {
+    "interval": 10,
+    "latency": 5,
+    "error": 0.13,
+    "dodge": 3.1,
+    "throwRange": 6.6,
+    "brakeCheck": true
+  },
+  "profiles": {
+    "easy": {
+      "interval": 16,
+      "delay": 9,
+      "horizon": 22,
+      "directions": 8,
+      "range": 5.4,
+      "aimError": 0.25,
+      "lead": 0.15,
+      "throwChance": 0.5,
+      "parry": 0.08,
+      "dodge": 0.12,
+      "punish": 0,
+      "bait": 0,
+      "dash": 0.05,
+      "pace": 0.57,
+      "scout": 75,
+      "stagger": true,
+      "patience": 0
+    },
+    "normal": {
+      "interval": 10,
+      "delay": 5,
+      "horizon": 18,
+      "directions": 12,
+      "range": 6.1,
+      "aimError": 0.13,
+      "lead": 0.48,
+      "throwChance": 0.53,
+      "parry": 0.4,
+      "dodge": 0.6,
+      "punish": 0.4,
+      "bait": 0.15,
+      "dash": 0.35,
+      "pace": 0.8,
+      "scout": 45,
+      "royaleScout": 69,
+      "stagger": false,
+      "patience": 0
+    },
+    "hard": {
+      "interval": 6,
+      "delay": 3,
+      "horizon": 17,
+      "directions": 16,
+      "range": 6.4,
+      "aimError": 0.075,
+      "lead": 0.61,
+      "throwChance": 0.32,
+      "parry": 0.74,
+      "dodge": 0.87,
+      "punish": 0.8,
+      "bait": 0.55,
+      "dash": 0.65,
+      "pace": 0.94,
+      "scout": 20,
+      "stagger": false,
+      "patience": 54
+    },
+    "master": {
+      "interval": 3,
+      "delay": 1,
+      "horizon": 18,
+      "directions": 20,
+      "range": 6.6,
+      "aimError": 0.025,
+      "lead": 0.74,
+      "throwChance": 0.14,
+      "parry": 1,
+      "dodge": 1,
+      "punish": 1,
+      "bait": 1,
+      "dash": 1,
+      "pace": 1,
+      "scout": 0,
+      "stagger": false,
+      "patience": 72
+    }
+  },
+  "rotations": [
+    [
+      "easy",
+      "normal",
+      "hard",
+      "master"
+    ],
+    [
+      "easy",
+      "hard",
+      "normal",
+      "master"
+    ]
+  ],
+  "maps": [
+    {
+      "id": "harbor-1",
+      "name": "晴帆港",
+      "pillars": [
+        {
+          "x": -3.45,
+          "y": 0
+        },
+        {
+          "x": 3.45,
+          "y": 0
+        }
+      ],
+      "holes": []
+    },
+    {
+      "id": "grove-1",
+      "name": "風車原",
+      "pillars": [
+        {
+          "x": -4.3,
+          "y": 1.15
+        },
+        {
+          "x": 4.3,
+          "y": -1.15
+        }
+      ],
+      "holes": []
+    },
+    {
+      "id": "aurora-1",
+      "name": "極光台",
+      "pillars": [
+        {
+          "x": -4.2,
+          "y": -2.15
+        },
+        {
+          "x": 4.2,
+          "y": 2.15
+        },
+        {
+          "x": -4.2,
+          "y": 2.15
+        },
+        {
+          "x": 4.2,
+          "y": -2.15
+        }
+      ],
+      "holes": []
+    },
+    {
+      "id": "castle-1",
+      "name": "斷垣古堡",
+      "seats": [
+        2,
+        4
+      ],
+      "duel": {
+        "x": 6.5,
+        "y": 0
+      },
+      "royale": {
+        "x": 6.5,
+        "y": 4
+      },
+      "stages": [
+        {
+          "tick": 0,
+          "x": 9,
+          "y": 6,
+          "cut": 1.9
+        },
+        {
+          "tick": 1200,
+          "x": 7.5,
+          "y": 5,
+          "cut": 1.3
+        },
+        {
+          "tick": 1800,
+          "x": 6,
+          "y": 4.2,
+          "cut": 1.1
+        },
+        {
+          "tick": 2280,
+          "x": 5.1,
+          "y": 3.4,
+          "cut": 0.8
+        },
+        {
+          "tick": 2520,
+          "x": 2.5,
+          "y": 2.3,
+          "cut": 1.15
+        }
+      ],
+      "walls": [
+        {
+          "a": {
+            "x": 2.4,
+            "y": -0.7
+          },
+          "b": {
+            "x": 3.35,
+            "y": 1.55
+          },
+          "r": 0.35
+        },
+        {
+          "a": {
+            "x": -2.4,
+            "y": 0.7
+          },
+          "b": {
+            "x": -3.35,
+            "y": -1.55
+          },
+          "r": 0.35
+        },
+        {
+          "a": {
+            "x": 6.15,
+            "y": -1.95
+          },
+          "b": {
+            "x": 6.15,
+            "y": -1.95
+          },
+          "r": 0.53
+        },
+        {
+          "a": {
+            "x": -6.15,
+            "y": 1.95
+          },
+          "b": {
+            "x": -6.15,
+            "y": 1.95
+          },
+          "r": 0.53
+        }
+      ],
+      "holes": [],
+      "pillars": []
+    },
+    {
+      "id": "bridges-1",
+      "name": "雙橋港灣",
+      "seats": [
+        2,
+        4
+      ],
+      "duel": {
+        "x": 6.5,
+        "y": 0
+      },
+      "royale": {
+        "x": 6.5,
+        "y": 4
+      },
+      "stages": [
+        {
+          "tick": 0,
+          "x": 9,
+          "y": 6,
+          "cut": 0
+        },
+        {
+          "tick": 1200,
+          "x": 7.5,
+          "y": 5,
+          "cut": 0
+        },
+        {
+          "tick": 1800,
+          "x": 6,
+          "y": 4.2,
+          "cut": 0
+        },
+        {
+          "tick": 2280,
+          "x": 5.2,
+          "y": 3.75,
+          "cut": 0
+        },
+        {
+          "tick": 2520,
+          "x": 3.4,
+          "y": 2.8,
+          "cut": 0
+        }
+      ],
+      "walls": [
+        {
+          "a": {
+            "x": 3.25,
+            "y": -1.95
+          },
+          "b": {
+            "x": 3.25,
+            "y": -1.95
+          },
+          "r": 0.54
+        },
+        {
+          "a": {
+            "x": -3.25,
+            "y": 1.95
+          },
+          "b": {
+            "x": -3.25,
+            "y": 1.95
+          },
+          "r": 0.54
+        }
+      ],
+      "holes": [
+        {
+          "left": -1.3,
+          "right": 1.3,
+          "top": -10,
+          "bottom": -3.85
+        },
+        {
+          "left": -1.3,
+          "right": 1.3,
+          "top": -1.15,
+          "bottom": 1.15
+        },
+        {
+          "left": -1.3,
+          "right": 1.3,
+          "top": 3.85,
+          "bottom": 10
+        }
+      ],
+      "pillars": []
+    },
+    {
+      "id": "altar-1",
+      "name": "熔岩祭壇",
+      "seats": [
+        2,
+        4
+      ],
+      "duel": {
+        "x": 6.5,
+        "y": 0
+      },
+      "royale": {
+        "x": 5.55,
+        "y": 4.8
+      },
+      "stages": [
+        {
+          "tick": 0,
+          "x": 9,
+          "y": 6,
+          "cut": 3.4
+        },
+        {
+          "tick": 1200,
+          "x": 7.5,
+          "y": 5,
+          "cut": 2.4
+        },
+        {
+          "tick": 1800,
+          "x": 6.4,
+          "y": 4.5,
+          "cut": 1.8
+        },
+        {
+          "tick": 2280,
+          "x": 5.2,
+          "y": 3.65,
+          "cut": 1.3
+        },
+        {
+          "tick": 2520,
+          "x": 4.1,
+          "y": 3.1,
+          "cut": 1.1
+        }
+      ],
+      "walls": [
+        {
+          "a": {
+            "x": 4.6,
+            "y": 2.05
+          },
+          "b": {
+            "x": 4.6,
+            "y": 2.05
+          },
+          "r": 0.52
+        },
+        {
+          "a": {
+            "x": -4.6,
+            "y": -2.05
+          },
+          "b": {
+            "x": -4.6,
+            "y": -2.05
+          },
+          "r": 0.52
+        }
+      ],
+      "holes": [
+        {
+          "left": -2.75,
+          "right": 2.75,
+          "top": -1.45,
+          "bottom": 1.45
+        }
+      ],
+      "pillars": []
+    },
+    {
+      "id": "outpost-1",
+      "name": "四門哨站",
+      "seats": [
+        4
+      ],
+      "duel": {
+        "x": 6.5,
+        "y": 4
+      },
+      "royale": {
+        "x": 6.5,
+        "y": 4
+      },
+      "stages": [
+        {
+          "tick": 0,
+          "x": 10,
+          "y": 7,
+          "cut": 0.8
+        },
+        {
+          "tick": 1200,
+          "x": 7.3,
+          "y": 4.85,
+          "cut": 0.9
+        },
+        {
+          "tick": 1800,
+          "x": 6,
+          "y": 4,
+          "cut": 0.6
+        },
+        {
+          "tick": 2280,
+          "x": 4.5,
+          "y": 3.1,
+          "cut": 0.6
+        },
+        {
+          "tick": 2520,
+          "x": 3.1,
+          "y": 2.2,
+          "cut": 0.6
+        }
+      ],
+      "walls": [
+        {
+          "a": {
+            "x": 4.8,
+            "y": 0
+          },
+          "b": {
+            "x": 8.35,
+            "y": 0
+          },
+          "r": 0.35
+        },
+        {
+          "a": {
+            "x": -4.8,
+            "y": 0
+          },
+          "b": {
+            "x": -8.35,
+            "y": 0
+          },
+          "r": 0.35
+        },
+        {
+          "a": {
+            "x": 0,
+            "y": 2.95
+          },
+          "b": {
+            "x": 0,
+            "y": 5.45
+          },
+          "r": 0.35
+        },
+        {
+          "a": {
+            "x": 0,
+            "y": -2.95
+          },
+          "b": {
+            "x": 0,
+            "y": -5.45
+          },
+          "r": 0.35
+        }
+      ],
+      "holes": [],
+      "pillars": []
+    }
+  ]
+}

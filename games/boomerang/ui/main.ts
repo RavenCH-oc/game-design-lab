@@ -1,5 +1,7 @@
 import { deck, classic } from './deck.ts'
-import { actors, lineup, type Cast } from '../roster.ts'
+import { actors, levels, lineup, type Cast } from '../roster.ts'
+import { terrainMenu, rematch, type TerrainChoice, type TerrainDemo } from './terrain-menu.ts'
+import { createTerrain, getTerrain, isTerrainId } from '../index.ts'
 import { online } from './online.ts'
 import type { Bot, Event, LocalInput, Passage } from '../index.ts'
 import { canTurn, rules, canStart, createBot, createState, gameInfo, limit, player, radii, settings as c, snapshot, step, view, warning } from '../index.ts'
@@ -55,6 +57,8 @@ const tips = {
   dash: '朝右衝過缺口，落地前接揮砍',
 }
 let seed = classic ? 41 : 42, state = createState(seed), world = snapshot(state)
+let terrain: TerrainChoice | undefined
+let terrainDemo: TerrainDemo | undefined
 let following: Seat | undefined
 let cast: Cast = lineup(), bots: Partial<Record<Seat, Bot>> = {}
 let removed: number[] = []
@@ -72,8 +76,9 @@ let falls: Partial<Record<Seat, FallKind>> = {}
 let feedback: { tone: 'good' | 'bad', message: string, until: number } | undefined
 let last = 0, accumulated = 0
 let note = '', until = 0, tipUntil = 0
-const introduced = new Set<Start | 'royale'>()
+const introduced = new Set<string>()
 function lesson() {
+  if (terrain) return getTerrain(terrain.id).hint
   if (world.players.length === 4) return '最後一人勝出 · 金色準星是點投目標'
   if (net.active) return touch ? '左手滑動，右手點投或拖放' : tips.duel
   if (!classic && state.start === 'block' && lobby.mode === 'fixed') return '原地等鏢到中線，朝對手揮砍'
@@ -85,22 +90,22 @@ function lesson() {
   return tips[state.start]
 }
 function introduce() {
-  const key = lobby.royale() ? 'royale' : state.start
+  const key = terrain ? terrain.id+'-'+terrain.seats : world.players.length === 4 ? 'royale' : state.start
   if (!touch || introduced.has(key)) return
   introduced.add(key)
   tipUntil = performance.now() + 4200
 }
 
 const lab = duelLab(()=>{
-  if (net.active || classic || lobby.royale() || world.tick || panel.hidden) return
+  if (terrain || net.active || classic || lobby.royale() || world.tick || panel.hidden) return
   const scroll = panel.scrollTop
   reset(false)
   menu()
   panel.scrollTop = scroll
-},()=>!net.active && !classic && !lobby.royale() && !world.tick && !panel.hidden && !instant.active)
+},()=>!terrain && !net.active && !classic && !lobby.royale() && !world.tick && !panel.hidden && !instant.active)
 // 使用既有格擋練習的 4 m 出生點與靜止陪練，不改世界或角色位置。
 el('rangePlane').onclick=()=>{
-  if (classic || net.active || lobby.royale() || world.tick || panel.hidden || instant.active) return
+  if (terrain || classic || net.active || lobby.royale() || world.tick || panel.hidden || instant.active) return
   lobby.practice('block')
   mode.value='still'
   reset(false)
@@ -110,9 +115,12 @@ el('rangePlane').onclick=()=>{
 function heightOf(mode?:Plane) {
   return mode && lobby.stage.generation ? heights[mode] : 0
 }
+function activePlane(): Plane | undefined {
+  return terrain ? terrain.seats===2 ? 'P2' : undefined : lab.plane
+}
 const prefs = preferences(() => world.tick > 0 && !world.result, () => {
   cancelCase()
-  if (!world.tick) {
+  if (!world.tick && !isTerrainId(state.mapId)) {
     state = !classic && !net.active && !lobby.royale() ?
       lab.begin(seed,start.value as Start,prefs.brake,lobby.map()) :
       createState(seed, state.start, prefs.brake, state.mapId, state.players.length === 4 ? 4 : 2)
@@ -130,15 +138,15 @@ function rejected(why: RecallReject) {
   flash('召回未啟動 · ' + rejectText[why])
 }
 const input = controls(canvas, () => world, display.invert, () => (net.active ? net.playing : playing) && panel.hidden && !world.players[0].dead, prefs.controls, {
-  use(source) { if (!net.active) stats.use(source) },
+  use(source) { if (!net.active && !terrain) stats.use(source) },
   submit(kind, delay) {
     if (net.active) net.issued(kind,delay)
-    else stats.submit(kind,delay)
+    else if (!terrain) stats.submit(kind,delay)
   },
-  gesture(cancel) { if (!net.active) stats.gesture(cancel) },
-  rejected(why) { if (!net.active) stats.rejected(why); rejected(why) },
+  gesture(cancel) { if (!net.active && !terrain) stats.gesture(cancel) },
+  rejected(why) { if (!net.active && !terrain) stats.rejected(why); rejected(why) },
   busy() { note = '已有待發招式'; until = world.tick + 30 },
-}, () => net.submit(), point=>display.invert(point,false,heightOf(lab.plane)))
+}, () => net.submit(), point=>display.invert(point,false,heightOf(activePlane())))
 const net = online({
   current() {
     return { actor: lobby.actor(), mapId: lobby.map(), level: lobby.difficulty(), royale: lobby.royale(), classic }
@@ -182,38 +190,42 @@ function pause() {
   accumulated = 0
   input.clear()
 }
-function reset(run: boolean) {
+function reset(run: boolean, choice?: TerrainChoice) {
   cancelCase()
   pause()
   instant.clear()
   lobby.sync()
   lobby.stage.reset()
-  const mapId = lobby.map(), multi = lobby.royale()
+  terrain = choice
+  document.body.classList.toggle('terrain', !!terrain)
+  const mapId = lobby.map(), multi = terrain ? terrain.seats===4 : lobby.royale()
   // 局前切換造型和畫質不應偷偷改變對局，重開已進行的局才換種子。
-  if (classic || state.tick) seed = (seed + 1) >>> 0
+  if (classic || state.tick && !isTerrainId(state.mapId)) seed = (seed + 1) >>> 0
   following = undefined
-  const local = !classic && !multi && !net.active
+  const local = !classic && !multi && !net.active && !terrain
   lab.prepare(local,lobby.mode,mapId,start.value as Start,!!lobby.stage.generation)
-  prefs.lockSeries(!!lab.series)
-  state = local ? lab.begin(seed,start.value as Start,prefs.brake,mapId) : createState(seed, multi ? 'duel' : start.value as Start, prefs.brake,
+  prefs.lockSeries(!!lab.series || !!terrain)
+  state = terrain ? createTerrain(terrain.seed, terrain.id, terrain.seats) :
+    local ? lab.begin(seed,start.value as Start,prefs.brake,mapId) : createState(seed, multi ? 'duel' : start.value as Start, prefs.brake,
     mapId === 'island-3' && !multi ? undefined : mapId, multi ? 4 : 2)
   world = snapshot(state)
+  display.selectMap(world.mapId)
   if (!classic && !net.active) instant.remember(world)
   setSpeed()
   cast = lobby.cast
   bots = {}
   removed = []
-  const trial = multi && !net.active ? lobby.trial() : undefined
+  const trial = multi && !net.active && !terrain ? lobby.trial() : undefined
   for (const p of state.players.slice(1)) {
     const strategy = Math.imul(state.seed + (p.team - 2) * 947, 2654435761)
-    const bot = trial ? createRoyaleCandidate(strategy,trial) : createBot(strategy, lobby.mode)
+    const bot = trial ? createRoyaleCandidate(strategy,trial) : createBot(strategy, terrain?.level ?? lobby.mode)
     if (local && p.id==='B' && lab.master) {
       const input=masterInput(bot,p.id,lab.master)
       bots[p.id]=input.decide
       removed=input.removed
     } else bots[p.id]=bot
   }
-  stats.begin()
+  if (!terrain) stats.begin()
   feedback = undefined
   bounces = {}
   falls = {}
@@ -224,18 +236,19 @@ function reset(run: boolean) {
   note = ''
   panel.hidden = true
   playing = run
+  if (run && terrain) input.consume()
   tipUntil = 0
   if (run) introduce()
   last = performance.now()
 }
 function toggle() {
   cancelCase()
-  if (world.result) reset(true)
+  if (world.result) reset(true,terrain && rematch(terrain))
   else if (playing) pause()
   else {
     if (!panel.hidden) input.clear()
     // 定點練習用全新狀態，先消耗關閉面板的取消訊號，讓首刻投擲能與腳本對照。
-    if (!world.tick && (lab.fixed || lab.series)) input.consume()
+    if (!world.tick && (terrain || lab.fixed || lab.series)) input.consume()
     panel.hidden = true
     stepping = false
     playing = true
@@ -252,7 +265,7 @@ function tick() {
   const trace: Passage[] | undefined = !classic && !net.active && state.players.length === 2 ? [] : undefined
   const next = step(state, frame, [], trace)
   lastPassages = trace
-  if (state.players.length === 2 && !state.trial && !lab.fixed) stats.tick({ ...prefs.controls, start: state.start, mode: mode.value as Mode, brake: state.brake, mapId: state.mapId },
+  if (state.players.length === 2 && !state.trial && !lab.fixed && !isTerrainId(state.mapId)) stats.tick({ ...prefs.controls, start: state.start, mode: mode.value as Mode, brake: state.brake, mapId: state.mapId },
     next.state.tick, next.frame.A, next.events)
   if (!state.players[0].dead && next.state.players[0].dead) input.clear()
   state = next.state
@@ -279,7 +292,7 @@ function present(events: Event[], fresh = false) {
       note=(e.id==='A'?'你':'對手')+'擋下來鏢 · 這刀只能防守'
       until=world.tick+48
     } else if (e.type === 'parry' || e.type === 'wall' || e.type === 'interrupt' || e.type === 'push') {
-      note = (e.id === 'A' ? '你' : '對手') + { parry: '擋下來鏢', wall: '的鏢撞柱落地', interrupt: '的召回中斷', push: '踢中對方' }[e.type]
+      note = (e.id === 'A' ? '你' : '對手') + { parry: '擋下來鏢', wall: terrain ? '的鏢撞牆落地' : '的鏢撞柱落地', interrupt: '的召回中斷', push: '踢中對方' }[e.type]
       until = world.tick + 48
     }
     if (e.type === 'land' && e.how === 'fix' && e.id === 'A') {
@@ -292,7 +305,7 @@ function present(events: Event[], fresh = false) {
     if (!trails || net.active) return
     for (const j of [0, 1]) {
       const line = traces[i * 2 + j]!
-      if (j && (p.blade.phase === 'held' || lab.plane && p.blade.phase==='down')) line.length = 0
+      if (j && (p.blade.phase === 'held' || activePlane() && p.blade.phase==='down')) line.length = 0
       else line.push(j ? p.blade.pos : p.pos)
       if (line.length > 60) line.shift()
     }
@@ -358,16 +371,20 @@ onTap(el('notice'), () => {
 })
 function hud(a: Fighter, b: Fighter, current: typeof world, trace?: Passage[], mode?:Plane, demo?:'kick'|'skip') {
   const duel = !classic && !net.active && current.players.length===2
-  el('duelStrip').hidden = el('duelMark').hidden = !duel
-  const master=duel && mode && current.series==='S2' ? lab.master : undefined
+  el('duelStrip').hidden = el('duelMark').hidden = !duel && !terrain
+  const master=duel && !terrainDemo && mode && current.series==='S2' ? terrain?.level==='master' ? 'M0' : lab.master : undefined
   const badge=el('masterMark')
-  badge.hidden=!master && !demo
+  badge.hidden=!master && !demo && !terrainDemo
   badge.toggleAttribute('data-muted',!demo && master==='M1')
   // 回看倒帶時只計到游標當刻，合成戰例不沿用當局模式或計數。
   const count=current===world ? removed.length : removed.filter(t=>t<=current.tick).length
-  show('masterMark',demo ? 'M0 '+(demo==='kick'?'有踢':'不踢') :
+  show('masterMark',terrainDemo ? terrainDemo.label : demo ? 'M0 '+(demo==='kick'?'有踢':'不踢') :
     master==='M1' ? 'M1 禁刀 ×'+count : master ? 'M0 原版':'')
-  if (duel) {
+  const field = terrainDemo ?? terrain
+  if (field) {
+    const tag = mode ? 'S2 · '+planeCaption(mode,!!lobby.stage.generation,true) : '混戰 · A 0.49 m'
+    show('duelMark',getTerrain(field.id).name+' · '+tag+' · #'+(terrainDemo ? 8302100 : state.seed))
+  } else if (duel) {
     const series=mode && lab.series
     const depth=!!lobby.stage.generation
     show('duelMark',series ? series+' · '+planeCaption(mode!,depth,true)+' · #'+(demo ? 4001:state.seed) :
@@ -382,11 +399,12 @@ function hud(a: Fighter, b: Fighter, current: typeof world, trace?: Passage[], m
 }
 function paintReview(at: number) {
   const { view, bounces, marks, now, example, reading, trace, samePlane, demo } = instant.frame(at)
+  display.selectMap(view.mapId)
   if (!drawFrame('review',view,display.camera,lobby.stage.generation,at)) return
   const a = view.players[0], b = target(view)
   const who = example ? (id: Seat) => id + ' ' + actors[cast[id]].name : label
   lobby.update(view, cast, b, false, false, false, who, example)
-  const mode=samePlane ? lab.plane : undefined
+  const mode=terrainDemo ? 'P2' : samePlane ? activePlane() : undefined
   hud(a, b, view,trace,mode,demo)
   show('stage', example ? '戰例' : '回看')
   const options = {
@@ -400,7 +418,8 @@ function paintReview(at: number) {
 }
 function paint(now: number) {
   if (instant.active) return paintReview(now)
-  const preview = !classic && !net.active && !world.tick && !playing && panel.hidden
+  display.selectMap(world.mapId)
+  const preview = !classic && !terrain && !net.active && !world.tick && !playing && panel.hidden
   const running = net.active ? net.playing : playing
   const cadence = classic || running ? 'live' : preview ? 'preview' : 'idle'
   if (!drawFrame(cadence,world,display.camera,lobby.stage.generation,now)) return
@@ -410,10 +429,10 @@ function paint(now: number) {
   const watching = a.dead && !result
   const b = (watching && sample.players.find(p => p.id === following && !p.dead)) || target(sample,world)
   if (watching) following = b.id
-  const next = warning(world.tick)
+  const next = warning(world.tick,world.mapId)
   if (feedback && feedback.until <= world.tick) feedback = undefined
   input.refreshCancel()
-  const ready = !world.tick && !running
+  const ready = !world.tick && !running && !terrain
   const picking = ready && !net.active && !!panel.hidden
   lobby.update(world, cast, b, ready, net.active, !panel.hidden, label)
   lobby.showChoices(picking)
@@ -426,7 +445,8 @@ function paint(now: number) {
   const bannerText = watching && running ? '已淘汰 · 跟看 ' + label(b.id) + '　換人 ›' : ''
   el('notice').hidden = !bannerText
   if (bannerText) show('notice', bannerText)
-  hud(a, b, world,lastPassages,lab.plane)
+  const plane=activePlane()
+  hud(a, b, world,lastPassages,plane)
   instant.offer(!classic && !net.active && !!result && !!panel.hidden)
   show('stage', result ? '終局' : stepping ? world.tick + ' 刻' : next ? '即將塌陷' : ready ? '準備' :
     !running ? '暫停' : slow && !net.active ? '慢放' : touch ? '秒' : '剩餘秒數')
@@ -434,9 +454,11 @@ function paint(now: number) {
   show('pause', touch ? '' : playing ? 'Ⅱ' : '▷')
   go.hidden = playing || !panel.hidden || net.active
   el('back').hidden = classic || go.hidden || ready || stepping
+  show('back',terrain ? '換圖・退出' : '選角換圖')
   el('online').hidden = go.hidden || (!classic && !ready) || !document.body.hasAttribute('data-online')
   el('advance').hidden = !stepping || !!result || !panel.hidden
-  show('go', result ? '立即再戰' : ready ? state.start === 'duel' ? '開始對戰' : '開始練習' : '繼續')
+  show('go', result ? terrain ? terrain.roll ? '換種子再戰' : '同種子再戰' : '立即再戰' :
+    ready ? state.start === 'duel' ? '開始對戰' : '開始練習' : '繼續')
   banner.hidden = net.active || !result && (playing || ready || !panel.hidden || stepping)
   if (!banner.hidden) {
     const champion = !classic && result?.winner ? player(sample,result.winner).pos : undefined
@@ -465,7 +487,7 @@ function paint(now: number) {
   const far = launch && (localDuel ? beyondReach(dist(launch.pos,b.pos),c.range,sample) :
     dist(launch.pos,b.pos) > c.range + c.radius + c.blade)
   const risk = launch?.fall ? '出手前會墜落' :
-    [shot?.blocked ? (lab.plane?'投擲線上有柱':'首撞柱') : '', far ? '敵超射程' : ''].filter(Boolean).join(' · ')
+    [shot?.blocked ? (terrain?'投擲線上有牆':plane?'投擲線上有柱':'首撞柱') : '', far ? '敵超射程' : ''].filter(Boolean).join(' · ')
   const alert = feedback?.tone ?? ''
   if (el('tip').dataset.alert !== alert) el('tip').dataset.alert = alert
   const different = guides.command && dist(active === 'dash' ? guides.dash : direction, guides.command) > 0.1
@@ -486,8 +508,8 @@ function paint(now: number) {
     until > world.tick ? note : a.blade.phase === 'down' ? '沿箭頭拾鏢或按下召回' :
     cue || (touch && performance.now() > tipUntil ? '' : lesson()))
   const options = { ...guides, bounces, previewOnly: !classic && picking,
-    command:localDuel && lab.plane && launch && !active && !touch && !a.stance && !a.dash ? direction : guides.command,
-    height:localDuel && lab.plane ? heightOf(lab.plane) : undefined,
+    command:localDuel && plane && launch && !active && !touch && !a.stance && !a.dash ? direction : guides.command,
+    height:localDuel && plane ? heightOf(plane) : undefined,
     edge:localDuel ? view.trial?.radius ?? radii.A : undefined,
     trace:localDuel ? lastPassages : undefined,
     target: view.players.length === 4 && !result && running ? b.id : undefined,
@@ -514,7 +536,7 @@ function animate(now: number) {
 
 const exampleSelect = el<HTMLSelectElement>('example')
 el('edgeCase').onclick = () => {
-  if (classic || net.active || lobby.royale() || world.tick || playing || panel.hidden || instant.active) return
+  if (terrain || classic || net.active || lobby.royale() || world.tick || playing || panel.hidden || instant.active) return
   cancelCase()
   const clip=Recap.example(edgeExample(world.trial?.radius ?? radii.A).moments)
   panel.hidden = true
@@ -558,7 +580,7 @@ for (const demo of ['kick','skip'] as const) el(demo+'Demo').onclick=async()=>{
 exampleSelect.onchange = () => { cancelCase(); describeCase() }
 screenCase.onclick = async () => {
   const before = state, group = exampleSelect.value
-  const allowed = () => !classic && !net.active && state === before && !playing && !world.tick &&
+  const allowed = () => !terrain && !classic && !net.active && state === before && !playing && !world.tick &&
     !panel.hidden && !instant.active && exampleSelect.value === group
   if (!allowed() || screenCase.disabled) return
   const current = new AbortController()
@@ -586,16 +608,45 @@ function menu() {
   pause()
   el<HTMLButtonElement>('step').disabled = !!world.result
   panel.hidden = false
-  el('duelLab').hidden = classic || net.active || !!world.tick || lobby.royale()
-  el('wideChoice').hidden = net.active || !!world.tick || !lobby.eligible()
-  el('examples').hidden = classic || net.active || !!world.tick
+  el('phoneSetup').hidden = el('opponentChoice').hidden = !!terrain
+  el('terrainPanel').hidden = !terrain
+  if (terrain) {
+    const map = getTerrain(terrain.id)
+    show('terrainCurrent',map.name+' · '+terrain.seats+' 人 · '+levels[terrain.level]+' · #'+terrain.seed)
+    show('terrainHelp',map.hint+' '+(terrain.seats===2 ? '原速投擲離手 0.2 秒後，可再按折返。' : '混戰只會自動回鏢。'))
+  }
+  el('duelLab').hidden = !!terrain || classic || net.active || !!world.tick || lobby.royale()
+  el('wideChoice').hidden = !!terrain || net.active || !!world.tick || !lobby.eligible()
+  el('examples').hidden = !!terrain || classic || net.active || !!world.tick
   if (!el('examples').hidden) describeCase()
   prefs.refresh()
+  if (terrain) show('preferenceNote','戰術新圖固定急停、標準搖桿、近戰按下朝敵、衝刺拖放。不計入本頁統計。')
   panel.scrollTop = 0
 }
+function leaveTerrain() {
+  if (terrain && !net.active && !playing && !instant.active) reset(false)
+}
+const chooseTerrain = terrainMenu(choice=>reset(true,choice),leaveTerrain,sample=>{
+  terrainDemo=sample
+  document.body.classList.add('terrain')
+  instant.open(sample.clip,{ at:sample.at, done() {
+    terrainDemo=undefined
+    document.body.classList.remove('terrain')
+    sample.done()
+  } })
+})
+function openTerrain() {
+  if (classic || net.active || playing || instant.active || !terrain && world.tick) return
+  cancelCase()
+  input.clear()
+  chooseTerrain(terrain,lobby.royale(),lobby.difficulty())
+}
+el('terrainEntry').onclick = el('terrainChange').onclick = openTerrain
+el('terrainLeave').onclick = leaveTerrain
 go.onclick = el('resume').onclick = toggle
 onTap(el('pause'), () => touch ? menu() : toggle())
-el('back').onclick = el('reset').onclick = () => reset(false)
+el('back').onclick = () => terrain ? openTerrain() : reset(false)
+el('reset').onclick = () => reset(false)
 start.onchange = () => {
   lobby.practice(start.value as Start | 'royale')
   start.blur()

@@ -6,6 +6,7 @@
   <title>迴旋鏢亂鬥 · 海風競技場</title>
   <link rel="stylesheet" href="./ui/style.css">
   <link rel="stylesheet" href="./ui/voyage.css">
+  <link rel="stylesheet" href="./ui/terrain-menu.css">
   <link rel="icon" href="./assets/mark.svg">
 </head>
 <body>
@@ -15,9 +16,13 @@
       <img src="./assets/mark.svg" alt="">
       <div>迴旋鏢<span>亂鬥</span><small>BOOMERANG BRAWL</small></div>
     </div>
-    <a id="guide" class="voyageOnly" href="./gallery.html">
+    <button id="terrainEntry" class="voyageOnly" aria-controls="terrainMenu" aria-haspopup="dialog" aria-label="戰術新圖">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3Zm7-3v17m6-14v17"/></svg>
+      <span><span>戰術</span>新圖</span>
+    </button>
+    <a id="guide" class="voyageOnly" href="./gallery.html" aria-label="角色圖鑑" title="角色圖鑑">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C9 17 4 17 2 18V4c3-1 7-1 10 2 3-3 7-3 10-2v14c-2-1-7-1-10 2ZM12 6v14"/></svg>
-      角色圖鑑
+      <span>角色圖鑑</span>
     </a>
     <div id="setup">
       <h1><img src="./assets/mark.svg" alt="">迴旋鏢亂鬥</h1>
@@ -109,6 +114,44 @@
     <button id="meter" aria-controls="metrics" aria-expanded="false">HUD</button><button id="leave">離開</button>
     <output id="metrics" hidden></output>
   </section>
+  <dialog id="terrainMenu" aria-labelledby="terrainTitle">
+    <div class="terrainHeading">
+      <h2 id="terrainTitle">戰術新圖</h2><span>單機試玩</span>
+      <div class="terrainKey">
+        <span>可走</span><span>缺口</span><span>擋鏢</span><span>即將塌陷</span>
+      </div>
+      <button id="terrainClose" aria-label="關閉選圖">✕</button>
+    </div>
+    <div id="terrainCards" role="group" aria-label="選擇戰術地圖"></div>
+    <div class="terrainNotes">
+      <div aria-live="polite">
+        <p id="terrainHint"></p>
+        <p id="terrainMove"></p>
+      </div>
+      <div id="terrainExamples" role="group" aria-label="雙人技巧戰例" hidden>
+        <button id="terrainDemo" aria-controls="review">看戰例</button>
+        <button id="terrainControl" aria-controls="review">少一招</button>
+      </div>
+      <p id="terrainError" role="status" hidden>無法讀取戰例，仍可正常對戰。</p>
+    </div>
+    <div class="terrainOptions">
+      <label>人數<select id="terrainSeats" autocomplete="off">
+        <option value="2">雙人・對 1 AI</option>
+        <option value="4">四人・對 3 AI</option>
+      </select></label>
+      <label>對手<select id="terrainLevel" autocomplete="off"></select></label>
+      <label>種子<select id="terrainSeed" autocomplete="off">
+        <option value="same">同種子比較</option>
+        <option value="next">逐局換種子</option>
+      </select></label>
+      <label>畫質<select id="terrainDetail" autocomplete="off"></select></label>
+    </div>
+    <div class="terrainFooter">
+      <p id="terrainRules"></p>
+      <button id="terrainExit">回到原版</button>
+      <button id="terrainGo">開始對戰</button>
+    </div>
+  </dialog>
   <dialog id="lobby" aria-labelledby="lobbyTitle">
     <div class="roomHeading"><img class="voyageOnly" alt="" src="./assets/mark.svg"><h2 id="lobbyTitle">連線對戰</h2></div>
     <p id="connection" role="status">輸入主機顯示的臨時密碼</p>
@@ -147,7 +190,12 @@
       <button id="resume">繼續</button><button id="close" aria-label="關閉設定">✕</button>
     </div>
     <div id="phoneSetup"></div>
-    <label>對手<select id="mode"><option value="easy">簡單</option><option value="normal">普通</option><option value="hard">困難</option><option value="master">大師</option><option value="sparring" selected>陪練</option><option value="still">靜止</option><option value="fixed">固定投擲</option></select></label>
+    <label id="opponentChoice">對手<select id="mode"><option value="easy">簡單</option><option value="normal">普通</option><option value="hard">困難</option><option value="master">大師</option><option value="sparring" selected>陪練</option><option value="still">靜止</option><option value="fixed">固定投擲</option></select></label>
+    <section id="terrainPanel" hidden>
+      <b id="terrainCurrent"></b>
+      <p id="terrainHelp"></p>
+      <div><button id="terrainChange" aria-controls="terrainMenu" aria-haspopup="dialog">換圖重開</button><button id="terrainLeave">回到原版</button></div>
+    </section>
     <label id="wideChoice" class="voyageOnly" hidden>
       <span>混戰 AI 試驗<small id="wideHint"></small></span>
       <input id="wide" type="checkbox" autocomplete="off">

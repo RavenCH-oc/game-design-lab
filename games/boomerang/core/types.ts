@@ -1,7 +1,8 @@
 import type { seriesVersion, Variant } from './series.ts'
 import type { DuelTrial, flightVersion } from './contact.ts'
 import type { arenaVersion, Brake, gameInfo, island2Version, legacyVersion, Start } from './config.ts'
-import type { MapId } from './maps.ts'
+import type { FieldId, MapId } from './maps.ts'
+import type { TerrainId, terrainVersion } from './terrain.ts'
 
 export type Vec = { x: number, y: number }
 export type DuelSeat = 'A' | 'B'
@@ -49,16 +50,20 @@ export type Event =
 export type Snapshot = {
   series?: Variant
   trial?: DuelTrial
-  tick: number, brake: Brake, mapId?: MapId, players: [Fighter, Fighter, ...Fighter[]], result: Result | null
+  tick: number, brake: Brake, mapId?: FieldId, players: [Fighter, Fighter, ...Fighter[]], result: Result | null
 }
 export type View = { self: Seat, world: Snapshot }
 export type Pending = { command: Command, until: number }
 export type State = Snapshot & {
-  seed: number, start: Start, version: typeof gameInfo.version | typeof island2Version | typeof legacyVersion | typeof arenaVersion | typeof flightVersion | typeof seriesVersion
+  seed: number, start: Start, version: typeof gameInfo.version | typeof island2Version | typeof legacyVersion | typeof arenaVersion | typeof flightVersion | typeof seriesVersion | typeof terrainVersion
   pending: Partial<Record<Seat, Pending>>
   paths: Record<DuelSeat, Vec[]> & { C?: Vec[], D?: Vec[] }
 }
 export type Replay = { seed: number, start: Start, frames: Frame[] } & (
+  { version: typeof terrainVersion, start:'duel', brake:'C150', mapId:TerrainId } & (
+    { seats:2, series:'S2', trial:{ radius:0.58, tactics:'original' } } |
+    { seats:4, series?:never, trial?:never }
+  ) |
   { version: typeof seriesVersion, series: Variant, trial: DuelTrial, brake: 'C150', mapId: MapId, seats: 2 } |
   { version: typeof flightVersion, trial: DuelTrial, brake: Brake, mapId: MapId, seats: 2 } |
   { version: typeof arenaVersion, brake: Brake, mapId: MapId, seats: 2 | 4 } |

@@ -1,0 +1,127 @@
+{
+  "node": "v24.19.0",
+  "seconds": 27.311,
+  "matches": 348,
+  "ticks": 71424,
+  "peakMiB": 282.57,
+  "decisions": [
+    {
+      "mode": "normal",
+      "calls": 68672,
+      "p95ms": 0.2518
+    },
+    {
+      "mode": "master",
+      "calls": 74235,
+      "p95ms": 0.5249
+    },
+    {
+      "mode": "easy",
+      "calls": 12803,
+      "p95ms": 0.1521
+    },
+    {
+      "mode": "hard",
+      "calls": 22046,
+      "p95ms": 0.3665
+    },
+    {
+      "mode": "sparring",
+      "calls": 5064,
+      "p95ms": 0.0372
+    }
+  ],
+  "costs": [
+    {
+      "id": "harbor-1",
+      "seats": 2,
+      "ticks": 5571,
+      "matches": 30,
+      "seconds": 2.055
+    },
+    {
+      "id": "harbor-1",
+      "seats": 4,
+      "ticks": 6374,
+      "matches": 24,
+      "seconds": 3.53
+    },
+    {
+      "id": "grove-1",
+      "seats": 2,
+      "ticks": 4937,
+      "matches": 30,
+      "seconds": 1.705
+    },
+    {
+      "id": "grove-1",
+      "seats": 4,
+      "ticks": 5784,
+      "matches": 24,
+      "seconds": 3.354
+    },
+    {
+      "id": "aurora-1",
+      "seats": 2,
+      "ticks": 5790,
+      "matches": 30,
+      "seconds": 1.416
+    },
+    {
+      "id": "aurora-1",
+      "seats": 4,
+      "ticks": 5404,
+      "matches": 24,
+      "seconds": 2.122
+    },
+    {
+      "id": "castle-1",
+      "seats": 2,
+      "ticks": 5136,
+      "matches": 30,
+      "seconds": 1.235
+    },
+    {
+      "id": "castle-1",
+      "seats": 4,
+      "ticks": 4877,
+      "matches": 24,
+      "seconds": 1.664
+    },
+    {
+      "id": "bridges-1",
+      "seats": 2,
+      "ticks": 4706,
+      "matches": 30,
+      "seconds": 1.095
+    },
+    {
+      "id": "bridges-1",
+      "seats": 4,
+      "ticks": 6075,
+      "matches": 24,
+      "seconds": 2.597
+    },
+    {
+      "id": "altar-1",
+      "seats": 2,
+      "ticks": 5286,
+      "matches": 30,
+      "seconds": 1.343
+    },
+    {
+      "id": "altar-1",
+      "seats": 4,
+      "ticks": 6391,
+      "matches": 24,
+      "seconds": 2.851
+    },
+    {
+      "id": "outpost-1",
+      "seats": 4,
+      "ticks": 5093,
+      "matches": 24,
+      "seconds": 2.293
+    }
+  ]
+}

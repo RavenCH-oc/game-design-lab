@@ -1,9 +1,13 @@
 import { settings } from './config.ts'
+import { terrains } from './layouts.ts'
+import { isTerrainId, type Terrain, type TerrainId } from './terrain.ts'
 import type { Vec } from './types.ts'
 
 // ID 的尾碼鎖定碰撞資料。場景、材質和裝飾皆不參與判定。
 export const mapIds = Object.freeze(['island-3', 'harbor-1', 'grove-1', 'kiln-1', 'aurora-1'] as const)
 export type MapId = typeof mapIds[number]
+// 房間、原版建局與舊回放只用 MapId。只有場地查詢及公開畫面能同時讀取兩種 ID。
+export type FieldId = MapId | TerrainId
 type Hole = Readonly<{ left: number, right: number, top: number, bottom: number }>
 export type ArenaMap = Readonly<{
   id: MapId
@@ -37,7 +41,15 @@ const maps: Record<MapId, ArenaMap> = {
 export function isMapId(value: unknown): value is MapId {
   return typeof value === 'string' && Object.hasOwn(maps, value)
 }
-export function getMap(id: MapId = 'island-3'): ArenaMap {
+export function getTerrain(id: TerrainId): Terrain {
+  if (!isTerrainId(id)) throw Error('未知戰術地圖版本')
+  return terrains[id]
+}
+export function getMap(id?: MapId): ArenaMap
+export function getMap(id: TerrainId): Terrain
+export function getMap(id?: FieldId): ArenaMap | Terrain
+export function getMap(id: FieldId = 'island-3'): ArenaMap | Terrain {
+  if (isTerrainId(id)) return terrains[id]
   if (!isMapId(id)) throw Error('未知地圖版本')
   return maps[id]
 }

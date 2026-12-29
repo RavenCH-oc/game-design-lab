@@ -1,19 +1,24 @@
 import { settings as c } from '../core/config.ts'
 import { add, bounds, crossesVoid, dist, dot, sub, unit, wall } from '../core/geometry.ts'
 import { canStand } from '../core/recovery.ts'
-import { getMap, type MapId } from '../core/maps.ts'
+import { aroundWall } from '../core/capsule.ts'
+import { getMap, type FieldId } from '../core/maps.ts'
 import type { Vec } from '../core/types.ts'
 
-function clear(a: Vec, b: Vec, size: Vec, id?: MapId) {
+function clear(a: Vec, b: Vec, size: Vec, id?: FieldId) {
   // 取鏢用的最近站位可恰在柱面，避免浮點誤差把終點誤當成途中障礙。
   return wall(a, sub(b, a), c.radius, id).time >= 1 - 1e-9 && !crossesVoid(a, b, size, id)
 }
 
 // 在柱的外切多邊形和坑角之間找可步行的折線。只用於選擇行進方向，實際移動仍逐刻結算。
-function graph(size: Vec, id?: MapId) {
-  const { pillars, holes } = getMap(id)
+function graph(size: Vec, id?: FieldId) {
+  const map = getMap(id)
+  const { pillars, holes } = map
   const vertices: Vec[] = []
   const edge = 0.15, sides = 10, r = (c.pillar + c.radius + 0.04) / Math.cos(Math.PI / sides)
+  if ('walls' in map) {
+    for (const w of map.walls) vertices.push(...aroundWall(w,c.radius+0.04,sides))
+  }
   for (const p of pillars) {
     for (let i = 0; i < sides; i++) {
       const a = i * Math.PI * 2 / sides
@@ -39,8 +44,8 @@ function graph(size: Vec, id?: MapId) {
 // 這份快取只在同一局同一席共用。換地圖或縮圈就失效。
 export function makeRoute(roundCorners = false) {
   let cache: ReturnType<typeof graph> | undefined
-  return function route(pos: Vec, goal: Vec, move: Vec, tick: number, side: number, id?: MapId) {
-    const size = bounds(tick)
+  return function route(pos: Vec, goal: Vec, move: Vec, tick: number, side: number, id?: FieldId) {
+    const size = bounds(tick, id)
     if (clear(pos, goal, size, id)) return goal
     if (!cache || cache.id !== id || cache.size !== size) cache = graph(size, id)
     const { nodes, links } = cache

@@ -171,6 +171,35 @@ v4 預設 `D+`，不與 v1～v3 混用。伺服器拒絕未知版本與非法格
 
 [戰鬥提示逐幀對照](../games/boomerang/trials/network/guides.md)、[固定腳本與四模式量測](../games/boomerang/trials/network/README.md)及 [D／D+ 成對實驗](../games/boomerang/trials/network/jitter.md)。在局前下拉選 B 可回到高頻直接顯示。回復時由房主在局前或結算後按「回 A」，各真人重新準備。完全關閉連線則 Ctrl+C 後以原單機指令啟動。
 
+## 單機戰術地形介面
+
+只從 [index.ts](../games/boomerang/index.ts) 的 `createTerrain(seed, id, count)` 建立戰術地形，`seed` 為 0～4294967295 的整數。必須提供人數。用 `terrainIds`、`isTerrainId` 及 `getTerrain(id).seats` 依序篩選有效選項。[配置](../games/boomerang/core/layouts.ts) 遞迴凍結，變更碰撞、出生、支援模式或圈形時須換 ID。對戰狀態及決策介面沿用 `step`、`snapshot`、`view`、`createBot`，不把地形陣列放進快照。
+
+```ts
+import { createTerrain, step, recordReplay, replay, bounds } from './games/boomerang/index.ts'
+
+const initial = createTerrain(42, 'castle-1', 2)
+const n = step(initial, { A:{ action:{kind:'throw',dir:{x:1,y:0}} } })
+const record = recordReplay(n.state, [n.frame])
+const { state } = replay(record)
+const size = bounds(state.tick, state.mapId)
+// state.tick === 1，size.x === 9，size.y === 6，size.cut === 1.9
+```
+
+| 單機回放欄位 | 有效值 |
+| --- | --- |
+| 共用 | `version:'terrain-1'`、`seed`、`start:'duel'`、`brake:'C150'`、`mapId`、`seats`、`frames` |
+| 雙人 | `castle-1`、`bridges-1` 或 `altar-1`，`seats:2`，必帶 `series:'S2'` 和 `trial:{radius:0.58,tactics:'original'}`。大師用 M0，不儲存模式標籤。 |
+| 四人 | 上述三圖或 `outpost-1`，`seats:4`，無 `series`、`trial` 和折返。沿用 A 0.49 m。 |
+
+兩種人數都禁止離席。每刻保存步進回傳的正規化 frame。壓縮檔用 `ticks`、`changes`、`result` 取代 `frames`，`changes` 索引 0 對應第一刻，沿用 [expand](../games/boomerang/record.ts) 後由核心逐刻驗輸入，讀取端另比對預期刻數和結果。不可跨用一般回放版本、舊地圖、不同人數設定或其他試驗欄位。首選單的[六段內建合成戰例](../games/boomerang/ui/terrain-example.ts)還會比對圖、種子、終局刻、勝方與死因。一般單機戰果回看仍使用本機最後六秒的快照。
+
+- `FieldId` 是 `MapId | TerrainId`，只用於共用幾何、導航和顯示查詢。`getMap(id)` 以 `'walls' in map` 區分新場地。v4、房間、一般建局及原回放的 `MapId`、`mapIds` 和 `isMapId` 維持舊五圖。不得用 `getMap` 代替協定白名單。
+- 以 `bounds(tick,id)`、`warning(tick,id)` 取得當前和預警外框。傳入完整外框給 `ground` 等方法以保留 `cut`。省略 ID 沿用舊規則。`outline(stage)` 依世界座標輸出外框頂點。坑為開區間矩形，牆由 `{a,b,r}` 表示，a=b 為柱。場地縮小時仍保有全部牆。渲染和實際瞄準共用場地、投影與 P2／P0 反解。
+- 雙人出生 A 為 `-duel`、B 為 `duel`。四席依 `royale` 取 A(−,−)、B(+,+)、C(−,+)、D(+,−)。尋路仍從當前角色的公開視野取樣，節點圖依地圖版本和當前外框分開，策略、反應和亂數不因場地改檔。
+
+[重現與限制](../games/boomerang/trials/terrain/README.md) · [規則及支援範圍](../docs/boomerang-rules.md#單機戰術新圖)
+
 ## 單機遠近戰對照介面
 
 從 [index.ts](../games/boomerang/index.ts) 匯入 `createSeries(seed, start, mapId, series)`。只建雙人局，規則依[五檔表](../docs/boomerang-rules.md#單機遠近戰對照)與 [series.ts](../games/boomerang/core/series.ts) 逐局解析。S0 等同 `createTrial(seed,start,'C150',mapId,{radius:0.58,tactics:'original'})`，沿用 `flight-1`，僅憑歷史紀錄不能區分相同條件的 S0 和舊 B。S1～S4 用獨立版本。

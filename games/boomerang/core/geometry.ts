@@ -1,5 +1,7 @@
 import { brakes, gameInfo, settings as c, type Brake } from './config.ts'
-import { getMap, type MapId } from './maps.ts'
+import { getMap, getTerrain, type FieldId } from './maps.ts'
+import { isTerrainId, type Stage } from './terrain.ts'
+import { capsuleHit } from './capsule.ts'
 import type { Fighter, Landing, Vec } from './types.ts'
 
 const eps = 1e-9
@@ -30,14 +32,14 @@ export function walkVelocity(vel: Vec, move: Vec | undefined, brake: Brake) {
     (moving ? c.acceleration : brakes[brake]) / gameInfo.hz)
 }
 
-export function launchPreview(p: Fighter, move: Vec, tick: number, brake: Brake, mapId?: MapId) {
+export function launchPreview(p: Fighter, move: Vec, tick: number, brake: Brake, mapId?: FieldId) {
   let pos = p.pos, vel = p.vel
   // 連招可能正在等待衝刺或近戰結束。只使用當前公開位置，不讀取對手或過去路徑。
   const dash = p.dash, path = [pos]
   const wait = Math.max(dash?.left ?? 0, p.stance?.left ?? 0)
   const ticks = p.stance?.kind === 'throw' ? p.stance.left : wait + c.windup
   for (let i = 1; i <= ticks; i++) {
-    const size = bounds(tick + i)
+    const size = bounds(tick + i, mapId)
     if (size.tick === tick + i && !inside(pos, size)) return { pos, fall: true }
     if (dash && i <= dash.left) {
       const next = dashStep(path, dash.dir, tick + i, i === dash.left, mapId)
@@ -55,14 +57,26 @@ export function launchPreview(p: Fighter, move: Vec, tick: number, brake: Brake,
   return { pos, fall: false }
 }
 
-export function bounds(tick: number) {
-  let size: typeof c.stages[number] = c.stages[0]
-  for (const s of c.stages) if (tick >= s.tick) size = s
+function stages(mapId?: FieldId): readonly Stage[] {
+  return isTerrainId(mapId) ? getTerrain(mapId).stages : c.stages
+}
+export function bounds(tick: number, mapId?: FieldId): Stage {
+  const list = stages(mapId)
+  let size = list[0]!
+  for (const s of list) if (tick >= s.tick) size = s
   return size
 }
-export const warning = (tick: number) => c.stages.find(s => s.tick > tick && s.tick <= tick + c.warning)
-export const inside = (p: Vec, b: Vec) => Math.abs(p.x) <= b.x + eps && Math.abs(p.y) <= b.y + eps
-export function ground(p: Vec, b: Vec, mapId?: MapId) {
+export const warning = (tick: number, mapId?: FieldId) =>
+  stages(mapId).find(s => s.tick > tick && s.tick <= tick + c.warning)
+
+type Extent = Vec & { cut?: number }
+export const inside = (p: Vec, b: Extent) => Math.abs(p.x) <= b.x + eps && Math.abs(p.y) <= b.y + eps &&
+  (!b.cut || Math.abs(p.x)+Math.abs(p.y) <= b.x+b.y-b.cut+eps)
+export function clearance(p: Vec, b: Extent) {
+  const x = b.x-Math.abs(p.x), y = b.y-Math.abs(p.y)
+  return b.cut ? Math.min(x,y,(x+y-b.cut)/Math.SQRT2) : Math.min(x,y)
+}
+export function ground(p: Vec, b: Vec, mapId?: FieldId) {
   return inside(p, b) && !getMap(mapId).holes.some(h => p.x > h.left + eps && p.x < h.right - eps &&
     p.y > h.top + eps && p.y < h.bottom - eps)
 }
@@ -79,7 +93,8 @@ export function sweep(a: Vec, delta: Vec, center: Vec, r: number) {
   return t <= 1 + eps ? Math.min(1, t) : Infinity
 }
 
-export function wall(a: Vec, delta: Vec, radius = 0, mapId?: MapId) {
+export function wall(a: Vec, delta: Vec, radius = 0, mapId?: FieldId) {
+  if (isTerrainId(mapId)) return capsuleHit(a,delta,radius,getTerrain(mapId).walls)
   let time = Infinity
   let center: Vec | undefined
   for (const p of getMap(mapId).pillars) {
@@ -90,7 +105,7 @@ export function wall(a: Vec, delta: Vec, radius = 0, mapId?: MapId) {
   return { time, center }
 }
 
-export function slide(a: Vec, delta: Vec, mapId?: MapId): Vec[] {
+export function slide(a: Vec, delta: Vec, mapId?: FieldId): Vec[] {
   const hit = wall(a, delta, c.radius, mapId)
   if (!hit.center) return [add(a, delta)]
   const at = add(a, delta, hit.time)
@@ -100,8 +115,8 @@ export function slide(a: Vec, delta: Vec, mapId?: MapId): Vec[] {
   return [at, add(at, tangent, t)]
 }
 
-// 以矩形邊界切段，不靠固定採樣步長，保留斜向和極窄區段。
-function cuts(a: Vec, d: Vec, b: Vec, mapId?: MapId) {
+// 以外框、切角及坑口的邊界切段，不靠固定採樣步長，保留斜向和極窄區段。
+function cuts(a: Vec, d: Vec, b: Extent, mapId?: FieldId) {
   const times = [0, 1]
   function cross(p: number, v: number, edge: number) {
     const t = (edge - p) / v
@@ -109,6 +124,13 @@ function cuts(a: Vec, d: Vec, b: Vec, mapId?: MapId) {
   }
   cross(a.x, d.x, b.x); cross(a.x, d.x, -b.x)
   cross(a.y, d.y, b.y); cross(a.y, d.y, -b.y)
+  if (b.cut) {
+    const limit = b.x+b.y-b.cut
+    for (const sign of [-1,1]) {
+      cross(a.x+sign*a.y,d.x+sign*d.y,limit)
+      cross(a.x+sign*a.y,d.x+sign*d.y,-limit)
+    }
+  }
   for (const h of getMap(mapId).holes) {
     cross(a.x, d.x, h.left); cross(a.x, d.x, h.right)
     cross(a.y, d.y, h.top); cross(a.y, d.y, h.bottom)
@@ -116,7 +138,7 @@ function cuts(a: Vec, d: Vec, b: Vec, mapId?: MapId) {
   return times.sort((x, y) => x - y)
 }
 
-function firstInterval(a: Vec, d: Vec, b: Vec, solid: boolean, mapId?: MapId) {
+function firstInterval(a: Vec, d: Vec, b: Vec, solid: boolean, mapId?: FieldId) {
   const times = cuts(a, d, b, mapId)
   for (let i = 1; i < times.length; i++) {
     const lo = times[i - 1]!, hi = times[i]!
@@ -124,22 +146,23 @@ function firstInterval(a: Vec, d: Vec, b: Vec, solid: boolean, mapId?: MapId) {
   }
   return Infinity
 }
-export function crossesVoid(a: Vec, end: Vec, b: Vec, mapId?: MapId) {
+export function crossesVoid(a: Vec, end: Vec, b: Vec, mapId?: FieldId) {
   return !ground(end, b, mapId) || firstInterval(a, sub(end, a), b, false, mapId) !== Infinity
 }
 
-function blockedShore(a: Vec, d: Vec, end: number, mapId?: MapId) {
+function blockedShore(a: Vec, d: Vec, end: number, mapId?: FieldId) {
   if (wall(a, d, c.radius, mapId).time >= end - eps) return false
   // 原圖保留舊回放的接觸時間判定。新配置的柱會在縮圈後貼近外緣，
   // 回溯滑牆切線時再驗整段最近距離，避免根號消去誤差把擦邊判成穿柱。
   if (!mapId || mapId === 'island-3') return true
+  if (isTerrainId(mapId)) return wall(a,d,c.radius-eps,mapId).time < end-eps
   return getMap(mapId).pillars.some(center => {
     const t = Math.max(0, Math.min(end, dot(sub(center, a), d) / dot(d, d)))
     return dist(add(a, d, t), center) < c.pillar + c.radius - eps
   })
 }
 
-function shore(path: Vec[], b: Vec, mapId?: MapId) {
+function shore(path: Vec[], b: Vec, mapId?: FieldId) {
   let walked = 0
   for (let i = 1; i < path.length; i++) {
     const a = path[i - 1]!, d = sub(path[i]!, a), len = length(d)
@@ -153,7 +176,7 @@ function shore(path: Vec[], b: Vec, mapId?: MapId) {
   return { pos: path[0]!, distance: Infinity }
 }
 
-export function landing(path: Vec[], dir: Vec, b: Vec, mapId?: MapId): { pos: Vec, how: Landing } {
+export function landing(path: Vec[], dir: Vec, b: Vec, mapId?: FieldId): { pos: Vec, how: Landing } {
   const pos = path.at(-1)!
   if (ground(pos, b, mapId)) return { pos, how: 'safe' }
   const old = shore([...path].reverse(), b, mapId)
@@ -163,15 +186,15 @@ export function landing(path: Vec[], dir: Vec, b: Vec, mapId?: MapId): { pos: Ve
     ? { pos: best.pos, how: 'fix' } : { pos, how: 'fall' }
 }
 
-export function dashStep(path: Vec[], dir: Vec, tick: number, last: boolean, mapId?: MapId) {
+export function dashStep(path: Vec[], dir: Vec, tick: number, last: boolean, mapId?: FieldId) {
   path.push(...slide(path.at(-1)!, scale(dir, c.dash / c.duration), mapId))
-  return last ? landing(path, dir, bounds(tick), mapId) : { pos: path.at(-1)!, how: 'safe' as const }
+  return last ? landing(path, dir, bounds(tick, mapId), mapId) : { pos: path.at(-1)!, how: 'safe' as const }
 }
 
-export function preview(pos: Vec, direction: Vec, tick: number, mapId?: MapId) {
+export function preview(pos: Vec, direction: Vec, tick: number, mapId?: FieldId) {
   const dir = inputDirection(direction), path = [pos]
   for (let i = 1; i <= c.duration; i++) {
-    const b = bounds(tick + i)
+    const b = bounds(tick + i, mapId)
     if (b.tick === tick + i && !inside(path.at(-1)!, b)) {
       return { pos: path.at(-1)!, how: 'fall' as const, path }
     }

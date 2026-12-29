@@ -4,12 +4,12 @@ import { gameInfo, settings as c } from './config.ts'
 import { add, dist, dot, length, scale, sub, sweep, unit, wall } from './geometry.ts'
 import { hold } from './actions.ts'
 import type { Blade, Event, Fighter, Seat, Vec } from './types.ts'
-import type { MapId } from './maps.ts'
+import type { FieldId } from './maps.ts'
 
 function inArc(dir: Vec, offset: Vec) {
   return dot(dir, offset) >= Math.cos(c.arc) * length(offset)
 }
-export function strikes(p: Fighter, enemy: Fighter, kind: 'kick' | 'slash', mapId?: MapId) {
+export function strikes(p: Fighter, enemy: Fighter, kind: 'kick' | 'slash', mapId?: FieldId) {
   const v = sub(enemy.pos, p.pos)
   return p.stance?.kind === kind && !p.stance.spent && length(v) <= c[kind] &&
     inArc(p.stance.dir, v) && wall(p.pos, v, 0, mapId).time === Infinity
@@ -31,7 +31,7 @@ export function flight(b: Blade, target: Vec, series?: Variant) {
 
 // 每鏢先找整個場上的最早接觸。不能照敵人順序逐一推進同一把鏢。
 export function fly(p: Fighter, players: readonly Fighter[], before: ReadonlyMap<Seat, Vec>,
-  events: Event[], mapId?: MapId, radius: number = radii.A, trace?: Passage[], series?: Variant) {
+  events: Event[], mapId?: FieldId, radius: number = radii.A, trace?: Passage[], series?: Variant) {
   const b = p.blade, phase = b.phase
   if (phase === 'down' || phase === 'held') return null
   if (phase === 'hover') {
