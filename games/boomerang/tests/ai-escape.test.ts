@@ -98,10 +98,25 @@ it('四個坑的每個角由兩側接近時，都能選到不穿坑的前瞻方�
   expect(seen).toBe(32)
 })
 
-it('六個已知長停的第 400 刻，兩種繞側方向都能從坑角走出', () => {
-  const { rows, info } = openGroup('holdout')
-  let checked = 0
-  for (const row of rows.filter(r => r.wait > 420)) {
+// 每個長停都重建一整局，再回到第 400 刻。分局檢查並逐一核對仍能行動的席位，
+// 避免不同局的漏驗與重複剛好讓合計仍為 16。
+const { rows, info } = openGroup('holdout')
+const stalls = rows.filter(r => r.wait > 420)
+const survivors: Record<string, string> = {
+  'island-3/181003/D': 'A', 'island-3/181004/B': 'C', 'island-3/181005/A': 'BC',
+  'island-3/181005/D': 'C', 'island-3/181015/C': 'BD', 'kiln-1/181005/A': 'D',
+}
+const sides = [-1, 1] as const
+const key = (row: typeof stalls[number]) => [row.map, row.seed, row.seat].join('/')
+it('六個已知長停涵蓋原來的 16 個席位與繞側方向組合', () => {
+  expect(stalls.map(key).sort()).toEqual(Object.keys(survivors).sort())
+  const checked = stalls.reduce((sum, row) => sum + survivors[key(row)]!.length * sides.length, 0)
+  expect(checked).toBe(16)
+})
+
+for (const row of stalls) {
+  it('六個已知長停的第 400 刻，兩種繞側方向都能從坑角走出 · '+key(row), () => {
+    const checked: [string, number][] = []
     const recorded = rebuild(row, info), roster = seatsFor(row)
     let state = createState(row.seed, 'duel', 'C150', row.map, 4)
     for (const frame of recorded.frames.slice(0, 400)) state = step(state, frame).state
@@ -114,7 +129,7 @@ it('六個已知長停的第 400 刻，兩種繞側方向都能從坑角走出',
       const foe = world.players.find(p => p !== self && !p.dead)!
       const target = forecast(foe, level.horizon, world)
       const stand = self.blade.phase === 'down' ? nearestStand(self.blade.pos, size, row.map) : foe.pos
-      for (const side of [-1, 1]) {
+      for (const side of sides) {
         const goal = makeRoute(true)(self.pos, stand, zero(), world.tick, side, row.map)
         expect(crossesVoid(self.pos, goal, size, row.map)).toBe(false)
         const res = chooseWalk({ world, self, move: zero(), level, target, threats: [target], goal,
@@ -122,9 +137,9 @@ it('六個已知長停的第 400 刻，兩種繞側方向都能從坑角走出',
         assert.ok(length(res.move) > 0)
         assert.ok(stoppable(self, res.move, world))
         expect(res.path).toHaveLength(level.horizon + 1)
-        checked++
+        checked.push([self.id, side])
       }
     }
-  }
-  expect(checked).toBe(16)
-})
+    expect(checked).toEqual([...survivors[key(row)]!].flatMap(id => [[id, -1], [id, 1]]))
+  })
+}

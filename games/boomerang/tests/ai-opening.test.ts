@@ -8,9 +8,10 @@ import { candidate, variants, type Variant } from './ai-opening-bot.ts'
 const names = Object.keys(variants) as Variant[]
 const seed = 702
 
-it('開場候選的雙人輸入、四人高檔和對照腳本逐刻與原版一致', () => {
-  const controls: Mode[] = ['hard', 'master', 'still', 'fixed', 'sparring']
-  for (const seats of [2, 4] as const) for (const mode of seats === 2 ? levels : controls) {
+// 每組有自己的初始局和策略記憶。分開列案，讓逾時或逐刻差異能直接定位至席數與檔位。
+const controls: Mode[] = ['hard', 'master', 'still', 'fixed', 'sparring']
+for (const seats of [2, 4] as const) for (const mode of seats === 2 ? levels : controls) {
+  it('開場候選的雙人輸入、四人高檔和對照腳本逐刻與原版一致 · '+seats+' 席 '+mode, () => {
     const bot = createBot(seed, mode)
     const agents = names.map(name => candidate(seed, mode, name))
     let s = createState(73, 'duel', 'C150', 'kiln-1', seats)
@@ -19,8 +20,8 @@ it('開場候選的雙人輸入、四人高檔和對照腳本逐刻與原版一�
       for (const agent of agents) expect(agent(view(s, 'A'))).toEqual(input)
       s = step(s, { A: input }).state
     }
-  }
-})
+  })
+}
 
 function frozen(value: object) {
   for (const part of Object.values(value)) if (part && typeof part === 'object') frozen(part)
