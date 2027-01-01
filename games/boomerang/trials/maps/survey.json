@@ -1,0 +1,686 @@
+{
+  "gridMetres": 0.1,
+  "control": {
+    "id": "island-3",
+    "pillars": [
+      {
+        "x": -3.45,
+        "y": 0
+      },
+      {
+        "x": 3.45,
+        "y": 0
+      }
+    ],
+    "holes": [
+      {
+        "left": -1.05,
+        "right": 1.05,
+        "top": -4.5,
+        "bottom": -1.9
+      },
+      {
+        "left": -1.05,
+        "right": 1.05,
+        "top": 1.9,
+        "bottom": 4.5
+      }
+    ],
+    "duelSafe": true,
+    "groupSafe": true,
+    "disjoint": true,
+    "pitPercent": 5.0556,
+    "openCenter": false,
+    "clearFinal": false,
+    "narrowest": 0.5,
+    "stages": [
+      {
+        "tick": 0,
+        "available": 19775,
+        "unreachable": 0,
+        "lane": 1.5
+      },
+      {
+        "tick": 1200,
+        "available": 13125,
+        "unreachable": 0,
+        "lane": 0.5
+      },
+      {
+        "tick": 1800,
+        "available": 7443,
+        "unreachable": 0,
+        "lane": 1.24
+      },
+      {
+        "tick": 2280,
+        "available": 3633,
+        "unreachable": 0,
+        "lane": 1.39
+      },
+      {
+        "tick": 2520,
+        "available": 1875,
+        "unreachable": 0,
+        "lane": 0.6626
+      }
+    ],
+    "pass": false
+  },
+  "rows": [
+    {
+      "family": "H",
+      "cases": [
+        {
+          "id": "harbor-1",
+          "pillars": [
+            {
+              "x": -3.45,
+              "y": 0
+            },
+            {
+              "x": 3.45,
+              "y": 0
+            }
+          ],
+          "holes": [],
+          "duelSafe": true,
+          "groupSafe": true,
+          "disjoint": true,
+          "pitPercent": 0,
+          "openCenter": false,
+          "clearFinal": false,
+          "narrowest": 0.6626,
+          "stages": [
+            {
+              "tick": 0,
+              "available": 20825,
+              "unreachable": 0,
+              "lane": 4.24
+            },
+            {
+              "tick": 1200,
+              "available": 14175,
+              "unreachable": 0,
+              "lane": 2.74
+            },
+            {
+              "tick": 1800,
+              "available": 8241,
+              "unreachable": 0,
+              "lane": 1.24
+            },
+            {
+              "tick": 2280,
+              "available": 3969,
+              "unreachable": 0,
+              "lane": 1.39
+            },
+            {
+              "tick": 2520,
+              "available": 1875,
+              "unreachable": 0,
+              "lane": 0.6626
+            }
+          ],
+          "pass": true
+        },
+        {
+          "id": "inner",
+          "pillars": [
+            {
+              "x": -2.8,
+              "y": 0
+            },
+            {
+              "x": 2.8,
+              "y": 0
+            }
+          ],
+          "holes": [],
+          "duelSafe": false,
+          "groupSafe": true,
+          "disjoint": true,
+          "pitPercent": 0,
+          "openCenter": false,
+          "clearFinal": false,
+          "narrowest": 0.39,
+          "stages": [
+            {
+              "tick": 0,
+              "available": 20811,
+              "unreachable": 0,
+              "lane": 4.69
+            },
+            {
+              "tick": 1200,
+              "available": 14161,
+              "unreachable": 0,
+              "lane": 3.39
+            },
+            {
+              "tick": 1800,
+              "available": 8227,
+              "unreachable": 0,
+              "lane": 1.89
+            },
+            {
+              "tick": 2280,
+              "available": 3915,
+              "unreachable": 0,
+              "lane": 0.39
+            },
+            {
+              "tick": 2520,
+              "available": 1537,
+              "unreachable": 0,
+              "lane": 0.49
+            }
+          ],
+          "pass": false
+        }
+      ],
+      "selected": "harbor-1"
+    },
+    {
+      "family": "G",
+      "cases": [
+        {
+          "id": "grove-1",
+          "pillars": [
+            {
+              "x": -4.3,
+              "y": 1.15
+            },
+            {
+              "x": 4.3,
+              "y": -1.15
+            }
+          ],
+          "holes": [],
+          "duelSafe": true,
+          "groupSafe": true,
+          "disjoint": true,
+          "pitPercent": 0,
+          "openCenter": true,
+          "clearFinal": true,
+          "narrowest": 0.24,
+          "stages": [
+            {
+              "tick": 0,
+              "available": 20825,
+              "unreachable": 0,
+              "lane": 3.39
+            },
+            {
+              "tick": 1200,
+              "available": 14175,
+              "unreachable": 0,
+              "lane": 1.89
+            },
+            {
+              "tick": 1800,
+              "available": 8241,
+              "unreachable": 0,
+              "lane": 0.39
+            },
+            {
+              "tick": 2280,
+              "available": 4337,
+              "unreachable": 0,
+              "lane": 0.24
+            },
+            {
+              "tick": 2520,
+              "available": 2109,
+              "unreachable": 0,
+              "lane": null
+            }
+          ],
+          "pass": true
+        },
+        {
+          "id": "wide",
+          "pillars": [
+            {
+              "x": -4.5,
+              "y": 1.35
+            },
+            {
+              "x": 4.5,
+              "y": -1.35
+            }
+          ],
+          "holes": [],
+          "duelSafe": true,
+          "groupSafe": true,
+          "disjoint": true,
+          "pitPercent": 0,
+          "openCenter": true,
+          "clearFinal": true,
+          "narrowest": 0.04,
+          "stages": [
+            {
+              "tick": 0,
+              "available": 20825,
+              "unreachable": 0,
+              "lane": 3.19
+            },
+            {
+              "tick": 1200,
+              "available": 14175,
+              "unreachable": 0,
+              "lane": 1.69
+            },
+            {
+              "tick": 1800,
+              "available": 8241,
+              "unreachable": 0,
+              "lane": 0.19
+            },
+            {
+              "tick": 2280,
+              "available": 4441,
+              "unreachable": 0,
+              "lane": 0.04
+            },
+            {
+              "tick": 2520,
+              "available": 2109,
+              "unreachable": 0,
+              "lane": null
+            }
+          ],
+          "pass": false
+        },
+        {
+          "id": "shallow",
+          "pillars": [
+            {
+              "x": -4.2,
+              "y": 0.9
+            },
+            {
+              "x": 4.2,
+              "y": -0.9
+            }
+          ],
+          "holes": [],
+          "duelSafe": true,
+          "groupSafe": true,
+          "disjoint": true,
+          "pitPercent": 0,
+          "openCenter": false,
+          "clearFinal": true,
+          "narrowest": 0.49,
+          "stages": [
+            {
+              "tick": 0,
+              "available": 20811,
+              "unreachable": 0,
+              "lane": 3.49
+            },
+            {
+              "tick": 1200,
+              "available": 14161,
+              "unreachable": 0,
+              "lane": 1.99
+            },
+            {
+              "tick": 1800,
+              "available": 8227,
+              "unreachable": 0,
+              "lane": 0.49
+            },
+            {
+              "tick": 2280,
+              "available": 4279,
+              "unreachable": 0,
+              "lane": 0.49
+            },
+            {
+              "tick": 2520,
+              "available": 2109,
+              "unreachable": 0,
+              "lane": null
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "selected": "grove-1"
+    },
+    {
+      "family": "K",
+      "cases": [
+        {
+          "id": "kiln-1",
+          "pillars": [
+            {
+              "x": -3.45,
+              "y": 0
+            },
+            {
+              "x": 3.45,
+              "y": 0
+            }
+          ],
+          "holes": [
+            {
+              "left": -0.8,
+              "right": 0.8,
+              "top": -3.525,
+              "bottom": -2.575
+            },
+            {
+              "left": -0.8,
+              "right": 0.8,
+              "top": 2.575,
+              "bottom": 3.525
+            }
+          ],
+          "duelSafe": true,
+          "groupSafe": true,
+          "disjoint": true,
+          "pitPercent": 1.4074,
+          "openCenter": false,
+          "clearFinal": false,
+          "narrowest": 0.275,
+          "stages": [
+            {
+              "tick": 0,
+              "available": 20525,
+              "unreachable": 0,
+              "lane": 2.475
+            },
+            {
+              "tick": 1200,
+              "available": 13875,
+              "unreachable": 0,
+              "lane": 1.475
+            },
+            {
+              "tick": 1800,
+              "available": 7941,
+              "unreachable": 0,
+              "lane": 0.275
+            },
+            {
+              "tick": 2280,
+              "available": 3909,
+              "unreachable": 0,
+              "lane": 1.39
+            },
+            {
+              "tick": 2520,
+              "available": 1875,
+              "unreachable": 0,
+              "lane": 0.6626
+            }
+          ],
+          "pass": true
+        },
+        {
+          "id": "rim",
+          "pillars": [
+            {
+              "x": -3.45,
+              "y": 0
+            },
+            {
+              "x": 3.45,
+              "y": 0
+            }
+          ],
+          "holes": [
+            {
+              "left": -0.8,
+              "right": 0.8,
+              "top": -3.775,
+              "bottom": -2.825
+            },
+            {
+              "left": -0.8,
+              "right": 0.8,
+              "top": 2.825,
+              "bottom": 3.775
+            }
+          ],
+          "duelSafe": true,
+          "groupSafe": true,
+          "disjoint": true,
+          "pitPercent": 1.4074,
+          "openCenter": false,
+          "clearFinal": false,
+          "narrowest": 0.025,
+          "stages": [
+            {
+              "tick": 0,
+              "available": 20555,
+              "unreachable": 0,
+              "lane": 2.225
+            },
+            {
+              "tick": 1200,
+              "available": 13905,
+              "unreachable": 0,
+              "lane": 1.225
+            },
+            {
+              "tick": 1800,
+              "available": 7971,
+              "unreachable": 0,
+              "lane": 0.025
+            },
+            {
+              "tick": 2280,
+              "available": 3969,
+              "unreachable": 0,
+              "lane": 1.39
+            },
+            {
+              "tick": 2520,
+              "available": 1875,
+              "unreachable": 0,
+              "lane": 0.6626
+            }
+          ],
+          "pass": false
+        }
+      ],
+      "selected": "kiln-1"
+    },
+    {
+      "family": "A",
+      "cases": [
+        {
+          "id": "aurora-1",
+          "pillars": [
+            {
+              "x": -4.2,
+              "y": -2.15
+            },
+            {
+              "x": 4.2,
+              "y": 2.15
+            },
+            {
+              "x": -4.2,
+              "y": 2.15
+            },
+            {
+              "x": 4.2,
+              "y": -2.15
+            }
+          ],
+          "holes": [],
+          "duelSafe": true,
+          "groupSafe": true,
+          "disjoint": true,
+          "pitPercent": 0,
+          "openCenter": true,
+          "clearFinal": true,
+          "narrowest": 0.34,
+          "stages": [
+            {
+              "tick": 0,
+              "available": 19749,
+              "unreachable": 0,
+              "lane": 2.54
+            },
+            {
+              "tick": 1200,
+              "available": 13099,
+              "unreachable": 0,
+              "lane": 1.54
+            },
+            {
+              "tick": 1800,
+              "available": 7165,
+              "unreachable": 0,
+              "lane": 0.34
+            },
+            {
+              "tick": 2280,
+              "available": 3897,
+              "unreachable": 0,
+              "lane": null
+            },
+            {
+              "tick": 2520,
+              "available": 2109,
+              "unreachable": 0,
+              "lane": null
+            }
+          ],
+          "pass": true
+        },
+        {
+          "id": "outer",
+          "pillars": [
+            {
+              "x": -4.85,
+              "y": -2.9
+            },
+            {
+              "x": -4.85,
+              "y": 2.9
+            },
+            {
+              "x": 4.85,
+              "y": -2.9
+            },
+            {
+              "x": 4.85,
+              "y": 2.9
+            }
+          ],
+          "holes": [],
+          "duelSafe": true,
+          "groupSafe": true,
+          "disjoint": true,
+          "pitPercent": 0,
+          "openCenter": true,
+          "clearFinal": true,
+          "narrowest": 0.79,
+          "stages": [
+            {
+              "tick": 0,
+              "available": 19749,
+              "unreachable": 0,
+              "lane": 1.79
+            },
+            {
+              "tick": 1200,
+              "available": 13099,
+              "unreachable": 0,
+              "lane": 0.79
+            },
+            {
+              "tick": 1800,
+              "available": 7369,
+              "unreachable": 20,
+              "lane": null
+            },
+            {
+              "tick": 2280,
+              "available": 4685,
+              "unreachable": 0,
+              "lane": null
+            },
+            {
+              "tick": 2520,
+              "available": 2109,
+              "unreachable": 0,
+              "lane": null
+            }
+          ],
+          "pass": false
+        },
+        {
+          "id": "middle",
+          "pillars": [
+            {
+              "x": -4.1,
+              "y": -2.2
+            },
+            {
+              "x": -4.1,
+              "y": 2.2
+            },
+            {
+              "x": 4.1,
+              "y": -2.2
+            },
+            {
+              "x": 4.1,
+              "y": 2.2
+            }
+          ],
+          "holes": [],
+          "duelSafe": true,
+          "groupSafe": true,
+          "disjoint": true,
+          "pitPercent": 0,
+          "openCenter": true,
+          "clearFinal": true,
+          "narrowest": 0.29,
+          "stages": [
+            {
+              "tick": 0,
+              "available": 19721,
+              "unreachable": 0,
+              "lane": 2.49
+            },
+            {
+              "tick": 1200,
+              "available": 13071,
+              "unreachable": 0,
+              "lane": 1.49
+            },
+            {
+              "tick": 1800,
+              "available": 7137,
+              "unreachable": 0,
+              "lane": 0.29
+            },
+            {
+              "tick": 2280,
+              "available": 3849,
+              "unreachable": 0,
+              "lane": null
+            },
+            {
+              "tick": 2520,
+              "available": 2109,
+              "unreachable": 0,
+              "lane": null
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "selected": "aurora-1"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "map": "island-3",
+    "games": 1248,
+    "ticks": 325728,
+    "samples": 860801,
+    "normal": 221469,
+    "two": 222172
+  },
+  {
+    "map": "harbor-1",
+    "games": 1248,
+    "ticks": 329858,
+    "samples": 871505,
+    "normal": 212824,
+    "two": 233518
+  },
+  {
+    "map": "grove-1",
+    "games": 1248,
+    "ticks": 343427,
+    "samples": 888163,
+    "normal": 213043,
+    "two": 265978
+  },
+  {
+    "map": "kiln-1",
+    "games": 1248,
+    "ticks": 324598,
+    "samples": 859204,
+    "normal": 214322,
+    "two": 224210
+  },
+  {
+    "map": "aurora-1",
+    "games": 1248,
+    "ticks": 339842,
+    "samples": 888586,
+    "normal": 210232,
+    "two": 244394
+  }
+]

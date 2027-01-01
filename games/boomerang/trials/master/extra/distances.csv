@@ -1,0 +1,16 @@
+start,map,mode,plan,delay,seedSet,releaseArmed,releaseGap,hitArmed,hitGap,launches,out,back
+duel,aurora-1,M0,kite,,extra,1,4-6,,,8,0,0
+duel,aurora-1,M0,kite,,extra,1,1.45-4,,,2,0,0
+duel,aurora-1,M0,kite,,extra,0,1.45-4,,,4,0,0
+duel,aurora-1,M1,kite,,extra,1,4-6,,,8,0,0
+duel,aurora-1,M1,kite,,extra,1,1.45-4,,,4,0,0
+duel,aurora-1,M1,kite,,extra,0,1.45-4,,,6,0,0
+duel,aurora-1,G,kite,,extra,1,4-6,,,8,0,0
+duel,aurora-1,G,kite,,extra,1,1.45-4,,,2,0,0
+duel,aurora-1,G,kite,,extra,0,1.45-4,,,4,0,0
+duel,aurora-1,M0,approach,,extra,1,1.45-4,,,4,0,0
+duel,aurora-1,M1,approach,,extra,1,1.45-4,,,4,0,0
+duel,aurora-1,G,approach,,extra,1,1.45-4,,,4,0,0
+duel,grove-1,M0,approach,,extra,1,1.45-4,,,4,0,0
+duel,grove-1,M1,approach,,extra,1,1.45-4,,,4,0,0
+duel,grove-1,G,approach,,extra,1,1.45-4,,,4,0,0

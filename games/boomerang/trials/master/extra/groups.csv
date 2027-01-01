@@ -1,0 +1,10 @@
+start,map,mode,plan,delay,seedSet,games,ready,readyArmed,tryGames,throwGames,launch,out,back,turn,earlyParry,earlyDeath,parry,caught,wall,endBeforeBack,slashDeaths,push,nextHit,wins,losses,draw,open,botThrowGames,botLaunch,nearGames,nearTicks,removed,removedGames,repeated,guardedTicks,ticks,illegal,differences
+duel,aurora-1,M0,kite,,extra,8,8,8,8,8,14,0,0,8,2,4,2,8,0,4,2,0,0,0,8,0,0,6,6,2,2,0,0,0,0,820,0,0
+duel,aurora-1,M1,kite,,extra,8,8,8,8,8,18,0,0,12,0,6,0,12,0,6,0,0,0,0,8,0,0,8,8,2,8,10,2,6,0,1030,0,0
+duel,aurora-1,G,kite,,extra,8,8,8,8,8,14,0,0,8,2,4,2,8,0,4,0,0,0,0,6,0,2,6,6,2,746,0,0,0,180,1564,0,0
+duel,aurora-1,M0,approach,,extra,12,12,12,4,4,4,0,0,0,2,2,2,0,0,4,4,0,0,0,12,0,0,8,8,4,16,0,0,0,0,862,0,0
+duel,aurora-1,M1,approach,,extra,12,12,12,4,4,4,0,0,4,0,0,0,4,0,0,0,0,0,0,8,0,4,8,8,4,680,224,4,220,0,1526,0,0
+duel,aurora-1,G,approach,,extra,12,12,12,4,4,4,0,0,2,2,0,2,2,0,0,0,0,0,0,8,0,4,8,8,4,674,0,0,0,166,1526,0,0
+duel,grove-1,M0,approach,,extra,12,12,12,4,4,4,0,0,0,0,4,0,0,0,4,4,0,0,0,12,0,0,8,8,4,16,0,0,0,0,862,0,0
+duel,grove-1,M1,approach,,extra,12,12,12,4,4,4,0,0,4,0,0,0,4,0,0,0,0,0,0,8,0,4,8,8,4,680,224,4,220,0,1526,0,0
+duel,grove-1,G,approach,,extra,12,12,12,4,4,4,0,0,4,0,0,0,4,0,0,0,0,0,0,8,0,4,8,8,4,678,0,0,0,168,1526,0,0

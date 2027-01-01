@@ -1,0 +1,122 @@
+{
+  "matrix": {
+    "maxCssError": 8.198074455012806e-13,
+    "maxInverse": 1.432144669219779e-14,
+    "samples": 574240,
+    "screens": 80
+  },
+  "DPlus": {
+    "runs": 90,
+    "frames": 4080,
+    "visible": 4080,
+    "blocked": 678,
+    "maxRingError": 1.7053025658242404e-13,
+    "maxRelativeJump": 1.7053025658242404e-13,
+    "maxPathError": 0,
+    "maxLabelPx": 4.0194366942304643e-13,
+    "maxMarkError": 1.837746106097754e-15,
+    "maxVisualDeg": 5.0841823044047585,
+    "desktopSteps": [
+      {
+        "fps": 60,
+        "maxPxPerFrame": 4.768615399014038
+      },
+      {
+        "fps": 120,
+        "maxPxPerFrame": 2.384307699507076
+      },
+      {
+        "fps": 240,
+        "maxPxPerFrame": 1.1921538497535948
+      }
+    ]
+  },
+  "B": {
+    "runs": 90,
+    "frames": 4080,
+    "visible": 4080,
+    "blocked": 818,
+    "maxRingError": 1.7053025658242404e-13,
+    "maxRelativeJump": 1.1368683772161603e-13,
+    "maxPathError": 0,
+    "maxLabelPx": 3.4576501834057003e-13,
+    "maxMarkError": null,
+    "maxVisualDeg": null,
+    "desktopSteps": [
+      {
+        "fps": 60,
+        "maxPxPerFrame": 7.973063973064029
+      },
+      {
+        "fps": 120,
+        "maxPxPerFrame": 7.973063973064029
+      },
+      {
+        "fps": 240,
+        "maxPxPerFrame": 7.973063973064029
+      }
+    ]
+  },
+  "divergence": [
+    {
+      "mapId": "island-3",
+      "kind": "throw",
+      "visual": 180,
+      "white": 0
+    },
+    {
+      "mapId": "island-3",
+      "kind": "dash",
+      "visual": 180,
+      "white": 0
+    },
+    {
+      "mapId": "harbor-1",
+      "kind": "throw",
+      "visual": 180,
+      "white": 0
+    },
+    {
+      "mapId": "harbor-1",
+      "kind": "dash",
+      "visual": 180,
+      "white": 0
+    },
+    {
+      "mapId": "grove-1",
+      "kind": "throw",
+      "visual": 180,
+      "white": 0
+    },
+    {
+      "mapId": "grove-1",
+      "kind": "dash",
+      "visual": 180,
+      "white": 0
+    },
+    {
+      "mapId": "kiln-1",
+      "kind": "throw",
+      "visual": 180,
+      "white": 0
+    },
+    {
+      "mapId": "kiln-1",
+      "kind": "dash",
+      "visual": 180,
+      "white": 0
+    },
+    {
+      "mapId": "aurora-1",
+      "kind": "throw",
+      "visual": 180,
+      "white": 0
+    },
+    {
+      "mapId": "aurora-1",
+      "kind": "dash",
+      "visual": 180,
+      "white": 0
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "trials": 9900,
+  "ticks": 710365,
+  "mirrors": 1782,
+  "matched": 1782,
+  "ties": 72,
+  "declined": 0,
+  "localOnly": 1051,
+  "noInputAfterEnd": 1546,
+  "emptyWindup": 0,
+  "emptyBlade": 0
+}

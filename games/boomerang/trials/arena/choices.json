@@ -1,0 +1,124 @@
+[
+  {
+    "test": "map",
+    "closes": 0,
+    "sent": [
+      [
+        920,
+        "enter"
+      ],
+      [
+        922,
+        "ping"
+      ],
+      [
+        932,
+        "map"
+      ],
+      [
+        990,
+        "map"
+      ],
+      [
+        1082,
+        "map"
+      ],
+      [
+        1145,
+        "map"
+      ],
+      [
+        2122,
+        "map"
+      ],
+      [
+        2187,
+        "map"
+      ],
+      [
+        2280,
+        "map"
+      ],
+      [
+        2374,
+        "map"
+      ],
+      [
+        2436,
+        "map"
+      ],
+      [
+        2498,
+        "map"
+      ],
+      [
+        3323,
+        "map"
+      ],
+      [
+        3417,
+        "map"
+      ]
+    ]
+  },
+  {
+    "test": "ready",
+    "closes": 0,
+    "sent": [
+      [
+        320,
+        "enter"
+      ],
+      [
+        321,
+        "ping"
+      ],
+      [
+        364,
+        "ready"
+      ]
+    ]
+  },
+  {
+    "test": "overlap",
+    "frames": [
+      [
+        "grove-1",
+        "B",
+        "ember",
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        "grove-1",
+        "B",
+        "ember",
+        false,
+        true,
+        true,
+        true
+      ],
+      [
+        "grove-1",
+        "B",
+        "ember",
+        false,
+        false,
+        true,
+        true
+      ],
+      [
+        "grove-1",
+        "B",
+        "ember",
+        false,
+        false,
+        false,
+        false
+      ]
+    ],
+    "conflicts": 0
+  }
+]

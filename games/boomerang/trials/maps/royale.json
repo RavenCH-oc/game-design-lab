@@ -1,0 +1,261 @@
+{
+  "totals": {
+    "cases": 128,
+    "stages": 25,
+    "variants": 24,
+    "steps": 76800,
+    "overlap": 9.953233681692097e-9
+  },
+  "results": [
+    {
+      "mapId": "island-3",
+      "tick": 0,
+      "start": 65000,
+      "maxOverlap": 9.626260122352903e-9,
+      "pushes": 137,
+      "parries": 9,
+      "deaths": 131,
+      "leaves": 7
+    },
+    {
+      "mapId": "island-3",
+      "tick": 1200,
+      "start": 65200,
+      "maxOverlap": 9.12763842286779e-9,
+      "pushes": 143,
+      "parries": 7,
+      "deaths": 133,
+      "leaves": 7
+    },
+    {
+      "mapId": "island-3",
+      "tick": 1800,
+      "start": 65400,
+      "maxOverlap": 9.765591668653428e-9,
+      "pushes": 140,
+      "parries": 8,
+      "deaths": 145,
+      "leaves": 8
+    },
+    {
+      "mapId": "island-3",
+      "tick": 2280,
+      "start": 65600,
+      "maxOverlap": 9.70167979286174e-9,
+      "pushes": 139,
+      "parries": 8,
+      "deaths": 135,
+      "leaves": 7
+    },
+    {
+      "mapId": "island-3",
+      "tick": 2520,
+      "start": 65800,
+      "maxOverlap": 9.953233681692097e-9,
+      "pushes": 164,
+      "parries": 7,
+      "deaths": 147,
+      "leaves": 9
+    },
+    {
+      "mapId": "harbor-1",
+      "tick": 0,
+      "start": 65000,
+      "maxOverlap": 5.62191049269245e-9,
+      "pushes": 143,
+      "parries": 8,
+      "deaths": 106,
+      "leaves": 7
+    },
+    {
+      "mapId": "harbor-1",
+      "tick": 1200,
+      "start": 65200,
+      "maxOverlap": 9.12763842286779e-9,
+      "pushes": 136,
+      "parries": 7,
+      "deaths": 118,
+      "leaves": 8
+    },
+    {
+      "mapId": "harbor-1",
+      "tick": 1800,
+      "start": 65400,
+      "maxOverlap": 9.793869715224446e-9,
+      "pushes": 144,
+      "parries": 8,
+      "deaths": 120,
+      "leaves": 8
+    },
+    {
+      "mapId": "harbor-1",
+      "tick": 2280,
+      "start": 65600,
+      "maxOverlap": 9.253257382546565e-9,
+      "pushes": 134,
+      "parries": 9,
+      "deaths": 137,
+      "leaves": 8
+    },
+    {
+      "mapId": "harbor-1",
+      "tick": 2520,
+      "start": 65800,
+      "maxOverlap": 9.953233681692097e-9,
+      "pushes": 164,
+      "parries": 7,
+      "deaths": 147,
+      "leaves": 9
+    },
+    {
+      "mapId": "grove-1",
+      "tick": 0,
+      "start": 65000,
+      "maxOverlap": 5.62191049269245e-9,
+      "pushes": 144,
+      "parries": 8,
+      "deaths": 108,
+      "leaves": 7
+    },
+    {
+      "mapId": "grove-1",
+      "tick": 1200,
+      "start": 65200,
+      "maxOverlap": 9.12763842286779e-9,
+      "pushes": 136,
+      "parries": 7,
+      "deaths": 118,
+      "leaves": 8
+    },
+    {
+      "mapId": "grove-1",
+      "tick": 1800,
+      "start": 65400,
+      "maxOverlap": 9.793869715224446e-9,
+      "pushes": 140,
+      "parries": 8,
+      "deaths": 115,
+      "leaves": 8
+    },
+    {
+      "mapId": "grove-1",
+      "tick": 2280,
+      "start": 65600,
+      "maxOverlap": 9.253257382546565e-9,
+      "pushes": 134,
+      "parries": 11,
+      "deaths": 140,
+      "leaves": 9
+    },
+    {
+      "mapId": "grove-1",
+      "tick": 2520,
+      "start": 65800,
+      "maxOverlap": 8.75928429788786e-9,
+      "pushes": 156,
+      "parries": 6,
+      "deaths": 167,
+      "leaves": 8
+    },
+    {
+      "mapId": "kiln-1",
+      "tick": 0,
+      "start": 65000,
+      "maxOverlap": 6.509525363185276e-9,
+      "pushes": 139,
+      "parries": 6,
+      "deaths": 118,
+      "leaves": 7
+    },
+    {
+      "mapId": "kiln-1",
+      "tick": 1200,
+      "start": 65200,
+      "maxOverlap": 9.12763842286779e-9,
+      "pushes": 141,
+      "parries": 7,
+      "deaths": 139,
+      "leaves": 7
+    },
+    {
+      "mapId": "kiln-1",
+      "tick": 1800,
+      "start": 65400,
+      "maxOverlap": 9.765591668653428e-9,
+      "pushes": 140,
+      "parries": 9,
+      "deaths": 130,
+      "leaves": 7
+    },
+    {
+      "mapId": "kiln-1",
+      "tick": 2280,
+      "start": 65600,
+      "maxOverlap": 9.253257382546565e-9,
+      "pushes": 135,
+      "parries": 9,
+      "deaths": 138,
+      "leaves": 8
+    },
+    {
+      "mapId": "kiln-1",
+      "tick": 2520,
+      "start": 65800,
+      "maxOverlap": 9.953233681692097e-9,
+      "pushes": 164,
+      "parries": 7,
+      "deaths": 147,
+      "leaves": 9
+    },
+    {
+      "mapId": "aurora-1",
+      "tick": 0,
+      "start": 65000,
+      "maxOverlap": 5.62191049269245e-9,
+      "pushes": 144,
+      "parries": 8,
+      "deaths": 108,
+      "leaves": 7
+    },
+    {
+      "mapId": "aurora-1",
+      "tick": 1200,
+      "start": 65200,
+      "maxOverlap": 9.12763842286779e-9,
+      "pushes": 136,
+      "parries": 7,
+      "deaths": 118,
+      "leaves": 8
+    },
+    {
+      "mapId": "aurora-1",
+      "tick": 1800,
+      "start": 65400,
+      "maxOverlap": 9.793869715224446e-9,
+      "pushes": 140,
+      "parries": 8,
+      "deaths": 115,
+      "leaves": 8
+    },
+    {
+      "mapId": "aurora-1",
+      "tick": 2280,
+      "start": 65600,
+      "maxOverlap": 9.253257382546565e-9,
+      "pushes": 134,
+      "parries": 7,
+      "deaths": 144,
+      "leaves": 9
+    },
+    {
+      "mapId": "aurora-1",
+      "tick": 2520,
+      "start": 65800,
+      "maxOverlap": 8.75928429788786e-9,
+      "pushes": 156,
+      "parries": 6,
+      "deaths": 167,
+      "leaves": 8
+    }
+  ]
+}

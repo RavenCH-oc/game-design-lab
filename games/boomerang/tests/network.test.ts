@@ -1,8 +1,9 @@
+import { control } from './control.ts'
 import { expect, it } from 'vitest'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { WebSocket } from 'ws'
-import { decode, encode, type Packet, type Request, type Response, type Update } from '../protocol.ts'
+import { decode, encode, version, type Packet, type Request, type Response, type Update } from '../protocol.ts'
 import { Room, type Peer } from '../room.ts'
 import { network } from '../server.ts'
 import { localView, outgoing } from '../ui/perspective.ts'
@@ -10,7 +11,7 @@ import { localView, outgoing } from '../ui/perspective.ts'
 const right = { x: 1, y: 0 }
 function pair() {
   let serial = 0
-  const room = new Room(0, () => String(++serial))
+  const room = new Room(0, () => String(++serial), control)
   const messages: Update[] = []
   const a = { send(m: Response) { if (m.type === 'world') messages.push(m) }, close() {} }
   const b = { send() {}, close() {} }
@@ -27,7 +28,7 @@ it('訊息拒絕偽席、多餘欄位、非法方向與數值', () => {
   expect(decode(encode(packet))).toMatchObject(packet)
   for (const bad of [{ seat:'B' }, { v:1 }, { v:2 }, { seq:1.2 }, { input:{ action:{ kind:'dash', dir:{ x:0,y:0 } } } },
     { input:{ move:{ x:2,y:0 } } }, { input:{ aim:{ x:null,y:1 } } }, { input:{ B:{} } }]) {
-    expect(decode(JSON.stringify({ v:3,...packet,...bad }))).toBeNull()
+    expect(decode(JSON.stringify({ v:version,...packet,...bad }))).toBeNull()
   }
   expect(decode(encode(packet).replace('"x":1','"x":1e999'))).toBeNull()
 })
@@ -108,7 +109,7 @@ it('正常淘汰優先於逾時，雙方離線釋放', () => {
 it.each(['D','D+'] as const)('%s 真 WS 雙端、隔房、拒絕錯密碼與過大封包、重連回補與釋放', async mode => {
   const server = createServer()
   const password = crypto.randomUUID()
-  const service = network(server,password)
+  const service = network(server,password,{ initialMode: control.mode })
   server.listen(0,'127.0.0.1')
   await once(server,'listening')
   const addr = server.address()

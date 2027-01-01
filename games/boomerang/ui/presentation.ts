@@ -6,8 +6,8 @@ const ms = 1000 / 60
 type Sample = { seq: number, at: number, input: Input }
 const mix = (a: Vec, b: Vec, t: number) => add(a, sub(b,a), t)
 
-function clearLine(a: Vec, b: Vec, tick: number, airborne: boolean) {
-  return wall(a,sub(b,a),settings.radius).time >= 1 && (airborne || !crossesVoid(a,b,bounds(tick)))
+function clearLine(a: Vec, b: Vec, tick: number, airborne: boolean, mapId?: Snapshot['mapId']) {
+  return wall(a,sub(b,a),settings.radius,mapId).time >= 1 && (airborne || !crossesVoid(a,b,bounds(tick),mapId))
 }
 
 // 僅處理顯示。撞柱、命中及接拾已由收件端切段。
@@ -16,16 +16,17 @@ function between(a: Snapshot, b: Snapshot, tick: number, smoothFlight: boolean) 
   const t = (tick - a.tick) / (b.tick - a.tick)
   const out = structuredClone(a)
   out.tick = Math.floor(tick)
-  for (const i of [0,1] as const) {
-    const p = out.players[i], q = b.players[i]
+  for (const [i,p] of out.players.entries()) {
+    const q = b.players[i]!
+    if (p.dead || q.dead) continue
     if (!!p.dash === !!q.dash && dist(p.pos,q.pos) <= (b.tick-a.tick) * (p.dash ? 0.251 : 0.085) &&
-        clearLine(p.pos,q.pos,b.tick,!!p.dash)) p.pos = mix(p.pos,q.pos,t)
+        clearLine(p.pos,q.pos,b.tick,!!p.dash,b.mapId)) p.pos = mix(p.pos,q.pos,t)
     const blade = p.blade, next = q.blade
     if (blade.phase === 'held') blade.pos = p.pos
     else if (smoothFlight && blade.phase !== 'down' && next.phase !== 'held' && next.phase !== 'down') {
       // 公開的 age 可定位停留開始及結束。分段到達折返點，絕不跨停留抄近路。
       const delta = sub(next.pos,blade.pos)
-      if (wall(blade.pos,delta,settings.blade).time < 1) continue
+      if (wall(blade.pos,delta,settings.blade,b.mapId).time < 1) continue
       const elapsed = tick-a.tick
       if (blade.phase === next.phase) {
         if (blade.phase !== 'hover') blade.pos = mix(blade.pos,next.pos,t)
@@ -44,7 +45,7 @@ function between(a: Snapshot, b: Snapshot, tick: number, smoothFlight: boolean) 
       }
       if (p.blade.phase === 'back' && dist(blade.pos,next.pos)>1e-9) p.blade.dir = unit(delta)
     } else if ((blade.phase === 'out' || blade.phase === 'back') && blade.phase === next.phase &&
-      wall(blade.pos,sub(next.pos,blade.pos),settings.blade).time >= 1) {
+      wall(blade.pos,sub(next.pos,blade.pos),settings.blade,b.mapId).time >= 1) {
       blade.pos = mix(blade.pos,next.pos,t)
     }
   }
@@ -60,7 +61,7 @@ export function predict(world: Snapshot, history: Sample[], now: number, timing?
   const p = structuredClone(world.players[0])
   const path = [p.pos]
   const first = history[0]
-  if (!first || world.result) return p
+  if (!first || world.result || p.dead) return p
   const count = Math.min(30, 1 + Math.floor((now-first.at)/ms + 1e-6))
   let index = 0, until = 0, held: Input = {}
   for (let n=0; n<count; n++) {
@@ -97,14 +98,14 @@ export function predict(world: Snapshot, history: Sample[], now: number, timing?
     if (p.dash) {
       p.vel = zero()
       const last = --p.dash.left === 0
-      const landing = dashStep(path,p.dash.dir,tick,last)
+      const landing = dashStep(path,p.dash.dir,tick,last,world.mapId)
       if (landing.how === 'fall') return structuredClone(world.players[0])
       p.pos = landing.pos
       if (last) p.dash = null
     } else {
       p.vel = p.stance?.kind === 'recall' ? zero() : walkVelocity(p.vel,input.move,world.brake)
-      for (const next of slide(p.pos,scale(p.vel,1/60))) {
-        if (crossesVoid(p.pos,next,bounds(tick))) return structuredClone(world.players[0])
+      for (const next of slide(p.pos,scale(p.vel,1/60),world.mapId)) {
+        if (crossesVoid(p.pos,next,bounds(tick),world.mapId)) return structuredClone(world.players[0])
         p.pos = next
       }
     }
@@ -133,7 +134,7 @@ function continuous(world: Snapshot, samples: Sample[], now: number, timing?: Ti
   if (t <= 0 || phase < -1 || phase >= 29) return p
   const q = predict(world,samples,now+ms)
   if (!q.dash && dist(p.pos,q.pos) <= settings.run/60 + 1e-9 &&
-      clearLine(p.pos,q.pos,world.tick,false)) {
+      clearLine(p.pos,q.pos,world.tick,false,world.mapId)) {
     p.pos = mix(p.pos,q.pos,t)
     if (p.blade.phase === 'held') p.blade.pos = p.pos
   }
@@ -144,6 +145,7 @@ export class Presentation {
   private buffer: Snapshot[] = []
   private history: Sample[] = []
   private continuation?: Sample
+  private mapId?: Snapshot['mapId']
   private mode: Mode = 'A'
   private anchor = 0
   private cursor = 0
@@ -151,12 +153,20 @@ export class Presentation {
   private offset = zero()
   private corrected = 0
   private lastDraw = -Infinity
+  private lastSample?: Snapshot
+  private holdOnGap: boolean
+  held = false
+  constructor(holdOnGap = false) {
+    this.holdOnGap = holdOnGap
+  }
   lag = 0
   localTick = 0
   // 僅供診斷，區分未套偏移的預測差與實際消退、立即套用的修正量。
   correction?: { raw: number, applied: number }
   get pending() { return this.history.length }
   reset() {
+    this.held = false
+    this.lastSample = undefined
     this.correction = undefined
     this.buffer = []
     this.history = []
@@ -188,7 +198,7 @@ export class Presentation {
     before = this.adjust(before,tick,now)
     const error = dist(before.pos,after.pos)
     this.offset = !cut && error > 0.001 && error <= 0.25 && !!before.dash === !!after.dash &&
-      clearLine(after.pos,before.pos,tick,!!after.dash) ? sub(before.pos,after.pos) : zero()
+      clearLine(after.pos,before.pos,tick,!!after.dash,this.mapId) ? sub(before.pos,after.pos) : zero()
     this.corrected = now
     this.correction = { raw, applied: applied + dist(before.pos,add(after.pos,this.offset)) }
     return error
@@ -209,7 +219,7 @@ export class Presentation {
   }
   private adjust(p: Fighter, tick: number, now: number) {
     const adjusted = add(p.pos,this.offset,Math.max(0,1-(now-this.corrected)/75))
-    if (!clearLine(p.pos,adjusted,tick,!!p.dash)) return p
+    if (!clearLine(p.pos,adjusted,tick,!!p.dash,this.mapId)) return p
     return { ...p, pos: adjusted, blade: p.blade.phase === 'held' ? { ...p.blade,pos:adjusted } : p.blade }
   }
   receive(mode: Mode, world: Snapshot, events: Event[], ack: number, now: number, end = false) {
@@ -219,9 +229,10 @@ export class Presentation {
     if (prev && mode === this.mode && world.tick < prev.tick) return
     const gap = now-this.received > 200
     const cut = events.some(e => !['action','warning'].includes(e.type))
-    const restart = !prev || this.mode !== mode || gap || world.tick-prev.tick > 12
+    const restart = !prev || this.mapId !== world.mapId || prev.players.length !== world.players.length || this.mode !== mode || gap || world.tick-prev.tick > 12
     if (restart) this.reset()
     this.mode = mode
+    this.mapId = world.mapId
     let error: number | undefined
     if ((mode === 'D' || mode === 'D+') && prev && !restart && (this.history.length || this.continuation)) {
       const before = this.raw(prev,now)
@@ -244,8 +255,16 @@ export class Presentation {
     return error
   }
   draw(now: number, fallback: Snapshot) {
-    this.localTick = fallback.tick
     const latest = this.buffer.at(-1)
+    // 僅供短斷流對照。在前景持續繪製時最多多留 120 ms，既不延伸運動也不推算命中。
+    this.held = false
+    if (this.holdOnGap && this.lastSample && this.mode === 'D+' && latest && !fallback.result &&
+        now-this.received > 200 && now-this.received <= 320 && now-this.lastDraw <= 100) {
+      this.held = true
+      this.lastDraw = now
+      return this.lastSample
+    }
+    this.localTick = fallback.tick
     if (!latest || this.mode === 'A' || this.mode === 'B') return fallback
     if (now-this.received > 200 || (this.lastDraw >= 0 && now-this.lastDraw > 200)) {
       this.reset()
@@ -262,6 +281,8 @@ export class Presentation {
     const self = this.local(latest,now)
     // 已離手的鏢沿用遠端公開軌跡，預測不決定離手、拾取或命中。
     if (self.blade.phase !== 'held') self.blade = view.players[0].blade
-    return { ...view, players: [self,view.players[1]] as [Fighter,Fighter] }
+    const sample = { ...view, players: [self,view.players[1], ...view.players.slice(2)] as Snapshot['players'] }
+    if (this.holdOnGap && this.mode === 'D+') this.lastSample = sample
+    return sample
   }
 }

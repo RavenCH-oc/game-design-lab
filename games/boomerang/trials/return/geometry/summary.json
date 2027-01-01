@@ -1,0 +1,177 @@
+{
+  "version": "terrain-2",
+  "grid": [
+    {
+      "id": "sky-1",
+      "tick": 0,
+      "scanned": 87001,
+      "standable": 68087,
+      "parts": [
+        31573,
+        4941,
+        31573
+      ],
+      "routes": 8,
+      "segments": 4096
+    },
+    {
+      "id": "sky-1",
+      "tick": 1200,
+      "scanned": 67725,
+      "standable": 49435,
+      "parts": [
+        22247,
+        4941,
+        22247
+      ],
+      "routes": 8,
+      "segments": 4096
+    },
+    {
+      "id": "sky-1",
+      "tick": 1800,
+      "scanned": 53505,
+      "standable": 35995,
+      "parts": [
+        15527,
+        4941,
+        15527
+      ],
+      "routes": 8,
+      "segments": 4096
+    },
+    {
+      "id": "sky-1",
+      "tick": 2280,
+      "scanned": 42823,
+      "standable": 26015,
+      "parts": [
+        10537,
+        4941,
+        10537
+      ],
+      "routes": 8,
+      "segments": 4096
+    },
+    {
+      "id": "sky-1",
+      "tick": 2520,
+      "scanned": 17513,
+      "standable": 9257,
+      "parts": [
+        2158,
+        4941,
+        2158
+      ],
+      "routes": 4,
+      "segments": 4096
+    },
+    {
+      "id": "altar-3",
+      "tick": 0,
+      "scanned": 87001,
+      "standable": 70628,
+      "parts": [
+        70628
+      ],
+      "routes": 0,
+      "segments": 0
+    },
+    {
+      "id": "altar-3",
+      "tick": 1200,
+      "scanned": 60501,
+      "standable": 48808,
+      "parts": [
+        48808
+      ],
+      "routes": 0,
+      "segments": 0
+    },
+    {
+      "id": "altar-3",
+      "tick": 1800,
+      "scanned": 46517,
+      "standable": 36864,
+      "parts": [
+        36864
+      ],
+      "routes": 0,
+      "segments": 0
+    },
+    {
+      "id": "altar-3",
+      "tick": 2280,
+      "scanned": 30723,
+      "standable": 22780,
+      "parts": [
+        22780
+      ],
+      "routes": 0,
+      "segments": 0
+    },
+    {
+      "id": "altar-3",
+      "tick": 2520,
+      "scanned": 20625,
+      "standable": 16354,
+      "parts": [
+        16354
+      ],
+      "routes": 0,
+      "segments": 0
+    }
+  ],
+  "controlled": 56,
+  "examples": [
+    "north-master-A",
+    "relay-normal-A",
+    "exit-master-B",
+    "warning-easy-A",
+    "chase-master-A",
+    "retreat-master-A"
+  ],
+  "locationSeed": 497770101,
+  "stats": [
+    {
+      "mode": "easy",
+      "n": 140,
+      "reached": 103,
+      "maxIdle": 17,
+      "noAction": 5,
+      "body": 3,
+      "otherFall": 0,
+      "atCap": 12
+    },
+    {
+      "mode": "normal",
+      "n": 140,
+      "reached": 98,
+      "maxIdle": 20,
+      "noAction": 1,
+      "body": 0,
+      "otherFall": 0,
+      "atCap": 6
+    },
+    {
+      "mode": "hard",
+      "n": 140,
+      "reached": 112,
+      "maxIdle": 48,
+      "noAction": 0,
+      "body": 1,
+      "otherFall": 0,
+      "atCap": 5
+    },
+    {
+      "mode": "master",
+      "n": 140,
+      "reached": 112,
+      "maxIdle": 51,
+      "noAction": 0,
+      "body": 0,
+      "otherFall": 0,
+      "atCap": 8
+    }
+  ]
+}

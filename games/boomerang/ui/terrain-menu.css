@@ -1,0 +1,217 @@
+/* 新圖完全在單機選單內。按鈕只在既有選角頁顯示。 */
+.voyage #quick #terrainEntry{display:none}
+.voyage.picking #quick #terrainEntry{
+  display:flex;align-items:center;gap:7px;white-space:nowrap;padding:0 16px;width:auto;
+  border-radius:24px;background:#064b55;color:#9affed;border-color:#71ffe8;font-size:16px;font-weight:900
+}
+#terrainEntry svg{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-width:2;width:21px}
+.voyage.picking #quick #terrainEntry:hover{color:white;background:#116368}
+@media(max-width:1050px){
+  .voyage.picking #quick #terrainEntry{font-size:14px;padding:0 10px}
+  .voyage.picking #guide{min-width:44px;justify-content:center;padding:0}
+  .voyage.picking #guide span{display:none}
+  .voyage.picking #guide svg{display:block}
+}
+.voyage.picking.portrait #terrainEntry svg{display:none}
+@media(max-width:350px),(max-width:690px) and (orientation:landscape){
+  .voyage.picking #quick #terrainEntry svg{display:none}
+  .voyage.picking #quick #terrainEntry{padding:0 5px;justify-content:center;font-size:12px}
+  .voyage.picking #quick{gap:4px}
+}
+
+#terrainMenu{
+  --gap:16px;--frost:#b6dcee;
+  position:fixed;inset:var(--top) var(--right) var(--bottom) var(--left);margin:auto;
+  width:min(1010px,100vw - var(--right) - var(--left));max-width:none;
+  max-height:calc(100dvh - var(--top) - var(--bottom));overflow:auto;overscroll-behavior:contain;
+  border-radius:24px;border:2px solid #d2f7ff;color:var(--foam);padding:20px 24px;
+  background:linear-gradient(165deg,#1b4266,#102845 56%,#0b2039);
+  box-shadow:0 5px #091d38,0 20px 50px #0b2538a1;
+}
+#terrainMenu::backdrop{background:#081c33aa}
+#terrainMenu[open]{display:grid;gap:var(--gap)}
+.terrainHeading,.terrainKey,.terrainFooter,#terrainPanel div{display:flex;align-items:center;gap:10px}
+.terrainHeading h2{font-size:26px;line-height:1.1;font-weight:900;letter-spacing:.05em}
+.terrainHeading>span{font-size:13px;font-weight:800;color:#98fff3;letter-spacing:.04em}
+#tryReturn{color:#9ffef0;background:#0a4657;border:1px solid #58ceca;border-radius:24px;font-size:15px;font-weight:900}
+#tryReturn:hover{background:#0b5e69}
+.terrainKey{margin-left:auto;gap:14px;font-size:13px;color:var(--frost)}
+.terrainKey span::before{
+  content:"";display:inline-block;width:12px;height:12px;border-radius:3px;
+  margin-right:4px;vertical-align:-1px;background:#c3d4dc;border:1px solid #d4ecfa
+}
+.terrainKey span:nth-child(2)::before{background:linear-gradient(135deg,#11577c 50%,#90354b 50%);border-color:#ffcc57}
+.terrainKey span:nth-child(3)::before{background:#314a67;border-color:#8fa7c5}
+.terrainKey span:nth-child(4)::before{background:#ff5850;border-color:#ffb5a2}
+#terrainClose{font-size:19px;margin-left:6px;background:#13314f;border-color:#557b96;border-radius:50%}
+#terrainCards,.terrainOptions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#terrainCards{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#terrainCards button{
+  display:grid;gap:9px;justify-items:center;align-items:center;position:relative;
+  background:#09233f;border-radius:16px;border:2px solid #416481;padding:12px 8px;
+  font-size:18px;color:var(--frost);letter-spacing:.05em
+}
+#terrainCards button:hover{border-color:#72dfd5}
+#terrainCards button[aria-pressed=true]{
+  background:#143f58;border-color:#ffdc6d;color:#ffe594;box-shadow:inset 0 0 0 2px #ffe38d15
+}
+#terrainCards button[aria-pressed=true]::after{
+  content:'✓';font:900 15px/22px system-ui;color:#102844;position:absolute;
+  top:-3px;right:0;width:22px;height:22px;border-radius:50%;background:#ffdc6d;border:2px solid #143045
+}
+#terrainCards svg{width:100%;min-width:0;height:clamp(78px,14dvh,115px);pointer-events:none}
+#terrainCards small{display:block;font-size:13px;letter-spacing:.02em;font-weight:700;color:#98c6d7}
+#terrainCards small[data-limited]{color:#ffdc76}
+#terrainCards small[data-fresh]{color:#82ffea}
+.terrainNotes{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;
+  padding:10px 15px;border-left:4px solid #56f8e0;background:#0a203b;border-radius:4px 12px 12px 4px}
+:is(#terrainExamples,#returnExamples,#terrainHits){display:flex;gap:7px}
+:is(#terrainExamples,#returnExamples,#terrainHits) button{white-space:nowrap;font-size:14px;padding:0 10px}
+#terrainDemo,#returnKick{color:#83ffeb;background:#12475a;border:1px solid #58ceca}
+#terrainControl,#returnCounter{color:#f5df9a;border-color:#ae8f53}
+:is(#terrainExamples,#returnExamples,#terrainHits) button:hover{filter:brightness(1.2)}
+:is(#terrainExamples,#returnExamples) button:disabled{opacity:.65}
+#terrainHits button{color:#d0e8fb;background:#173756;border-color:#557b96}
+#terrainHits button[aria-pressed=true]{color:#0b2842;background:#89f5e6;border:2px solid #d9fff8}
+#terrainError{grid-column:1/-1;color:#ffd890}
+#terrainHint{font-size:17px;color:#a5fff3;font-weight:800}
+#terrainMove{font-size:14px;color:#c5e4f8;margin-top:4px;text-wrap:balance}
+.terrainOptions label{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;color:var(--frost);font-weight:700;font-size:14px;min-width:0}
+.terrainOptions select{background:#0a213c;color:#fff;border-color:#507997;padding:0 8px;width:100%;font-size:16px}
+.terrainFooter{margin-bottom:4px}
+#terrainRules{font-size:14px;font-weight:700;letter-spacing:.02em;color:#bfe2f4;margin-right:auto;font-variant-numeric:tabular-nums}
+.terrainFooter button{white-space:nowrap;border-radius:14px;border:2px solid #6494ac;min-height:50px}
+#terrainGo{min-width:165px;color:#102844;font-weight:1000;font-size:20px;
+  border-color:#fff0a6;background:linear-gradient(#ffdf63,#ffbd31);box-shadow:0 4px #bb731c}
+#terrainGo:hover{filter:brightness(1.1)}
+#terrainPanel{padding:10px 12px;border:1px solid #416481;border-radius:14px;background:#0a2239;margin-block:12px}
+#terrainPanel b{color:#8cffe6}
+#terrainPanel button{flex:1}
+#terrainPanel #terrainChange{background:#15485b;border-color:#73dac5;color:#8cffe6}
+#hitMark{margin-left:6px;padding-left:6px;border-left:1px solid #728da3;color:#d3e6f7;white-space:nowrap}
+#hitMark[data-return]{color:#83ffeb}
+
+/* 戰術圖的混戰也顯示種子。避免倒數和四人狀態重疊。 */
+.voyage.terrain.squad #survivors{top:calc(var(--top) + 90px)}
+.voyage.terrain.squad:not(.touch) #field{top:calc(var(--top) + 118px)}
+.voyage.terrain.touch.bottomControls.squad #survivors{top:calc(var(--top) + 68px)}
+.voyage.terrain.touch.bottomControls.squad #field{top:calc(var(--top) + 90px)}
+.voyage.terrain.touch.bottomControls:not(.reviewing) #duelStrip{left:calc(50% + 24px)}
+.voyage.terrain.touch.bottomControls #duelStrip{max-width:calc(100vw - var(--left) - var(--right));white-space:normal;width:max-content}
+.voyage.terrain.touch:not(.bottomControls).squad #survivors{top:calc(var(--top) + 151px)}
+/* 讓種子與戰例標記在計時框內換行，兩條狀態欄跟著往下排。 */
+.voyage.terrain.touch:not(.bottomControls) .clock:has(#duelMark:not([hidden])){
+  margin:0;width:100%;padding:2px;flex-wrap:wrap;justify-content:center;row-gap:2px;
+}
+.voyage.terrain.touch:not(.bottomControls) #duelStrip{
+  position:static;transform:none;width:100%;white-space:normal;text-wrap:balance;
+  line-height:1.2;padding:2px 0;border-radius:6px;letter-spacing:0
+}
+.voyage.terrain.touch:not(.bottomControls) #duelStrip :is(#masterMark,#hitMark){display:block;margin:0;border:none;padding:0}
+.voyage.terrain.touch:not(.bottomControls) .side{padding-block:3px}
+.voyage.terrain.touch:not(.bottomControls).squad #hud{gap:2px}
+.voyage.terrain.touch:not(.bottomControls).squad .side{padding-block:2px}
+.voyage.terrain.touch:not(.bottomControls).squad #duelStrip{line-height:1.15}
+@media(max-height:340px){
+  .voyage.terrain.touch:not(.bottomControls) #survivors{padding:2px 4px;gap:3px}
+}
+
+@media(max-width:760px),(max-height:610px){
+  #terrainMenu{--gap:10px;padding:12px 14px;border-radius:18px}
+  .terrainHeading h2{font-size:21px}
+  #tryReturn{font-size:13px;padding:0 9px}
+  .terrainKey{gap:10px;font-size:12px}
+  #terrainCards,.terrainOptions{gap:8px}
+  #terrainCards button{padding:9px 6px;gap:5px;font-size:16px;border-radius:12px}
+  #terrainHint{font-size:15px}
+  #terrainMove,#terrainRules,.terrainOptions label{font-size:13px}
+  .terrainOptions select{padding:0 4px;font-size:14px}
+  #terrainGo{min-width:132px;font-size:17px}
+  .terrainFooter button{min-height:44px}
+}
+@media(orientation:portrait) and (max-width:850px){
+  #terrainMenu{width:min(570px,100vw - var(--right) - var(--left));padding:10px 12px}
+  .terrainHeading{flex-wrap:wrap;gap:6px}
+  #terrainClose{margin-left:auto}
+  .terrainKey{order:1;width:100%;justify-content:space-between}
+  .terrainKey span::before{width:10px;height:10px}
+  #terrainCards{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #terrainCards svg{height:clamp(46px,25dvh - 121px,130px)}
+  #terrainCards button{font-size:14px;letter-spacing:0;padding:6px 3px}
+  #terrainCards small{font-size:11px}
+  #terrainCards button[aria-pressed=true]::after{width:16px;height:16px;font:900 12px/16px system-ui}
+  .terrainNotes{grid-template-columns:1fr;padding:7px 10px}
+  :is(#terrainExamples,#terrainHits) button{flex:1}
+  #returnExamples{gap:4px}
+  #returnExamples button{font-size:13px;padding:0 6px}
+  .terrainOptions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .terrainOptions label{gap:3px}
+  .terrainFooter{display:grid;grid-template-columns:2fr 3fr;gap:7px}
+  #terrainRules{grid-column:1/-1}
+  #terrainGo{min-width:0}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #terrainMenu{--gap:6px;padding:5px 12px 9px}
+  .terrainHeading{flex-wrap:nowrap;gap:7px}
+  .terrainKey{width:auto;order:0}
+  #terrainClose{margin-left:4px}
+  #terrainCards button{padding:3px;gap:1px;white-space:nowrap;font-size:14px;letter-spacing:0}
+  #terrainCards svg{height:clamp(22px,100dvh - 318px,95px)}
+  #terrainCards small{font-size:11px}
+  #terrainCards button[aria-pressed=true]::after{width:16px;height:16px;font:900 12px/16px system-ui}
+  .terrainNotes{grid-template-columns:minmax(0,1fr) auto;padding:5px 10px}
+  :is(#terrainExamples,#returnExamples,#terrainHits) button{font-size:13px;padding:0 6px}
+  #terrainHint{font-size:14px}
+  #terrainMove{margin-top:2px}
+  .terrainOptions{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .terrainOptions label{gap:2px}
+  .terrainFooter{display:flex;gap:6px}
+  .terrainFooter button{font-size:14px}
+  #terrainGo{min-width:115px}
+}
+@media(max-height:500px) and (max-width:700px) and (orientation:landscape){
+  #terrainMenu{padding:4px 7px 7px;--gap:4px}
+  .terrainHeading>span{display:none}
+  .terrainHeading{gap:4px}
+  .terrainHeading h2{font-size:17px}
+  #tryReturn{font-size:12px;padding:0 6px}
+  .terrainKey{gap:5px;font-size:11px}
+  .terrainKey span::before{width:9px;height:9px;margin-right:2px}
+  #terrainCards{gap:4px}
+  #terrainCards button{font-size:12px;gap:1px;padding:3px}
+  #terrainCards small{font-size:10px;letter-spacing:0}
+  :is(#terrainExamples,#returnExamples,#terrainHits){gap:3px}
+  :is(#terrainExamples,#returnExamples,#terrainHits) button{font-size:11px;padding:0 4px}
+  .terrainOptions select,#terrainMove{font-size:12px}
+  .terrainOptions label{display:block}
+}
+@media(max-height:340px) and (orientation:landscape){
+  .terrainNotes{padding:3px 5px;gap:5px}
+  #terrainHint{font-size:12px}
+}
+@media(max-width:350px){
+  #terrainMenu{padding:7px;--gap:6px}
+  #terrainCards button{font-size:13px}
+  .terrainHeading h2{font-size:18px}
+  #returnExamples button{font-size:12px;padding:0 5px}
+  .terrainKey{gap:5px}
+  .terrainOptions select,.terrainOptions label,#terrainMove,#terrainRules{font-size:12px}
+}
+@media(max-height:760px) and (orientation:portrait){
+  #terrainMenu{padding:7px;--gap:6px}
+  .terrainHeading{gap:3px}
+  #terrainCards button{padding:3px;gap:1px}
+  .terrainOptions{gap:5px 8px}
+  .terrainOptions label{grid-template-columns:26px minmax(0,1fr);font-size:12px}
+  .terrainOptions select{font-size:12px;padding:0 2px}
+  .terrainNotes{padding:5px 7px;gap:5px}
+  #terrainHint{font-size:13px}
+  .terrainFooter{gap:4px}
+}
+@media(max-height:659px) and (orientation:portrait){
+  #terrainMenu{padding:5px 7px;--gap:4px}
+  #terrainCards button{grid-template-columns:minmax(0,1fr) auto;letter-spacing:0}
+  #terrainCards svg{height:clamp(43px,30dvh - 121px,70px)}
+  #terrainCards small{font-size:10px;letter-spacing:0}
+  #terrainCards button[aria-pressed=true]::after{right:auto;left:-3px}
+}

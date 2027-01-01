@@ -1,3 +1,4 @@
+import { control } from './control.ts'
 import { strict as assert } from 'node:assert'
 import { createState, recordReplay, replay, snapshot, type Event, type Input, type Seat } from '../index.ts'
 import { encode, type Mode, type Packet, type Response, type Update } from '../protocol.ts'
@@ -119,7 +120,7 @@ function run(room: Room, profile: Profile, mode: Mode, side: Seat) {
 for (const profile of profiles as Profile[]) {
   if (!!profile.reserve !== process.argv.includes('--reserve')) continue
   let serial = 0
-  const room = new Room(0,() => (++serial).toString().padStart(32,'0'))
+  const room = new Room(0,() => (++serial).toString().padStart(32,'0'), control)
   for (const side of ['A','B'] as const) {
     let reference: ReturnType<typeof run> | undefined
     for (const mode of ['A','B','C','D'] as const) {

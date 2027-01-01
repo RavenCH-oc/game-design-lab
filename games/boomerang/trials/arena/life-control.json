@@ -1,0 +1,134 @@
+{
+  "still": {
+    "desktop": {
+      "paints": 17,
+      "contexts": 1,
+      "lost": 0,
+      "instances": [
+        44,
+        12,
+        2
+      ],
+      "tick": 91,
+      "bounds": [
+        [
+          1280,
+          720
+        ],
+        [
+          1280,
+          720
+        ]
+      ]
+    },
+    "before": {
+      "paints": 19,
+      "contexts": 1,
+      "lost": 0,
+      "instances": [
+        44,
+        12,
+        2
+      ],
+      "tick": 91,
+      "bounds": [
+        [
+          720,
+          1480
+        ],
+        [
+          720,
+          1480
+        ]
+      ]
+    },
+    "flat": {
+      "paints": 20,
+      "contexts": 1,
+      "lost": 1,
+      "instances": [],
+      "tick": 91,
+      "bounds": [
+        [
+          720,
+          1480
+        ],
+        null
+      ]
+    },
+    "resume": {
+      "paints": 21,
+      "contexts": 2,
+      "lost": 1,
+      "instances": [
+        12,
+        2
+      ],
+      "tick": 91,
+      "bounds": [
+        [
+          720,
+          1480
+        ],
+        [
+          720,
+          1480
+        ]
+      ]
+    },
+    "forward": {
+      "paints": 22,
+      "contexts": 2,
+      "lost": 1,
+      "instances": [
+        22,
+        12,
+        2
+      ],
+      "tick": 135,
+      "bounds": [
+        [
+          720,
+          1480
+        ],
+        [
+          720,
+          1480
+        ]
+      ]
+    },
+    "rewind": {
+      "paints": 23,
+      "contexts": 2,
+      "lost": 1,
+      "instances": [
+        44,
+        12,
+        2
+      ],
+      "tick": 91,
+      "bounds": [
+        [
+          720,
+          1480
+        ],
+        [
+          720,
+          1480
+        ]
+      ]
+    }
+  },
+  "heap": [],
+  "visits": [],
+  "unobservedRatio": [
+    [
+      720,
+      1480
+    ],
+    [
+      720,
+      1480
+    ]
+  ]
+}

@@ -20,9 +20,24 @@ export function preferences(inProgress: () => boolean, changed: () => void) {
       return [dt, dd]
     }))
   }
+  // 對照只暫時使用共同操作。退出時復原使用者原先在本頁的設定。
+  let saved:{brake:Brake,controls:TouchSettings}|undefined
+  function lockSeries(active:boolean) {
+    if (active && !saved) {
+      saved={brake,controls:{...controls}}
+      brake=defaultBrake
+      Object.assign(controls,touchDefaults)
+    } else if (!active && saved) {
+      brake=saved.brake
+      Object.assign(controls,saved.controls)
+      saved=undefined
+    }
+    reflect()
+    fields.disabled=active || inProgress()
+  }
   function refresh() {
-    fields.disabled = inProgress()
-    el('preferenceNote').textContent = fields.disabled ? '本局設定已鎖定，重開後可調。' :
+    fields.disabled = !!saved || inProgress()
+    el('preferenceNote').textContent = saved ? '遠近戰對照固定急停、標準搖桿、近戰按下朝敵、衝刺拖放。' : fields.disabled ? '本局設定已鎖定，重開後可調。' :
       '雙方共用煞車。操作設定只在本頁有效。'
     const rows = [...stats.groups].reverse()
     el('gameCount').textContent = rows.reduce((n, [, row]) => n + row.counts.games, 0) + ' 場'
@@ -40,7 +55,7 @@ export function preferences(inProgress: () => boolean, changed: () => void) {
   reflect()
   for (const field of fields.querySelectorAll('select')) field.onchange = () => {
     field.blur()
-    if (inProgress()) { reflect(); return }
+    if (saved || inProgress()) { reflect(); return }
     const next = select('brake').value
     if (isBrake(next)) brake = next
     controls.sensitivity = select('sensitivity').value as TouchSettings['sensitivity']
@@ -53,5 +68,5 @@ export function preferences(inProgress: () => boolean, changed: () => void) {
     stats.reset(inProgress())
     refresh()
   }
-  return { stats, controls, refresh, get brake() { return brake } }
+  return { stats, controls, refresh, lockSeries, get brake() { return brake } }
 }

@@ -1,0 +1,181 @@
+[
+  {
+    "test": "map",
+    "closes": 0,
+    "sent": [
+      [
+        814,
+        "enter"
+      ],
+      [
+        816,
+        "ping"
+      ],
+      [
+        827,
+        "map"
+      ],
+      [
+        889,
+        "map"
+      ],
+      [
+        951,
+        "map"
+      ],
+      [
+        1013,
+        "map"
+      ],
+      [
+        2015,
+        "map"
+      ],
+      [
+        2104,
+        "map"
+      ],
+      [
+        2212,
+        "map"
+      ],
+      [
+        2275,
+        "map"
+      ],
+      [
+        2383,
+        "map"
+      ],
+      [
+        2445,
+        "map"
+      ],
+      [
+        3219,
+        "map"
+      ],
+      [
+        3305,
+        "map"
+      ]
+    ]
+  },
+  {
+    "test": "ready",
+    "closes": 0,
+    "sent": [
+      [
+        272,
+        "enter"
+      ],
+      [
+        272,
+        "ping"
+      ],
+      [
+        317,
+        "ready"
+      ]
+    ]
+  },
+  {
+    "test": "overlap",
+    "frames": [
+      [
+        "grove-1",
+        "B",
+        "ember",
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        "grove-1",
+        "B",
+        "ember",
+        false,
+        true,
+        true,
+        true
+      ],
+      [
+        "grove-1",
+        "B",
+        "ember",
+        false,
+        false,
+        true,
+        true
+      ],
+      [
+        "grove-1",
+        "B",
+        "ember",
+        false,
+        false,
+        false,
+        false
+      ]
+    ],
+    "conflicts": 0
+  },
+  {
+    "test": "stale",
+    "frames": [
+      [
+        "grove-1",
+        "B",
+        "ember",
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        "grove-1",
+        "B",
+        "ember",
+        false,
+        true,
+        true,
+        true
+      ],
+      [
+        "grove-1",
+        "B",
+        "ember",
+        false,
+        false,
+        true,
+        true
+      ],
+      [
+        "grove-1",
+        "B",
+        "ember",
+        false,
+        false,
+        false,
+        false
+      ]
+    ],
+    "conflicts": 0,
+    "stale": {
+      "oldPlan": 2,
+      "newPlan": 5,
+      "notice": true,
+      "waiting": false,
+      "starts": 0,
+      "host": [
+        5
+      ],
+      "guest": [
+        2,
+        5
+      ],
+      "startsAfter": 1
+    }
+  }
+]
