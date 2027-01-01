@@ -24,6 +24,12 @@ function field(id: TerrainId, name: string, hint: string,
   })
 }
 
+const altarStages: [number, number, number][] = [
+  [9, 6, 3.4], [7.5, 5, 2.4], [6.4, 4.5, 1.8], [5.2, 3.65, 1.3], [4.1, 3.1, 1.1],
+]
+const altar = (id: 'altar-1' | 'altar-3', name: string, hint: string, holes: Pit[]) =>
+  field(id, name, hint, altarStages, pair(4.6, 2.05, 0.52), holes, point(5.55,4.8))
+
 export const terrains: Readonly<Record<TerrainId,Terrain>> = Object.freeze({
   'castle-1': field('castle-1', '斷垣古堡', '沿斜牆繞背，雙人可在撞牆前折返。', [
     [9, 6, 1.9], [7.5, 5, 1.3], [6, 4.2, 1.1], [5.1, 3.4, 0.8], [2.5, 2.3, 1.15],
@@ -35,12 +41,18 @@ export const terrains: Readonly<Record<TerrainId,Terrain>> = Object.freeze({
     { left: -1.3, right: 1.3, top: -1.15, bottom: 1.15 },
     { left: -1.3, right: 1.3, top: 3.85, bottom: 10 },
   ]),
-  'altar-1': field('altar-1', '熔岩祭壇', '隔坑出鏢或沿岸踢落。貼長邊可衝過 2.9 m。', [
-    [9, 6, 3.4], [7.5, 5, 2.4], [6.4, 4.5, 1.8], [5.2, 3.65, 1.3], [4.1, 3.1, 1.1],
-  ], pair(4.6, 2.05, 0.52), [
+  'altar-1': altar('altar-1', '熔岩祭壇', '隔坑出鏢或沿岸踢落。貼長邊可衝過 2.9 m。', [
     { left: -2.75, right: 2.75, top: -1.45, bottom: 1.45 },
-  ], point(5.55,4.8)),
+  ]),
   'outpost-1': field('outpost-1', '四門哨站', '搶中門或繞外牆。20 秒前撤回內側。', [
     [10, 7, 0.8], [7.3, 4.85, 0.9], [6, 4, 0.6], [4.5, 3.1, 0.6], [3.1, 2.2, 0.6],
   ], [...pair(4.8,0,0.35,8.35,0), ...pair(0,2.95,0.35,0,5.45)], [], point(6.5,4), [4]),
+  'sky-1': field('sky-1', '浮空島', '兩端可直衝過岸。走中島要等衝刺冷卻再出發。', [
+    [9, 6, 0], [7.5, 5.6, 0], [6.5, 5.1, 0], [5.7, 4.65, 0], [5.25, 2.05, 0],
+  ], []),
+  'altar-3': altar('altar-3', '熔岩祭壇・三坑錯位', '繞中路、沿岸踢落，或衝過 2.1 m 小坑。', [
+    { left: -4.9, right: -2.8, top: 1.3, bottom: 3.4 },
+    { left: -1.05, right: 1.05, top: -1.05, bottom: 1.05 },
+    { left: 2.8, right: 4.9, top: -3.4, bottom: -1.3 },
+  ]),
 })

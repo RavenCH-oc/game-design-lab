@@ -14,7 +14,7 @@ function path(context: CanvasRenderingContext2D, faces: Vec[][]) {
 
 // 2D 保留平面輪廓，沒有高出地面的牆身。鏢與人永遠繪在此層上方。
 export function flatTerrain(context: CanvasRenderingContext2D, map: Terrain, size: Stage, next?: Stage) {
-  const shape = surface(size,map.holes)
+  const shape = surface(size,map.holes,map.id,next)
   function paint(faces: Vec[][], tone: string) {
     path(context,faces)
     context.fillStyle = tone
@@ -23,6 +23,7 @@ export function flatTerrain(context: CanvasRenderingContext2D, map: Terrain, siz
   paint([outline(size)],abyss[map.id])
   paint(shape.faces,tones.floor)
   paint(shape.grid,tones.grid)
+  if (shape.marks.length) paint(shape.marks,tones.crossing)
   if (next) paint(warningFaces(shape.faces,next),tones.alert+'c9')
   paint(shape.rail,tones.rail)
   paint(shape.edge,tones.edge)

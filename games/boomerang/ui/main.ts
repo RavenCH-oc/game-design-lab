@@ -1,6 +1,6 @@
 import { deck, classic } from './deck.ts'
 import { actors, levels, lineup, type Cast } from '../roster.ts'
-import { terrainMenu, rematch, type TerrainChoice, type TerrainDemo } from './terrain-menu.ts'
+import { hitLabels, hitTips, terrainMenu, terrainTitle, rematch, type TerrainChoice, type TerrainDemo } from './terrain-menu.ts'
 import { createTerrain, getTerrain, isTerrainId } from '../index.ts'
 import { online } from './online.ts'
 import type { Bot, Event, LocalInput, Passage } from '../index.ts'
@@ -90,7 +90,7 @@ function lesson() {
   return tips[state.start]
 }
 function introduce() {
-  const key = terrain ? terrain.id+'-'+terrain.seats : world.players.length === 4 ? 'royale' : state.start
+  const key = terrain ? terrain.id+'-'+terrain.seats+'-'+terrain.hitRule : world.players.length === 4 ? 'royale' : state.start
   if (!touch || introduced.has(key)) return
   introduced.add(key)
   tipUntil = performance.now() + 4200
@@ -205,7 +205,7 @@ function reset(run: boolean, choice?: TerrainChoice) {
   const local = !classic && !multi && !net.active && !terrain
   lab.prepare(local,lobby.mode,mapId,start.value as Start,!!lobby.stage.generation)
   prefs.lockSeries(!!lab.series || !!terrain)
-  state = terrain ? createTerrain(terrain.seed, terrain.id, terrain.seats) :
+  state = terrain ? createTerrain(terrain.seed, terrain.id, terrain.seats, terrain.hitRule) :
     local ? lab.begin(seed,start.value as Start,prefs.brake,mapId) : createState(seed, multi ? 'duel' : start.value as Start, prefs.brake,
     mapId === 'island-3' && !multi ? undefined : mapId, multi ? 4 : 2)
   world = snapshot(state)
@@ -288,6 +288,10 @@ function present(events: Event[], fresh = false) {
     if (e.type === 'recallRejected' && e.id === 'A') rejected(e.reason)
     if (e.type === 'interrupt' && e.id === 'A') flash('召回中斷 · ' + (e.reason ? stopText[e.reason] : '中止'))
     if (e.type === 'recalled' && e.id === 'A') flash('已召回', 'good')
+    if (e.type === 'impact' && e.id === 'A') {
+      note=e.phase==='out' ? '去程命中 · 轉入回程' : '回程命中 · 後段無傷'
+      until=world.tick+36
+    }
     if (e.type==='parry' && rules(world.series).spend) {
       note=(e.id==='A'?'你':'對手')+'擋下來鏢 · 這刀只能防守'
       until=world.tick+48
@@ -327,6 +331,7 @@ function status(p: Fighter, current: typeof world, trace?: Passage[]) {
   const leg = phase==='held' || phase==='down' ? phase : trace?.find(x=>x.owner===p.id)?.phase ?? phase
   if (canTurn(p,current.series) && (current!==world || !state.pending[p.id])) return '可折返'
   if (turningBack(p)) return '折返中'
+  if (p.blade.harmless) return '無傷回程'
   return { held: '持鏢', out: '去程', hover: '停留', back: '回程', down: '鏢落地' }[leg]
 }
 function label(id: Seat) {
@@ -371,19 +376,24 @@ onTap(el('notice'), () => {
 })
 function hud(a: Fighter, b: Fighter, current: typeof world, trace?: Passage[], mode?:Plane, demo?:'kick'|'skip') {
   const duel = !classic && !net.active && current.players.length===2
-  el('duelStrip').hidden = el('duelMark').hidden = !duel && !terrain
+  const field = terrainDemo ?? terrain
+  el('duelStrip').hidden = el('duelMark').hidden = !duel && !field
   const master=duel && !terrainDemo && mode && current.series==='S2' ? terrain?.level==='master' ? 'M0' : lab.master : undefined
   const badge=el('masterMark')
-  badge.hidden=!master && !demo && !terrainDemo
+  badge.hidden=!master && !demo && !(terrainDemo && duel)
   badge.toggleAttribute('data-muted',!demo && master==='M1')
   // 回看倒帶時只計到游標當刻，合成戰例不沿用當局模式或計數。
   const count=current===world ? removed.length : removed.filter(t=>t<=current.tick).length
-  show('masterMark',terrainDemo ? terrainDemo.label : demo ? 'M0 '+(demo==='kick'?'有踢':'不踢') :
+  show('masterMark',terrainDemo && duel ? terrainDemo.label : demo ? 'M0 '+(demo==='kick'?'有踢':'不踢') :
     master==='M1' ? 'M1 禁刀 ×'+count : master ? 'M0 原版':'')
-  const field = terrainDemo ?? terrain
+  const group=!!field && current.players.length===4
+  const hitMark=el('hitMark')
+  hitMark.hidden=!group
+  hitMark.toggleAttribute('data-return',group && current.hitRule==='return')
+  show('hitMark',group ? terrainDemo ? 'B・'+terrainDemo.label : current.hitRule==='return' ? 'B 返程' : '原版落鏢' : '')
   if (field) {
     const tag = mode ? 'S2 · '+planeCaption(mode,!!lobby.stage.generation,true) : '混戰 · A 0.49 m'
-    show('duelMark',getTerrain(field.id).name+' · '+tag+' · #'+(terrainDemo ? 8302100 : state.seed))
+    show('duelMark',terrainTitle(getTerrain(field.id))+' · '+tag+' · #'+(terrainDemo?.seed ?? state.seed))
   } else if (duel) {
     const series=mode && lab.series
     const depth=!!lobby.stage.generation
@@ -404,7 +414,7 @@ function paintReview(at: number) {
   const a = view.players[0], b = target(view)
   const who = example ? (id: Seat) => id + ' ' + actors[cast[id]].name : label
   lobby.update(view, cast, b, false, false, false, who, example)
-  const mode=terrainDemo ? 'P2' : samePlane ? activePlane() : undefined
+  const mode=terrainDemo ? view.players.length===2 ? 'P2' : undefined : samePlane ? activePlane() : undefined
   hud(a, b, view,trace,mode,demo)
   show('stage', example ? '戰例' : '回看')
   const options = {
@@ -612,8 +622,10 @@ function menu() {
   el('terrainPanel').hidden = !terrain
   if (terrain) {
     const map = getTerrain(terrain.id)
-    show('terrainCurrent',map.name+' · '+terrain.seats+' 人 · '+levels[terrain.level]+' · #'+terrain.seed)
-    show('terrainHelp',map.hint+' '+(terrain.seats===2 ? '原速投擲離手 0.2 秒後，可再按折返。' : '混戰只會自動回鏢。'))
+    const rule=terrain.hitRule
+    show('terrainCurrent',map.name+' · '+terrain.seats+' 人 · '+levels[terrain.level]+' · #'+terrain.seed+
+      (rule ? ' · '+hitLabels[rule] : ''))
+    show('terrainHelp',map.hint+' '+(rule ? hitTips[rule]+'混戰不能主動折返。' : '原速投擲離手 0.2 秒後，可再按折返。'))
   }
   el('duelLab').hidden = !!terrain || classic || net.active || !!world.tick || lobby.royale()
   el('wideChoice').hidden = !!terrain || net.active || !!world.tick || !lobby.eligible()
@@ -645,7 +657,7 @@ el('terrainEntry').onclick = el('terrainChange').onclick = openTerrain
 el('terrainLeave').onclick = leaveTerrain
 go.onclick = el('resume').onclick = toggle
 onTap(el('pause'), () => touch ? menu() : toggle())
-el('back').onclick = () => terrain ? openTerrain() : reset(false)
+onTap(el('back'), () => terrain ? openTerrain() : reset(false))
 el('reset').onclick = () => reset(false)
 start.onchange = () => {
   lobby.practice(start.value as Start | 'royale')

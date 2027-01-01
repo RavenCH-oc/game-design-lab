@@ -1,7 +1,8 @@
 import { radii } from '../core/contact.ts'
 import { gameInfo, settings as c } from '../core/config.ts'
-import { bounds, clearance as edgeDistance, crossesVoid, dashStep, dist, dot, ground, length, scale, slide, sub, sweep, unit, walkVelocity, wall, zero } from '../core/geometry.ts'
+import { add, bounds, clearance as edgeDistance, crossesVoid, dashStep, dist, dot, ground, length, scale, slide, sub, sweep, unit, walkVelocity, wall, zero } from '../core/geometry.ts'
 import type { Fighter, Snapshot, Vec } from '../core/types.ts'
+import { skyRegion } from '../core/sky.ts'
 import type { Threat } from './forecast.ts'
 import type { Profile } from './profiles.ts'
 
@@ -111,7 +112,7 @@ function cost(m: Motion, dir: Vec, path: Vec[]) {
   let threat = risk(m, path)
   // 回程從自己目前的一側切向對手，爭取在接鏢之前命中。
   const b = self.blade
-  if (b.phase === 'back' || b.phase === 'hover') {
+  if ((b.phase === 'back' && !b.harmless) || b.phase === 'hover') {
     const delta = sub(end, b.pos)
     if (sweep(b.pos, delta, target.path[level.horizon]!, world.trial?.radius ?? radii.A) <
       Math.min(1, wall(b.pos, delta, c.blade, world.mapId).time)) threat -= level.punish * 0.8
@@ -119,14 +120,17 @@ function cost(m: Motion, dir: Vec, path: Vec[]) {
   return seek + motion + center + threat
 }
 
-export function chooseWalk(m: Motion) {
+export function chooseWalk(m: Motion, approachGate = false) {
   let move = zero(), best = Infinity, path: Vec[] = []
   const axis = sub(m.goal, m.self.pos)
   const origin = Math.atan2(axis.y, axis.x)
   for (let i = 0; i <= m.level.directions; i++) {
     const angle = origin + i * Math.PI * 2 / m.level.directions
+    // 直行選項若會衝過起跳點，就只走到該點，避免前瞻期較長的檔位沿岸停在射程外。
+    const pace = i === 0 && approachGate ?
+      Math.min(m.level.pace, length(axis) * gameInfo.hz / (c.run * (m.level.horizon - m.level.delay))) : m.level.pace
     const dir = i === m.level.directions ? zero() : {
-      x: m.level.pace * Math.cos(angle), y: m.level.pace * Math.sin(angle),
+      x: pace * Math.cos(angle), y: pace * Math.sin(angle),
     }
     const trial = pathFor(m, dir)
     const score = cost(m, dir, trial)
@@ -150,4 +154,14 @@ export function chooseDash(m: Motion, aim: Vec, escape: boolean) {
     if (score < best && score < 15) { best = score; answer = dir }
   }
   return answer
+}
+
+// 與一般衝刺共用延遲、危險評分和實際落點。未能抵達下一塊地時繼續步行或等待。
+export function crossingDash(m: Motion, start: Vec, destination: Vec) {
+  // 瞄準預計送出該刻的位置。起步太早雖可能吃到岸距容錯，卻會正好卡在岸邊。
+  const dir = unit(sub(destination,start))
+  if (skyRegion(add(start,dir,c.dash)) !== skyRegion(destination)) return
+  const path = pathFor(m,dir,true)
+  if (path.length > m.level.horizon && skyRegion(path.at(-1)!) === skyRegion(destination) &&
+      cost(m,dir,path) < 15) return dir
 }

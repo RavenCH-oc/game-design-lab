@@ -78,7 +78,7 @@ node games/boomerang/play.mjs --lan
 | --- | --- |
 | `gameInfo`、`arenaVersion`、`mapIds`、`getMap`、`settings`、`brakes`、`defaultBrake` | `gameInfo` 保留未指定地圖時的雙人基準。指定版本地圖或四席採 `arenaVersion`。依各房 `mapId` 取唯讀幾何，勿改全域。回放需保留版本、地圖、席數、設定、起點、種子與逐刻動作 |
 | `createState(seed, start = 'duel', brake = 'C150', mapId?, count = 2)` | 種子 0～4294967295 整數，起點 duel、throw、block、dash。全局煞車 A48、B90 或 C150，實際減速度取 `brakes[state.brake]`。錯誤拋例外。初始 tick 0，席數 2 或 4，四席只接受 duel，依序為 A、B、C、D 各自成隊。省略地圖的雙人局沿用歷史格式，四人局預設舊圖。地形固定，核心不抽亂數 |
-| `snapshot(state)`、`view(state, self)` | 獨立複本。快照只有 tick、brake、players、result 和可選 mapId。視野為 self、world。不可下發完整狀態、種子、緩衝、回溯路徑、AI 記憶與回放 |
+| `snapshot(state)`、`view(state, self)` | 獨立複本。一般快照為 tick、brake、players、result 和可選 mapId。單機試驗依下節帶入 trial、series 或 hitRule。視野為 self、world。不可下發完整狀態、種子、緩衝、回溯路徑、AI 記憶與回放 |
 | `player(world, id)`、`other(id)` | 前者依席位取角色，後者只表示對角席 A↔B 或 C↔D。混戰的敵人須從存活者選。伺服器只能使用連線已綁定的席位 |
 | `canStart(fighter, kind)` | 檢查下一刻能否立即出招。動作期間可傳緩衝請求，仍由核心判斷。移動時召回無效 |
 | `createBot(strategySeed, mode = 'sparring')` | 每席每局新建一次，只傳該席視野，存活時每刻一次。四檔見 [AI 實驗](../games/boomerang/trials/ai/README.md)。舊陪練每 10 刻決策，延後 5 刻執行，瞄準有種子誤差，移動前檢查煞停。still 靜止，fixed 沿固定水平線每 120 刻嘗試投擲。第三參數 false 關閉煞停檢查，限舊版研究重現 |
@@ -173,7 +173,7 @@ v4 預設 `D+`，不與 v1～v3 混用。伺服器拒絕未知版本與非法格
 
 ## 單機戰術地形介面
 
-只從 [index.ts](../games/boomerang/index.ts) 的 `createTerrain(seed, id, count)` 建立戰術地形，`seed` 為 0～4294967295 的整數。必須提供人數。用 `terrainIds`、`isTerrainId` 及 `getTerrain(id).seats` 依序篩選有效選項。[配置](../games/boomerang/core/layouts.ts) 遞迴凍結，變更碰撞、出生、支援模式或圈形時須換 ID。對戰狀態及決策介面沿用 `step`、`snapshot`、`view`、`createBot`，不把地形陣列放進快照。
+只從 [index.ts](../games/boomerang/index.ts) 的 `createTerrain(seed, id, count, hitRule?)` 建立戰術地形，`seed` 為 0～4294967295 的整數。必須提供人數。第四參數僅四人可用，接受原版 `'drop'`（預設）或命中返程 `'return'`。用 `allTerrainIds` 列出六圖，以 `isTerrainId` 及 `getTerrain(id).seats` 檢查選項。舊 `terrainIds` 保留第一版四圖和順序，`newTerrainIds` 為 `sky-1` 和 `altar-3`。[配置](../games/boomerang/core/layouts.ts) 遞迴凍結，變更碰撞、出生、支援模式或圈形時須換 ID。對戰與決策沿用 `step`、`snapshot`、`view`、`createBot`，不把地形陣列放進快照。
 
 ```ts
 import { createTerrain, step, recordReplay, replay, bounds } from './games/boomerang/index.ts'
@@ -184,21 +184,33 @@ const record = recordReplay(n.state, [n.frame])
 const { state } = replay(record)
 const size = bounds(state.tick, state.mapId)
 // state.tick === 1，size.x === 9，size.y === 6，size.cut === 1.9
+const original = createTerrain(42, 'bridges-1', 4, 'drop')  // terrain-1
+const returning = createTerrain(42, 'bridges-1', 4, 'return')  // terrain-2
+const sky = createTerrain(42, 'sky-1', 2)  // terrain-2、S2
 ```
 
 | 單機回放欄位 | 有效值 |
 | --- | --- |
-| 共用 | `version:'terrain-1'`、`seed`、`start:'duel'`、`brake:'C150'`、`mapId`、`seats`、`frames` |
-| 雙人 | `castle-1`、`bridges-1` 或 `altar-1`，`seats:2`，必帶 `series:'S2'` 和 `trial:{radius:0.58,tactics:'original'}`。大師用 M0，不儲存模式標籤。 |
-| 四人 | 上述三圖或 `outpost-1`，`seats:4`，無 `series`、`trial` 和折返。沿用 A 0.49 m。 |
+| 共用 | `version`、`seed`、`start:'duel'`、`brake:'C150'`、`mapId`、`seats`、`frames` |
+| `terrain-1` 雙人 | `castle-1`、`bridges-1` 或 `altar-1`，`seats:2`，必帶 `series:'S2'` 和 `trial:{radius:0.58,tactics:'original'}`。不帶 `hitRule`。大師用 M0，不儲存模式標籤 |
+| `terrain-1` 四人 | 上述三圖或 `outpost-1`，`seats:4`。命中落地，保持原格式，不帶 `hitRule` |
+| `terrain-2` 雙人 | 僅 `sky-1`、`altar-3`，與第一版雙人相同的 S2、半徑、策略及欄位 |
+| `terrain-2` 四人 | `seats:4`，六圖皆可帶 `hitRule:'return'`。僅 `sky-1`、`altar-3` 的原版帶 `hitRule:'drop'`。不可省略或改用另一版本 |
 
-兩種人數都禁止離席。每刻保存步進回傳的正規化 frame。壓縮檔用 `ticks`、`changes`、`result` 取代 `frames`，`changes` 索引 0 對應第一刻，沿用 [expand](../games/boomerang/record.ts) 後由核心逐刻驗輸入，讀取端另比對預期刻數和結果。不可跨用一般回放版本、舊地圖、不同人數設定或其他試驗欄位。首選單的[六段內建合成戰例](../games/boomerang/ui/terrain-example.ts)還會比對圖、種子、終局刻、勝方與死因。一般單機戰果回看仍使用本機最後六秒的快照。
+四人固定 A 0.49 m，無 `series`、`trial` 或主動折返。第二版四人的公開快照包含 `hitRule`。以下欄位和事件只出現在四人命中返程的單機對戰中。
+
+- 去程命中後，同刻公開的 `blade.phase` 為 `back`、`age` 為 0，鏢停在實際接觸點。下一刻依原本回程公式飛行。
+- 回程命中後，未被格擋、撞牆、接住或移除的鏢公開 `blade.harmless:true`，直到該鏢停止飛行。後段仍可被格擋，飛行時的 `age` 繼續遞增。AI 不會將無傷回程當成致命來鏢。輸入及回放表頭不得指定 `harmless`。
+- `{type:'impact',id,phase,targets}` 於有效命中時送出一次。id 為主人，phase 為接觸前的 `out` 或 `back`，targets 為所有並列受擊席位。之後仍依原順序結算 `death`。同一刻可先有回程命中，再由同一段飛行的剩餘位移產生格擋、撞牆或接住事件。
+- 離線比對可提供空的第五參數 `step(state, input, [], undefined, impacts)`，以 `Impact[]` 同樣記錄兩種規則的有效鏢擊。此陣列僅供觀測，原版事件序列與 v4 封包不加入追蹤資料。
+
+兩種人數都禁止離席。每刻保存步進回傳的正規化 frame。壓縮檔用 `ticks`、`changes`、`result` 取代 `frames`，`changes` 索引 0 對應第一刻，沿用 [expand](../games/boomerang/record.ts) 後由核心逐刻驗輸入，讀取端另比對預期刻數和結果。不可跨用一般回放版本、舊地圖、不同人數設定或其他試驗欄位。首頁的[六段雙人及兩段四人合成戰例](../games/boomerang/ui/terrain-example.ts)還會比對圖、種子、終局刻、勝方與死因。一般單機戰果回看仍使用本機最後六秒的快照。
 
 - `FieldId` 是 `MapId | TerrainId`，只用於共用幾何、導航和顯示查詢。`getMap(id)` 以 `'walls' in map` 區分新場地。v4、房間、一般建局及原回放的 `MapId`、`mapIds` 和 `isMapId` 維持舊五圖。不得用 `getMap` 代替協定白名單。
-- 以 `bounds(tick,id)`、`warning(tick,id)` 取得當前和預警外框。傳入完整外框給 `ground` 等方法以保留 `cut`。省略 ID 沿用舊規則。`outline(stage)` 依世界座標輸出外框頂點。坑為開區間矩形，牆由 `{a,b,r}` 表示，a=b 為柱。場地縮小時仍保有全部牆。渲染和實際瞄準共用場地、投影與 P2／P0 反解。
+- 以 `bounds(tick,id)`、`warning(tick,id)` 取得當前和預警外框。傳入完整外框給 `ground` 等方法以保留 `cut`。省略 ID 沿用舊規則。`outline(stage)` 依世界座標輸出外框頂點。方坑為開區間矩形，牆由 `{a,b,r}` 表示，a=b 為柱。場地縮小時仍保有全部牆。浮空島的 `holes` 為空，斜岸和中島由 [sky.ts](../games/boomerang/core/sky.ts) 定義。顯示用 `skyFaces(size)`，可站與否由 `canStand(pos,bounds(tick,id),id)` 判斷。縮圖、白模與衝刺沿用同一座標。
 - 雙人出生 A 為 `-duel`、B 為 `duel`。四席依 `royale` 取 A(−,−)、B(+,+)、C(−,+)、D(+,−)。尋路仍從當前角色的公開視野取樣，節點圖依地圖版本和當前外框分開，策略、反應和亂數不因場地改檔。
 
-[重現與限制](../games/boomerang/trials/terrain/README.md) · [規則及支援範圍](../docs/boomerang-rules.md#單機戰術新圖)
+[命中返程與跨島重現](../games/boomerang/trials/return/README.md) · [第一版四圖](../games/boomerang/trials/terrain/README.md) · [規則及支援範圍](../docs/boomerang-rules.md#單機戰術新圖)
 
 ## 單機遠近戰對照介面
 

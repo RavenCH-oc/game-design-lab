@@ -18,7 +18,7 @@
     </div>
     <button id="terrainEntry" class="voyageOnly" aria-controls="terrainMenu" aria-haspopup="dialog" aria-label="戰術新圖">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3Zm7-3v17m6-14v17"/></svg>
-      <span><span>戰術</span>新圖</span>
+      <span>戰術新圖</span>
     </button>
     <a id="guide" class="voyageOnly" href="./gallery.html" aria-label="角色圖鑑" title="角色圖鑑">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C9 17 4 17 2 18V4c3-1 7-1 10 2 3-3 7-3 10-2v14c-2-1-7-1-10 2ZM12 6v14"/></svg>
@@ -38,7 +38,7 @@
   </header>
   <section id="hud" aria-label="對戰狀態">
     <div class="side cyan"><img id="aFace" alt="" class="voyageOnly"><b>玩家</b><span id="aState"></span><i><em id="aCd"></em></i></div>
-    <div class="clock"><strong id="time">45</strong><small id="stage">準備</small><span id="duelStrip" hidden><span id="duelMark" hidden></span><span id="masterMark" hidden></span></span></div>
+    <div class="clock"><strong id="time">45</strong><small id="stage">準備</small><span id="duelStrip" hidden><span id="duelMark" hidden></span><span id="masterMark" hidden></span><span id="hitMark" hidden></span></span></div>
     <div class="side red"><img id="bFace" alt="" class="voyageOnly"><b>陪練</b><span id="bState"></span><i><em id="bCd"></em></i></div>
   </section>
   <section id="arena">
@@ -116,7 +116,13 @@
   </section>
   <dialog id="terrainMenu" aria-labelledby="terrainTitle">
     <div class="terrainHeading">
-      <h2 id="terrainTitle">戰術新圖</h2><span>單機試玩</span>
+      <h2 id="terrainTitle">戰術新圖</h2>
+      <button id="tryReturn" aria-controls="terrainHits" aria-label="切換至四人 B 命中返程">試四人 B・命中返程</button>
+      <span id="terrainSquad" hidden>單機四人</span>
+      <div id="returnExamples" role="group" aria-label="四人命中返程戰例" hidden>
+        <button id="returnKick" aria-controls="review">連殺戰例</button>
+        <button id="returnCounter" aria-controls="review">反制戰例</button>
+      </div>
       <div class="terrainKey">
         <span>可走</span><span>缺口</span><span>擋鏢</span><span>即將塌陷</span>
       </div>
@@ -131,6 +137,10 @@
       <div id="terrainExamples" role="group" aria-label="雙人技巧戰例" hidden>
         <button id="terrainDemo" aria-controls="review">看戰例</button>
         <button id="terrainControl" aria-controls="review">少一招</button>
+      </div>
+      <div id="terrainHits" role="group" aria-label="四人命中規則" hidden>
+        <button id="hitDrop" aria-pressed="true">原版・命中落鏢</button>
+        <button id="hitReturn" aria-pressed="false">B・命中返程</button>
       </div>
       <p id="terrainError" role="status" hidden>無法讀取戰例，仍可正常對戰。</p>
     </div>

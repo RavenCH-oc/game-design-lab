@@ -17,6 +17,8 @@ function caption({ view, events }: { view: Snapshot, events: Event[] }, example:
     return winner ? winner + ' 勝出' : reason === 'time' ? '時間到' : view.players.length === 2 ? '同刻雙殺' : '全員出局'
   }
   const death = events.find(e => e.type === 'death' && e.id === 'A') ?? events.find(e => e.type === 'death')
+  const hit = events.find(e=>e.type==='impact' && e.id==='A')
+  if (hit?.type==='impact' && !view.players[0].dead) return who(hit.id)+describe(hit)+' '+hit.targets.join('、')
   if (death?.type === 'death') return who(death.id) + describe(death)
   const key = events.find(e => e.type === 'parry' || e.type === 'wall' || e.type === 'push') ??
     events.find(e => 'id' in e && e.id === 'A') ?? events[0]

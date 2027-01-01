@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { terrainIds, terrainVersion } from '../index.ts'
+import { allTerrainIds, terrainVersion, terrainVersion2 } from '../index.ts'
 import { dialog, fighting, lit, picking, settings } from './browser-terrain-tools.mjs'
 
 // 僅在隔離的雙端試驗頁觀察有無試玩專屬欄位，保留公開地圖和狀態，不保存封包內容。
@@ -33,10 +33,11 @@ function observe(ids) {
   }
 }
 const source = '('+observe.toString()+')('+JSON.stringify([
-  ...terrainIds,terrainVersion,'terrain','trial','series','turn','turnAt','M0','M1','S2','P2',
+  ...allTerrainIds,terrainVersion,terrainVersion2,'terrain','trial','series','turn','turnAt','M0','M1','S2','P2',
+  'hitRule','harmless','impact',
 ])+')'
 
-async function trial(p,mobile) {
+async function trial(p,mobile,extended) {
   const press = key=>p.press('#'+key,mobile)
   await p.send('Page.bringToFront')
   if (mobile) await p.enableTouch()
@@ -44,12 +45,22 @@ async function trial(p,mobile) {
   await press('terrainEntry')
   await p.wait(dialog,'戰術新圖')
   await p.choose('terrainSeats',mobile?'4':'2')
+  const id=mobile?'altar-3':'sky-1'
+  if (extended) {
+    await p.press('[data-terrain="'+id+'"]',mobile)
+    if (mobile) await press('hitReturn')
+  }
   await press('terrainGo')
   await p.wait(fighting+' && document.body.classList.contains("terrain")','單機新圖')
+  if (extended) {
+    assert.equal(await p.evaluate('document.body.dataset.map'),id)
+    assert.equal(await p.evaluate("document.getElementById('hitMark').textContent"),mobile?'B 返程':'')
+  }
   await press(mobile?'pause':'menu')
   await p.wait(settings,'暫停')
   await press('terrainLeave')
   await p.wait(picking+' && !document.body.classList.contains("terrain")','回到原版')
+  assert.ok(await p.evaluate("document.getElementById('hitMark').hidden"))
   assert.deepEqual(await p.evaluate('[netTrial.connections,document.body.dataset.map]'),[0,mobile?'aurora-1':'grove-1'])
 }
 async function enter(p,pass,code) {
@@ -62,12 +73,12 @@ async function enter(p,pass,code) {
   await p.wait("netTrial.phase==='lobby' && !document.getElementById('ready').hidden",'雙端候場')
   if (!code) return p.evaluate("document.getElementById('connection').textContent.match(/[A-F0-9]{6}/)?.[0]")
 }
-export async function online(page,pass) {
+export async function online(page,pass,extended=false) {
   const a=await page('/?map=grove-1&level=master',1280,720,source)
   const b=await page('/.proxy/?map=aurora-1&game=royale&level=normal&bots=flank',360,740,source)
   try {
-    await trial(a,false)
-    await trial(b,true)
+    await trial(a,false,extended)
+    await trial(b,true,extended)
     const code=await enter(a,pass)
     assert.ok(code?.length===6)
     await enter(b,pass,code)

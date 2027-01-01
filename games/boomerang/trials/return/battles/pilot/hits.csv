@@ -1,0 +1,17 @@
+id,rule,group,seed,rotation,owner,launch,hit,phase,targets,first,risk,second,others,blocked,blockedAt,harmless,kicks,recovery,death,outcome,lag
+bridges-1,drop,3,711300300,1,C,84,128,out,D,1,1,0,,,0,0,2,,slash,third,68
+bridges-1,return,3,711300300,1,C,84,128,out,D,1,1,0,,,0,0,1,catch,,rearmed,30
+bridges-1,drop,3,711300300,2,B,84,101,out,D,1,1,0,,,0,0,0,pickup,,rearmed,26
+bridges-1,drop,3,711300300,2,A,124,154,out,B,0,1,0,,,0,0,1,,back,third,58
+bridges-1,drop,3,711300300,2,C,134,212,back,A,0,0,0,,,0,0,0,,,end,0
+bridges-1,return,3,711300300,2,B,84,101,out,D,1,1,0,,,0,0,0,catch,,rearmed,12
+bridges-1,drop,3,711300300,3,A,84,101,out,C,1,1,0,,,0,0,0,,,end,1
+bridges-1,return,3,711300300,3,A,84,101,out,C,1,1,0,,,0,0,0,,,end,1
+bridges-1,drop,5,711300500,0,D,217,223,out,A,1,0,0,,,0,0,0,,,end,0
+bridges-1,return,5,711300500,0,D,217,223,out,A,1,0,0,,,0,0,0,,,end,0
+bridges-1,drop,5,711300500,1,C,178,198,out,D,1,0,0,,,0,0,0,,,end,0
+bridges-1,return,5,711300500,1,C,178,198,out,D,1,0,0,,,0,0,0,,,end,0
+bridges-1,drop,5,711300500,2,B,226,243,out,C,1,0,0,,,0,0,0,,,end,0
+bridges-1,return,5,711300500,2,B,226,243,out,C,1,0,0,,,0,0,0,,,end,0
+bridges-1,drop,5,711300500,3,A,226,244,out,B,1,0,0,,,0,0,0,,,end,0
+bridges-1,return,5,711300500,3,A,226,244,out,B,1,0,0,,,0,0,0,,,end,0

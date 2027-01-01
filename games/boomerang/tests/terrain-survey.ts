@@ -5,7 +5,7 @@ import { radii } from '../core/contact.ts'
 import { preview } from '../core/geometry.ts'
 import { terrains } from '../core/layouts.ts'
 import { turnAfter } from '../core/series.ts'
-import { isTerrainId, outline, terrainVersion, type TerrainId, type Pit, type Stage } from '../core/terrain.ts'
+import { isTerrainId, outline, terrainIds, terrainVersion, type TerrainId, type Pit, type Stage } from '../core/terrain.ts'
 import type { Vec } from '../core/types.ts'
 import { terrainFit } from '../ui/projection.ts'
 import { cases, type Case, type Shape } from './terrain-survey-cases.ts'
@@ -179,7 +179,9 @@ const choice = gates.filter(r=>r.pass).sort((a,b) =>
 const { royale, stages, walls, holes, seats } = terrains['outpost-1']
 assert.deepEqual(seats,[4])
 assert.deepEqual(choice.shape,{royale,stages,walls,holes})
-const grids = Object.values(terrains).map(({id}) => ({id,...verifyGrid(id)}))
+// 本份歷史資料的連通條件是全圖可步行。新圖另驗步行與需冷卻的衝刺，不改這四圖的任何門檻。
+assert.deepEqual(terrainIds,['castle-1','bridges-1','altar-1','outpost-1'])
+const grids = terrainIds.map(id => ({id,...verifyGrid(id)}))
 const routes = [walkGates(choice.metrics,'middle',true),walkGates(choice.metrics,'rim',true),
   walkGates(choice.metrics,'rim',false)]
 const report = { terrainVersion, spacing, safePad, turnDistance, rows, selected, gates, outpost:choice.code, grids, routes }

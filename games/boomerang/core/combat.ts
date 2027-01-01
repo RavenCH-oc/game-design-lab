@@ -5,6 +5,7 @@ import { add, dist, dot, length, scale, sub, sweep, unit, wall } from './geometr
 import { hold } from './actions.ts'
 import type { Blade, Event, Fighter, Seat, Vec } from './types.ts'
 import type { FieldId } from './maps.ts'
+import type { HitRule } from './terrain.ts'
 
 function inArc(dir: Vec, offset: Vec) {
   return dot(dir, offset) >= Math.cos(c.arc) * length(offset)
@@ -31,7 +32,7 @@ export function flight(b: Blade, target: Vec, series?: Variant) {
 
 // 每鏢先找整個場上的最早接觸。不能照敵人順序逐一推進同一把鏢。
 export function fly(p: Fighter, players: readonly Fighter[], before: ReadonlyMap<Seat, Vec>,
-  events: Event[], mapId?: FieldId, radius: number = radii.A, trace?: Passage[], series?: Variant) {
+  events: Event[], mapId?: FieldId, radius: number = radii.A, trace?: Passage[], series?: Variant, hitRule?: HitRule) {
   const b = p.blade, phase = b.phase
   if (phase === 'down' || phase === 'held') return null
   if (phase === 'hover') {
@@ -53,7 +54,8 @@ export function fly(p: Fighter, players: readonly Fighter[], before: ReadonlyMap
     if (p.id === enemy.id) continue
     const enemyFrom = before.get(enemy.id)!
     const relative = sub(delta, sub(enemy.pos, enemyFrom))
-    const hit = damageTime(b.pos, relative, enemyFrom, radius)
+    // 無傷回程會穿過身體，但仍可能被刀擋下。
+    const hit = b.harmless ? Infinity : damageTime(b.pos, relative, enemyFrom, radius)
     impact = Math.min(impact, hit)
     const contact = { id: enemy.id, hit, parry: Infinity }
     contacts.push(contact)
@@ -68,21 +70,37 @@ export function fly(p: Fighter, players: readonly Fighter[], before: ReadonlyMap
       }
     }
   }
-  const first = Math.min(rock, block, caught, impact)
+  const stop = Math.min(rock, block, caught)
+  const first = Math.min(stop, impact)
   if (trace && players.length === 2) {
     const enemy = players.find(q=>q.id !== p.id)!, start = before.get(enemy.id)!
     const reason = first === Infinity ? 'clear' : first === rock ? 'wall' : first === block ? 'parry' :
       first === caught ? 'catch' : 'hit'
     trace.push(passage(p.id,phase,reason,b.pos,delta,start,sub(enemy.pos,start),radius,Math.min(1,first)))
   }
-  b.pos = add(b.pos, delta, Math.min(1, first))
-  if (first !== Infinity) {
-    // 多個目標沿斜向鏡射時，數學上同時的根可能相差末幾位。雙人保持歷史的精確比較。
-    const simultaneous = (time: number) => time === first || (players.length > 2 && Math.abs(time - first) <= 1e-9)
-    if (simultaneous(rock) || simultaneous(block)) {
+  // 多個目標沿斜向鏡射時，數學上同時的根可能相差末幾位。雙人保持歷史的精確比較。
+  const same = (time: number, at: number) => time === at || (players.length > 2 && Math.abs(time - at) <= 1e-9)
+  const hit = first !== Infinity && !same(stop, first)
+    ? { phase, targets: contacts.filter(x => same(x.hit, first)).map(x => x.id) } as const : null
+  // 去程截在實際命中點。回程則用同一條掃掠的後段，仍依先後檢查牆、格擋和接住。
+  const end = hit && hitRule === 'return' && phase === 'back' ? stop : first
+  b.pos = add(b.pos, delta, Math.min(1, end))
+  if (hit) {
+    if (hitRule !== 'return') return hit
+    events.push({ type: 'impact', id: p.id, ...hit })
+    if (phase === 'out') {
+      b.phase = 'back'
+      b.age = 0
+      return hit
+    }
+    b.harmless = true
+  }
+  if (end !== Infinity) {
+    if (same(rock, end) || same(block, end)) {
       b.phase = 'down'
-      if (simultaneous(rock)) events.push({ type: 'wall', id: p.id })
-      else for (const { id, parry } of contacts) if (simultaneous(parry)) {
+      delete b.harmless
+      if (same(rock, end)) events.push({ type: 'wall', id: p.id })
+      else for (const { id, parry } of contacts) if (same(parry, end)) {
         events.push({ type: 'parry', id })
         // 只有實際先擋下來鏢的刀才失去斬殺能力，仍保留姿態、格擋和原倒數。
         if (rules(series).spend) {
@@ -90,13 +108,13 @@ export function fly(p: Fighter, players: readonly Fighter[], before: ReadonlyMap
           stance.spent=true
         }
       }
-    } else if (simultaneous(caught)) {
+    } else if (same(caught, end)) {
       hold(p)
       events.push({ type: 'catch', id: p.id })
-    } else return { phase, targets: contacts.filter(x => simultaneous(x.hit)).map(x => x.id) } as const
+    }
   } else if (++b.age === rules(series).outgoing && phase === 'out') {
     b.phase = 'hover'
     b.age = 0
   }
-  return null
+  return hit
 }

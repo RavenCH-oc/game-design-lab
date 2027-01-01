@@ -1,7 +1,7 @@
 // 完整抽查放在獨立指令，CI 的小型反例見 terrain.test.ts。
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { createTerrain, getTerrain, settings as c, step, terrainIds, terrainVersion,
+import { createTerrain, getTerrain, settings as c, step, terrainIds, terrainVersion, terrainVersion2, newTerrainIds,
   type Vec, type TerrainId, type Capsule, type Event } from '../index.ts'
 import { add, bounds, crossesVoid, dist, dot, launchPreview, length, preview, scale, slide, sub, unit, wall } from '../core/geometry.ts'
 import { canPickUp, canStand, nearestStand, recoveryPath } from '../core/recovery.ts'
@@ -9,6 +9,8 @@ import { fly } from '../core/combat.ts'
 import { shotPreview } from '../ui/projection.ts'
 
 const eps=1e-8
+// --new 以分離的種子和輸出重用全套斷言，原四圖資料與既有重跑指令維持不變。
+const extended=process.argv.includes('--new')
 const cross=(a: Vec,b: Vec)=>a.x*b.y-b.x*a.y
 // 與核心解二次根分開驗。兩線段若不相交，最近距離出現在至少一個端點。
 function pointToLine(p: Vec,a: Vec,b: Vec) {
@@ -40,7 +42,7 @@ function banks(id: TerrainId,tick: number) {
     assert.ok(canStand(to,size,id))
     const path=recoveryPath(pos,size,id)
     assert.equal(!!path,dist(to,pos)>c.shoreReach+1e-9)
-    assert.ok(canPickUp(to,path?.at(-1)??pos,terrainVersion,id))
+    assert.ok(canPickUp(to,path?.at(-1)??pos,extended?terrainVersion2:terrainVersion,id))
     if (!path) return
     assert.deepEqual(path[0],pos)
     assert.deepEqual(path.at(-1),to)
@@ -102,7 +104,7 @@ function physical(id: TerrainId,seats:2|4,tick: number,seed: number,samples: num
     }
     assert.equal(others.length,seats-1)
     const begin=()=>{
-      const s=createTerrain(seed,id,seats)
+      const s=createTerrain(seed,id,seats,extended && seats===4?'return':undefined)
       s.tick=tick
       s.players[0].pos=pos
       for(const [i,q] of others.entries()) s.players[i+1]!.pos=q
@@ -179,8 +181,8 @@ function physical(id: TerrainId,seats:2|4,tick: number,seed: number,samples: num
   return {seats,tick,seed,samples,...stats}
 }
 
-const rows=terrainIds.flatMap((id,k)=>getTerrain(id).stages.map(({tick},i)=>{
-  const seed=7212100+100*k+i
+const rows=(extended?newTerrainIds:terrainIds).flatMap((id,k)=>getTerrain(id).stages.map(({tick},i)=>{
+  const seed=(extended?7414100:7212100)+100*k+i
   const movement=getTerrain(id).seats.flatMap(count=>{
     const batches=[physical(id,count,tick,seed,300)]
     if(tick) batches.push(physical(id,count,tick-c.warning,seed+10,180),physical(id,count,tick-6,seed+20,300))
@@ -196,7 +198,7 @@ const totals={drops:rows.reduce((n,r)=>n+r.banks.drops,0),detours:rows.reduce((n
   fall:sum('fall'),collapse:sum('collapse'),kicks:sum('kicks'),kickFalls:sum('kickFalls'),bodies:sum('bodies'),
   launches:sum('launches'),wallShots:sum('wallShots'),dashError:max('dashError'),
   launchError:max('launchError'),shotError:max('shotError')}
-const output=new URL('../trials/terrain/physics.json',import.meta.url)
+const output=new URL(extended?'../trials/return/physics.json':'../trials/terrain/physics.json',import.meta.url)
 const data=JSON.stringify({totals,rows},null,2)+'\n'
 if(process.argv.includes('--write')) writeFileSync(output,data)
 if(process.argv.includes('--check')) assert.equal(data,readFileSync(output,'utf8').replaceAll('\r',''))

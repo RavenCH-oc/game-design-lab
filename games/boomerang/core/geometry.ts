@@ -1,6 +1,7 @@
 import { brakes, gameInfo, settings as c, type Brake } from './config.ts'
 import { getMap, getTerrain, type FieldId } from './maps.ts'
 import { isTerrainId, type Stage } from './terrain.ts'
+import { skyCuts, skyRegion } from './sky.ts'
 import { capsuleHit } from './capsule.ts'
 import type { Fighter, Landing, Vec } from './types.ts'
 
@@ -77,6 +78,7 @@ export function clearance(p: Vec, b: Extent) {
   return b.cut ? Math.min(x,y,(x+y-b.cut)/Math.SQRT2) : Math.min(x,y)
 }
 export function ground(p: Vec, b: Vec, mapId?: FieldId) {
+  if (mapId === 'sky-1') return inside(p, b) && skyRegion(p) !== undefined
   return inside(p, b) && !getMap(mapId).holes.some(h => p.x > h.left + eps && p.x < h.right - eps &&
     p.y > h.top + eps && p.y < h.bottom - eps)
 }
@@ -124,6 +126,7 @@ function cuts(a: Vec, d: Vec, b: Extent, mapId?: FieldId) {
   }
   cross(a.x, d.x, b.x); cross(a.x, d.x, -b.x)
   cross(a.y, d.y, b.y); cross(a.y, d.y, -b.y)
+  if (mapId === 'sky-1') skyCuts(a, d, cross)
   if (b.cut) {
     const limit = b.x+b.y-b.cut
     for (const sign of [-1,1]) {

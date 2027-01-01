@@ -303,17 +303,19 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
           line(ctx,arrow,ink,0.17)
           line(ctx,arrow,back?'#fff':color,0.09)
         } else {
+          if (b.harmless) ctx.setLineDash([.15,.13])
           if (o.depth) line(ctx, [add(b.pos, trail, -0.7), b.pos], ink, 0.21)
-          line(ctx, [add(b.pos, trail, -0.7), b.pos], color, 0.17)
-          circle(ctx, b.pos, 0.44, back ? '#fff' : ink, 0.06)
+          line(ctx, [add(b.pos, trail, -0.7), b.pos], b.harmless ? '#d6e0e9' : color, 0.17)
+          circle(ctx, b.pos, 0.44, b.harmless ? ink : back ? '#fff' : ink, 0.06)
+          if (b.harmless) ctx.setLineDash([])
         }
       }
       const rotation = spin(b,series)
       const angle = modern || o.predicted ? rotation*0.58 : tick * (back ? -0.58 : 0.58)
       if (!o.depth) boomerang(at, b.phase === 'down' ? -1 : angle, color)
       const down = o.example ? p.id + ' 鏢' : modern && p.id !== 'A' ? '敵鏢' : '拾'
-      label(({ out: '去', hover: b.turnAt===undefined?'停':'折', back: '回', down })[phase], b.phase==='down'?b.pos:at,
-        o.edge && phase==='hover' ? '#d6e0e9' : color, 0.56, b.phase === 'down' ? 'blade' : 'flight', arrowEnd)
+      label(({ out: '去', hover: b.turnAt===undefined?'停':'折', back: b.harmless ? '無傷' : '回', down })[phase], b.phase==='down'?b.pos:at,
+        b.harmless || o.edge && phase==='hover' ? '#d6e0e9' : color, 0.56, b.phase === 'down' ? 'blade' : 'flight', arrowEnd)
       if (o.hitbox) circle(ctx, b.pos, c.blade, '#ff006e', 0.04)
     }
     if (o.hitbox) circle(ctx, pos, c.radius, '#ff006e', 0.04)
@@ -328,6 +330,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     const color = shot.blocked ? '#ffc15b' : colors.A
     ctx.setLineDash([0.23, 0.14])
     // 虛線保留完整射程。超出操作區時用方向箭頭，避免把畫面邊緣誤讀為折返點。
+    if (map.id==='sky-1' && !detailed) line(ctx, [start, end], '#f8ffffc0', .14)
     line(ctx, [start, end], ink, detailed ? 0.13 : 0.075)
     if (detailed) line(ctx, [start, end], '#f8ffff', 0.065)
     ctx.setLineDash([])
@@ -360,6 +363,7 @@ export function arena(canvas: HTMLCanvasElement, field: HTMLElement, modern = fa
     const color = { fix: gold, safe: '#48ffb0', fall: '#ff4542' }[hint.how]
     const { pos } = onScreen(camera, start, hint.pos, 0.47 * zoom)
     ctx.setLineDash([0.14, 0.15])
+    if (map.id==='sky-1') line(ctx, [...hint.path, hint.pos], '#f8ffffc0', .14)
     line(ctx, [...hint.path, hint.pos], ink, 0.085)
     ctx.setLineDash([])
     if (covered) return

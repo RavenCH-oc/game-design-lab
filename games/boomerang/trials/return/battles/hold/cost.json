@@ -1,0 +1,29 @@
+{
+  "games": 912,
+  "ticks": 212617,
+  "seconds": 115.698,
+  "node": "v24.19.0",
+  "peakMiB": 312.88,
+  "ai": [
+    {
+      "level": "normal",
+      "calls": 263081,
+      "p95ms": 0.3099
+    },
+    {
+      "level": "master",
+      "calls": 303877,
+      "p95ms": 0.8911
+    },
+    {
+      "level": "easy",
+      "calls": 23416,
+      "p95ms": 0.1711
+    },
+    {
+      "level": "hard",
+      "calls": 35313,
+      "p95ms": 0.4018
+    }
+  ]
+}

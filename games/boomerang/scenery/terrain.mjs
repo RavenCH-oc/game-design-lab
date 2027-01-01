@@ -21,6 +21,7 @@ function platform(map, size, shape) {
   }
   top(model,shape.faces,0,tones.floor)
   top(model,shape.grid,.001,tones.grid)
+  top(model,shape.marks,.0015,tones.crossing)
   top(model,shape.rail,.003,tones.rail)
   top(model,shape.edge,.004,tones.edge)
   return model
@@ -75,7 +76,7 @@ export function createTerrainScene(map, detail = 'high') {
     root.add(mesh)
     return mesh
   })
-  root.add(bases.build('bases',flat))
+  if (map.walls.length) root.add(bases.build('bases',flat))
 
   let deck, shape, warning, phase, alerted, disposed = false
   function release(mesh) {
@@ -84,10 +85,10 @@ export function createTerrainScene(map, detail = 'high') {
   }
   function update(size, next, targets, time, portrait, tilt=.74, motion=true) {
     if (disposed) return
-    if (phase !== size.tick) {
+    if (phase !== size.tick || (map.id==='sky-1' && alerted !== next?.tick)) {
       release(deck)
       phase = size.tick
-      shape = surface(size,map.holes)
+      shape = surface(size,map.holes,map.id,next)
       deck = platform(map,size,shape).build('deck',flat)
       root.add(deck)
     }

@@ -47,7 +47,8 @@ export function forecast(foe: Fighter, horizon: number, world: Snapshot): Threat
       const caught = b.phase === 'back' ?
         sweep(b.pos, sub(delta, sub(q, old)), old, c.radius + c.blade) : Infinity
       const until = Math.min(rock, caught)
-      rays[i] = { from: b.pos, delta, until }
+      // 無傷鏢不觸發閃避或格擋，但須繼續推進才能估算主人何時重新持鏢。
+      if (!b.harmless) rays[i] = { from: b.pos, delta, until }
       b.pos = add(b.pos, delta, Math.min(1, until))
       if (until !== Infinity) {
         if (until === rock) b.phase = 'down'

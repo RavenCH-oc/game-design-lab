@@ -6,9 +6,10 @@ import { canPickUp, nearestStand } from '../core/recovery.ts'
 import { getMap } from '../core/maps.ts'
 import type { Bot, Command, Fighter, Seat, Snapshot, Vec } from '../core/types.ts'
 import { forecast, intercept, kickOut, type Threat } from './forecast.ts'
-import { chooseDash, chooseWalk, pathFor, stoppable, type Motion } from './motion.ts'
+import { chooseDash, chooseWalk, crossingDash, pathFor, stoppable, type Motion } from './motion.ts'
 import { profiles, type Difficulty, type Profile } from './profiles.ts'
 import { makeRoute } from './routes.ts'
+import { skyGate } from './sky-route.ts'
 
 export type { Difficulty }
 
@@ -90,14 +91,14 @@ function shot(m: Motion, move: Vec, aimError: number) {
   return dir
 }
 
-function decide(m: Motion, retrieve: boolean, rolls: Rolls): Plan {
+function decide(m: Motion, retrieve: boolean, rolls: Rolls, crossing?: Vec): Plan {
   const { level, self, target, threats, world } = m
   const { foe } = target
   const near = dist(foe.pos, self.pos)
   const natural = pathFor(m, m.move)
   const alert = intercept(threats, natural, level.delay, world.mapId, world.trial?.radius)
   const aim = unit(sub(foe.pos, self.pos))
-  const { move, path, best } = chooseWalk(m)
+  const { move, path, best } = chooseWalk(m, !!crossing)
   // 刀不擋刀。已看到衝刺才側閃，對手出刀後不往尚有效的扇區內衝。
   const readyBlade = foe.blade.phase==='held' && foe.stance?.kind!=='throw'
   const liveSlash = foe.stance?.kind==='slash'
@@ -154,6 +155,11 @@ function decide(m: Motion, retrieve: boolean, rolls: Rolls): Plan {
     const dir = shot(m, move, (2 * rolls.error - 1) * level.aimError)
     if (dir) return { move, aim: dir, action: { kind: 'throw', dir } }
   }
+  const departure = natural[level.delay]
+  if (crossing && departure && canStart(self,'dash')) {
+    const dir = crossingDash(m,departure,crossing)
+    if (dir) return { move:zero(), aim, action:{kind:'dash',dir} }
+  }
   return { move, aim }
 }
 
@@ -172,7 +178,7 @@ export function firstObservation(seed: number, level: Profile) {
 export type Navigation = Readonly<{ segment: boolean, corner: boolean }>
 export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = profiles[mode], navigation?: Navigation): Bot {
   const route = makeRoute(), level = { ...tuning }
-  const around = navigation?.corner ? makeRoute(true) : route
+  const around = makeRoute(true)
   let rng = mix(seed)
   function random() {
     rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0
@@ -184,6 +190,7 @@ export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = pr
   let focus: Seat | undefined
   let move = zero(), aim = zero()
   let pending: { at: number, next: Plan } | undefined
+  let previousGate: ReturnType<typeof skyGate>
   let observe = firstObservation(seed, level), circling = 0
   const patience = level.patience ? level.patience + (mix(seed) >>> 16) % 23 : Infinity
   return ({ self: id, world }) => {
@@ -191,7 +198,9 @@ export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = pr
     if (world.result || self.dead) return {}
     if (tick >= observe) {
       const pits = !!navigation && world.players.length === 4 && getMap(mapId).holes.length > 0
-      const checkSegments = pits && navigation.segment
+      const islands = mapId === 'sky-1'
+      const newMap = islands || mapId === 'altar-3'
+      const checkSegments = newMap || pits && navigation.segment
       observe = tick + level.interval
       if (tick >= turnAt) { side *= -1; turnAt = tick + 75 + random() * 75 }
       const threats = world.players.filter(q => q.id !== id && !q.dead)
@@ -216,14 +225,17 @@ export function tacticalBot(seed: number, mode: Difficulty, tuning: Profile = pr
         pending = { at: tick + level.delay, next: { move: patrol.move, aim } }
       } else {
         const intent = objective(self, target, world, level)
-        const goal = (pits ? around : route)(self.pos, intent.goal, move, tick, side, mapId)
+        const gate = islands ? skyGate(self,intent.goal,tick,level.pace,side,previousGate) : undefined
+        if (!self.dash) previousGate = gate
+        const navigate = newMap || (pits && navigation.corner) ? around : route
+        const goal = navigate(self.pos, gate?.a ?? intent.goal, move, tick, side, mapId)
         // 兩名持鏢者若都只等揮空，可能永遠只差一步。持續近身沒有出招時改為主動壓近。
         if (level.patience && self.blade.phase === 'held' && target.foe.blade.phase === 'held' &&
           !self.stance && !target.foe.stance && dist(target.foe.pos, self.pos) < 3.25) circling += level.interval
         else circling = 0
         const distance = goal !== intent.goal ? 0 : circling >= patience ? 0.92 : intent.distance
         const motion: Motion = { world, self, target, threats, level, move, goal, distance, side, dodge, checkSegments }
-        const next = decide(motion, intent.retrieve, rolls)
+        const next = decide(motion, intent.retrieve, rolls, gate?.b)
         pending = { at: tick + level.delay, next }
       }
     }

@@ -6,9 +6,9 @@ import { finish, hold, interrupt, normalizeFrame, prepare, seriesFrame } from '.
 import { fly, strikes } from './combat.ts'
 import { canPickUp, recoveryPath } from './recovery.ts'
 import { getTerrain, isMapId, type FieldId, type MapId } from './maps.ts'
-import { isTerrainId, terrainVersion, type TerrainId } from './terrain.ts'
+import { isNewTerrainId, isTerrainId, isTerrainVersion, terrainVersion, terrainVersion2, type HitRule, type TerrainId } from './terrain.ts'
 import { firstCause, groupBodies, groupKicks, settleRoyale } from './royale.ts'
-import type { Cause, Death, Event, FallKind, Fighter, Frame, Replay, Seat, Snapshot, State, Vec, View } from './types.ts'
+import type { Cause, Death, Event, FallKind, Fighter, Frame, Impact, Replay, Seat, Snapshot, State, Vec, View } from './types.ts'
 
 const seats = ['A', 'B', 'C', 'D'] as const
 export function createState(seed: number, start: Start = 'duel', brake: Brake = defaultBrake,
@@ -61,11 +61,15 @@ export function createSeries(seed:number,start:Start,mapId:MapId,series:Series):
 
 // 試玩地形有自己的版本和嚴格入口。普通建局與連線仍只接受原本的五張地圖。
 const terrainTrial = { radius:radii.B, tactics:'original' } as const
-export function createTerrain(seed: number, id: TerrainId, count: 2 | 4): State {
+export function createTerrain(seed: number, id: TerrainId, count: 2 | 4, hitRule?: HitRule): State {
   const map = getTerrain(id)
   if (!map.seats.includes(count)) throw Error('戰術地圖不支援此人數')
+  if (hitRule !== undefined && (count !== 4 || (hitRule !== 'drop' && hitRule !== 'return'))) {
+    throw Error('命中規則只適用於四人戰術地圖')
+  }
   const state = createState(seed,'duel','C150',undefined,count)
-  state.version = terrainVersion
+  state.version = isNewTerrainId(id) || hitRule === 'return' ? terrainVersion2 : terrainVersion
+  if (state.version === terrainVersion2 && count === 4) state.hitRule = hitRule ?? 'drop'
   state.mapId = id
   if (count === 2) {
     state.series = 'S2'
@@ -80,9 +84,16 @@ export function createTerrain(seed: number, id: TerrainId, count: 2 | 4): State 
   return state
 }
 
-function validTerrain(s: Pick<State,'start'|'mapId'|'brake'|'trial'|'series'>, count: number) {
+function validTerrain(s: Pick<State,'version'|'start'|'mapId'|'brake'|'trial'|'series'|'hitRule'>, count: number) {
   if (s.start !== 'duel' || s.brake !== 'C150' || !isTerrainId(s.mapId) ||
       (count !== 2 && count !== 4) || !getTerrain(s.mapId).seats.includes(count)) return false
+  // 一個組合只有一種編碼。四張舊圖的原版不加欄位，兩張新圖及命中返程不能借用舊版。
+  const fresh = isNewTerrainId(s.mapId)
+  if (s.version === terrainVersion) {
+    if (fresh || Object.hasOwn(s,'hitRule')) return false
+  } else if (count === 4) {
+    if (!Object.hasOwn(s,'hitRule') || !(s.hitRule === 'return' || (fresh && s.hitRule === 'drop'))) return false
+  } else if (!fresh || Object.hasOwn(s,'hitRule')) return false
   if (count === 4) return !Object.hasOwn(s,'trial') && !hasSeriesFields(s)
   return !hasSeriesFields(s,true) && s.series === 'S2' && isTrial(s.trial) &&
     s.trial.radius === radii.B && s.trial.tactics === 'original' && Object.keys(s.trial).length === 2
@@ -94,23 +105,27 @@ function validSeries(s:Pick<State,'series'|'trial'|'brake'|'mapId'>) {
 }
 
 function checkSeries(s:State) {
-  if (s.version === terrainVersion) {
+  if (Object.hasOwn(s,'harmless')) throw Error('無傷回程只能標記在鏢上')
+  if (isTerrainVersion(s.version)) {
     if (!validTerrain(s,s.players.length)) throw Error('戰術地圖模式或參數錯誤')
-  } else if ((s.mapId !== undefined && !isMapId(s.mapId)) || hasSeriesFields(s,s.version===seriesVersion) ||
+  } else if (Object.hasOwn(s,'hitRule') || (s.mapId !== undefined && !isMapId(s.mapId)) || hasSeriesFields(s,s.version===seriesVersion) ||
       (s.version===seriesVersion && (s.players.length!==2 || !validSeries(s)))) {
     throw Error('單機對照版本或參數錯誤')
   }
   for (const p of s.players) {
+    if (Object.hasOwn(p.blade,'harmless') && (s.hitRule !== 'return' || p.blade.phase !== 'back' ||
+        p.blade.harmless !== true)) throw Error('無傷回程狀態無效')
     if ((p.blade.turnAt!==undefined && !rules(s.series).manual) ||
         (p.stance?.spent!==undefined && !rules(s.series).spend)) throw Error('跨版本招式')
   }
 }
 
-export function snapshot({ tick, brake, players, result, mapId, trial, series }: Snapshot): Snapshot {
+export function snapshot({ tick, brake, players, result, mapId, trial, series, hitRule }: Snapshot): Snapshot {
   const world: Snapshot = { tick, brake, players, result }
   if (mapId !== undefined) world.mapId = mapId
   if (trial) world.trial = trial
   if (series) world.series = series
+  if (hitRule) world.hitRule = hitRule
   return structuredClone(world)
 }
 export function view(s: Snapshot, self: Seat): View {
@@ -147,17 +162,19 @@ function separate(a: Fighter, b: Fighter, push: (p: Fighter, d: Vec) => void) {
   }
 }
 
-export function step(previous: State, input?: unknown, leaving: readonly Seat[] = [], trace?: Passage[]): { state: State, events: Event[], frame: Frame } {
+// impacts 僅供離線試局記下投手與同刻目標。舊回放與連線事件的內容、順序不變。
+export function step(previous: State, input?: unknown, leaving: readonly Seat[] = [], trace?: Passage[],
+  impacts?: Impact[]): { state: State, events: Event[], frame: Frame } {
   const s = structuredClone(previous), events: Event[] = []
   const royale = s.players.length === 4
   checkSeries(s)
-  if (s.version !== terrainVersion && ((s.version === flightVersion || s.version === seriesVersion)
+  if (!isTerrainVersion(s.version) && ((s.version === flightVersion || s.version === seriesVersion)
     ? royale || !isTrial(s.trial) || !isMapId(s.mapId) : s.trial !== undefined)) {
     throw Error('試驗版本或席位不符')
   }
   const frame = s.series ? seriesFrame(input,s) : normalizeFrame(input, royale ? 4 : 2)
   if (s.result) return { state: s, events, frame }
-  if (!Array.isArray(leaving) || (leaving.length && (!royale || s.version === terrainVersion)) || leaving.some(id => !seats.includes(id))) {
+  if (!Array.isArray(leaving) || (leaving.length && (!royale || isTerrainVersion(s.version))) || leaving.some(id => !seats.includes(id))) {
     throw Error('離席資料無效')
   }
   const tick = ++s.tick, size = bounds(tick, s.mapId)
@@ -202,10 +219,11 @@ export function step(previous: State, input?: unknown, leaving: readonly Seat[] 
   // 雙人舊版在塌陷終局刻仍檢查另一人的鏢。混戰則不讓已塌陷的席位擋住追擊。
   const targets = royale ? active : living
   for (const p of active) {
-    const hit = fly(p, targets, before, events, mapId, s.trial?.radius, royale ? undefined : trace, s.series)
+    const hit = fly(p, targets, before, events, mapId, s.trial?.radius, royale ? undefined : trace, s.series, s.hitRule)
     if (!hit) continue
+    impacts?.push({ type:'impact', id:p.id, phase:hit.phase, targets:[...hit.targets] })
     for (const id of hit.targets) kill(id, hit.phase)
-    if (royale) p.blade.phase = 'down'
+    if (royale && s.hitRule !== 'return') p.blade.phase = 'down'
   }
   const kicks: { attacker: Fighter, target: Fighter, dir: Vec }[] = []
   for (const p of active) for (const enemy of targets) {
@@ -292,6 +310,10 @@ function sameAction(saved: unknown, expected: unknown): boolean {
 }
 
 function checkDuel(frame: Frame, series=false) {
+  // 原始島嶼回放可含未正規化的輸入，不能藉此帶入單機混戰的新欄位。
+  for (const v of [frame, frame?.A, frame?.B, frame?.A?.action, frame?.B?.action]) {
+    if (v && (Object.hasOwn(v,'hitRule') || Object.hasOwn(v,'harmless'))) throw Error('舊回放不接受命中返程')
+  }
   if (!series && (hasSeriesFields(frame) || [frame?.A,frame?.B].some(v=>hasSeriesFields(v) ||
       hasSeriesFields(v?.action) || (v?.action?.kind as unknown)==='turn'))) throw Error('舊回放不接受折返')
   if (frame?.C !== undefined || frame?.D !== undefined || frame?.leaving !== undefined) {
@@ -313,11 +335,22 @@ export function recordReplay(state: State, frames: Frame[]): Replay {
   if (frames.length !== state.tick) throw Error('操作數與刻數不符')
   const { version, brake, seed, start } = state
   checkSeries(state)
-  if (version === terrainVersion) {
-    if (!isTerrainId(state.mapId)) throw Error('戰術地圖版本錯誤')
-    const fields = { version, seed, start:'duel', brake:'C150', mapId:state.mapId, frames } as const
-    const record: Replay = state.players.length === 2 ?
-      { ...fields, seats:2, series:'S2', trial:{ ...terrainTrial } } : { ...fields, seats:4 }
+  if (isTerrainVersion(version)) {
+    const { mapId, hitRule } = state
+    if (!isTerrainId(mapId)) throw Error('戰術地圖版本錯誤')
+    const fields = { seed, start:'duel', brake:'C150', frames } as const
+    const duel = { seats:2, series:'S2', trial:{ ...terrainTrial } } as const
+    let record: Replay
+    if (hitRule === 'return') {
+      record = { ...fields, version:terrainVersion2, mapId, seats:4, hitRule }
+    } else if (isNewTerrainId(mapId)) {
+      record = { ...fields, version:terrainVersion2, mapId, ...(state.players.length === 2
+        ? duel : { seats:4, hitRule:'drop' } as const) }
+    } else {
+      // 保留原格式與欄位順序，既有壓縮檔得以逐位元組重現。
+      record = { version:terrainVersion, seed, start:'duel', brake:'C150', mapId, frames,
+        ...(state.players.length === 2 ? duel : { seats:4 } as const) }
+    }
     runReplay(record)
     return record
   }
@@ -359,15 +392,19 @@ export function replayTimeline(record: Replay) {
 
 function runReplay(record: Replay, views?: Snapshot[]) {
   const { version, brake, frames } = record
-  if (version === terrainVersion && Object.keys(record).some(key =>
-    !['version','brake','seed','start','mapId','seats','series','trial','frames','ticks','result','changes'].includes(key))) {
+  const terrain = isTerrainVersion(version)
+  if (Object.hasOwn(record,'harmless') || (version !== terrainVersion2 && Object.hasOwn(record,'hitRule'))) {
+    throw Error('回放版本不接受命中返程欄位')
+  }
+  if (terrain && Object.keys(record).some(key =>
+    !['version','brake','seed','start','mapId','seats','series','trial','frames','ticks','result','changes','hitRule'].includes(key))) {
     throw Error('戰術回放欄位無效')
   }
-  if (version !== terrainVersion && hasSeriesFields(record,version===seriesVersion)) {
+  if (!terrain && hasSeriesFields(record,version===seriesVersion)) {
     throw Error('回放版本不接受對照欄位')
   }
-  if (version !== terrainVersion && version !== seriesVersion && version !== flightVersion && Object.hasOwn(record,'trial')) throw Error('回放版本不接受試驗')
-  const valid = version === terrainVersion ? validTerrain(record,record.seats) :
+  if (!terrain && version !== seriesVersion && version !== flightVersion && Object.hasOwn(record,'trial')) throw Error('回放版本不接受試驗')
+  const valid = (record.version === terrainVersion || record.version === terrainVersion2) ? validTerrain(record,record.seats) :
     version===seriesVersion ? validSeries(record) && record.seats===2 :
     version === flightVersion ?
     isTrial(record.trial) && isBrake(brake) && isMapId(record.mapId) && record.seats === 2 :
@@ -379,7 +416,8 @@ function runReplay(record: Replay, views?: Snapshot[]) {
   if (!valid || !Array.isArray(frames) || frames.length > limit || !Object.hasOwn(c.starts, record.start)) {
     throw Error('回放版本、地圖、席位、煞車、起點或長度錯誤')
   }
-  let s = record.version === terrainVersion ? createTerrain(record.seed, record.mapId, record.seats) :
+  let s = record.version === terrainVersion || record.version === terrainVersion2 ?
+    createTerrain(record.seed, record.mapId, record.seats, record.hitRule) :
     createState(record.seed, record.start, version === legacyVersion ? 'A48' : brake, record.mapId, record.seats)
   s.version = version
   if (record.version === flightVersion || record.version===seriesVersion) s.trial = { ...record.trial }
@@ -388,9 +426,9 @@ function runReplay(record: Replay, views?: Snapshot[]) {
   const events: Event[][] = []
   for (const frame of record.frames) {
     if (s.result) throw Error('終局後有多餘動作')
-    if (version !== arenaVersion && version !== terrainVersion) checkDuel(frame,version===seriesVersion)
+    if (version !== arenaVersion && !terrain) checkDuel(frame,version===seriesVersion)
     const next = step(s, frame, version === arenaVersion ? frame?.leaving : undefined)
-    if ((version === terrainVersion || version === arenaVersion || version === flightVersion || version===seriesVersion) && !sameAction(frame, next.frame)) throw Error('回放操作與存活席位或正規化格式不符')
+    if ((terrain || version === arenaVersion || version === flightVersion || version===seriesVersion) && !sameAction(frame, next.frame)) throw Error('回放操作與存活席位或正規化格式不符')
     s = next.state
     events.push(next.events)
     views?.push(snapshot(s))

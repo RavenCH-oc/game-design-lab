@@ -18,7 +18,7 @@ const directions = Array.from({ length: 24 }, (_, i) => ({
 
 function danger(p: Fighter, enemy: Fighter, radius: number = radii.A) {
   const b = enemy.blade
-  if (b.phase !== 'out' && b.phase !== 'back') return false
+  if (b.harmless || (b.phase !== 'out' && b.phase !== 'back')) return false
   return sweep(b.pos, scale(b.dir, baseline.dodge), p.pos, radius + 0.25) !== Infinity
 }
 

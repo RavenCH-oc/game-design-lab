@@ -2,6 +2,7 @@ import { settings as c } from './config.ts'
 import { add, dist, dot, ground, length, scale, sub, unit, wall } from './geometry.ts'
 import { aroundWall, distanceToAxis, foot } from './capsule.ts'
 import { outline, type Terrain } from './terrain.ts'
+import { skyFaces } from './sky.ts'
 import type { Vec } from './types.ts'
 
 const eps = 1e-9
@@ -30,6 +31,14 @@ export function nearestBank(pos: Vec, size: Vec, map: Terrain) {
   const segments: Segment[] = []
   function loop(points: Vec[]) {
     for (const [i,p] of points.entries()) segments.push([p,points[(i+1)%points.length]!])
+  }
+  if (map.id === 'sky-1') {
+    // 無牆的三塊地已依縮圈裁成凸面。垂足包含端點，無須再列線段交點。
+    for (const face of skyFaces(size)) for (const [i,a] of face.entries()) {
+      consider(foot(pos,a,face[(i+1)%face.length]!))
+    }
+    if (!best) throw Error('浮空島無可站立處')
+    return best
   }
   loop(outline(size))
   for (const {left,right,top,bottom} of map.holes) {

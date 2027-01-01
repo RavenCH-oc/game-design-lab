@@ -3,6 +3,7 @@ import { add, bounds, crossesVoid, dist, dot, sub, unit, wall } from '../core/ge
 import { canStand } from '../core/recovery.ts'
 import { aroundWall } from '../core/capsule.ts'
 import { getMap, type FieldId } from '../core/maps.ts'
+import { skyTurns } from '../core/sky.ts'
 import type { Vec } from '../core/types.ts'
 
 function clear(a: Vec, b: Vec, size: Vec, id?: FieldId) {
@@ -16,6 +17,7 @@ function graph(size: Vec, id?: FieldId) {
   const { pillars, holes } = map
   const vertices: Vec[] = []
   const edge = 0.15, sides = 10, r = (c.pillar + c.radius + 0.04) / Math.cos(Math.PI / sides)
+  if (id === 'sky-1') vertices.push(...skyTurns(edge))
   if ('walls' in map) {
     for (const w of map.walls) vertices.push(...aroundWall(w,c.radius+0.04,sides))
   }

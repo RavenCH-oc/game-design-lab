@@ -1,0 +1,11 @@
+base,candidate,n,seeds,launches,crowded,up,same,down,meanSeconds,early,before,allActed,kicks,slashes,falls,chain
+bridges-1-drop,bridges-1-return,24,6,1,2,2,3,1,0.047,0,0,0,2,4,0,0
+altar-1-drop,altar-1-return,24,6,0,0,2,2,2,0.051,0,-1,1,2,2,0,0
+altar-3-drop,altar-3-return,24,6,4,2,2,4,0,-0.078,0,0,0,-1,-2,0,0
+altar-1-S2,altar-3-S2,12,6,-4,0,0,5,1,-0.378,-2,-2,2,10,-4,0,0
+altar-1-drop,altar-3-drop,24,6,0,2,3,0,3,-0.614,2,-1,1,-6,-6,0,0
+altar-1-return,altar-3-return,24,6,4,4,2,1,3,-0.743,2,0,0,-9,-10,0,0
+sky-1-drop,sky-1-return,24,6,7,0,3,3,0,-0.062,0,0,0,-4,-4,0,0
+altar-1-S2,sky-1-S2,12,6,-14,0,1,1,4,1.111,-2,-2,2,-4,6,0,0
+altar-1-drop,sky-1-drop,24,6,-6,3,3,1,2,-0.286,19,-3,2,-31,-11,0,0
+altar-1-return,sky-1-return,24,6,1,3,4,0,2,-0.399,19,-2,1,-37,-17,0,0

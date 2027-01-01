@@ -8,6 +8,7 @@ export type DuelTrial = { radius: typeof radii[keyof typeof radii], tactics:'ori
 export function isTrial(value: unknown): value is DuelTrial {
   const v = value as DuelTrial
   return !!v && typeof v === 'object' && !hasSeriesFields(v) &&
+    !Object.hasOwn(v,'hitRule') && !Object.hasOwn(v,'harmless') &&
     Object.hasOwn(v,'radius') && Object.hasOwn(v,'tactics') &&
     Object.values(radii).includes(v.radius) && (v.tactics === 'original' || v.tactics === 'commit')
 }
